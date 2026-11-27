@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JVAR — Journal of Verified AI Research</title>
+<meta name="title-en" content="JVAR — Journal of Verified AI Research">
+<meta name="title-ru" content="JVAR — Журнал проверенных ИИ-исследований">
+<meta name="description" content="A diamond open-access journal for research done with AI. Every reference is checked against Crossref and every verification report is public.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/jvar.css">
+<script src="assets/jvar.js" defer></script>
+<script src="assets/run.js" defer></script>
+</head>
+<body>
+<header class="chart-head">
+  <a class="brand" href="index.html"><span class="brand-mark">JVAR</span><span class="brand-name"><span lang="en">Journal of Verified AI Research</span><span lang="ru">Журнал проверенных ИИ-исследований</span></span></a>
+  <nav class="channels" aria-label="Sections">
+    <a href="policy.html"><span class="ch">CH01</span><span lang="en">AI policy</span><span lang="ru">Политика ИИ</span></a>
+    <a href="authors.html"><span class="ch">CH02</span><span lang="en">For authors</span><span lang="ru">Авторам</span></a>
+    <a href="verification.html"><span class="ch">CH03</span><span lang="en">Verification</span><span lang="ru">Проверка</span></a>
+    <a href="editors.html"><span class="ch">CH04</span><span lang="en">Editors</span><span lang="ru">Редакция</span></a>
+    <a href="submit.html"><span class="ch">CH05</span><span lang="en">Submit</span><span lang="ru">Подать</span></a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="ru" aria-pressed="false">RU</button></div>
+</header>
+
+<main>
+  <section class="run" aria-labelledby="hook">
+    <div class="run-hook">
+      <h1 id="hook"><span lang="en">Research done with AI, <em>checked line by line.</em></span><span lang="ru">Исследования с ИИ, <em>проверенные построчно.</em></span></h1>
+      <p class="lede"><span lang="en">JVAR openly publishes work made with AI and verifies it harder than a conventional journal. Paste your reference list: the pen checks every DOI against Crossref while you watch. Free to publish, free to read.</span><span lang="ru">JVAR открыто публикует работы, сделанные с ИИ, и проверяет их строже обычного журнала. Вставьте список литературы, и перо сверит каждый DOI с Crossref у вас на глазах. Публикация и чтение бесплатны.</span></p>
+    </div>
+
+    <div class="recorder">
+      <div class="console">
+        <label for="refs"><span lang="en">Your reference list</span><span lang="ru">Ваш список литературы</span></label>
+        <textarea id="refs" spellcheck="false" placeholder="Krieger IM, Dougherty TJ (1959) A mechanism for non-Newtonian flow in suspensions of rigid spheres. Trans Soc Rheol 3:137–152. https://doi.org/10.1122/1.548848"></textarea>
+        <button class="run-key" id="run-key" type="button"><span lang="en">Run verification</span><span lang="ru">Прогнать проверку</span></button>
+        <p class="status" id="run-status" role="status" aria-live="polite"><span lang="en">One reference per line. Ctrl+Enter runs the check.</span><span lang="ru">По одному источнику на строку. Ctrl+Enter — запуск.</span></p>
+        <p class="fine"><span lang="en">Runs in your browser. Only the DOIs are sent, to the public Crossref API.</span><span lang="ru">Работает в браузере. Наружу уходят только DOI, в открытый API Crossref.</span></p>
+      </div>
+      <div class="strip">
+        <div class="strip-head"><span class="run-id demo" id="run-id">DEMO RUN</span><span class="stamp" id="run-stamp">RUN 01</span></div>
+        <svg id="trace" role="img" aria-label="Verification trace: one peak per reference" viewBox="0 0 1000 300"></svg>
+        <ul class="legend" aria-label="Legend">
+          <li><svg viewBox="0 0 34 14" aria-hidden="true"><path d="M1 12 C10 12 12 2 17 2 S24 12 33 12" class="trace"/></svg><span lang="en">confirmed by Crossref</span><span lang="ru">подтверждён Crossref</span></li>
+          <li><svg viewBox="0 0 34 14" aria-hidden="true"><path d="M1 12 C10 12 12 6 17 6 S24 12 33 12" class="trace dashdot"/></svg><span lang="en">DOI exists, metadata differ</span><span lang="ru">DOI есть, данные расходятся</span></li>
+          <li><svg viewBox="0 0 34 14" aria-hidden="true"><path d="M1 12 C10 12 12 9 17 9 S24 12 33 12" class="trace dashed"/></svg><span lang="en">no DOI: check by hand</span><span lang="ru">нет DOI: проверить вручную</span></li>
+          <li><svg viewBox="0 0 34 14" aria-hidden="true"><path d="M1 11 H10" class="trace"/><path d="M24 11 H33" class="trace"/><path d="M14 14 L10 4" class="break-mark"/><path d="M24 14 L20 4" class="break-mark"/></svg><span lang="en">trace breaks: DOI does not exist</span><span lang="ru">обрыв: DOI не существует</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="integration" aria-labelledby="int-h">
+    <div class="integration-head">
+      <h2 id="int-h"><span lang="en">Integration table</span><span lang="ru">Таблица интегрирования</span></h2>
+      <span class="tally" id="tally"></span>
+    </div>
+    <p class="lede" style="margin-top:8px"><span lang="en">The same table, extended with citation, disclosure and structure checks, is published with every JVAR article as its Verification Report.</span><span lang="ru">Эта же таблица, дополненная проверкой ссылок в тексте, раскрытия ИИ и структуры, публикуется с каждой статьёй JVAR как отчёт о проверке.</span> <a href="report-demo.html"><span lang="en">See a full report</span><span lang="ru">Пример полного отчёта</span></a></p>
+    <table class="int">
+      <thead><tr><th>#</th><th><span lang="en">Reference</span><span lang="ru">Источник</span></th><th>DOI</th><th><span lang="en">Result</span><span lang="ru">Результат</span></th></tr></thead>
+      <tbody id="int-body"></tbody>
+    </table>
+  </section>
+
+  <section class="notes" aria-label="Principles">
+    <div><h3><span lang="en">A human answers for every paper</span><span lang="ru">За каждую работу отвечает человек</span></h3>
+      <p><span lang="en">The author-operator is accountable. AI is disclosed as a tool (models, roles, what was checked) and never listed as an author.</span><span lang="ru">Отвечает автор-оператор. ИИ раскрывается как инструмент (модели, роли, что проверено) и не числится автором.</span></p></div>
+    <div><h3><span lang="en">Verification is shown, not claimed</span><span lang="ru">Проверку показывают, а не обещают</span></h3>
+      <p><span lang="en">Each article carries its machine report: references, citations, disclosure, structure and, next, re-run calculations.</span><span lang="ru">У каждой статьи — машинный отчёт: источники, ссылки, раскрытие, структура, а следующим этапом пересчёт расчётов.</span></p></div>
+    <div><h3><span lang="en">Decision in about 14 days</span><span lang="ru">Решение примерно за 14 дней</span></h3>
+      <p><span lang="en">The pipeline takes minutes, an AI first-pass review a day, a human handling editor the rest. Reviews and versions are published.</span><span lang="ru">Конвейер работает минуты, первичная ИИ-рецензия занимает день, остальное за редактором-человеком. Рецензии и версии публикуются.</span></p></div>
+    <div><h3><span lang="en">Free both ways, CC BY</span><span lang="ru">Бесплатно в обе стороны, CC BY</span></h3>
+      <p><span lang="en">No article charges, no paywall. Negative results and verification reports of other papers are welcome.</span><span lang="ru">Без платы за публикацию и без платного доступа. Принимаются отрицательные результаты и проверки чужих работ.</span></p></div>
+  </section>
+
+  <section class="index" aria-labelledby="idx-h">
+    <h2 id="idx-h"><span lang="en">Channels</span><span lang="ru">Каналы</span></h2>
+    <ol>
+      <li><a href="policy.html"><span class="ch">CH01</span><span class="t"><span lang="en">AI policy</span><span lang="ru">Политика по ИИ</span></span><span class="d"><span lang="en">What AI may do, what must be disclosed, what is never accepted.</span><span lang="ru">Что ИИ может делать, что нужно раскрыть и что не принимается никогда.</span></span></a></li>
+      <li><a href="authors.html"><span class="ch">CH02</span><span class="t"><span lang="en">For authors</span><span lang="ru">Авторам</span></span><span class="d"><span lang="en">Article types, required sections, files to attach.</span><span lang="ru">Типы статей, обязательные разделы, какие файлы приложить.</span></span></a></li>
+      <li><a href="verification.html"><span class="ch">CH03</span><span class="t"><span lang="en">Verification &amp; review</span><span lang="ru">Проверка и рецензия</span></span><span class="d"><span lang="en">The pipeline, the badges and how a decision is made.</span><span lang="ru">Конвейер, значки и как принимается решение.</span></span></a></li>
+      <li><a href="editors.html"><span class="ch">CH04</span><span class="t"><span lang="en">Editors</span><span lang="ru">Редакция</span></span><span class="d"><span lang="en">The board is being formed: open seats and how to join.</span><span lang="ru">Редколлегия формируется: открытые места и как присоединиться.</span></span></a></li>
+      <li><a href="submit.html"><span class="ch">CH05</span><span class="t"><span lang="en">Submit</span><span lang="ru">Подать работу</span></span><span class="d"><span lang="en">Run the pipeline yourself, then send the package.</span><span lang="ru">Прогоните конвейер сами и отправьте пакет.</span></span></a></li>
+    </ol>
+  </section>
+</main>
+
+<footer class="foot">
+  <span><span lang="en">JVAR is a prototype. Founding organisation, ISSN and editorial board are in preparation.</span><span lang="ru">JVAR — прототип. Учредитель, ISSN и редколлегия в подготовке.</span></span>
+  <span><span lang="en">Content CC BY 4.0</span><span lang="ru">Материалы CC BY 4.0</span></span>
+</footer>
+</body>
+</html>

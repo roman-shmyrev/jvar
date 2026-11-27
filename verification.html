@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verification — JVAR</title>
+<meta name="title-en" content="Verification — JVAR">
+<meta name="title-ru" content="Проверка — JVAR">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/jvar.css">
+<script src="assets/jvar.js" defer></script>
+</head>
+<body>
+<header class="chart-head">
+  <a class="brand" href="index.html"><span class="brand-mark">JVAR</span><span class="brand-name"><span lang="en">Journal of Verified AI Research</span><span lang="ru">Журнал проверенных ИИ-исследований</span></span></a>
+  <nav class="channels" aria-label="Sections">
+    <a href="policy.html"><span class="ch">CH01</span><span lang="en">AI policy</span><span lang="ru">Политика ИИ</span></a>
+    <a href="authors.html"><span class="ch">CH02</span><span lang="en">For authors</span><span lang="ru">Авторам</span></a>
+    <a href="verification.html" aria-current="page"><span class="ch">CH03</span><span lang="en">Verification</span><span lang="ru">Проверка</span></a>
+    <a href="editors.html"><span class="ch">CH04</span><span lang="en">Editors</span><span lang="ru">Редакция</span></a>
+    <a href="submit.html"><span class="ch">CH05</span><span lang="en">Submit</span><span lang="ru">Подать</span></a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="ru" aria-pressed="false">RU</button></div>
+</header>
+<main class="doc">
+  <aside class="doc-rail"><div class="ch-big">CH03</div><ul><li><a href="#pipeline"><span lang="en">Pipeline</span><span lang="ru">Конвейер</span></a></li><li><a href="#badges"><span lang="en">Badges</span><span lang="ru">Значки</span></a></li><li><a href="#decision"><span lang="en">Decision</span><span lang="ru">Решение</span></a></li></ul></aside>
+  <article class="doc-body">
+
+<h1><span lang="en">Verification &amp; review</span><span lang="ru">Проверка и рецензия</span></h1>
+<p class="lede"><span lang="en">Most of what slows a journal down is checking that should be automatic. JVAR automates it, publishes the result, and spends human attention on judgement.</span><span lang="ru">Больше всего журнал тормозит проверка, которая должна быть автоматической. JVAR автоматизирует её, публикует результат и тратит внимание людей на суждение.</span></p>
+
+<h2 id="pipeline"><span lang="en">The pipeline</span><span lang="ru">Конвейер</span></h2>
+<ol class="pipeline">
+<li><div><strong><span lang="en">References</span><span lang="ru">Источники</span></strong><span lang="en">Every DOI is looked up in Crossref; title, first author and year must match. A DOI that does not exist is reported as a probable fabrication.</span><span lang="ru">Каждый DOI ищется в Crossref; название, первый автор и год должны совпасть. Несуществующий DOI помечается как вероятная выдумка.</span></div></li>
+<li><div><strong><span lang="en">Citations</span><span lang="ru">Ссылки в тексте</span></strong><span lang="en">Every in-text citation must point to an entry in the list, and every entry must be cited.</span><span lang="ru">Каждая ссылка в тексте должна вести на запись в списке, и каждая запись должна цитироваться.</span></div></li>
+<li><div><strong><span lang="en">Disclosure</span><span lang="ru">Раскрытие</span></strong><span lang="en">AI statement with models, roles and human accountability; data availability; competing interests; funding.</span><span lang="ru">Заявление об ИИ с моделями, ролями и ответственностью человека; доступность данных; конфликт интересов; финансирование.</span></div></li>
+<li><div><strong><span lang="en">Structure</span><span lang="ru">Структура</span></strong><span lang="en">Required sections, abstract length, keywords, overall length.</span><span lang="ru">Обязательные разделы, длина аннотации, ключевые слова, общий объём.</span></div></li>
+<li><div><strong><span lang="en">Reproducibility (in development)</span><span lang="ru">Воспроизводимость (в разработке)</span></strong><span lang="en">Attached spreadsheets and code are re-run; key numbers must match the text.</span><span lang="ru">Приложенные таблицы и код пересчитываются; ключевые числа должны совпасть с текстом.</span></div></li>
+<li><div><strong><span lang="en">Claim check (in development)</span><span lang="ru">Проверка утверждений (в разработке)</span></strong><span lang="en">An AI model reads each cited abstract and flags statements the source does not support.</span><span lang="ru">Модель ИИ читает аннотацию каждого источника и отмечает утверждения, которые он не подтверждает.</span></div></li>
+</ol>
+<p><a href="report-demo.html"><span lang="en">See a complete report on a demo manuscript</span><span lang="ru">Пример полного отчёта на демо-рукописи</span></a></p>
+
+<h2 id="badges"><span lang="en">Badges</span><span lang="ru">Значки</span></h2>
+<div class="req">
+<div><span lang="en">References verified</span><span lang="ru">Источники проверены</span></div><div><span lang="en">All DOI references confirmed by Crossref; references without DOI checked by the editor.</span><span lang="ru">Все источники с DOI подтверждены Crossref; источники без DOI проверены редактором.</span></div>
+<div><span lang="en">Calculations reproduced</span><span lang="ru">Расчёты воспроизведены</span></div><div><span lang="en">Attached calculations re-run and key numbers matched.</span><span lang="ru">Приложенные расчёты пересчитаны, ключевые числа совпали.</span></div>
+<div><span lang="en">Human-reviewed</span><span lang="ru">Рецензия человека</span></div><div><span lang="en">Accepted by a human handling editor after review.</span><span lang="ru">Принято редактором-человеком после рецензирования.</span></div>
+</div>
+
+<h2 id="decision"><span lang="en">How a decision is made</span><span lang="ru">Как принимается решение</span></h2>
+<ol class="pipeline">
+<li><div><strong><span lang="en">Minutes</span><span lang="ru">Минуты</span></strong><span lang="en">The pipeline runs; failing checks go back to the operator before any human time is spent.</span><span lang="ru">Работает конвейер; провальные проверки возвращаются оператору до того, как потрачено время людей.</span></div></li>
+<li><div><strong><span lang="en">About a day</span><span lang="ru">Около суток</span></strong><span lang="en">AI first-pass review against the published checklist.</span><span lang="ru">Первичная ИИ-рецензия по опубликованному чек-листу.</span></div></li>
+<li><div><strong><span lang="en">Up to 7 days</span><span lang="ru">До 7 дней</span></strong><span lang="en">A human handling editor decides, inviting a subject expert when needed.</span><span lang="ru">Решение принимает редактор-человек, при необходимости привлекая эксперта.</span></div></li>
+<li><div><strong><span lang="en">Publication</span><span lang="ru">Публикация</span></strong><span lang="en">Article, verification report, reviews and version history are published together, with a DOI per version.</span><span lang="ru">Статья, отчёт о проверке, рецензии и история версий публикуются вместе, у каждой версии свой DOI.</span></div></li>
+</ol>
+
+  </article>
+</main>
+<footer class="foot">
+  <span><span lang="en">JVAR is a prototype. Founding organisation, ISSN and editorial board are in preparation.</span><span lang="ru">JVAR — прототип. Учредитель, ISSN и редколлегия в подготовке.</span></span>
+  <span><span lang="en">Content CC BY 4.0</span><span lang="ru">Материалы CC BY 4.0</span></span>
+</footer>
+</body>
+</html>

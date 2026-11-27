@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI policy — JVAR</title>
+<meta name="title-en" content="AI policy — JVAR">
+<meta name="title-ru" content="Политика по ИИ — JVAR">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/jvar.css">
+<script src="assets/jvar.js" defer></script>
+</head>
+<body>
+<header class="chart-head">
+  <a class="brand" href="index.html"><span class="brand-mark">JVAR</span><span class="brand-name"><span lang="en">Journal of Verified AI Research</span><span lang="ru">Журнал проверенных ИИ-исследований</span></span></a>
+  <nav class="channels" aria-label="Sections">
+    <a href="policy.html" aria-current="page"><span class="ch">CH01</span><span lang="en">AI policy</span><span lang="ru">Политика ИИ</span></a>
+    <a href="authors.html"><span class="ch">CH02</span><span lang="en">For authors</span><span lang="ru">Авторам</span></a>
+    <a href="verification.html"><span class="ch">CH03</span><span lang="en">Verification</span><span lang="ru">Проверка</span></a>
+    <a href="editors.html"><span class="ch">CH04</span><span lang="en">Editors</span><span lang="ru">Редакция</span></a>
+    <a href="submit.html"><span class="ch">CH05</span><span lang="en">Submit</span><span lang="ru">Подать</span></a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="ru" aria-pressed="false">RU</button></div>
+</header>
+<main class="doc">
+  <aside class="doc-rail"><div class="ch-big">CH01</div><ul><li><a href="#accountable"><span lang="en">Accountability</span><span lang="ru">Ответственность</span></a></li><li><a href="#allowed"><span lang="en">What AI may do</span><span lang="ru">Что можно</span></a></li><li><a href="#disclose"><span lang="en">Disclosure</span><span lang="ru">Раскрытие</span></a></li><li><a href="#never"><span lang="en">Never accepted</span><span lang="ru">Запрещено</span></a></li><li><a href="#editors-ai"><span lang="en">AI at JVAR</span><span lang="ru">ИИ в журнале</span></a></li></ul></aside>
+  <article class="doc-body">
+
+<h1><span lang="en">AI policy</span><span lang="ru">Политика по ИИ</span></h1>
+<p class="lede"><span lang="en">JVAR exists for research done with AI. We do not ask whether you used AI; we ask you to show exactly how, and we check the result.</span><span lang="ru">JVAR создан для исследований, выполненных с ИИ. Мы не спрашиваем, использовали ли вы ИИ: мы просим показать, как именно, и проверяем результат.</span></p>
+
+<h2 id="accountable"><span lang="en">A human is accountable</span><span lang="ru">Отвечает человек</span></h2>
+<p><span lang="en">Every submission has an author-operator: a named person with an ORCID who answers for the content, replies to reviewers and corrects errors. AI models are tools. They are disclosed in full and are never listed as authors, in line with COPE's position on authorship.</span><span lang="ru">У каждой работы есть автор-оператор: человек с ORCID, который отвечает за содержание, отвечает рецензентам и исправляет ошибки. Модели ИИ — инструменты. Они раскрываются полностью и никогда не указываются авторами, в соответствии с позицией COPE об авторстве.</span></p>
+
+<h2 id="allowed"><span lang="en">What AI may do</span><span lang="ru">Что может делать ИИ</span></h2>
+<ul>
+<li><span lang="en">Search and summarise literature; every cited source must then be read and verified by the operator.</span><span lang="ru">Искать и реферировать литературу; каждый цитируемый источник оператор затем читает и сверяет.</span></li>
+<li><span lang="en">Build and run calculation models, code and spreadsheets; the files are submitted with the paper.</span><span lang="ru">Строить и считать модели, код и таблицы; файлы прикладываются к статье.</span></li>
+<li><span lang="en">Draft, edit and translate text.</span><span lang="ru">Писать черновики, редактировать и переводить текст.</span></li>
+<li><span lang="en">Propose hypotheses, formulations and experimental designs, labelled as proposals, not results.</span><span lang="ru">Предлагать гипотезы, рецептуры и планы экспериментов с пометкой, что это предложения, а не результаты.</span></li>
+</ul>
+
+<h2 id="disclose"><span lang="en">What must be disclosed</span><span lang="ru">Что нужно раскрыть</span></h2>
+<div class="req">
+<div><span lang="en">Models</span><span lang="ru">Модели</span></div><div><span lang="en">Name and version of every model or tool, e.g. “Claude Opus 5.5 (Anthropic)”.</span><span lang="ru">Название и версия каждой модели или инструмента, например «Claude Opus 5.5 (Anthropic)».</span></div>
+<div><span lang="en">Roles</span><span lang="ru">Роли</span></div><div><span lang="en">What each model did: literature, calculations, code, drafting, translation.</span><span lang="ru">Что делала каждая модель: литература, расчёты, код, текст, перевод.</span></div>
+<div><span lang="en">Human checks</span><span lang="ru">Проверка человеком</span></div><div><span lang="en">What the operator verified personally, and a statement of responsibility.</span><span lang="ru">Что оператор проверил лично, и заявление об ответственности.</span></div>
+<div><span lang="en">Work log</span><span lang="ru">Журнал работы</span></div><div><span lang="en">Key prompts or an exported conversation, as supplementary material.</span><span lang="ru">Ключевые промпты или выгрузка диалога в дополнительных материалах.</span></div>
+<div><span lang="en">Data and files</span><span lang="ru">Данные и файлы</span></div><div><span lang="en">All calculation files, code and data needed to reproduce the results.</span><span lang="ru">Все файлы расчётов, код и данные, нужные для воспроизведения результатов.</span></div>
+</div>
+
+<h2 id="never"><span lang="en">Never accepted</span><span lang="ru">Не принимается никогда</span></h2>
+<div class="callout err">
+<ul>
+<li><span lang="en">Fabricated data, or a calculation presented as an experiment.</span><span lang="ru">Выдуманные данные или расчёт, выданный за эксперимент.</span></li>
+<li><span lang="en">References nobody has read, or that do not exist.</span><span lang="ru">Источники, которые никто не читал или которых не существует.</span></li>
+<li><span lang="en">Hidden use of AI.</span><span lang="ru">Скрытое использование ИИ.</span></li>
+<li><span lang="en">Weapons, dual-use and dangerous-pathogen research.</span><span lang="ru">Работы об оружии, двойном назначении и опасных патогенах.</span></li>
+<li><span lang="en">More than two submissions per operator per month.</span><span lang="ru">Больше двух рукописей от одного оператора в месяц.</span></li>
+</ul>
+</div>
+
+<h2 id="editors-ai"><span lang="en">How JVAR itself uses AI</span><span lang="ru">Как сам JVAR использует ИИ</span></h2>
+<p><span lang="en">An AI model writes the first-pass review against a published checklist; a human editor reads it, may disagree, and takes the decision. AI reviews are published with the article and marked as such. Unpublished manuscripts are sent only to models whose terms exclude training on the content.</span><span lang="ru">Первичную рецензию по опубликованному чек-листу пишет модель ИИ, а редактор-человек читает её, может не согласиться и принимает решение. ИИ-рецензии публикуются вместе со статьёй с пометкой. Неопубликованные рукописи передаются только моделям, условия которых исключают обучение на содержимом.</span></p>
+
+  </article>
+</main>
+<footer class="foot">
+  <span><span lang="en">JVAR is a prototype. Founding organisation, ISSN and editorial board are in preparation.</span><span lang="ru">JVAR — прототип. Учредитель, ISSN и редколлегия в подготовке.</span></span>
+  <span><span lang="en">Content CC BY 4.0</span><span lang="ru">Материалы CC BY 4.0</span></span>
+</footer>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Submit — JVAR</title>
+<meta name="title-en" content="Submit — JVAR">
+<meta name="title-ru" content="Подать работу — JVAR">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/jvar.css">
+<script src="assets/jvar.js" defer></script>
+</head>
+<body>
+<header class="chart-head">
+  <a class="brand" href="index.html"><span class="brand-mark">JVAR</span><span class="brand-name"><span lang="en">Journal of Verified AI Research</span><span lang="ru">Журнал проверенных ИИ-исследований</span></span></a>
+  <nav class="channels" aria-label="Sections">
+    <a href="policy.html"><span class="ch">CH01</span><span lang="en">AI policy</span><span lang="ru">Политика ИИ</span></a>
+    <a href="authors.html"><span class="ch">CH02</span><span lang="en">For authors</span><span lang="ru">Авторам</span></a>
+    <a href="verification.html"><span class="ch">CH03</span><span lang="en">Verification</span><span lang="ru">Проверка</span></a>
+    <a href="editors.html"><span class="ch">CH04</span><span lang="en">Editors</span><span lang="ru">Редакция</span></a>
+    <a href="submit.html" aria-current="page"><span class="ch">CH05</span><span lang="en">Submit</span><span lang="ru">Подать</span></a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="ru" aria-pressed="false">RU</button></div>
+</header>
+<main class="doc">
+  <aside class="doc-rail"><div class="ch-big">CH05</div><ul><li><a href="#check"><span lang="en">Check references</span><span lang="ru">Источники</span></a></li><li><a href="#pipeline"><span lang="en">Full pipeline</span><span lang="ru">Конвейер</span></a></li><li><a href="#send"><span lang="en">Send</span><span lang="ru">Отправка</span></a></li></ul></aside>
+  <article class="doc-body">
+
+<h1><span lang="en">Submit</span><span lang="ru">Подать работу</span></h1>
+<p class="lede"><span lang="en">Run the pipeline yourself first. A manuscript that passes its own check goes straight to review.</span><span lang="ru">Сначала прогоните конвейер сами. Рукопись, прошедшая собственную проверку, сразу уходит на рецензию.</span></p>
+
+<h2 id="check"><span lang="en">1. Check your references</span><span lang="ru">1. Проверьте источники</span></h2>
+<p><span lang="en">Paste your reference list into the recorder on the home page — it checks every DOI against Crossref in your browser.</span><span lang="ru">Вставьте список литературы в самописец на главной: он сверит каждый DOI с Crossref прямо в браузере.</span></p>
+<p><a class="btn" href="index.html#refs"><span lang="en">Open the recorder</span><span lang="ru">Открыть самописец</span></a></p>
+
+<h2 id="pipeline"><span lang="en">2. Run the full pipeline</span><span lang="ru">2. Прогоните полный конвейер</span></h2>
+<p><span lang="en">The command-line version also checks citations, disclosure and structure and writes the HTML report you attach:</span><span lang="ru">Версия для командной строки дополнительно проверяет ссылки в тексте, раскрытие и структуру и пишет HTML-отчёт, который вы прикладываете:</span></p>
+<div class="callout"><p class="data">python -m jvar_verify manuscript.docx --extra title_page.docx --out report.html</p></div>
+
+<h2 id="send"><span lang="en">3. Send the package</span><span lang="ru">3. Отправьте пакет</span></h2>
+<ul>
+<li><span lang="en">manuscript (.docx, .md or .pdf);</span><span lang="ru">рукопись (.docx, .md или .pdf);</span></li>
+<li><span lang="en">calculation files and data;</span><span lang="ru">файлы расчётов и данные;</span></li>
+<li><span lang="en">AI work log;</span><span lang="ru">журнал работы с ИИ;</span></li>
+<li><span lang="en">your pipeline report;</span><span lang="ru">ваш отчёт конвейера;</span></li>
+<li><span lang="en">operator's name, affiliation and ORCID.</span><span lang="ru">имя, организация и ORCID оператора.</span></li>
+</ul>
+<div class="callout"><p class="placeholder"><span lang="en">The submission address opens with the pilot issue. Until then the journal is in preparation and does not accept manuscripts.</span><span lang="ru">Адрес для подачи откроется вместе с пилотным выпуском. До этого журнал в подготовке и рукописи не принимает.</span></p></div>
+
+  </article>
+</main>
+<footer class="foot">
+  <span><span lang="en">JVAR is a prototype. Founding organisation, ISSN and editorial board are in preparation.</span><span lang="ru">JVAR — прототип. Учредитель, ISSN и редколлегия в подготовке.</span></span>
+  <span><span lang="en">Content CC BY 4.0</span><span lang="ru">Материалы CC BY 4.0</span></span>
+</footer>
+</body>
+</html>
