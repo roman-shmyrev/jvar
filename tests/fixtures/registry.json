@@ -1,0 +1,489 @@
+{
+ "recorded_at": "2026-11-27T22:13:31Z",
+ "note": "Real responses recorded from api.crossref.org, doi.org/doiRA and api.datacite.org, trimmed to the fields the checker reads; only the entries used by the public control set and the demo.",
+ "responses": {
+  "https://api.crossref.org/works/10.1111%2F1750-3841.16920": {
+   "status": 200,
+   "body": {
+    "status": "ok",
+    "message": {
+     "DOI": "10.1111/1750-3841.16920",
+     "type": "journal-article",
+     "title": [
+      "A review of food safety in low‐moisture foods with current and potential dry‐cleaning methods"
+     ],
+     "subtitle": [],
+     "author": [
+      {
+       "family": "Karuppuchamy",
+       "given": "Veeramani",
+       "sequence": "first"
+      },
+      {
+       "family": "Heldman",
+       "given": "Dennis R.",
+       "sequence": "additional"
+      },
+      {
+       "family": "Snyder",
+       "given": "Abigail B.",
+       "sequence": "additional"
+      }
+     ],
+     "issued": {
+      "date-parts": [
+       [
+        2024,
+        1,
+        14
+       ]
+      ]
+     },
+     "published-print": {
+      "date-parts": [
+       [
+        2024,
+        2
+       ]
+      ]
+     },
+     "published-online": {
+      "date-parts": [
+       [
+        2024,
+        1,
+        14
+       ]
+      ]
+     },
+     "published": {
+      "date-parts": [
+       [
+        2024,
+        1,
+        14
+       ]
+      ]
+     },
+     "container-title": [
+      "Journal of Food Science"
+     ],
+     "short-container-title": [
+      "Journal of Food Science"
+     ],
+     "publisher": "Wiley",
+     "volume": "89",
+     "page": "793-810"
+    }
+   }
+  },
+  "https://api.crossref.org/works/10.1122%2F1.548848": {
+   "status": 200,
+   "body": {
+    "status": "ok",
+    "message": {
+     "DOI": "10.1122/1.548848",
+     "type": "journal-article",
+     "title": [
+      "A Mechanism for Non-Newtonian Flow in Suspensions of Rigid Spheres"
+     ],
+     "subtitle": [],
+     "author": [
+      {
+       "family": "Krieger",
+       "given": "Irvin M.",
+       "sequence": "first"
+      },
+      {
+       "family": "Dougherty",
+       "given": "Thomas J.",
+       "sequence": "additional"
+      }
+     ],
+     "issued": {
+      "date-parts": [
+       [
+        1959,
+        3,
+        1
+       ]
+      ]
+     },
+     "published-print": {
+      "date-parts": [
+       [
+        1959,
+        3,
+        1
+       ]
+      ]
+     },
+     "published": {
+      "date-parts": [
+       [
+        1959,
+        3,
+        1
+       ]
+      ]
+     },
+     "container-title": [
+      "Transactions of the Society of Rheology"
+     ],
+     "short-container-title": [],
+     "publisher": "Society of Rheology",
+     "volume": "3",
+     "page": "137-152"
+    }
+   }
+  },
+  "https://api.crossref.org/works/10.1093%2Fnutrit%2Fnuv032": {
+   "status": 200,
+   "body": {
+    "status": "ok",
+    "message": {
+     "DOI": "10.1093/nutrit/nuv032",
+     "type": "journal-article",
+     "title": [
+      "Fate of ingested fluids: factors affecting gastric emptying and intestinal absorption of beverages in humans"
+     ],
+     "subtitle": [],
+     "author": [
+      {
+       "family": "Leiper",
+       "given": "John B.",
+       "sequence": "first"
+      }
+     ],
+     "issued": {
+      "date-parts": [
+       [
+        2015,
+        8,
+        19
+       ]
+      ]
+     },
+     "published-print": {
+      "date-parts": [
+       [
+        2015,
+        9
+       ]
+      ]
+     },
+     "published-online": {
+      "date-parts": [
+       [
+        2015,
+        8,
+        19
+       ]
+      ]
+     },
+     "published": {
+      "date-parts": [
+       [
+        2015,
+        8,
+        19
+       ]
+      ]
+     },
+     "container-title": [
+      "Nutrition Reviews"
+     ],
+     "short-container-title": [
+      "Nutr Rev"
+     ],
+     "publisher": "Oxford University Press (OUP)",
+     "volume": "73",
+     "page": "57-72"
+    }
+   }
+  },
+  "https://api.crossref.org/works/10.1016%2Fj.foodres.2023.113714": {
+   "status": 200,
+   "body": {
+    "status": "ok",
+    "message": {
+     "DOI": "10.1016/j.foodres.2023.113714",
+     "type": "journal-article",
+     "title": [
+      "Glycogen plays a key role in survival of Salmonella Typhimurium on dry surfaces and in low-moisture foods"
+     ],
+     "subtitle": [],
+     "author": [
+      {
+       "family": "Lin",
+       "given": "Zejia",
+       "sequence": "first"
+      },
+      {
+       "family": "Jiang",
+       "given": "Shaoqian",
+       "sequence": "additional"
+      },
+      {
+       "family": "Zwe",
+       "given": "Ye Htut",
+       "sequence": "additional"
+      },
+      {
+       "family": "Zhang",
+       "given": "Kexin",
+       "sequence": "additional"
+      },
+      {
+       "family": "Li",
+       "given": "Dan",
+       "sequence": "additional"
+      }
+     ],
+     "issued": {
+      "date-parts": [
+       [
+        2024,
+        1
+       ]
+      ]
+     },
+     "published-print": {
+      "date-parts": [
+       [
+        2024,
+        1
+       ]
+      ]
+     },
+     "published": {
+      "date-parts": [
+       [
+        2024,
+        1
+       ]
+      ]
+     },
+     "container-title": [
+      "Food Research International"
+     ],
+     "short-container-title": [
+      "Food Research International"
+     ],
+     "publisher": "Elsevier BV",
+     "volume": "175",
+     "page": "113714"
+    }
+   }
+  },
+  "https://api.crossref.org/works/10.1055%2Fs-2004-820999": {
+   "status": 200,
+   "body": {
+    "status": "ok",
+    "message": {
+     "DOI": "10.1055/s-2004-820999",
+     "type": "journal-article",
+     "title": [
+      "Fluids Containing a Highly Branched Cyclic Dextrin Influence the Gastric Emptying Rate"
+     ],
+     "subtitle": [],
+     "author": [
+      {
+       "family": "Takii",
+       "given": "H.",
+       "sequence": "first"
+      },
+      {
+       "family": "Takii (Nagao)",
+       "given": "Y.",
+       "sequence": "additional"
+      },
+      {
+       "family": "Kometani",
+       "given": "T.",
+       "sequence": "additional"
+      },
+      {
+       "family": "Nishimura",
+       "given": "T.",
+       "sequence": "additional"
+      },
+      {
+       "family": "Nakae",
+       "given": "T.",
+       "sequence": "additional"
+      },
+      {
+       "family": "Kuriki",
+       "given": "T.",
+       "sequence": "additional"
+      },
+      {
+       "family": "Fushiki",
+       "given": "T.",
+       "sequence": "additional"
+      }
+     ],
+     "issued": {
+      "date-parts": [
+       [
+        2005,
+        5
+       ]
+      ]
+     },
+     "published-print": {
+      "date-parts": [
+       [
+        2005,
+        5
+       ]
+      ]
+     },
+     "published": {
+      "date-parts": [
+       [
+        2005,
+        5
+       ]
+      ]
+     },
+     "container-title": [
+      "International Journal of Sports Medicine"
+     ],
+     "short-container-title": [
+      "Int J Sports Med"
+     ],
+     "publisher": "Georg Thieme Verlag KG",
+     "volume": "26",
+     "page": "314-319"
+    }
+   }
+  },
+  "https://api.crossref.org/works/10.1016%2FS0927-7757(03)00059-1": {
+   "status": 200,
+   "body": {
+    "status": "ok",
+    "message": {
+     "DOI": "10.1016/s0927-7757(03)00059-1",
+     "type": "journal-article",
+     "title": [
+      "Multilayer sorption parameters: BET or GAB values?"
+     ],
+     "subtitle": [],
+     "author": [
+      {
+       "family": "Timmermann",
+       "given": "Ernesto O.",
+       "sequence": "first"
+      }
+     ],
+     "issued": {
+      "date-parts": [
+       [
+        2003,
+        6
+       ]
+      ]
+     },
+     "published-print": {
+      "date-parts": [
+       [
+        2003,
+        6
+       ]
+      ]
+     },
+     "published": {
+      "date-parts": [
+       [
+        2003,
+        6
+       ]
+      ]
+     },
+     "container-title": [
+      "Colloids and Surfaces A: Physicochemical and Engineering Aspects"
+     ],
+     "short-container-title": [
+      "Colloids and Surfaces A: Physicochemical and Engineering Aspects"
+     ],
+     "publisher": "Elsevier BV",
+     "volume": "220",
+     "page": "235-260"
+    }
+   }
+  },
+  "https://api.crossref.org/works/10.1000%2F182": {
+   "status": 404,
+   "body": null
+  },
+  "https://doi.org/doiRA/10.1000/182": {
+   "status": 200,
+   "body": [
+    {
+     "DOI": "10.1000/182",
+     "RA": "Public"
+    }
+   ]
+  },
+  "https://api.crossref.org/works/10.9999%2Fjifs.2023.00001": {
+   "status": 404,
+   "body": null
+  },
+  "https://doi.org/doiRA/10.9999/jifs.2023.00001": {
+   "status": 200,
+   "body": [
+    {
+     "DOI": "10.9999/jifs.2023.00001",
+     "status": "DOI does not exist"
+    }
+   ]
+  },
+  "https://api.crossref.org/works/10.14454%2FFXWS-0523": {
+   "status": 404,
+   "body": null
+  },
+  "https://doi.org/doiRA/10.14454/FXWS-0523": {
+   "status": 200,
+   "body": [
+    {
+     "DOI": "10.14454/FXWS-0523",
+     "RA": "DataCite"
+    }
+   ]
+  },
+  "https://api.datacite.org/dois/10.14454%2FFXWS-0523": {
+   "status": 200,
+   "body": {
+    "data": {
+     "attributes": {
+      "doi": "10.14454/fxws-0523",
+      "titles": [
+       {
+        "lang": null,
+        "title": "DataCite Metadata Schema for the Publication and Citation of Research Data and Other Research Outputs v4.4",
+        "titleType": null
+       }
+      ],
+      "creators": [
+       {
+        "name": "DataCite Metadata Working Group",
+        "nameType": "Organizational",
+        "givenName": null,
+        "familyName": null
+       }
+      ],
+      "publicationYear": 2021,
+      "publisher": "DataCite",
+      "container": {},
+      "types": {
+       "resourceTypeGeneral": "Text"
+      }
+     }
+    }
+   }
+  }
+ },
+ "synthetic": {}
+}

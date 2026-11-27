@@ -1,0 +1,66 @@
+[
+ {
+  "id": "doi",
+  "en": "DOI lookup and metadata comparison",
+  "ru": "Поиск DOI и сверка метаданных",
+  "status": "limited",
+  "note_en": "In the browser. Crossref first, then the DOI system and DataCite; DOIs of other agencies go to manual check. Only title, first author and year are compared. Covered by the control set (automated tests in the browser) and by 377 labelled cases run with the Python tests.",
+  "note_ru": "В браузере. Сначала Crossref, затем система DOI и DataCite; DOI других агентств уходят на ручную проверку. Сравниваются только название, первый автор и год. Покрыто контрольным набором (автоматические тесты в браузере) и 377 размеченными случаями в Python-тестах."
+ },
+ {
+  "id": "citations",
+  "en": "Citation matching within the manuscript",
+  "ru": "Сверка ссылок внутри рукописи",
+  "status": "tested",
+  "note_en": "Numeric and author–year styles. Part of the command-line pipeline, which is not publicly released yet.",
+  "note_ru": "Нумерованный стиль и «автор–год». Входит в конвейер для командной строки, который ещё не выпущен публично."
+ },
+ {
+  "id": "disclosure",
+  "en": "Structure and AI-disclosure check",
+  "ru": "Проверка структуры и раскрытия ИИ",
+  "status": "tested",
+  "note_en": "Finds required sections and statements. Finding a statement is not checking it: completeness and accuracy are marked for manual check.",
+  "note_ru": "Находит обязательные разделы и заявления. Найти заявление не значит проверить его: полнота и достоверность помечаются для ручной проверки."
+ },
+ {
+  "id": "recalc",
+  "en": "Spreadsheet recalculation",
+  "ru": "Пересчёт таблиц",
+  "status": "development",
+  "note_en": "Tried locally with Excel on Windows; there is no reproducible test set yet, so no result is published as reproduced.",
+  "note_ru": "Опробован локально с Excel на Windows; воспроизводимого тестового набора пока нет, поэтому результаты не публикуются как воспроизведённые."
+ },
+ {
+  "id": "code",
+  "en": "Running submitted code",
+  "ru": "Запуск кода",
+  "status": "development",
+  "note_en": "",
+  "note_ru": ""
+ },
+ {
+  "id": "claims",
+  "en": "Checking that sources support the claims",
+  "ru": "Проверка поддержки утверждений источниками",
+  "status": "development",
+  "note_en": "",
+  "note_ru": ""
+ },
+ {
+  "id": "ai_review",
+  "en": "AI first-pass review",
+  "ru": "Первичная ИИ-рецензия",
+  "status": "development",
+  "note_en": "Not validated on real runs.",
+  "note_ru": "Не проверена на реальных запусках."
+ },
+ {
+  "id": "editorial",
+  "en": "Editorial review",
+  "ru": "Редакционное рецензирование",
+  "status": "closed",
+  "note_en": "The journal is in preparation; the editorial team is being formed.",
+  "note_ru": "Журнал в подготовке; редакция формируется."
+ }
+]

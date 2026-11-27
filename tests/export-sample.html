@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>JVAR — образец пользовательского отчёта</title>
+</head>
+<body>
+<p id="state">Готовлю образец…</p>
+<iframe id="app" style="width:1200px;height:600px" title="JVAR"></iframe>
+<textarea id="out-html" rows="4" cols="80"></textarea>
+<textarea id="out-json" rows="4" cols="80"></textarea>
+<script>
+// Runs the demo list through the real recorder as a user run, with recorded registry responses
+// (plus one synthetic timeout), and puts the HTML and JSON exports into the textareas above.
+(function () {
+  var lang = (location.search.match(/lang=(ru|en)/) || [])[1] || "ru";
+  try { localStorage.setItem("jvar-lang", lang); } catch (e) {}
+  var f = document.getElementById("app");
+  f.addEventListener("load", function () {
+    var w = f.contentWindow, d = f.contentDocument;
+    var extra = "Test C (2020) Registry timeout example. https://doi.org/10.5555/jvar-test-timeout\n10.1122/1.548848\nKrieger IM, Dougherty TJ (1959) A mechanism for non-Newtonian flow in suspensions of rigid spheres. https://doi.org/10.1122/1.548848";
+    fetch("fixtures/registry.json").then(function (r) { return r.json(); }).then(function (fx) {
+      var resp = Object.assign({}, fx.responses, { "https://api.crossref.org/works/10.5555%2Fjvar-test-timeout": { status: "timeout" } });
+      function replay(url) { var x = resp[url]; return Promise.resolve(x ? { status: x.status, body: x.body || null, ms: 0 } : { status: "network", body: null, ms: 0 }); }
+      var ta = d.getElementById("refs"); ta.value = w.JVAR_DEMO.text + "\n" + extra;
+      w.JVAR_RECORDER.run(replay);
+      (function wait() {
+        if (!w.JVAR_RECORDER.done()) return setTimeout(wait, 100);
+        document.getElementById("out-html").textContent = w.JVAR_RECORDER.html();
+        document.getElementById("out-json").textContent = w.JVAR_RECORDER.json();
+        document.getElementById("state").textContent = "ready";
+        document.documentElement.setAttribute("data-ready", "1");
+      })();
+    });
+  });
+  f.src = "../index.html";
+})();
+</script>
+</body>
+</html>

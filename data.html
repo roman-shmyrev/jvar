@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data processing — JVAR</title>
+<meta name="title-en" content="Data processing — JVAR">
+<meta name="title-ru" content="Обработка данных — JVAR">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/jvar.css?v=0.3.6">
+<script src="assets/jvar.js?v=0.3.6" defer></script>
+</head>
+<body>
+<header class="chart-head">
+  <a class="brand" href="index.html"><span class="brand-mark">JVAR</span><span class="brand-name"><span lang="en">Journal of Verified AI Research</span><span lang="ru">Журнал проверенных ИИ-исследований</span></span></a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-aria-en="Open menu" data-aria-ru="Открыть меню" data-aria-en-open="Close menu" data-aria-ru-open="Закрыть меню"><svg viewBox="0 0 20 14" aria-hidden="true"><path d="M1 2 H19 M1 7 H19 M1 12 H19"/></svg><span lang="en">Journal sections</span><span lang="ru">Разделы журнала</span></button>
+  <nav class="channels" id="site-nav" data-aria-en="Journal sections" data-aria-ru="Разделы журнала" aria-label="Journal sections">
+    <a href="policy.html"><span class="ch">CH01</span><span lang="en">AI policy</span><span lang="ru">Политика ИИ</span></a>
+    <a href="authors.html"><span class="ch">CH02</span><span lang="en">For authors</span><span lang="ru">Авторам</span></a>
+    <a href="verification.html"><span class="ch">CH03</span><span lang="en">Verification</span><span lang="ru">Проверка</span></a>
+    <a href="editors.html"><span class="ch">CH04</span><span lang="en">Editors</span><span lang="ru">Редакция</span></a>
+    <a href="submit.html"><span class="ch">CH05</span><span lang="en">Submit</span><span lang="ru">Подача</span></a>
+    <a href="data.html" aria-current="page"><span class="ch">CH06</span><span lang="en">Data processing</span><span lang="ru">Обработка данных</span></a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language / Язык"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="ru" aria-pressed="false">RU</button></div>
+</header>
+<main class="doc">
+  <aside class="doc-rail"><div class="ch-big">CH06</div><ul><li><a href="#browser"><span lang="en">Bibliography check</span><span lang="ru">Проверка библиографии</span></a></li><li><a href="#stored"><span lang="en">What is stored</span><span lang="ru">Что хранится</span></a></li><li><a href="#retention"><span lang="en">Retention</span><span lang="ru">Хранение</span></a></li><li><a href="#future"><span lang="en">Submissions</span><span lang="ru">Подача</span></a></li><li><a href="#contact"><span lang="en">Contact</span><span lang="ru">Контакт</span></a></li></ul></aside>
+  <article class="doc-body">
+
+<h1><span lang="en">Data processing</span><span lang="ru">Обработка данных</span></h1>
+<p class="lede"><span lang="en">What leaves your browser when you check a bibliography, where it goes and what is stored. Verified against the network requests of the page on 27 November 2026.</span><span lang="ru">Что уходит из браузера при проверке библиографии, куда и что хранится. Сверено с сетевыми запросами страницы 27 ноября 2026 года.</span></p>
+
+<h2 id="browser"><span lang="en">The bibliography check</span><span lang="ru">Проверка библиографии</span></h2>
+<p><span lang="en">The reference list is processed in your browser. Only DOIs are sent to external services to look up metadata; the full text of the list is not sent to them.</span><span lang="ru">Список литературы обрабатывается в браузере. Для поиска метаданных внешним сервисам передаются DOI. Полный текст списка не передаётся этим сервисам.</span></p>
+<div class="req">
+<div>Crossref</div><div><span lang="en">api.crossref.org — every DOI in the list, one request per unique DOI.</span><span lang="ru">api.crossref.org — каждый DOI списка, один запрос на уникальный DOI.</span></div>
+<div><span lang="en">DOI system</span><span lang="ru">Система DOI</span></div><div><span lang="en">doi.org/doiRA — only DOIs that Crossref does not have, to find the registration agency.</span><span lang="ru">doi.org/doiRA — только DOI, которых нет в Crossref, чтобы узнать регистрационное агентство.</span></div>
+<div>DataCite</div><div><span lang="en">api.datacite.org — only DOIs registered with DataCite.</span><span lang="ru">api.datacite.org — только DOI, зарегистрированные в DataCite.</span></div>
+<div><span lang="en">Links you open</span><span lang="ru">Ссылки, которые вы открываете</span></div><div><span lang="en">“Open DOI” leads to doi.org and then to the publisher, like any link.</span><span lang="ru">«Открыть DOI» ведёт на doi.org и далее к издателю, как любая ссылка.</span></div>
+</div>
+<p><span lang="en">Requests are sent without cookies and without the address of the page (no Referer). Like any web request they reveal your IP address and browser type to the receiving service, which handles them under its own policy. The checker uses no external AI model.</span><span lang="ru">Запросы отправляются без cookie и без адреса страницы (без Referer). Как любой веб-запрос, они сообщают принимающему сервису ваш IP-адрес и тип браузера; сервис обрабатывает их по своей политике. Проверка не использует внешних моделей ИИ.</span></p>
+
+<h2 id="stored"><span lang="en">What is stored</span><span lang="ru">Что хранится</span></h2>
+<div class="req">
+<div><span lang="en">On your device</span><span lang="ru">На вашем устройстве</span></div><div><span lang="en">Your language choice (key jvar-lang). A draft of the list only if you press “Save draft on this device” (key jvar-draft); “Delete local draft” removes it. Nothing else.</span><span lang="ru">Выбранный язык (ключ jvar-lang). Черновик списка — только если вы нажали «Сохранить черновик на этом устройстве» (ключ jvar-draft); «Удалить локальный черновик» стирает его. Больше ничего.</span></div>
+<div><span lang="en">On a JVAR server</span><span lang="ru">На сервере JVAR</span></div><div><span lang="en">Nothing. JVAR has no server of its own: the site is static files. Reports you download are created in your browser.</span><span lang="ru">Ничего. Своего сервера у JVAR нет: сайт — статические файлы. Скачиваемые отчёты создаются в вашем браузере.</span></div>
+<div><span lang="en">Hosting</span><span lang="ru">Хостинг</span></div><div><span lang="en">GitHub Pages serves the files and may log IP addresses for security, under the GitHub Privacy Statement.</span><span lang="ru">Файлы отдаёт GitHub Pages; GitHub может записывать IP-адреса в целях безопасности по своему заявлению о конфиденциальности.</span></div>
+<div><span lang="en">Fonts</span><span lang="ru">Шрифты</span></div><div><span lang="en">Fonts load from Google Fonts (fonts.googleapis.com, fonts.gstatic.com), which receives your IP address and browser type.</span><span lang="ru">Шрифты загружаются с Google Fonts (fonts.googleapis.com, fonts.gstatic.com); Google получает ваш IP-адрес и тип браузера.</span></div>
+<div><span lang="en">Analytics</span><span lang="ru">Аналитика</span></div><div><span lang="en">None. No counters, no cookies.</span><span lang="ru">Нет. Ни счётчиков, ни cookie.</span></div>
+</div>
+
+<h2 id="retention"><span lang="en">Retention and deletion</span><span lang="ru">Сроки хранения и удаление</span></h2>
+<p><span lang="en">JVAR keeps nothing, so there is nothing to delete on our side. To remove the local draft, press “Delete local draft” or clear this site's data in the browser. Crossref, the DOI Foundation, DataCite, GitHub and Google keep request logs under their own policies.</span><span lang="ru">JVAR ничего не хранит, поэтому удалять на нашей стороне нечего. Чтобы удалить локальный черновик, нажмите «Удалить локальный черновик» или очистите данные сайта в браузере. Crossref, фонд DOI, DataCite, GitHub и Google хранят журналы запросов по своим правилам.</span></p>
+
+<h2 id="future"><span lang="en">Future submissions</span><span lang="ru">Будущая подача рукописей</span></h2>
+<p><span lang="en">Before the manuscript is sent you will see which materials go to which services and for which check. These rules will be published and checked before submissions open.</span><span lang="ru">Перед отправкой рукописи вы увидите, какие материалы будут переданы, каким сервисам и для какой проверки. Эти правила будут опубликованы и проверены до открытия приёма.</span></p>
+
+<h2 id="contact"><span lang="en">Contact</span><span lang="ru">Контакт</span></h2>
+<p><span lang="en">Questions about data processing and error reports: <a href="https://github.com/romanstroy26-hash/jvar/issues">GitHub Issues</a> (public). A private editorial address will be published before submissions open.</span><span lang="ru">Вопросы об обработке данных и сообщения об ошибках: <a href="https://github.com/romanstroy26-hash/jvar/issues">GitHub Issues</a> (открыто). Закрытый адрес редакции будет опубликован до открытия приёма.</span></p>
+
+  </article>
+</main>
+<footer class="foot">
+  <span><span lang="en">JVAR is a prototype. Founding organisation, ISSN and editorial board are in preparation.</span><span lang="ru">JVAR — прототип. Учредитель, ISSN и редколлегия в подготовке.</span></span>
+  <span><a href="https://github.com/romanstroy26-hash/jvar/issues"><span lang="en">Report a problem</span><span lang="ru">Сообщить об ошибке</span></a> · <span lang="en">Content CC BY 4.0</span><span lang="ru">Материалы CC BY 4.0</span></span>
+</footer>
+</body>
+</html>

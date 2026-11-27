@@ -1,0 +1,506 @@
+// JVAR reference checker: status model. Line-by-line port of verify/jvar_verify/refcheck.py;
+// both are tested against the same control set (site/tests/). No DOM code here.
+(function (root) {
+  "use strict";
+  var VERSION = "0.3.0", TOOL = "JVAR reference checker";
+  var CHECKED = ["title", "firstAuthor", "year"];
+  var NOT_CHECKED = ["coAuthors", "journal", "volume", "pages"];
+  var TH = { title_match: 0.85, title_differ: 0.60, foreign_min: 3, timeout_s: 15 };
+  var SOURCES = [
+    { name: "Crossref REST API", url: "https://api.crossref.org/works/{doi}", when: "every DOI" },
+    { name: "DOI registration agency lookup (doi.org)", url: "https://doi.org/doiRA/{doi}", when: "DOI not found in Crossref" },
+    { name: "DataCite REST API", url: "https://api.datacite.org/dois/{doi}", when: "DOI registered with DataCite" }
+  ];
+
+  // ---------- character classes (identical in Python) ----------
+  var UP = "A-ZÀ-ÖØ-ÞĀ-ſА-ЯЁΑ-Ω", LO = "a-zß-öø-ÿĀ-ſа-яёα-ως", LET = UP + LO + "'’";
+  var PART = "(?:(?:[Vv]an|[Vv]on|[Dd]er|[Dd]en|[Dd]ella|[Dd]el|[Dd]e|[Dd]i|[Dd]a|[Dd]u|[Dd]os|[Dd]as|[Ll]e|[Ll]a|[Tt]er|[Tt]en)\\s+)*";
+  var SUR = "[" + UP + "][" + LET + "]+(?:-[" + UP + "][" + LET + "]+)?";
+  var INIT = "(?:(?:[" + UP + "]\\.\\s?-?){1,4}|[" + UP + "]{1,3})";
+  var INITD = "(?:[" + UP + "]\\.\\s?-?){1,4}";
+  var END = "(?=\\s*(?:[,;.(&]|and\\s|и\\s|et\\s+al|$))";
+  var RX_A = new RegExp("^\\s*(" + PART + ")(" + SUR + "),?\\s+(" + INIT + ")" + END);
+  var RX_B = new RegExp("^\\s*(" + INITD + ")\\s*(" + PART + ")(" + SUR + ")" + END);
+  var RX_D = new RegExp("^\\s*(" + PART + ")(" + SUR + ")\\s+(?:et\\s+al|и\\s+др)");
+  var RX_C = new RegExp("^\\s*(" + PART + ")(" + SUR + "),\\s+([" + UP + "][" + LO + "]+)(?=\\s*(?:[,;.(&]|[" + UP + "]\\.|and\\s|$))");
+  var TAIL = "(?:\\s*(?:,|;|&|and|и)\\s*(?:" + PART + SUR + "(?:\\s*\\([^)]*\\))?,?\\s+" + INIT + "|" + INITD + "\\s*" + PART + SUR + "))*" +
+             "(?:,?\\s*(?:et\\s+al|и\\s+др)\\.?)?" +
+             "[\\s.,:]*(?:\\(\\s*(?:[0-9]{4}[a-z]?|n\\.d\\.)\\s*\\)|[0-9]{4}[a-z]?)?[\\s.,:]*";
+  var DOI_SRC = "10\\.[0-9]{4,9}(?:\\.[0-9]+)*\\/[^\\s\"<>]+";
+  var URL_RX = /(?:https?:\/\/|www\.)\S+/gi;
+  var NUM_RX = /^\s*(?:\[[0-9]{1,3}\]|[0-9]{1,3}[.)])\s+/;
+  var HEADING_RX = /^\s*(references|bibliography|literature cited|список литературы|литература|список источников|библиография)\s*:?\s*$/i;
+
+  var STOP = toSet("the and for with from into onto its their are was were has have had this that these those via using use used " +
+    "based between during under over after before upon about than then also not but our your can may new among within without " +
+    "per versus toward towards какой для при как что его это или под над без про она они оно был была были быть все всех также так");
+  var META = toSet("vol volume issue pp pages page suppl supplement doi https http org www accessed retrieved available online press " +
+    "journal edn eds editor editors russian english chinese german french spanish ред под изд вып стр том журнал art article " +
+    "january february march april may june july august september october november december jan feb mar apr jun jul aug sep sept " +
+    "oct nov dec номер выпуск");
+  function toSet(s) { var o = Object.create(null); s.split(/\s+/).forEach(function (w) { if (w) o[w] = true; }); return o; }
+
+  function fold(s) {
+    s = String(s || "").normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase();
+    return s.replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  }
+  function significant(s) {
+    var f = fold(s); if (!f) return [];
+    return f.split(" ").filter(function (w) { return w.length >= 3 && !/^[0-9]+$/.test(w) && !STOP[w]; });
+  }
+  function cleanRegistry(s) {
+    s = String(s || "").replace(/<[^>]+>/g, " ");
+    s = s.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+    return s.split(/\s+/).filter(Boolean).join(" ");
+  }
+  function crossrefUrl(doi) { return "https://api.crossref.org/works/" + encodeURIComponent(doi); }
+  function raUrl(doi) { return "https://doi.org/doiRA/" + doi.split("/").map(encodeURIComponent).join("/"); }
+  function dataciteUrl(doi) { return "https://api.datacite.org/dois/" + encodeURIComponent(doi); }
+  function doiLink(doi) { return "https://doi.org/" + doi.split("/").map(encodeURIComponent).join("/"); }
+
+  // ---------- splitting ----------
+  function splitRecords(text) {
+    text = String(text || "").replace(/\r\n?/g, "\n").replace(/ /g, " ");
+    var lines = text.split("\n");
+    var nonEmpty = lines.filter(function (l) { return l.trim(); });
+    var hasBlank = /\n[ \t]*\n/.test(text.trim());
+    var numbered = nonEmpty.filter(function (l) { return NUM_RX.test(l); }).length;
+    var blocks = [], joined = 0, mode;
+    if (hasBlank) {
+      mode = "blank"; var cur = [];
+      lines.forEach(function (l) { if (l.trim()) cur.push(l); else if (cur.length) { blocks.push(cur); cur = []; } });
+      if (cur.length) blocks.push(cur);
+    } else if (numbered >= 2) {
+      mode = "numbered";
+      nonEmpty.forEach(function (l) { if (NUM_RX.test(l) || !blocks.length) blocks.push([l]); else { blocks[blocks.length - 1].push(l); joined++; } });
+    } else {
+      mode = "lines";
+      nonEmpty.forEach(function (l) {
+        var last = blocks[blocks.length - 1];
+        if (last && continues(last[last.length - 1], l, new RegExp(DOI_SRC, "i").test(joinLines(last)))) { last.push(l); joined++; } else blocks.push([l]);
+      });
+    }
+    var records = [], ignored = 0;
+    blocks.forEach(function (b) {
+      var raw = joinLines(b).replace(NUM_RX, "").trim();
+      if (!raw || HEADING_RX.test(raw) || (!new RegExp(DOI_SRC, "i").test(raw) && fold(raw).length < 10)) { ignored++; return; }
+      records.push({ n: records.length + 1, raw: raw });
+    });
+    return { mode: mode, records: records, joined: joined, ignored: ignored };
+  }
+  function continues(prev, line, blockHasDoi) {
+    var s = line.trim();
+    if (/^(?:https?:\/\/|doi\s*:?\s*10\.|10\.[0-9]{4})/i.test(s)) {
+      // a link or DOI on its own line belongs to the previous reference only if that one has no DOI yet
+      return !blockHasDoi || (urlTail(prev.replace(/\s+$/, "")) && !/^(?:https?:\/\/|doi|10\.)/i.test(s));
+    }
+    if (new RegExp("^[" + LO + "]").test(s) && !(RX_A.test(s) || RX_D.test(s) || RX_C.test(s))) return true;
+    var p = prev.replace(/\s+$/, "");
+    if (urlTail(p) && /^[a-z0-9][\w.\-\/()]*$/.test(s.split(" ")[0])) return true;
+    return /[-,\/]$/.test(p);
+  }
+  function urlTail(s) {
+    var parts = s.split(" "), last = parts[parts.length - 1];
+    return (/(?:doi\.org\/|https?:\/\/)\S*$/i.test(last) || /10\.[0-9]{4,9}\/\S*$/.test(last)) && /[\/.\-]$/.test(last);
+  }
+  function joinLines(lines) {
+    var out = "";
+    lines.forEach(function (l) {
+      var s = l.trim();
+      if (!out) out = s;
+      else if (urlTail(out) && /^[a-z0-9][\w.\-\/()]*$/.test(s ? s.split(" ")[0] : "")) out += s;
+      else out += " " + s;
+    });
+    return out;
+  }
+
+  // ---------- DOI ----------
+  function count(s, ch) { return s.split(ch).length - 1; }
+  function cleanDoi(d) {
+    if (/%[0-9a-f]{2}/i.test(d)) { try { d = decodeURIComponent(d); } catch (e) { /* keep */ } }
+    while (d) {
+      var last = d.slice(-1);
+      if (".,;:'\"»”’".indexOf(last) >= 0) { d = d.slice(0, -1); continue; }
+      if (last === ")" && count(d, "(") < count(d, ")")) { d = d.slice(0, -1); continue; }
+      if (last === "]" && count(d, "[") < count(d, "]")) { d = d.slice(0, -1); continue; }
+      break;
+    }
+    return d;
+  }
+  function findDoi(raw) {
+    raw = raw.replace(/(10\.[0-9]{4,9})%2F/gi, "$1/");
+    var found = [], seen = {}, rx = new RegExp(DOI_SRC, "gi"), m;
+    while ((m = rx.exec(raw))) {
+      var d = cleanDoi(m[0]);
+      if (/^10\.[0-9]{4,9}(?:\.[0-9]+)*\/\S+$/.test(d) && !seen[d.toLowerCase()]) { seen[d.toLowerCase()] = 1; found.push(d); }
+    }
+    if (found.length) return { doi: found[0], doiKey: found[0].toLowerCase(), doiFormat: "ok", doiCount: found.length };
+    if (/\bdoi\b|doi\.org|\b10\.[0-9]/i.test(raw)) return { doi: null, doiKey: null, doiFormat: "invalid", doiCount: 0 };
+    return { doi: null, doiKey: null, doiFormat: "none", doiCount: 0 };
+  }
+  function stripIds(raw) {
+    var s = raw.replace(URL_RX, " ").replace(new RegExp(DOI_SRC, "gi"), " ").replace(/\b(?:doi|DOI)\s*:?/g, " ");
+    return s.split(/\s+/).filter(Boolean).join(" ");
+  }
+
+  // ---------- parsing ----------
+  function uniq(a) { var o = [], s = {}; a.forEach(function (x) { if (!s[x]) { s[x] = 1; o.push(x); } }); return o; }
+  function parseYear(rest) {
+    var cands = [], rx = /[0-9]+/g, m;
+    while ((m = rx.exec(rest))) {
+      var s = m[0]; if (s.length !== 4) continue;
+      var v = +s; if (v < 1800 || v > 2099) continue;
+      var prev = m.index > 0 ? rest.charAt(m.index - 1) : "";
+      var nxt = rest.substr(m.index + 4, 2);
+      if (prev && ":–-—/.".indexOf(prev) >= 0) continue;
+      if (/^[–\-—][0-9]/.test(nxt)) continue;
+      cands.push([s, prev === "("]);
+    }
+    var vals = uniq(cands.map(function (c) { return c[0]; }));
+    if (!vals.length) return { state: "missing", parsed: null, source: null, candidates: [] };
+    if (vals.length === 1) return { state: "ok", parsed: vals[0], source: vals[0], candidates: vals };
+    var par = uniq(cands.filter(function (c) { return c[1]; }).map(function (c) { return c[0]; }));
+    if (par.length === 1) return { state: "ok", parsed: par[0], source: "(" + par[0] + ")", candidates: vals };
+    return { state: "ambiguous", parsed: null, source: null, candidates: vals };
+  }
+  function parseAuthor(rest) {
+    if (!significant(rest).length && !new RegExp("[" + UP + LO + "]{2,}").test(rest)) return { state: "missing", parsed: null, source: null, end: 0 };
+    var pats = [[RX_A, 1, 2], [RX_B, 2, 3], [RX_D, 1, 2], [RX_C, 1, 2]];
+    for (var i = 0; i < pats.length; i++) {
+      var m = pats[i][0].exec(rest);
+      if (m && new RegExp("[" + LO + "]").test(m[pats[i][2]])) {
+        return { state: "ok", parsed: (m[pats[i][1]] + m[pats[i][2]]).trim(), source: m[0].trim(), end: m[0].length };
+      }
+    }
+    return { state: "unrecognized", parsed: null, source: null, end: 0 };
+  }
+  function titleSegment(rest, author) {
+    var q = /[«“"]([^»”"]{10,})[»”"]/.exec(rest);
+    if (q) return q[1].trim();
+    if (author.state !== "ok") return null;
+    var start = author.end;
+    var t = new RegExp(TAIL, "y"); t.lastIndex = start;
+    var tm = t.exec(rest); if (tm) start = t.lastIndex;
+    var seg = rest.slice(start);
+    var sl = seg.indexOf(" // "); if (sl >= 0) seg = seg.slice(0, sl);
+    var m = new RegExp("[.?!](?=\\s+[" + UP + "0-9(]|\\s*$)").exec(seg);
+    if (m) seg = "?!".indexOf(seg.charAt(m.index)) >= 0 ? seg.slice(0, m.index + 1) : seg.slice(0, m.index);
+    seg = seg.replace(/^[ .,;:]+|[ .,;:]+$/g, "");
+    return significant(seg).length >= 2 ? seg : null;
+  }
+
+  // ---------- registry ----------
+  function nowIso() { return new Date().toISOString().replace(/\.\d{3}Z$/, "Z"); }
+  function browserFetch(url) {
+    var t0 = Date.now(), ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var timer = ctl ? setTimeout(function () { ctl.abort(); }, TH.timeout_s * 1000) : null;
+    return fetch(url, { headers: { Accept: "application/json" }, referrerPolicy: "no-referrer", credentials: "omit", signal: ctl ? ctl.signal : undefined })
+      .then(function (r) {
+        if (!r.ok) return { status: r.status, body: null, ms: Date.now() - t0 };
+        return r.json().then(function (j) { return { status: r.status, body: j, ms: Date.now() - t0 }; },
+                             function () { return { status: "network", body: null, ms: Date.now() - t0 }; });
+      }, function (e) { return { status: e && e.name === "AbortError" ? "timeout" : "network", body: null, ms: Date.now() - t0 }; })
+      .then(function (x) { if (timer) clearTimeout(timer); return x; });
+  }
+  function tech(service, q) {
+    var st = q.status;
+    if (st === "timeout") return { code: "tech_timeout", params: { service: service, sec: TH.timeout_s } };
+    if (st === "network") return { code: "tech_network", params: { service: service } };
+    if (st === 429) return { code: "tech_429", params: { service: service } };
+    return { code: "tech_http", params: { service: service, code: st } };
+  }
+  function lookup(doi, fetchFn, now) {
+    now = now || nowIso;
+    var ev = { queries: [], outcome: null, source: null, ra: null, fetchedAt: null, recordUrl: null, crossref: null, detail: null, meta: null };
+    function q(service, url) {
+      return Promise.resolve(fetchFn(url)).then(function (r) {
+        ev.queries.push({ service: service, url: url, status: r.status, ms: r.ms, at: now() });
+        return r;
+      });
+    }
+    return q("Crossref", crossrefUrl(doi)).then(function (cr) {
+      if (cr.status === 200 && cr.body) {
+        ev.outcome = "crossref"; ev.source = "Crossref"; ev.ra = "Crossref"; ev.fetchedAt = ev.queries[ev.queries.length - 1].at;
+        ev.recordUrl = crossrefUrl(doi); ev.crossref = "found"; ev.meta = metaCrossref(cr.body.message || {});
+        return ev;
+      }
+      if (cr.status !== 404) { ev.outcome = "technical"; ev.detail = tech("Crossref", cr); ev.crossref = "error"; return ev; }
+      ev.crossref = "not_found";
+      return q("doi.org", raUrl(doi)).then(function (ra) {
+        if (ra.status !== 200 || !Array.isArray(ra.body) || !ra.body.length) { ev.outcome = "technical"; ev.detail = tech("doi.org", ra); return ev; }
+        var info = ra.body[0], agency = info.RA, status = String(info.status || "").toLowerCase();
+        if (!agency) {
+          if (status.indexOf("does not exist") >= 0) ev.outcome = "not_found";
+          else if (status.indexOf("invalid") >= 0) ev.outcome = "invalid_ra";
+          else { ev.outcome = "technical"; ev.detail = { code: "tech_http", params: { service: "doi.org", code: ra.status } }; }
+          return ev;
+        }
+        ev.ra = agency;
+        if (agency === "DataCite") {
+          return q("DataCite", dataciteUrl(doi)).then(function (dc) {
+            if (dc.status === 200 && dc.body) {
+              ev.outcome = "datacite"; ev.source = "DataCite"; ev.fetchedAt = ev.queries[ev.queries.length - 1].at;
+              ev.recordUrl = dataciteUrl(doi); ev.meta = metaDatacite(dc.body);
+            } else if (dc.status === 404) ev.outcome = "ra_inconsistent";
+            else { ev.outcome = "technical"; ev.detail = tech("DataCite", dc); }
+            return ev;
+          });
+        }
+        ev.outcome = agency === "Crossref" ? "ra_inconsistent" : "other_ra";
+        return ev;
+      });
+    });
+  }
+  function yearsCr(m) {
+    var ys = [];
+    ["published-print", "published-online", "issued", "published"].forEach(function (k) {
+      var y = null; try { y = m[k]["date-parts"][0][0]; } catch (e) { y = null; }
+      if (typeof y === "number" && ys.indexOf(y) < 0) ys.push(y);
+    });
+    return ys;
+  }
+  function metaCrossref(m) {
+    var authors = m.author || [];
+    var first = null; for (var i = 0; i < authors.length; i++) if (authors[i].sequence === "first") { first = authors[i]; break; }
+    if (!first && authors.length) first = authors[0];
+    return {
+      title: m.title && m.title.length ? cleanRegistry(m.title[0]) : "",
+      subtitle: m.subtitle && m.subtitle.length ? cleanRegistry(m.subtitle[0]) : "",
+      firstAuthor: first ? (first.family || first.name || null) : null,
+      authors: authors.map(function (a) { return [a.given, a.family || a.name].filter(Boolean).join(" "); }),
+      years: yearsCr(m),
+      container: (m["container-title"] || []).concat(m["short-container-title"] || []).map(cleanRegistry),
+      publisher: m.publisher || "", volume: m.volume || null, pages: m.page || null, type: m.type || null
+    };
+  }
+  function metaDatacite(body) {
+    var a = (body.data || {}).attributes || {};
+    var titles = a.titles || [], creators = a.creators || [], c0 = creators[0];
+    var fam = c0 ? (c0.familyName || String(c0.name || "").split(",")[0] || null) : null;
+    var pub = a.publisher; pub = pub && typeof pub === "object" ? pub.name : (pub || "");
+    var y = parseInt(a.publicationYear, 10);
+    return {
+      title: titles.length ? cleanRegistry(titles[0].title) : "", subtitle: "",
+      firstAuthor: fam, authors: creators.map(function (c) { return c.name || ""; }),
+      years: isNaN(y) ? [] : [y], container: a.container && a.container.title ? [a.container.title] : [],
+      publisher: pub, volume: null, pages: null, type: (a.types || {}).resourceTypeGeneral || null
+    };
+  }
+
+  // ---------- comparison ----------
+  function explainedSet(meta) {
+    var E = Object.create(null);
+    fold([meta.title, meta.subtitle, (meta.authors || []).join(" "), (meta.container || []).join(" "), meta.publisher].join(" "))
+      .split(" ").forEach(function (w) { if (w) E[w] = true; });
+    Object.keys(META).forEach(function (w) { E[w] = true; });
+    return E;
+  }
+  function explained(w, E) {
+    if (E[w]) return true;
+    for (var e in E) {
+      if (w.length >= 3 && e.indexOf(w) === 0) return true;
+      if (e.length >= 4 && w.indexOf(e) === 0) return true;
+    }
+    return false;
+  }
+  function script(words) {
+    var c = 0, l = 0;
+    words.forEach(function (w) { if (/[а-яё]/.test(w)) c++; if (/[a-z]/.test(w)) l++; });
+    return c > l ? "cyr" : (l ? "lat" : "");
+  }
+  var RULE = { title: "rule_title", firstAuthor: "rule_author", year: "rule_year" };
+  function F(field, status, source, parsed, registry, code, params, score) {
+    return { field: field, status: status, source: source == null ? null : source, parsed: parsed == null ? null : parsed,
+             registry: registry == null ? null : registry, explanation: { code: code || "", params: params || {} },
+             rule: RULE[field] || null, score: score || null };
+  }
+  function compareTitle(rest, seg, meta) {
+    var rt = meta.title || "";
+    if (!rt) return F("title", "unavailable", seg, null, null, "t_unavailable");
+    var words = significant(rt); if (!words.length) words = fold(rt).split(" ").filter(Boolean);
+    var restSig = significant(rest), parsed = seg ? fold(seg) : null;
+    if (!restSig.length) return F("title", "missing", seg, parsed, rt, "t_missing", { hits: 0, of: words.length });
+    var rec = toSet(restSig.join(" "));
+    var hits = words.filter(function (w) { return rec[w]; }).length, cov = hits / words.length;
+    var main = rt.split(/\s*[:?!]\s+|\s+[–—-]\s+|\.\s+/)[0];
+    var mw = significant(main), hm = mw.filter(function (w) { return rec[w]; }).length;
+    var E = explainedSet(meta);
+    var foreign = uniq(restSig.filter(function (w) { return !explained(w, E); }));
+    var score = { hits: hits, of: words.length, coverage: Math.round(cov * 1000) / 1000, foreign: foreign };
+    var pct = Math.round(cov * 100);
+    if (cov >= TH.title_match) return F("title", "match", seg, parsed, rt, "t_match", { hits: hits, of: words.length, pct: pct }, score);
+    if (mw.length >= 3 && mw.length < words.length && hm / mw.length >= TH.title_match)
+      return F("title", "match", seg, parsed, rt, "t_match_main", { hits: hm, of: mw.length }, score);
+    if (cov < TH.title_differ) {
+      if (foreign.length >= TH.foreign_min) {
+        var sf = script(foreign), sr = script(words);
+        if (sf && sr && sf !== sr) return F("title", "unrecognized", seg, parsed, rt, "t_script", {}, score);
+        return F("title", "differs", seg, parsed, rt, "t_differs", { hits: hits, of: words.length, pct: pct, foreign: foreign.slice(0, 8).join(", ") }, score);
+      }
+      var wset = toSet(words.join(" "));
+      var titleLike = seg ? significant(seg).filter(function (w) { return wset[w] || !explained(w, E); }) : [];
+      if (titleLike.length >= 3) return F("title", "unrecognized", seg, parsed, rt, "t_uncertain", { hits: hits, of: words.length, pct: pct }, score);
+      return F("title", "missing", seg, parsed, rt, "t_missing", { hits: hits, of: words.length }, score);
+    }
+    return F("title", "unrecognized", seg, parsed, rt, "t_uncertain", { hits: hits, of: words.length, pct: pct }, score);
+  }
+  function compareAuthor(author, meta) {
+    var reg = meta.firstAuthor;
+    if (!reg) return F("firstAuthor", "unavailable", author.source, author.parsed, null, "a_unavailable");
+    if (author.state === "missing") return F("firstAuthor", "missing", null, null, reg, "a_missing");
+    if (author.state !== "ok") return F("firstAuthor", "unrecognized", null, null, reg, "a_unrecognized");
+    var a = fold(author.parsed), b = fold(reg);
+    if (a === b || b.split(" ").indexOf(a) >= 0 || a.split(" ").indexOf(b) >= 0 || a.replace(/ /g, "") === b.replace(/ /g, ""))
+      return F("firstAuthor", "match", author.source, author.parsed, reg, "a_match");
+    var sa = script([a]), sb = script([b]);
+    if (sa && sb && sa !== sb) return F("firstAuthor", "unrecognized", author.source, author.parsed, reg, "a_script");
+    return F("firstAuthor", "differs", author.source, author.parsed, reg, "a_differs");
+  }
+  function compareYear(year, meta) {
+    var ys = meta.years || [], regs = ys.join(", ");
+    if (!ys.length) return F("year", "unavailable", year.source, year.parsed, null, "y_unavailable");
+    if (year.state === "missing") return F("year", "missing", null, null, regs, "y_missing");
+    if (year.state === "ambiguous") return F("year", "unrecognized", null, null, regs, "y_ambiguous", { candidates: year.candidates.join(", ") });
+    if (ys.indexOf(+year.parsed) >= 0) return F("year", "match", year.source, year.parsed, regs, "y_match", { years: regs });
+    return F("year", "differs", year.source, year.parsed, regs, "y_differs", { years: regs });
+  }
+
+  // ---------- record ----------
+  function analyse(rec) {
+    var d = findDoi(rec.raw); for (var k in d) rec[k] = d[k];
+    var rest = stripIds(rec.raw);
+    rec._rest = rest; rec._author = parseAuthor(rest); rec._year = parseYear(rest); rec._seg = titleSegment(rest, rec._author);
+    if (rec.dupOf === undefined) rec.dupOf = null;
+    return rec;
+  }
+  function compare(rec, ev) {
+    if (ev) { var r = {}; for (var k in ev) if (k !== "meta") r[k] = ev[k]; rec.registry = r; } else rec.registry = null;
+    var meta = ev ? ev.meta : null;
+    rec.registryRecord = meta || null;
+    if (meta) {
+      rec.fields = { title: compareTitle(rec._rest, rec._seg, meta), firstAuthor: compareAuthor(rec._author, meta), year: compareYear(rec._year, meta) };
+    } else {
+      var a = rec._author, y = rec._year;
+      rec.fields = {
+        title: F("title", "not_checked", rec._seg, null, null, "nometa"),
+        firstAuthor: F("firstAuthor", "not_checked", a.source, a.parsed, null, "nometa"),
+        year: F("year", "not_checked", y.source, y.parsed, null, "nometa")
+      };
+    }
+    rec.notChecked = NOT_CHECKED.slice();
+    classify(rec);
+    return rec;
+  }
+  function M(code, tone, params) { return { code: code, params: params || {}, tone: tone || "" }; }
+  function classify(rec) {
+    var msgs = [], ev = rec.registry || {}, out = ev.outcome, st = {}, cat, head;
+    CHECKED.forEach(function (k) { st[k] = rec.fields[k].status; });
+    rec.partial = false;
+    if (rec.doiFormat === "none") { cat = "manual"; head = M("no_doi"); }
+    else if (rec.doiFormat === "invalid") { cat = "manual"; head = M("bad_format"); }
+    else if (out === "technical") {
+      cat = "incomplete"; head = M("technical");
+      if (ev.crossref === "not_found") msgs.push(M("cr_not_found"));
+      if (ev.detail) msgs.push({ code: ev.detail.code, params: ev.detail.params, tone: "" });
+    } else if (out === "other_ra") { cat = "manual"; head = M("other_ra", "", { ra: ev.ra }); msgs.push(M("cr_not_found")); }
+    else if (out === "not_found") { cat = "manual"; head = M("not_in_doi_system", "err"); msgs.push(M("cr_not_found")); }
+    else if (out === "ra_inconsistent") { cat = "manual"; head = M("ra_inconsistent", "", { ra: ev.ra }); msgs.push(M("cr_not_found")); }
+    else if (out === "invalid_ra") { cat = "manual"; head = M("bad_format"); msgs.push(M("cr_not_found")); }
+    else {
+      var src = ev.source;
+      msgs.push(M("found_" + String(src || "").toLowerCase()));
+      var differ = CHECKED.filter(function (k) { return st[k] === "differs"; });
+      var matched = CHECKED.filter(function (k) { return st[k] === "match"; });
+      var unrec = CHECKED.filter(function (k) { return st[k] === "unrecognized"; });
+      if (differ.length) { cat = "mismatch"; head = M("fields_differ", "err", { fields: differ }); }
+      else if (unrec.length) {
+        cat = "manual"; head = M("fields_uncertain", "", { fields: unrec });
+        if (matched.length) msgs.push(M("match_some", "", { source: src, fields: matched }));
+      } else if (!matched.length && CHECKED.every(function (k) { return st[k] === "missing" || st[k] === "unavailable"; })) {
+        cat = "lookup"; head = M("metadata_only"); msgs.push(M("metadata_only_body"));
+      } else if (!matched.length) { cat = "manual"; head = M("fields_unrecognized"); msgs.push(M("fields_unrecognized_body")); }
+      else {
+        cat = "match"; head = M("checked_fields_match");
+        if (matched.length === 3) msgs.push(M("match_all", "", { source: src }));
+        else { rec.partial = true; msgs.push(M("match_some", "", { source: src, fields: matched })); }
+      }
+      msgs.push(M("scope_note"));
+    }
+    if (rec.dupOf) msgs.push(M("dup", "warn", { n: rec.dupOf }));
+    if ((rec.doiCount || 0) > 1) msgs.push(M("multi_doi", "", { count: rec.doiCount }));
+    rec.category = cat; rec.headline = head; rec.messages = msgs;
+  }
+  function pub(rec) { var o = {}; for (var k in rec) if (k.charAt(0) !== "_") o[k] = rec[k]; return o; }
+  function summarize(recs) {
+    var counts = { match: 0, mismatch: 0, manual: 0, incomplete: 0, lookup: 0, pending: 0 }, keys = {};
+    recs.forEach(function (r) { counts[r.category || "pending"]++; if (r.doiKey) keys[r.doiKey] = 1; });
+    return { records: recs.length, counts: counts, uniqueDois: Object.keys(keys).length,
+             duplicates: recs.filter(function (r) { return r.dupOf; }).length,
+             partialMatches: recs.filter(function (r) { return r.category === "match" && r.partial; }).length };
+  }
+  // Marks duplicates; returns analysed records in input order (nothing is removed).
+  function prepare(text) {
+    var sp = splitRecords(text), recs = sp.records.map(analyse), first = {};
+    recs.forEach(function (r) { if (r.doiKey) { if (first[r.doiKey]) r.dupOf = first[r.doiKey]; else first[r.doiKey] = r.n; } });
+    return { split: sp, records: recs };
+  }
+  // Checks records one after another; onRecord(rec) after each. A failing record never stops the run.
+  function checkRecords(recs, opts) {
+    opts = opts || {};
+    var fetchFn = opts.fetch || browserFetch, now = opts.now || nowIso, cache = opts.cache || {}, i = 0;
+    var cancelled = opts.isCancelled || function () { return false; };
+    function next() {
+      if (i >= recs.length || cancelled()) return Promise.resolve(recs);
+      var r = recs[i++], p;
+      if (r.doiFormat === "ok") {
+        var k = r.doiKey;
+        if (!cache[k]) cache[k] = lookup(r.doi, fetchFn, now).catch(function () {
+          return { queries: [], outcome: "technical", detail: { code: "tech_network", params: { service: "Crossref" } } };
+        });
+        p = cache[k];
+      } else p = Promise.resolve(null);
+      return p.then(function (ev) {
+        if (cancelled()) return recs;
+        compare(r, ev);
+        if (ev && ev.outcome === "technical") delete cache[r.doiKey]; // a later retry must ask again
+        if (opts.onRecord) opts.onRecord(r);
+        return opts.delay ? new Promise(function (res) { setTimeout(res, opts.delay); }).then(next) : next();
+      });
+    }
+    return next();
+  }
+  function checkText(text, opts) {
+    opts = opts || {};
+    var now = opts.now || nowIso, started = now(), prep = prepare(text);
+    return checkRecords(prep.records, opts).then(function (recs) { return buildRun(text, prep.split, recs, started, now()); });
+  }
+  function buildRun(text, sp, recs, started, finished) {
+    return {
+      tool: TOOL, version: VERSION, startedAt: started, finishedAt: finished,
+      scope: { checkedFields: CHECKED.slice(), notChecked: NOT_CHECKED.slice(),
+               thresholds: { titleMatch: TH.title_match, titleDiffer: TH.title_differ, foreignMin: TH.foreign_min } },
+      sources: SOURCES,
+      input: { text: text, split: { mode: sp.mode, joined: sp.joined, ignored: sp.ignored } },
+      summary: summarize(recs),
+      records: recs.map(pub)
+    };
+  }
+  function renderMessage(m, lang, i18n) {
+    var L = i18n[lang], tpl = L.msg[m.code] || m.code, p = m.params || {};
+    for (var k in p) {
+      var v = p[k];
+      if (k === "fields" && Array.isArray(v)) v = v.map(function (f) { return L.fieldLower[f]; }).join(", ");
+      tpl = tpl.split("{" + k + "}").join(String(v));
+    }
+    return tpl;
+  }
+
+  root.JVARCheck = {
+    VERSION: VERSION, TOOL: TOOL, CHECKED: CHECKED, NOT_CHECKED: NOT_CHECKED, TH: TH, SOURCES: SOURCES,
+    fold: fold, significant: significant, splitRecords: splitRecords, findDoi: findDoi, cleanDoi: cleanDoi,
+    parseYear: parseYear, parseAuthor: parseAuthor, prepare: prepare, analyse: analyse, compare: compare,
+    lookup: lookup, checkRecords: checkRecords, checkText: checkText, buildRun: buildRun, summarize: summarize,
+    crossrefUrl: crossrefUrl, raUrl: raUrl, dataciteUrl: dataciteUrl, doiLink: doiLink, browserFetch: browserFetch,
+    renderMessage: renderMessage, nowIso: nowIso
+  };
+})(typeof window !== "undefined" ? window : this);
