@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 
 anthropic = pytest.importorskip("anthropic")
-import httpx2  # noqa: E402  (anthropic's HTTP library)
+httpx2 = pytest.importorskip("httpx2")  # anthropic's HTTP library; current SDK versions need Python 3.11+
 
 sys.path.insert(0, str(Path(__file__).parent))
 from paths import DEMO  # noqa: E402

@@ -2,6 +2,14 @@
 
 All notable changes to jvar-verify. Dates are UTC.
 
+## 0.3.4 — 2026-11-28
+
+### Fixed
+- The test suite failed to start on Python 3.10: the current Claude SDK depends on `httpx2`, which needs Python 3.11+, so an older SDK was installed and a test imported a library it did not have. The AI-review tests now skip cleanly when that library is missing.
+
+### Changed
+- The `ai` extra (AI first-pass review through the Claude API) now requires Python 3.11 or newer; the rest of jvar-verify still supports Python 3.10.
+
 ## 0.3.3 — 2026-11-28
 
 ### Added

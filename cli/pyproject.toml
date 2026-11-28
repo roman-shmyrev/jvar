@@ -18,8 +18,8 @@ dependencies = [
 [project.optional-dependencies]
 pdf = ["pymupdf>=1.24"]
 calc = ["formulas>=1.2"]
-ai = ["anthropic>=0.40"]
-test = ["pytest>=7", "formulas>=1.2", "anthropic>=0.40"]
+ai = ["anthropic>=2.0; python_version >= '3.11'"]
+test = ["pytest>=7", "formulas>=1.2", "anthropic>=2.0; python_version >= '3.11'"]
 
 [project.urls]
 Homepage = "https://jvar.hornadamx.com"

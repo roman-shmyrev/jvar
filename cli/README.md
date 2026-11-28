@@ -18,7 +18,7 @@ Python 3.10 or newer.
 pip install "git+https://github.com/romanstroy26-hash/jvar#subdirectory=cli"
 ```
 
-Optional extras: `pdf` (PDF manuscripts), `calc` (recalculate spreadsheets), `ai` (AI first-pass review via the Claude API, uses API credits).
+Optional extras: `pdf` (PDF manuscripts), `calc` (recalculate spreadsheets), `ai` (AI first-pass review via the Claude API, uses API credits; needs Python 3.11 or newer).
 
 ## Run
 
