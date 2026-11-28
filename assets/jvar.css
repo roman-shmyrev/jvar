@@ -386,6 +386,8 @@ pre.cmd.cite code { white-space: pre-wrap; overflow-wrap: anywhere; }
 .st-fail { border-color: var(--err); color: var(--err); }
 .st-warn { border-style: dashed; }
 .sample-note { border-style: dashed; }
+.retracted { border-color: var(--err); }
+.retracted strong { color: var(--err); }
 
 /* ---------- footer ---------- */
 .foot {
