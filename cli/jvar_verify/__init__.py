@@ -8,7 +8,12 @@ from pathlib import Path
 from . import checks, citations, extract, refs, repro, sections
 from .model import Check
 
-__version__ = "0.3.2"
+__version__ = "0.3.3"
+
+
+def _sha256(path: str | Path) -> str:
+    import hashlib
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
 def review_text(manuscript: str | Path) -> str:
@@ -57,6 +62,8 @@ def run(manuscript: str | Path, extra: list[str | Path] | None = None, online: b
         "title": title,
         "overall": _overall(results),
         "checks": [asdict(c) for c in results],
+        # SHA-256 of every file that was checked: a report can be matched to the exact version of the manuscript
+        "fingerprints": {Path(p).name: _sha256(p) for p in [manuscript, *(extra or []), *(calc or [])]},
     }
     if review_data:
         out["ai_review"] = review_data

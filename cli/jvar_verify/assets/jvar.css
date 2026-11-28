@@ -389,6 +389,14 @@ pre.cmd.cite code { white-space: pre-wrap; overflow-wrap: anywhere; }
 .retracted { border-color: var(--err); }
 .retracted strong { color: var(--err); }
 
+/* ---------- verification reports ---------- */
+code.fp { font-size: 0.82rem; overflow-wrap: anywhere; }
+.fp-ok { font: 600 1rem var(--face-label); color: var(--ink); padding: 8px 10px; border: 1.5px solid var(--rule); }
+.fp-no { font: 600 1rem var(--face-label); color: var(--err); padding: 8px 10px; border: 1.5px dashed var(--err); overflow-wrap: anywhere; }
+.rep-form { display: flex; flex-wrap: wrap; align-items: end; gap: 10px 14px; margin: 18px 0 6px; }
+.rep-form label { flex-basis: 100%; font: 600 1rem var(--face-label); }
+.rep-form input { font: 1.1rem var(--face-data); padding: 10px 12px; border: 1.5px solid var(--rule); background: #fbfdfa; color: var(--ink); min-width: 12rem; min-height: 44px; }
+
 /* ---------- footer ---------- */
 .foot {
   margin: 0 var(--gutter); padding: 18px 0 36px; border-top: 2px solid var(--rule);

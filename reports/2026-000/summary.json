@@ -1,0 +1,38 @@
+{
+ "id": "2026-000",
+ "issued": "2026-11-28",
+ "tool": "jvar-verify 0.3.3",
+ "checked_at": "2026-11-28 18:57 UTC",
+ "sample": true,
+ "fingerprints": {
+  "manuscript.md": "04289cb56cc6d3b74f3fff7118d8b1cc21bbdaccdd908cc2ef31fae7e32e1489"
+ },
+ "checks": [
+  {
+   "key": "references",
+   "status": "pass",
+   "summary": "1 references: checked fields match 1, discrepancies 0, manual check 0, registry check not completed 0, metadata only 0"
+  },
+  {
+   "key": "citations",
+   "status": "pass",
+   "summary": "Author–year style: 1 of 1 references cited in the text"
+  },
+  {
+   "key": "disclosure",
+   "status": "warn",
+   "summary": ""
+  },
+  {
+   "key": "structure",
+   "status": "pass",
+   "summary": "331 words; 1 reference entries"
+  },
+  {
+   "key": "ai_review",
+   "status": "warn",
+   "summary": "Recommendation (advisory): minor revision. The manuscript fits the three-parameter GAB equation to six equilibrium moisture points of a model starch powder (0.11 ≤ aw ≤ 0.75, 25 °C) and reports Xm = 0.077 g/g, C = 18.9, K = 0.736 with R² = 0.9998 and RMSE 0.0004 g/g. I recomputed the model at all six water activities with the reported parameters; the predicted values (0.0524, 0.0736, 0.0873, 0.1011, 0.1166, 0.1648 g/g) give residuals of -0.0003 to +0.0007 g/g, RMSE about 0.00045 g/g and R² about 0.9998, so the reported fit statistics are internally consistent. The conclusions are appropriately modest and stay within the data range, and the AI disclosure is complete. The main weaknesses are that the origin of the six data points is not stated, parameter uncertainties are not estimated even though this is straightforward, and the fitting procedure is only briefly described. These are fixable without changing the conclusions."
+  }
+ ],
+ "title": "Moisture sorption of a model starch powder described by the GAB equation (synthetic test manuscript)"
+}
