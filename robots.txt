@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /tests/
+Disallow: /articles/sample/
+Disallow: /cli/
+
+Sitemap: https://jvar.hornadamx.com/sitemap.xml
