@@ -51,16 +51,16 @@
   "id": "ai_review",
   "en": "AI first-pass review",
   "ru": "Первичная ИИ-рецензия",
-  "status": "development",
-  "note_en": "Handling of the model's answer and every failure path are covered by tests. The checklist was tried blind on three synthetic manuscripts with known problems, without the API. No real API runs yet, so it is not offered.",
-  "note_ru": "Обработка ответа модели и все сбои покрыты тестами. Чек-лист опробован вслепую на трёх синтетических рукописях с заранее известными ошибками, без обращения к API. Реальных запусков через API ещё не было, поэтому возможность не предлагается."
+  "status": "limited",
+  "note_en": "<a href=\"verification.html#ai-review\">Published checklist</a>, written by Claude in an editorial session and added to the report with a note on how it was produced. Advisory: the editor decides. Tried blind on three synthetic manuscripts with known problems; running it through the API from the pipeline has not been tested.",
+  "note_ru": "<a href=\"verification.html#ai-review\">Опубликованный чек-лист</a>; рецензию пишет Claude в сеансе редакции, в отчёте указано, как она получена. Рекомендательная: решает редактор. Опробована вслепую на трёх синтетических рукописях с заранее известными ошибками; запуск через API из конвейера не проверен."
  },
  {
   "id": "editorial",
   "en": "Editorial review",
   "ru": "Редакционное рецензирование",
-  "status": "closed",
-  "note_en": "The journal is in preparation; the editorial team is being formed.",
-  "note_ru": "Журнал в подготовке; редакция формируется."
+  "status": "limited",
+  "note_en": "<a href=\"submit.html\">Submissions by e-mail are open.</a> For now one editor, the founder, takes the decisions; the editorial board is being formed.",
+  "note_ru": "<a href=\"submit.html\">Приём рукописей по почте открыт.</a> Пока решения принимает один редактор, основатель журнала; редколлегия формируется."
  }
 ]

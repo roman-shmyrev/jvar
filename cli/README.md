@@ -30,6 +30,11 @@ Accepted formats: `.docx`, `.md`, `.txt`, and `.pdf` with the `pdf` extra. `--ex
 
 `--calc results.xlsx` (with the `calc` extra) recalculates every formula and compares it with the value saved in the file. "Calculation reproduced automatically" is reported only when every formula cell was recalculated and matched; functions the engine does not know, macros, cells without a saved value and error values are sent to manual check. `--calc script.py` runs a script only with `--allow-code`.
 
+AI first-pass review (advisory; the editor decides) against the published checklist, in one of two ways:
+
+- `--ai-review` calls the Claude API (the `ai` extra and an API key; uses API credits);
+- `--print-review-prompt` prints the reviewer's instructions, the answer schema and the input for this manuscript; a review written from them elsewhere (for example in an editorial Claude session) is added with `--ai-review-file review.json`. The file is checked against the schema, and the report says how the review was produced.
+
 Exit code: 0 when nothing failed, 1 when at least one check failed.
 
 ## Verified example

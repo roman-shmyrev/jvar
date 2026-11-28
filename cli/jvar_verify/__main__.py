@@ -6,7 +6,7 @@ import json
 import sys
 from pathlib import Path
 
-from . import run
+from . import review_text, run
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -25,10 +25,21 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--ai-review", action="store_true",
                     help="add an AI first-pass review via the Claude API (uses API credits)")
     ap.add_argument("--review-model", default=None, help="model for the AI review (default claude-opus-5-5)")
+    ap.add_argument("--ai-review-file", default=None,
+                    help="JSON review written outside the API (editorial session), checked against the published schema")
+    ap.add_argument("--print-review-prompt", action="store_true",
+                    help="print the reviewer's instructions, schema and input for this manuscript, then exit")
     a = ap.parse_args(argv)
 
     res = run(a.manuscript, a.extra, online=not a.offline, abstract_limit=a.abstract_limit, word_limit=a.word_limit,
-              calc=a.calc, allow_code=a.allow_code, ai_review=a.ai_review, review_model=a.review_model)
+              calc=a.calc, allow_code=a.allow_code, ai_review=a.ai_review and not a.ai_review_file,
+              review_model=a.review_model, ai_review_file=a.ai_review_file)
+    if a.print_review_prompt:
+        from . import ai_review as air
+        sys.stdout.reconfigure(encoding="utf-8")
+        sys.stdout.write("=== SYSTEM ===\n" + air.SYSTEM + "\n\n=== SCHEMA ===\n" + json.dumps(air.SCHEMA, indent=1)
+                         + "\n\n=== USER ===\n" + air.user_message(review_text(a.manuscript), res["checks"]) + "\n")
+        return 0
     if a.json:
         Path(a.json).write_text(json.dumps(res, ensure_ascii=False, indent=2), encoding="utf-8")
     if a.out:

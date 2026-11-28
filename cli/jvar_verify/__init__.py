@@ -8,12 +8,19 @@ from pathlib import Path
 from . import checks, citations, extract, refs, repro, sections
 from .model import Check
 
-__version__ = "0.3.1"
+__version__ = "0.3.2"
+
+
+def review_text(manuscript: str | Path) -> str:
+    """The manuscript text the AI reviewer reads (body and tables)."""
+    ms = extract.load(manuscript)
+    return ms.text + "\n\n" + "\n".join(" | ".join(row) for t in ms.tables for row in t)
 
 
 def run(manuscript: str | Path, extra: list[str | Path] | None = None, online: bool = True,
         abstract_limit: int = 250, word_limit: int = 8000, calc: list[str | Path] | None = None,
-        allow_code: bool = False, ai_review: bool = False, review_model: str | None = None, fetch=None) -> dict:
+        allow_code: bool = False, ai_review: bool = False, review_model: str | None = None, fetch=None,
+        ai_review_file: str | None = None) -> dict:
     ms = extract.load(manuscript)
     extra_ms = [extract.load(p) for p in (extra or [])]
     sec = sections.split(ms.paragraphs)
@@ -30,9 +37,13 @@ def run(manuscript: str | Path, extra: list[str | Path] | None = None, online: b
     if calc is not None:
         results.append(repro.check(calc, sec, ms.tables, allow_code=allow_code))
     review_data = None
-    if ai_review:
+    if ai_review_file:
         from . import ai_review as air
-        text = ms.text + "\n\n" + "\n".join(" | ".join(row) for t in ms.tables for row in t)
+        rchk, review_data = air.from_file(ai_review_file)
+        results.append(rchk)
+    elif ai_review:
+        from . import ai_review as air
+        text = review_text(manuscript)
         kwargs = {"model": review_model} if review_model else {}
         rchk, review_data = air.review(text, [asdict(c) for c in results], **kwargs)
         results.append(rchk)

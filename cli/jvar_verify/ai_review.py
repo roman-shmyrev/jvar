@@ -82,6 +82,15 @@ def _pipeline_digest(checks: list[dict]) -> str:
     return "\n".join(lines)
 
 
+def user_message(manuscript_text: str, pipeline_checks: list[dict]) -> str:
+    """The reviewer's input: the pipeline findings and the manuscript. Same text for the API and for an editorial session."""
+    return (
+        "<pipeline_findings>\n" + _pipeline_digest(pipeline_checks) + "\n</pipeline_findings>\n\n"
+        "<manuscript>\n" + manuscript_text + "\n</manuscript>\n\n"
+        "Write the first-pass review."
+    )
+
+
 def review(manuscript_text: str, pipeline_checks: list[dict], model: str = MODEL, effort: str = "high") -> tuple[Check, dict | None]:
     chk = Check("ai_review", "AI first-pass review")
     try:
@@ -97,11 +106,7 @@ def review(manuscript_text: str, pipeline_checks: list[dict], model: str = MODEL
     if client is None:
         chk.add(INFO, "Skipped", "no API credentials (set ANTHROPIC_API_KEY or run `ant auth login`)")
         return chk.settle(), None
-    user = (
-        "<pipeline_findings>\n" + _pipeline_digest(pipeline_checks) + "\n</pipeline_findings>\n\n"
-        "<manuscript>\n" + manuscript_text + "\n</manuscript>\n\n"
-        "Write the first-pass review."
-    )
+    user = user_message(manuscript_text, pipeline_checks)
     try:
         with client.beta.messages.stream(
             model=model,
@@ -143,6 +148,15 @@ def review(manuscript_text: str, pipeline_checks: list[dict], model: str = MODEL
         chk.add(WARN, "Unreadable review", "the model output was not valid JSON")
         return chk.settle(), None
 
+    u = msg.usage
+    data["_usage"] = {"model": msg.model, "input_tokens": u.input_tokens, "output_tokens": u.output_tokens,
+                      "cache_read_input_tokens": getattr(u, "cache_read_input_tokens", 0)}
+    return to_check(data, chk), data
+
+
+def to_check(data: dict, chk: Check | None = None) -> Check:
+    """Turn a review that matches SCHEMA into the report check. The review is advisory: it never fails a submission."""
+    chk = chk or Check("ai_review", "AI first-pass review")
     names = dict(CHECKLIST)
     for row in data["checklist"]:
         chk.add(VERDICT[row["verdict"]], names.get(row["item"], row["item"]), row["comment"])
@@ -154,11 +168,70 @@ def review(manuscript_text: str, pipeline_checks: list[dict], model: str = MODEL
         chk.add(INFO, "Question for the authors", s)
     rec = data["recommendation"].replace("_", " ")
     chk.summary = f"Recommendation (advisory): {rec}. {data['summary']}"
-    u = msg.usage
-    data["_usage"] = {"model": msg.model, "input_tokens": u.input_tokens, "output_tokens": u.output_tokens,
-                      "cache_read_input_tokens": getattr(u, "cache_read_input_tokens", 0)}
     chk.settle()
     # the editor decides: an AI review never fails the submission on its own
     if chk.status == FAIL:
         chk.status = WARN
-    return chk, data
+    return chk
+
+
+# ---------------------------------------------------------------- review written outside the API (editorial session)
+FILE_PROVENANCE = "written by Claude in an editorial session with the published checklist and schema, not through the API"
+FILE_PROVENANCE_RU = "написана Claude в сеансе редакции по опубликованному чек-листу и схеме, не через API"
+
+
+def validate(data: object) -> list[str]:
+    """Problems that make a review file unusable (empty list = valid). Mirrors SCHEMA; `_provenance` is allowed."""
+    if not isinstance(data, dict):
+        return ["the file must hold one JSON object"]
+    errs = []
+    req = SCHEMA["required"]
+    missing = [k for k in req if k not in data]
+    extra = [k for k in data if k not in req and k != "_provenance"]
+    if missing:
+        errs.append("missing keys: " + ", ".join(missing))
+    if extra:
+        errs.append("unexpected keys: " + ", ".join(extra))
+    if missing:
+        return errs
+    if data["recommendation"] not in SCHEMA["properties"]["recommendation"]["enum"]:
+        errs.append("recommendation must be one of " + ", ".join(SCHEMA["properties"]["recommendation"]["enum"]))
+    if not isinstance(data["summary"], str) or not data["summary"].strip():
+        errs.append("summary must be a non-empty string")
+    keys = [k for k, _ in CHECKLIST]
+    rows = data["checklist"] if isinstance(data["checklist"], list) else []
+    items = [r.get("item") for r in rows if isinstance(r, dict)]
+    if sorted(items) != sorted(keys):
+        errs.append("checklist must have exactly one entry for each item: " + ", ".join(keys))
+    for r in rows:
+        if (not isinstance(r, dict) or set(r) != {"item", "verdict", "comment"}
+                or r.get("verdict") not in VERDICT or not isinstance(r.get("comment"), str)):
+            errs.append(f"bad checklist entry: {r!r}"[:200])
+    for k in ("major_issues", "minor_issues", "questions_for_authors"):
+        if not isinstance(data[k], list) or not all(isinstance(s, str) for s in data[k]):
+            errs.append(f"{k} must be a list of strings")
+    return errs
+
+
+def from_file(path) -> tuple[Check, dict | None]:
+    """Load a review written outside the API, check it against the schema and turn it into the report check."""
+    import pathlib
+    chk = Check("ai_review", "AI first-pass review")
+    p = pathlib.Path(path)
+    try:
+        data = json.loads(p.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as e:
+        chk.add(WARN, "Review file not read", f"{p.name}: {e}", "manual", f"{p.name}: {e}", "Файл рецензии не прочитан")
+        return chk.settle(), None
+    errs = validate(data)
+    if errs:
+        msg = "; ".join(errs)[:500]
+        chk.add(WARN, "Review file does not match the schema", msg, "manual", msg, "Файл рецензии не соответствует схеме")
+        return chk.settle(), None
+    prov = data.get("_provenance") or FILE_PROVENANCE
+    prov_ru = FILE_PROVENANCE_RU if prov == FILE_PROVENANCE else prov
+    chk.add(INFO, "How this review was produced", f"{prov}. File: {p.name}.", "found",
+            f"{prov_ru}. Файл: {p.name}.", "Как получена рецензия")
+    data = dict(data)
+    data["_usage"] = {"source": "file", "file": p.name, "provenance": prov}
+    return to_check(data, chk), data
