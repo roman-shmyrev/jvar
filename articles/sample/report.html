@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="en" data-lang="en">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verification report — manuscript.md</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23f5f8f2'/%3E%3Cpath d='M2 25 L9 25 C12 25 13 6 16 6 S20 25 23 25 L30 25' fill='none' stroke='%231d3a8a' stroke-width='2.6'/%3E%3C/svg%3E">
+<style>/* JVAR — strip-chart recorder world */
+@import url("https://fonts.googleapis.com/css2?family=Fira+Sans+Extra+Condensed:wght@500;600;700&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=PT+Mono&display=swap");
+
+:root {
+  --paper: #f5f8f2;
+  --paper-deep: #e9f0e6;
+  --grid-minor: rgba(86, 150, 104, 0.16);
+  --grid-major: rgba(64, 128, 84, 0.34);
+  --ink: #14201a;
+  --ink-soft: #3b4a40;
+  --ink-faint: #5d6c62;
+  --pen: #1d3a8a;          /* author's run — reserved */
+  --pen-soft: rgba(29, 58, 138, 0.10);
+  --err: #b8281f;          /* errors only — reserved */
+  --rule: #2f4a37;
+  --sprocket: #dfe8dc;
+  --face-label: "Fira Sans Extra Condensed", "Arial Narrow", sans-serif;
+  --face-text: "Literata", Georgia, serif;
+  --face-data: "PT Mono", "Consolas", monospace;
+  --minor: 8px;
+  --major: 40px;
+  --gutter: clamp(16px, 4vw, 56px);
+  --measure: 68ch;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: calc(var(--head-h, 72px) + 14px); }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+body {
+  margin: 0;
+  color: var(--ink);
+  background-color: var(--paper);
+  /* the chart paper: minor 1 mm-style grid, heavier 5-division rules */
+  background-image:
+    linear-gradient(var(--grid-major) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
+    linear-gradient(var(--grid-minor) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px);
+  background-size: var(--major) var(--major), var(--major) var(--major), var(--minor) var(--minor), var(--minor) var(--minor);
+  background-position: -1px -1px;
+  font: 400 1.0625rem/1.62 var(--face-text);
+  font-optical-sizing: auto;
+  min-height: 100vh;
+  padding-left: 28px; /* sprocket margin */
+}
+
+/* sprocket margin: perforated paper edge */
+body::before {
+  content: "";
+  position: fixed; inset: 0 auto 0 0; width: 28px;
+  background:
+    radial-gradient(circle at 14px 20px, var(--paper) 0 5px, transparent 5.5px) 0 0 / 28px 40px repeat-y,
+    var(--sprocket);
+  border-right: 1px solid var(--grid-major);
+  z-index: 3;
+}
+
+::selection { background: var(--pen); color: var(--paper); }
+:focus-visible { outline: 2px solid var(--pen); outline-offset: 3px; }
+a { color: var(--ink); text-decoration-thickness: 1px; text-underline-offset: 0.22em; }
+a:hover { text-decoration-thickness: 2px; text-decoration-color: var(--pen); }
+html { scrollbar-color: var(--rule) var(--paper-deep); }
+
+/* language switching: both languages ship in the page, one is shown */
+html[data-lang="en"] [lang="ru"]:not(html),
+html[data-lang="ru"] [lang="en"]:not(html) { display: none !important; }
+
+/* ---------- chart header (recorder run label) ---------- */
+.chart-head {
+  position: sticky; top: 0; z-index: 2;
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px 28px;
+  padding: 10px var(--gutter);
+  background: var(--paper);
+  border-bottom: 2px solid var(--rule);
+  font-family: var(--face-label);
+}
+.brand { display: flex; align-items: baseline; gap: 10px; text-decoration: none; color: var(--ink); }
+.brand-mark { font-weight: 700; font-size: 1.55rem; letter-spacing: 0.04em; }
+.brand-name { font-weight: 500; font-size: 0.98rem; color: var(--ink-soft); letter-spacing: 0.02em; }
+.channels { display: flex; flex-wrap: wrap; gap: 4px 18px; justify-self: center; }
+.channels a {
+  color: var(--ink); text-decoration: none; font-weight: 500; font-size: 1rem; letter-spacing: 0.02em;
+  padding: 4px 0; border-bottom: 2px solid transparent;
+}
+.channels a .ch { color: var(--ink-faint); font-weight: 600; margin-right: 6px; font-variant-numeric: tabular-nums; }
+.channels a:hover, .channels a[aria-current="page"] { border-bottom-color: var(--ink); }
+.channels a[aria-current="page"] .ch { color: var(--ink); }
+.lang { display: inline-flex; border: 1.5px solid var(--rule); }
+.lang button {
+  font: 600 0.92rem var(--face-label); letter-spacing: 0.06em; padding: 4px 10px;
+  border: 0; background: transparent; color: var(--ink); cursor: pointer;
+}
+.lang button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+
+/* ---------- shared type ---------- */
+h1, h2, h3 { font-family: var(--face-label); font-weight: 700; line-height: 1.05; letter-spacing: -0.005em; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(2.5rem, 6.2vw, 5.4rem); }
+h2 { font-size: clamp(1.75rem, 3.4vw, 2.6rem); margin-top: 2.2em; margin-bottom: 0.5em; }
+h3 { font-size: 1.35rem; margin-top: 1.6em; margin-bottom: 0.35em; }
+p { margin: 0 0 1em; max-width: var(--measure); }
+.lede { font-size: clamp(1.08rem, 1.5vw, 1.25rem); color: var(--ink-soft); max-width: 60ch; }
+.data, code { font-family: var(--face-data); font-size: 0.92em; }
+.label { font-family: var(--face-label); font-weight: 600; letter-spacing: 0.06em; font-size: 0.86rem; color: var(--ink-faint); text-transform: uppercase; }
+
+main { padding: 0 var(--gutter) 64px; }
+
+/* ---------- the run (home first viewport) ---------- */
+.run { margin-top: 56px; }
+.run-hook { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px 48px; align-items: end; }
+.run-hook h1 em { font-style: normal; }
+.run-hook .lede { margin: 0; }
+
+.recorder {
+  margin-top: 28px;
+  display: grid; grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+  border: 2px solid var(--rule);
+  background: rgba(245, 248, 242, 0.55);
+  box-shadow: 0 10px 28px -18px rgba(20, 32, 26, 0.45);
+}
+.console {
+  display: flex; flex-direction: column; gap: 12px;
+  padding: 16px; border-right: 2px solid var(--rule); background: var(--paper);
+}
+.console label { font-family: var(--face-label); font-weight: 600; font-size: 1rem; }
+.console textarea {
+  flex: 1; min-height: 190px; resize: vertical; width: 100%;
+  font: 0.9rem/1.45 var(--face-data); color: var(--ink);
+  padding: 10px; border: 1.5px solid var(--rule); background: #fbfdfa;
+}
+.console textarea::placeholder { color: var(--ink-faint); }
+.console textarea:focus { outline: 2px solid var(--pen); outline-offset: 0; }
+.run-key {
+  font: 700 1.2rem var(--face-label); letter-spacing: 0.04em;
+  padding: 14px 16px; border: 0; cursor: pointer;
+  background: var(--pen); color: #fff;
+  box-shadow: 0 2px 0 rgba(20, 32, 26, 0.35), 0 10px 18px -10px rgba(20, 32, 26, 0.55);
+  transition: transform 120ms ease-out, box-shadow 120ms ease-out;
+}
+.run-key:hover { background: #22449e; }
+.run-key:active { transform: translateY(2px); box-shadow: 0 0 0 rgba(20, 32, 26, 0.35), 0 4px 10px -8px rgba(20, 32, 26, 0.5); }
+.run-key[disabled] { background: #6c7fae; cursor: progress; }
+.console .status { font: 0.82rem/1.4 var(--face-data); color: var(--ink-soft); min-height: 2.8em; margin: 0; }
+.console .fine { font-size: 0.8rem; color: var(--ink-faint); margin: 0; }
+
+.strip { position: relative; min-width: 0; padding: 14px 16px 8px; }
+.strip-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-family: var(--face-label); }
+.strip-head .run-id { font-weight: 600; font-size: 1rem; }
+.strip-head .run-id.demo { color: var(--ink-faint); }
+.strip svg { display: block; width: 100%; height: auto; margin-top: 6px; overflow: visible; }
+.trace { fill: none; stroke: var(--pen); stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
+.trace.dashed { stroke-dasharray: 5 5; }
+.trace.dashdot { stroke-dasharray: 9 4 2 4; }
+.trace.demo, .legend .trace, .ink-glyphs .trace { stroke: var(--ink); }
+.peak-label { font: 600 19px var(--face-label); fill: var(--ink); paint-order: stroke; stroke: var(--paper); stroke-width: 4px; }
+.peak-label.err { fill: var(--err); }
+.axis { stroke: var(--rule); stroke-width: 1.5; }
+.tick-label { font: 500 17px var(--face-label); fill: var(--ink-faint); }
+.break-mark { stroke: var(--err); stroke-width: 2.2; stroke-linecap: round; }
+.nib { fill: var(--ink); }
+.nib.live { fill: var(--pen); }
+.strip-head .stamp { font: 500 0.95rem var(--face-data); color: var(--ink-faint); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 8px 0 4px; padding: 0; list-style: none; font: 500 0.95rem var(--face-label); color: var(--ink-soft); }
+.legend li { display: inline-flex; align-items: center; gap: 8px; }
+.legend svg { width: 34px; height: 14px; margin: 0; }
+
+/* ---------- integration table (= report) ---------- */
+.integration { margin-top: 44px; }
+.integration-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+.integration-head h2 { margin: 0; }
+.tally { font: 600 1.05rem var(--face-label); font-variant-numeric: tabular-nums; }
+table.int { width: 100%; border-collapse: collapse; margin-top: 14px; background: rgba(245, 248, 242, 0.82); }
+table.int > thead th { font: 600 0.9rem var(--face-label); letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-faint); text-align: left; padding: 8px 10px; border-bottom: 2px solid var(--rule); }
+table.int > tbody > tr > td { padding: 9px 10px; border-bottom: 1px solid var(--grid-major); vertical-align: top; font-size: 0.95rem; }
+table.int > tbody > tr > td.num { font: 600 1rem var(--face-label); font-variant-numeric: tabular-nums; width: 3ch; }
+table.int > tbody > tr > td.doi { font-family: var(--face-data); font-size: 0.8rem; overflow-wrap: anywhere; width: 18%; }
+table.int > tbody > tr > td.doi a { color: var(--ink); }
+table.int > tbody > tr > td.ref { color: var(--ink-soft); }
+table.int .verdict { display: inline-flex; align-items: center; gap: 8px; font: 600 0.95rem var(--face-label); white-space: nowrap; }
+table.int .verdict svg { width: 30px; height: 12px; flex: none; }
+table.int .verdict.err { color: var(--err); }
+table.int .note { display: block; font-size: 0.84rem; color: var(--ink-faint); margin-top: 3px; }
+table.int .note.err { color: var(--err); }
+
+/* ---------- first screen: run label, state note ---------- */
+.skip { position: absolute; left: -9999px; top: 0; z-index: 10; background: var(--ink); color: var(--paper); padding: 8px 12px; font: 600 1rem var(--face-label); }
+.skip:focus { left: 36px; top: 8px; }
+.run-label { font: 400 0.95rem/1.3 var(--face-data); color: var(--ink-soft); margin: 0 0 14px; letter-spacing: 0; }
+.run-label::before { content: ""; display: inline-block; width: 22px; height: 2px; background: var(--pen); vertical-align: middle; margin-right: 10px; }
+.hook-side { display: grid; gap: 14px; }
+.state-note { border: 2px solid var(--rule); background: var(--paper); padding: 10px 14px; box-shadow: 0 8px 20px -16px rgba(20, 32, 26, 0.5); }
+.state-note p { margin: 0; font-size: 0.98rem; }
+.state-note strong { font-family: var(--face-label); font-size: 1.08rem; letter-spacing: 0.01em; }
+
+/* ---------- journal masthead (home) ---------- */
+.masthead { padding-top: clamp(28px, 5vw, 64px); }
+.masthead h1 { max-width: 16ch; }
+.hook-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; margin: 2px 0 0; font: 600 1.08rem var(--face-label); letter-spacing: 0.02em; }
+.hook-actions a:not(.btn) { color: var(--ink); text-underline-offset: 4px; text-decoration-thickness: 1.5px; }
+.hook-actions a:not(.btn):hover { color: var(--pen); }
+.facts { margin: clamp(32px, 4vw, 48px) 0 0; display: grid; grid-template-columns: 1.5fr 1.5fr 1.1fr 1.1fr 0.7fr; border-top: 2px solid var(--rule); border-bottom: 1px solid var(--grid-major); }
+.facts > div { padding: 12px 16px 14px 0; border-right: 1px solid var(--grid-major); }
+.facts > div + div { padding-left: 16px; }
+.facts > div:last-child { border-right: 0; }
+.facts dt { font: 600 0.86rem var(--face-label); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-faint); margin: 0 0 4px; }
+.facts dd { margin: 0; font-size: 0.95rem; line-height: 1.45; color: var(--ink); }
+.facts dd a { color: var(--ink); }
+.run-intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 8px 48px; align-items: end; border-top: 2px solid var(--rule); padding-top: 18px; }
+.run-intro h2 { margin: 0; }
+.run-intro .lede { margin: 0; font-size: 1.05rem; }
+
+/* ---------- editor ---------- */
+.console-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px 12px; flex-wrap: wrap; }
+.hint { font-size: 0.88rem; color: var(--ink-soft); margin: 0; max-width: 60ch; }
+.count { font: 0.86rem/1.4 var(--face-data); color: var(--ink); margin: 0; font-variant-numeric: tabular-nums; }
+.count.warn { color: var(--ink); background: linear-gradient(transparent 60%, var(--pen-soft) 60%); }
+.link-btn {
+  font: 600 0.95rem var(--face-label); letter-spacing: 0.02em; color: var(--ink); background: none; border: 0; padding: 4px 0; cursor: pointer;
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.22em; text-align: left;
+}
+.link-btn:hover { text-decoration-thickness: 2px; text-decoration-color: var(--pen); }
+.console-tools { display: flex; flex-wrap: wrap; gap: 2px 18px; }
+.split { border-top: 1px solid var(--grid-major); border-bottom: 1px solid var(--grid-major); padding: 4px 0; }
+.split summary { cursor: pointer; font: 600 0.95rem var(--face-label); padding: 4px 0; }
+.split ol { margin: 6px 0 4px; padding-left: 2.2em; max-height: 340px; overflow: auto; font-size: 0.84rem; }
+.split li { margin-bottom: 6px; }
+.split .sp-raw { display: block; overflow-wrap: anywhere; }
+.split .sp-doi { display: block; font: 0.78rem var(--face-data); color: var(--ink-faint); overflow-wrap: anywhere; }
+.split .sp-doi.warn { color: var(--ink); font-weight: 700; }
+.caveat { font: 600 0.95rem/1.35 var(--face-label); margin: 0; }
+.draft-state { min-height: 1.2em; }
+.recorder.wide { grid-template-columns: minmax(0, 1fr); }
+.recorder.wide .console { border-right: 0; border-bottom: 2px solid var(--rule); }
+.recorder.wide .console textarea { min-height: 62vh; }
+
+/* ---------- results summary above the chart ---------- */
+.stale { margin: 10px 0 0; padding: 8px 12px; border: 2px dashed var(--ink); font: 600 0.98rem var(--face-label); background: var(--paper); }
+.sum-h { font-size: 1.35rem; margin: 12px 0 8px; }
+.summary { display: flex; flex-wrap: wrap; gap: 6px; }
+.sum-btn {
+  display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; cursor: pointer;
+  font: 500 0.95rem var(--face-label); color: var(--ink); background: var(--paper); border: 1.5px solid var(--rule);
+}
+.sum-btn .sum-n { font: 700 1.05rem var(--face-label); font-variant-numeric: tabular-nums; }
+.sum-btn[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.sum-btn[aria-pressed="true"] .trace { stroke: var(--paper); }
+.sum-btn[aria-pressed="true"] .break-mark { stroke: #ffb3ab; }
+.sum-btn:hover { border-color: var(--pen); }
+.sum-btn .glyph { width: 30px; height: 12px; flex: none; }
+.sum-btn .trace { stroke: var(--ink); stroke-width: 2; }
+.sum-extra { font: 0.84rem var(--face-data); color: var(--ink-soft); margin: 8px 0 0; }
+.caption { font-size: 0.86rem; color: var(--ink-soft); margin: 4px 0 0; }
+.trace.dotted { stroke-dasharray: 1.5 5; }
+.trace.longdash { stroke-dasharray: 14 5; }
+.trace.faint { opacity: 0.35; }
+#trace g.dim { opacity: 0.16; }
+.legend .glyph, .legend svg { width: 34px; height: 14px; }
+
+/* ---------- result rows: full evidence ---------- */
+.integration-head .export { display: flex; flex-wrap: wrap; gap: 6px; }
+.tool-btn {
+  font: 600 0.95rem var(--face-label); letter-spacing: 0.02em; padding: 7px 12px; cursor: pointer;
+  background: var(--paper); color: var(--ink); border: 1.5px solid var(--rule);
+}
+.tool-btn:hover:not([disabled]) { border-color: var(--pen); background: var(--pen-soft); }
+.tool-btn[disabled] { color: var(--ink-faint); border-style: dashed; cursor: not-allowed; }
+.export-note { margin-top: 6px; }
+table.int > tbody > tr > td.ref .raw { overflow-wrap: break-word; white-space: pre-wrap; }
+table.int > tbody > tr > td.ref .raw.clamp { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+table.int > tbody > tr > td.res { width: 40%; min-width: 0; }
+table.int .verdict { white-space: normal; align-items: flex-start; }
+table.int .verdict svg { margin-top: 5px; }
+table.int .verdict strong { font-weight: 700; }
+table.int .cat-line { font: 500 0.82rem var(--face-label); color: var(--ink-faint); margin: 1px 0 4px 38px; letter-spacing: 0.02em; }
+table.int .note { margin: 3px 0 0; max-width: none; }
+table.int .note.warn { color: var(--ink); font-weight: 600; }
+table.int .meta { font: 0.78rem/1.4 var(--face-data); color: var(--ink-faint); margin: 5px 0 0; overflow-wrap: anywhere; }
+.diff { margin: 6px 0 2px; padding: 6px 10px; border: 1.5px solid var(--err); background: rgba(184, 40, 31, 0.04); }
+.diff-h { font: 700 0.95rem var(--face-label); color: var(--err); margin: 0 0 2px; }
+.diff dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 10px; margin: 0; font-size: 0.88rem; }
+.diff dt { font: 600 0.86rem var(--face-label); color: var(--ink-soft); }
+.diff dd { margin: 0; overflow-wrap: anywhere; }
+.actions { display: flex; flex-wrap: wrap; gap: 0 14px; margin-top: 6px; }
+.actions .link-btn { font-size: 0.9rem; }
+.actions a.link-btn { display: inline-block; }
+.actions .retry { color: var(--pen); }
+table.int#int-wrap, .integration table.int { table-layout: fixed; }
+.integration table.int th:nth-child(1) { width: 3.2rem; }
+.integration table.int th:nth-child(3) { width: 17%; }
+.integration table.int th:nth-child(4) { width: 42%; }
+table.int > tbody > tr.cmp-row { display: none; }
+table.int > tbody > tr.cmp-row.open { display: table-row; }
+table.int > tbody > tr.cmp-row > td { padding: 0 10px 14px; border-bottom: 1.5px solid var(--rule); }
+.cmp { overflow-x: auto; border: 1px solid var(--grid-major); background: var(--paper); padding: 4px 10px 8px; }
+.cmp-t { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 0.84rem; }
+.cmp-t th, .cmp-t td { text-align: left; vertical-align: top; padding: 5px 8px 5px 0; border-bottom: 1px solid var(--grid-major); overflow-wrap: break-word; }
+.cmp-t th:first-child { width: 8.5rem; }
+.cmp-t td:nth-child(5) { width: 7rem; }
+.cmp-t td:nth-child(6) { width: 30%; }
+.cmp-t thead th { font: 600 0.78rem var(--face-label); text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-faint); }
+.cmp-t tbody th { font: 600 0.85rem var(--face-label); }
+.cmp-t .st-differs td:nth-child(5) { color: var(--err); font-weight: 700; }
+.cmp-t .st-match td:nth-child(5) { font-weight: 700; }
+.cmp-t .st-not_checked { color: var(--ink-faint); }
+.cmp .rules { font-size: 0.78rem; color: var(--ink-faint); margin: 6px 0 0; max-width: none; overflow-wrap: anywhere; }
+
+/* ---------- what JVAR is now ---------- */
+.caps-sec { margin-top: 44px; }
+.caps-sec h2 { margin: 0 0 10px; }
+table.caps { width: 100%; border-collapse: collapse; background: rgba(245, 248, 242, 0.85); }
+table.caps th, table.caps td { text-align: left; vertical-align: top; padding: 9px 10px 9px 0; border-bottom: 1px solid var(--grid-major); }
+table.caps thead th { font: 600 0.86rem var(--face-label); text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-faint); border-bottom: 2px solid var(--rule); }
+table.caps tbody th { font: 600 1.02rem var(--face-label); width: 30%; }
+table.caps .cap-st { font: 700 0.98rem var(--face-label); white-space: nowrap; display: inline-flex; gap: 8px; align-items: center; }
+table.caps .cap-st svg { width: 30px; height: 12px; }
+table.caps td.cap-note { color: var(--ink-soft); font-size: 0.94rem; }
+
+/* ---------- calibration notes (principles) ---------- */
+.notes { margin-top: 56px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 48px; border-top: 2px solid var(--rule); }
+.notes > div { padding: 18px 0 22px; border-bottom: 1px solid var(--grid-major); }
+.notes h3 { margin: 0 0 6px; font-size: 1.45rem; }
+.notes p { margin: 0; color: var(--ink-soft); }
+
+/* ---------- channel index ---------- */
+.index { margin-top: 56px; }
+.index ol { list-style: none; margin: 14px 0 0; padding: 6px 0 0; border-top: 2px solid var(--rule); }
+.index li a {
+  display: grid; grid-template-columns: 70px minmax(0, 15rem) 1fr; gap: 8px 20px; align-items: baseline;
+  padding: 14px 4px; border-bottom: 1px solid var(--grid-major); text-decoration: none; color: var(--ink);
+}
+.index li a:hover { background: rgba(64, 128, 84, 0.10); }
+.index .ch { font: 700 1.1rem var(--face-label); color: var(--ink-faint); font-variant-numeric: tabular-nums; }
+.index .t { font: 700 1.3rem var(--face-label); }
+.index .d { color: var(--ink-soft); font-size: 0.98rem; }
+
+/* ---------- inner pages (Read) ---------- */
+.doc { display: grid; grid-template-columns: minmax(180px, 230px) minmax(0, 1fr); gap: 0 56px; padding-top: 40px; }
+.doc-rail { position: sticky; top: 76px; align-self: start; font-family: var(--face-label); padding-top: 8px; }
+.doc-rail .ch-big { font-weight: 700; font-size: 4.2rem; line-height: 0.9; color: var(--ink); font-variant-numeric: tabular-nums; }
+.doc-rail ul { list-style: none; padding: 6px 0 0; margin: 18px 0 0; border-top: 1.5px solid var(--rule); }
+.doc-rail li a { display: block; padding: 7px 0; color: var(--ink-soft); text-decoration: none; border-bottom: 1px solid var(--grid-major); font-size: 1rem; }
+.doc-rail li a:hover { color: var(--ink); text-decoration: underline; }
+.doc-body { background: rgba(245, 248, 242, 0.88); padding: 8px 0 24px; max-width: 78ch; min-width: 0; }
+.doc-body h1 { font-size: clamp(2.3rem, 5vw, 4rem); margin-bottom: 0.35em; }
+.doc-body h2 { border-top: 2px solid var(--rule); padding-top: 0.5em; }
+.doc-body ul, .doc-body ol { padding-left: 1.2em; max-width: var(--measure); }
+.doc-body li { margin-bottom: 0.45em; }
+.doc-body li::marker { color: var(--ink-faint); font-family: var(--face-label); font-weight: 600; }
+.req { display: grid; grid-template-columns: 11rem minmax(0, 1fr); border-top: 1.5px solid var(--rule); margin: 12px 0 18px; max-width: var(--measure); }
+.req > div { padding: 10px 12px 12px 0; border-bottom: 1px solid var(--grid-major); }
+.req > div:nth-child(odd) { font: 600 1.02rem var(--face-label); }
+.callout { border: 2px solid var(--rule); padding: 14px 18px 16px; background: var(--paper); max-width: var(--measure); margin: 18px 0; }
+.callout.err { border-color: var(--err); }
+.callout p:last-child, .callout ul:last-child { margin-bottom: 0; }
+.placeholder { color: var(--ink-faint); font-style: italic; }
+.seat { display: grid; grid-template-columns: 12rem minmax(0, 1fr); gap: 4px 16px; padding: 12px 0; border-bottom: 1px solid var(--grid-major); max-width: var(--measure); }
+.seat .role { font: 600 1.05rem var(--face-label); }
+.pipeline { counter-reset: st; list-style: none; padding: 6px 0 0 !important; border-top: 2px solid var(--rule); }
+.pipeline li { counter-increment: st; display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: 0 16px; padding: 14px 0; border-bottom: 1px solid var(--grid-major); margin: 0 !important; }
+.pipeline li::before { content: counter(st, decimal-leading-zero); font: 700 1.6rem var(--face-label); color: var(--ink-faint); }
+.pipeline li strong { font-family: var(--face-label); font-size: 1.15rem; display: block; }
+.btn {
+  display: inline-block; font: 700 1.1rem var(--face-label); letter-spacing: 0.03em; text-decoration: none;
+  padding: 12px 18px; background: var(--pen); color: #fff; box-shadow: 0 2px 0 rgba(20, 32, 26, 0.35), 0 10px 18px -10px rgba(20, 32, 26, 0.55);
+}
+.btn:hover { background: #22449e; }
+
+/* ---------- command block (submit page) ---------- */
+pre.cmd { margin: 0 0 1em; max-width: var(--measure); overflow-x: auto; padding: 12px 14px; background: var(--paper-deep, #e9f0e6); border-top: 2px solid var(--rule); border-bottom: 1px solid var(--grid-major); font: 0.92rem/1.6 var(--face-data); color: var(--ink); }
+pre.cmd code { font: inherit; white-space: pre; }
+
+/* ---------- topics list (topics page) ---------- */
+.topic-list { max-width: var(--measure); padding-left: 2.2em; margin: 8px 0 18px; }
+.topic-list li { padding: 8px 0 10px; border-bottom: 1px solid var(--grid-major); }
+.topic-list li::marker { font: 700 1rem var(--face-label); color: var(--ink-faint); }
+.topic-list strong { font-family: var(--face-label); font-size: 1.08rem; letter-spacing: 0.01em; }
+.topic-meta { display: block; margin-top: 4px; font-size: 0.9rem; color: var(--ink-soft); }
+
+/* ---------- footer ---------- */
+.foot {
+  margin: 0 var(--gutter); padding: 18px 0 36px; border-top: 2px solid var(--rule);
+  display: flex; flex-wrap: wrap; gap: 8px 28px; justify-content: space-between;
+  font: 500 0.95rem var(--face-label); color: var(--ink-soft);
+}
+
+/* ---------- responsive ---------- */
+.menu-btn { display: none; }
+@media (max-width: 960px) {
+  .chart-head { grid-template-columns: 1fr auto auto; gap: 8px 14px; }
+  .menu-btn {
+    display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+    font: 600 0.98rem var(--face-label); letter-spacing: 0.02em; color: var(--ink);
+    background: transparent; border: 1.5px solid var(--rule); padding: 5px 10px;
+  }
+  .menu-btn svg { width: 18px; height: 13px; fill: none; stroke: var(--ink); stroke-width: 2; }
+  .menu-btn[aria-expanded="true"] { background: var(--ink); color: var(--paper); }
+  .menu-btn[aria-expanded="true"] svg { stroke: var(--paper); }
+  .channels { display: none; grid-column: 1 / -1; grid-row: 2; justify-self: stretch; flex-direction: column; gap: 0; border-top: 1.5px solid var(--rule); }
+  .channels.open { display: flex; }
+  .channels a { padding: 11px 2px; border-bottom: 1px solid var(--grid-major); font-size: 1.08rem; }
+  .channels a[aria-current="page"] { border-bottom-color: var(--ink); }
+  .console textarea { font-size: 16px; }
+  .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .facts > div, .facts > div + div { padding: 12px 12px 14px 0; border-right: 0; border-bottom: 1px solid var(--grid-major); }
+  .facts > div:nth-child(even) { padding-left: 12px; border-left: 1px solid var(--grid-major); }
+  .run-intro { grid-template-columns: 1fr; }
+  table.int > tbody > tr > td.res { width: auto; }
+  .run-hook { grid-template-columns: 1fr; }
+  .recorder { grid-template-columns: 1fr; }
+  .console { border-right: 0; border-bottom: 2px solid var(--rule); order: 1; }
+  .strip { order: 2; }
+  .run-hook .lede { font-size: 1.02rem; }
+  .console textarea { min-height: 140px; }
+  .doc { grid-template-columns: minmax(0, 1fr); }
+  .doc-rail { position: static; display: flex; gap: 16px; align-items: baseline; flex-wrap: wrap; }
+  .doc-rail .ch-big { font-size: 2.8rem; }
+  .doc-rail ul { display: none; }
+}
+@media (max-width: 640px) {
+  body { padding-left: 14px; }
+  body::before { width: 14px; background: radial-gradient(circle at 7px 20px, var(--paper) 0 3px, transparent 3.5px) 0 0 / 14px 40px repeat-y, var(--sprocket); }
+  .brand-name { display: none; }
+  .notes { grid-template-columns: 1fr; }
+  .facts { grid-template-columns: 1fr; }
+  .facts > div:nth-child(even) { padding-left: 0; border-left: 0; }
+  .index li a { grid-template-columns: 52px 1fr; }
+  .index .d { grid-column: 2; }
+  table.int > thead { display: none; }
+  table.int, table.int > tbody, table.int > tbody > tr, table.int > tbody > tr > td { display: block; width: auto; }
+  table.int > tbody > tr { border-bottom: 1px solid var(--grid-major); padding: 8px 0; }
+  table.int > tbody > tr > td { border: 0; padding: 3px 0; }
+  table.int > tbody > tr > td.doi { width: auto; }
+  .req, .seat { grid-template-columns: 1fr; }
+  table.int > tbody > tr > td.num::before { content: "#"; }
+  table.int > tbody > tr.cmp-row.open { display: block; }
+  table.int > tbody > tr.cmp-row > td { padding: 0 0 12px; }
+  .cmp { padding: 2px 10px 6px; }
+  .cmp-t { min-width: 0; }
+  .cmp-t thead { display: none; }
+  .cmp-t, .cmp-t tbody, .cmp-t tr { display: block; }
+  .cmp-t tr { padding: 8px 0; border-bottom: 1px solid var(--grid-major); }
+  .cmp-t th, .cmp-t td { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 0 8px; border: 0; padding: 2px 0; width: auto !important; }
+  .cmp-t tbody th { display: block; font-size: 0.95rem; padding-bottom: 4px; }
+  .cmp-t td::before { content: attr(data-label); font: 600 0.78rem var(--face-label); color: var(--ink-faint); text-transform: uppercase; letter-spacing: 0.04em; }
+  table.caps thead { display: none; }
+  table.caps, table.caps tbody, table.caps tr, table.caps th, table.caps td { display: block; width: auto; }
+  table.caps tr { border-bottom: 1px solid var(--grid-major); padding: 8px 0; }
+  table.caps th, table.caps td { border: 0; padding: 2px 0; }
+  table.caps tbody th { width: auto; }
+  .chart-head { padding: 8px 12px; }
+  .brand-mark { font-size: 1.35rem; }
+  .menu-btn { padding: 5px 8px; }
+  .req > div:nth-child(odd) { padding-bottom: 0; border-bottom: 0; }
+}
+</style>
+<style>
+.verdict-line { display:flex; flex-wrap:wrap; gap:6px 18px; align-items:center; }
+.verdict-line .verdict { font: 700 1.15rem var(--face-label); display:inline-flex; gap:8px; align-items:center; }
+.verdict-line .verdict svg { width: 34px; height: 14px; }
+.verdict-line .verdict.err { color: var(--err); }
+.verdict-line .summary { color: var(--ink-soft); }
+.overall { font: 700 1.6rem/1.1 var(--face-label); margin-top: 10px; }
+.overall.err { color: var(--err); }
+.meta { display:grid; grid-template-columns: 10rem minmax(0,1fr); border-top:1.5px solid var(--rule); max-width: var(--measure); }
+.meta > div { padding:7px 10px 7px 0; border-bottom:1px solid var(--grid-major); }
+.meta > div:nth-child(odd) { font: 600 1rem var(--face-label); }
+.meta > div { overflow-wrap: anywhere; }
+@media (max-width: 640px) { .meta { grid-template-columns: 1fr; } .meta > div:nth-child(odd) { padding-bottom: 0; border-bottom: 0; } }
+table.int td.lvl { font: 500 0.86rem var(--face-label); color: var(--ink-soft); width: 11rem; }
+table.int td.ref { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<header class="chart-head">
+  <a class="brand" href="index.html"><span class="brand-mark">JVAR</span><span class="brand-name"><span lang="en">Verification report</span><span lang="ru">Отчёт о проверке</span></span></a>
+  <style>.channels{display:flex !important}</style>
+  <nav class="channels" id="site-nav" aria-label="Journal sections"><a href="index.html"><span lang="en">Journal home</span><span lang="ru">Главная журнала</span></a><a href="verification.html"><span lang="en">How verification works</span><span lang="ru">Как устроена проверка</span></a></nav>
+  <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="ru" aria-pressed="false">RU</button></div>
+</header>
+<main class="doc">
+  <aside class="doc-rail">
+    <div class="overall"><span lang="en">Check by hand</span><span lang="ru">Проверить вручную</span></div><ul><li><a href="#references"><span lang="en">References: DOI lookup and checked fields</span><span lang="ru">Источники: поиск DOI и сверка проверяемых полей</span></a></li><li><a href="#citations"><span lang="en">In-text citations match the reference list</span><span lang="ru">Ссылки в тексте совпадают со списком литературы</span></a></li><li><a href="#disclosure"><span lang="en">Transparency and disclosure</span><span lang="ru">Прозрачность и раскрытие</span></a></li><li><a href="#structure"><span lang="en">Manuscript structure</span><span lang="ru">Структура рукописи</span></a></li><li><a href="#ai_review"><span lang="en">AI first-pass review (advisory; the editor decides)</span><span lang="ru">Первичная ИИ-рецензия (рекомендательная; решает редактор)</span></a></li></ul></aside>
+  <article class="doc-body">
+    <h1><span lang="en">Verification report</span><span lang="ru">Отчёт о проверке</span></h1>
+    
+    <div class="meta">
+      <div><span lang="en">Manuscript</span><span lang="ru">Рукопись</span></div><div class="data">manuscript.md</div>
+      <div><span lang="en">Title</span><span lang="ru">Название</span></div><div>Moisture sorption of a model starch powder described by the GAB equation (synthetic test manuscript)</div>
+      <div><span lang="en">Checked</span><span lang="ru">Проверено</span></div><div class="data">2026-11-28 17:27 UTC</div>
+      <div><span lang="en">Tool</span><span lang="ru">Инструмент</span></div><div class="data">jvar-verify 0.3.2</div>
+    </div>
+    
+<h2 id="references"><span lang="en">References: DOI lookup and checked fields</span><span lang="ru">Источники: поиск DOI и сверка проверяемых полей</span></h2>
+<p class="verdict-line"><span class="verdict"><svg viewBox="0 0 30 12" aria-hidden="true"><path d="M1 10 C9 10 11 1 15 1 S21 10 29 10" class="trace"/></svg><span lang="en">Passed</span><span lang="ru">Пройдено</span></span>
+<span class="summary"><span lang="en">1 references: checked fields match 1, discrepancies 0, manual check 0, registry check not completed 0, metadata only 0</span><span lang="ru">Записей 1: проверяемые поля совпали 1, расхождения 0, ручная проверка 0, проверка реестра не завершена 0, только метаданные 0</span></span></p>
+<table class="int"><thead><tr><th><span lang="en">Result</span><span lang="ru">Результат</span></th><th><span lang="en">Evidence level</span><span lang="ru">Уровень</span></th><th><span lang="en">Item</span><span lang="ru">Пункт</span></th></tr></thead>
+<tbody><tr><td><span class='verdict'><svg viewBox="0 0 30 12" aria-hidden="true"><path d="M1 10 C9 10 11 1 15 1 S21 10 29 10" class="trace"/></svg><span lang="en">Passed</span><span lang="ru">Пройдено</span></span></td><td class='lvl'><span lang="en">Checked automatically</span><span lang="ru">Проверено автоматически</span></td><td class='ref'><span lang="en">Timmermann EO (2003) Multilayer sorption parameters: BET or GAB values? Colloids Surf A 220:235–260. https://doi.org/10.1016/S0927-7757(03)00059-1</span><span lang="ru">Timmermann EO (2003) Multilayer sorption parameters: BET or GAB values? Colloids Surf A 220:235–260. https://doi.org/10.1016/S0927-7757(03)00059-1</span><span class="note"><span lang="en">DOI 10.1016/S0927-7757(03)00059-1. Checked fields match DOI found in Crossref The title, first author and year match the Crossref record. Co-authors, journal, volume and pages were not checked. The content of the work was not assessed.</span><span lang="ru">DOI 10.1016/S0927-7757(03)00059-1. Совпали проверяемые поля DOI найден в Crossref Название, первый автор и год совпадают с записью Crossref. Соавторы, журнал, том и страницы не проверялись. Содержание работы не оценивалось.</span></span></td></tr></tbody></table>
+<h2 id="citations"><span lang="en">In-text citations match the reference list</span><span lang="ru">Ссылки в тексте совпадают со списком литературы</span></h2>
+<p class="verdict-line"><span class="verdict"><svg viewBox="0 0 30 12" aria-hidden="true"><path d="M1 10 C9 10 11 1 15 1 S21 10 29 10" class="trace"/></svg><span lang="en">Passed</span><span lang="ru">Пройдено</span></span>
+<span class="summary"><span lang="en">Author–year style: 1 of 1 references cited in the text</span><span lang="ru">Стиль «автор–год»: в тексте процитировано 1 из 1</span></span></p>
+<table class="int"><thead><tr><th><span lang="en">Result</span><span lang="ru">Результат</span></th><th><span lang="en">Evidence level</span><span lang="ru">Уровень</span></th><th><span lang="en">Item</span><span lang="ru">Пункт</span></th></tr></thead>
+<tbody><tr><td><span class='verdict'><svg viewBox="0 0 30 12" aria-hidden="true"><path d="M1 10 C9 10 11 1 15 1 S21 10 29 10" class="trace"/></svg><span lang="en">Passed</span><span lang="ru">Пройдено</span></span></td><td class='lvl'>—</td><td class='ref'><span lang="en">Citations without a matching reference (author + year)</span><span lang="ru">Ссылки в тексте без пары в списке (автор + год)</span><span class="note"><span lang="en">none</span><span lang="ru">нет</span></span></td></tr><tr><td><span class='verdict'><svg viewBox="0 0 30 12" aria-hidden="true"><path d="M1 10 C9 10 11 1 15 1 S21 10 29 10" class="trace"/></svg><span lang="en">Passed</span><span lang="ru">Пройдено</span></span></td><td class='lvl'>—</td><td class='ref'><span lang="en">References never cited in the text</span><span lang="ru">Источники, на которые нет ссылок в тексте</span><span class="note"><span lang="en">none</span><span lang="ru">нет</span></span></td></tr></tbody></table>
+<h2 id="disclosure"><span lang="en">Transparency and disclosure</span><span lang="ru">Прозрачность и раскрытие</span></h2>
+<p class="verdict-line"><span class="verdict"><svg viewBox="0 0 30 12" aria-hidden="true"><path d="M1 10 C9 10 11 6 15 6 S21 10 29 10" class="trace dashed"/></svg><span lang="en">Check by hand</span><span lang="ru">Проверить вручную</span></span>
+<span class="summary"><span lang="en"></span><span lang="ru"></span></span></p>
+<table class="int"><thead><tr><th><span lang="en">Result</span><span lang="ru">Результат</span></th><th><span lang="en">Evidence level</span><span lang="ru">Уровень</span></th><th><span lang="en">Item</span><span lang="ru">Пункт</span></th></tr></thead>
+<tbody><tr><td><span class='verdict'><svg viewBox="0 0 30 12" aria-hidden="true"><path d="M1 10 C9 10 11 1 15 1 S21 10 29 10" class="trace"/></svg><span lang="en">Passed</span><span lang="ru">Пройдено</span></span></td><td class='lvl'><span lang="en">Found automatically</span><span lang="ru">Найдено автоматически</span></td><td class='ref'><span lang="en">AI-use statement</span><span lang="ru">Заявление об использовании ИИ</span><span class="note"><span lang="en">AI-use statement found. Completeness of the disclosure needs checking. Quote: The language model Claude (Anthropic, claude-opus-5-5) was used to check the spreadsheet formulas and to edit the English; the author re-derived the equation, checked every number, and is responsible for the content.</span><span lang="ru">Раздел об использовании ИИ найден. Полнота раскрытия требует проверки. Цитата: The language model Claude (Anthropic, claude-opus-5-5) was used to check the spreadsheet formulas and to edit the English; the author re-derived the equation, checked every number, and is responsible for the content.</span></span></td></tr><tr><td><span class='verdict'><svg viewBox="0 0 30 12" aria-hidden="true"><path d="M1 10 C9 10 11 1 15 1 S21 10 29 10" class="trace"/></svg><span lang="en">Passed</span><span lang="ru">Пройдено</span></span></td><td class='lvl'><span lang="en">Checked automatically</span><span lang="ru">Проверено автоматически</span></td><td class='ref'><span lang="en">Tools / models named</span><span lang="ru">Названы инструменты и модели</span><span class="note"><span lang="en">Claude, claude</span><span lang="ru">Claude, claude</span></span></td></tr><tr><td><span class='verdict'><svg viewBox="0 0 30 12" aria-hidden="true"><path d="M1 10 C9 10 11 1 15 1 S21 10 29 10" class="trace"/></svg><span lang="en">Passed</span><span lang="ru">Пройдено</span></span></td><td class='lvl'><span lang="en">Checked automatically</span><span lang="ru">Проверено автоматически</span></td><td class='ref'><span lang="en">Role of AI described</span><span lang="ru">Описана роль ИИ</span><span class="note"><span lang="en">yes</span><span lang="ru">да</span></span></td></tr><tr><td><span class='verdict'><svg viewBox="0 0 30 12" aria-hidden="true"><path d="M1 10 C9 10 11 1 15 1 S21 10 29 10" class="trace"/></svg><span lang="en">Passed</span><span lang="ru">Пройдено</span></span></td><td class='lvl'><span lang="en">Checked automatically</span><span lang="ru">Проверено автоматически</span></td><td class='ref'><span lang="en">Human accountability stated</span><span lang="ru">Указана ответственность человека</span><span class="note"><span lang="en">yes</span><span lang="ru">да</span></span></td></tr><tr><td><span class='verdict'><svg viewBox="0 0 30 12" aria-hidden="true"><path d="M1 10 C9 10 11 6 15 6 S21 10 29 10" class="trace dashed"/></svg><span lang="en">Check by hand</span><span lang="ru">Проверить вручную</span></span></td><td class='lvl'><span lang="en">Requires manual check</span><span lang="ru">Требуется ручная проверка</span></td><td class='ref'><span lang="en">Completeness and accuracy of the AI disclosure</span><span lang="ru">Полнота и достоверность раскрытия ИИ</span><span class="note"><span lang="en">requires a manual check: keywords show that the statement exists, not that it is complete or true</span><span lang="ru">требуется ручная проверка: ключевые слова показывают, что заявление есть, но не что оно полное и верное</span></span></td></tr><tr><td><span class='verdict'><svg viewBox="0 0 30 12" aria-hidden="true"><path d="M1 10 C9 10 11 1 15 1 S21 10 29 10" class="trace"/></svg><span lang="en">Passed</span><span lang="ru">Пройдено</span></span></td><td class='lvl'><span lang="en">Found automatically</span><span lang="ru">Найдено автоматически</span></td><td class='ref'><span lang="en">Data availability statement</span><span lang="ru">Заявление о доступности данных</span><span class="note"><span lang="en">found</span><span lang="ru">найдено</span></span></td></tr><tr><td><span class='verdict'><svg viewBox="0 0 30 12" aria-hidden="true"><path d="M1 10 C9 10 11 1 15 1 S21 10 29 10" class="trace"/></svg><span lang="en">Passed</span><span lang="ru">Пройдено</span></span></td><td class='lvl'><span lang="en">Found automatically</span><span lang="ru">Найдено автоматически</span></td><td class='ref'><span lang="en">Competing interests statement</span><span lang="ru">Заявление о конфликте интересов</span><span class="note"><span lang="en">found</span><span lang="ru">найдено</span></span></td></tr><tr><td><span class='verdict'><svg viewBox="0 0 30 12" aria-hidden="true"><path d="M1 10 C9 10 11 1 15 1 S21 10 29 10" class="trace"/></svg><span lang="en">Passed</span><span lang="ru">Пройдено</span></span></td><td class='lvl'><span lang="en">Found automatically</span><span lang="ru">Найдено автоматически</span></td><td class='ref'><span lang="en">Funding statement</span><span lang="ru">Заявление о финансировании</span><span class="note"><span lang="en">found</span><span lang="ru">найдено</span></span></td></tr><tr><td><span class='verdict'><svg viewBox="0 0 30 12" aria-hidden="true"><path d="M1 9 H29" class="trace" style="opacity:.35"/></svg><span lang="en">For information</span><span lang="ru">Для сведения</span></span></td><td class='lvl'><span lang="en">Found automatically</span><span lang="ru">Найдено автоматически</span></td><td class='ref'><span lang="en">Calculations / code shared</span><span lang="ru">Расчёты и код приложены</span><span class="note"><span lang="en">Link to code found. Availability and execution not checked.</span><span lang="ru">Ссылка на код найдена. Доступность и запуск не проверены.</span></span></td></tr></tbody></table>
+<h2 id="structure"><span lang="en">Manuscript structure</span><span lang="ru">Структура рукописи</span></h2>
+<p class="verdict-line"><span class="verdict"><svg viewBox="0 0 30 12" aria-hidden="true"><path d="M1 10 C9 10 11 1 15 1 S21 10 29 10" class="trace"/></svg><span lang="en">Passed</span><span lang="ru">Пройдено</span></span>
+<span class="summary"><span lang="en">331 words; 1 reference entries</span><span lang="ru">331 слов; 1 записей в списке литературы</span></span></p>
+<table class="int"><thead><tr><th><span lang="en">Result</span><span lang="ru">Результат</span></th><th><span lang="en">Evidence level</span><span lang="ru">Уровень</span></th><th><span lang="en">Item</span><span lang="ru">Пункт</span></th></tr></thead>
+<tbody><tr><td><span class='verdict'><svg viewBox="0 0 30 12" aria-hidden="true"><path d="M1 10 C9 10 11 1 15 1 S21 10 29 10" class="trace"/></svg><span lang="en">Passed</span><span lang="ru">Пройдено</span></span></td><td class='lvl'><span lang="en">Found automatically</span><span lang="ru">Найдено автоматически</span></td><td class='ref'><span lang="en">Section: Abstract</span><span lang="ru">Раздел: аннотация</span><span class="note"><span lang="en">present</span><span lang="ru">есть</span></span></td></tr><tr><td><span class='verdict'><svg viewBox="0 0 30 12" aria-hidden="true"><path d="M1 10 C9 10 11 1 15 1 S21 10 29 10" class="trace"/></svg><span lang="en">Passed</span><span lang="ru">Пройдено</span></span></td><td class='lvl'><span lang="en">Found automatically</span><span lang="ru">Найдено автоматически</span></td><td class='ref'><span lang="en">Section: Introduction</span><span lang="ru">Раздел: введение</span><span class="note"><span lang="en">present</span><span lang="ru">есть</span></span></td></tr><tr><td><span class='verdict'><svg viewBox="0 0 30 12" aria-hidden="true"><path d="M1 10 C9 10 11 1 15 1 S21 10 29 10" class="trace"/></svg><span lang="en">Passed</span><span lang="ru">Пройдено</span></span></td><td class='lvl'><span lang="en">Found automatically</span><span lang="ru">Найдено автоматически</span></td><td class='ref'><span lang="en">Section: Methods</span><span lang="ru">Раздел: методы</span><span class="note"><span lang="en">present</span><span lang="ru">есть</span></span></td></tr><tr><td><span class='verdict'><svg viewBox="0 0 30 12" aria-hidden="true"><path d="M1 10 C9 10 11 1 15 1 S21 10 29 10" class="trace"/></svg><span lang="en">Passed</span><span lang="ru">Пройдено</span></span></td><td class='lvl'><span lang="en">Found automatically</span><span lang="ru">Найдено автоматически</span></td><td class='ref'><span lang="en">Section: Results</span><span lang="ru">Раздел: результаты</span><span class="note"><span lang="en">present</span><span lang="ru">есть</span></span></td></tr><tr><td><span class='verdict'><svg viewBox="0 0 30 12" aria-hidden="true"><path d="M1 10 C9 10 11 1 15 1 S21 10 29 10" class="trace"/></svg><span lang="en">Passed</span><span lang="ru">Пройдено</span></span></td><td class='lvl'><span lang="en">Found automatically</span><span lang="ru">Найдено автоматически</span></td><td class='ref'><span lang="en">Section: Conclusions</span><span lang="ru">Раздел: заключение</span><span class="note"><span lang="en">present</span><span lang="ru">есть</span></span></td></tr><tr><td><span class='verdict'><svg viewBox="0 0 30 12" aria-hidden="true"><path d="M1 10 C9 10 11 1 15 1 S21 10 29 10" class="trace"/></svg><span lang="en">Passed</span><span lang="ru">Пройдено</span></span></td><td class='lvl'><span lang="en">Found automatically</span><span lang="ru">Найдено автоматически</span></td><td class='ref'><span lang="en">Section: References</span><span lang="ru">Раздел: список литературы</span><span class="note"><span lang="en">present</span><span lang="ru">есть</span></span></td></tr><tr><td><span class='verdict'><svg viewBox="0 0 30 12" aria-hidden="true"><path d="M1 10 C9 10 11 1 15 1 S21 10 29 10" class="trace"/></svg><span lang="en">Passed</span><span lang="ru">Пройдено</span></span></td><td class='lvl'><span lang="en">Checked automatically</span><span lang="ru">Проверено автоматически</span></td><td class='ref'><span lang="en">Abstract length</span><span lang="ru">Длина аннотации</span><span class="note"><span lang="en">54 words (limit 250)</span><span lang="ru">54 слов (лимит 250)</span></span></td></tr><tr><td><span class='verdict'><svg viewBox="0 0 30 12" aria-hidden="true"><path d="M1 10 C9 10 11 1 15 1 S21 10 29 10" class="trace"/></svg><span lang="en">Passed</span><span lang="ru">Пройдено</span></span></td><td class='lvl'><span lang="en">Checked automatically</span><span lang="ru">Проверено автоматически</span></td><td class='ref'><span lang="en">Length (text + references)</span><span lang="ru">Объём (текст + литература)</span><span class="note"><span lang="en">331 words (limit 8000)</span><span lang="ru">331 слов (лимит 8000)</span></span></td></tr><tr><td><span class='verdict'><svg viewBox="0 0 30 12" aria-hidden="true"><path d="M1 10 C9 10 11 1 15 1 S21 10 29 10" class="trace"/></svg><span lang="en">Passed</span><span lang="ru">Пройдено</span></span></td><td class='lvl'><span lang="en">Checked automatically</span><span lang="ru">Проверено автоматически</span></td><td class='ref'><span lang="en">Keywords</span><span lang="ru">Ключевые слова</span><span class="note"><span lang="en">4 keywords</span><span lang="ru">4 ключевых слов</span></span></td></tr></tbody></table>
+<h2 id="ai_review"><span lang="en">AI first-pass review (advisory; the editor decides)</span><span lang="ru">Первичная ИИ-рецензия (рекомендательная; решает редактор)</span></h2>
+<p class="verdict-line"><span class="verdict"><svg viewBox="0 0 30 12" aria-hidden="true"><path d="M1 10 C9 10 11 6 15 6 S21 10 29 10" class="trace dashed"/></svg><span lang="en">Check by hand</span><span lang="ru">Проверить вручную</span></span>
+<span class="summary"><span lang="en">Recommendation (advisory): minor revision. The manuscript fits the three-parameter GAB equation to six equilibrium moisture points of a model starch powder (0.11 ≤ aw ≤ 0.75, 25 °C) and reports Xm = 0.077 g/g, C = 18.9, K = 0.736 with R² = 0.9998 and RMSE 0.0004 g/g. I recomputed the model at all six water activities with the reported parameters; the predicted values (0.0524, 0.0736, 0.0873, 0.1011, 0.1166, 0.1648 g/g) give residuals of -0.0003 to +0.0007 g/g, RMSE about 0.00045 g/g and R² about 0.9998, so the reported fit statistics are internally consistent. The conclusions are appropriately modest and stay within the data range, and the AI disclosure is complete. The main weaknesses are that the origin of the six data points is not stated, parameter uncertainties are not estimated even though this is straightforward, and the fitting procedure is only briefly described. These are fixable without changing the conclusions.</span><span lang="ru">Рекомендация (не решение): minor revision. The manuscript fits the three-parameter GAB equation to six equilibrium moisture points of a model starch powder (0.11 ≤ aw ≤ 0.75, 25 °C) and reports Xm = 0.077 g/g, C = 18.9, K = 0.736 with R² = 0.9998 and RMSE 0.0004 g/g. I recomputed the model at all six water activities with the reported parameters; the predicted values (0.0524, 0.0736, 0.0873, 0.1011, 0.1166, 0.1648 g/g) give residuals of -0.0003 to +0.0007 g/g, RMSE about 0.00045 g/g and R² about 0.9998, so the reported fit statistics are internally consistent. The conclusions are appropriately modest and stay within the data range, and the AI disclosure is complete. The main weaknesses are that the origin of the six data points is not stated, parameter uncertainties are not estimated even though this is straightforward, and the fitting procedure is only briefly described. These are fixable without changing the conclusions.</span></span></p>
+<table class="int"><thead><tr><th><span lang="en">Result</span><span lang="ru">Результат</span></th><th><span lang="en">Evidence level</span><span lang="ru">Уровень</span></th><th><span lang="en">Item</span><span lang="ru">Пункт</span></th></tr></thead>
+<tbody><tr><td><span class='verdict'><svg viewBox="0 0 30 12" aria-hidden="true"><path d="M1 9 H29" class="trace" style="opacity:.35"/></svg><span lang="en">For information</span><span lang="ru">Для сведения</span></span></td><td class='lvl'><span lang="en">Found automatically</span><span lang="ru">Найдено автоматически</span></td><td class='ref'><span lang="en">How this review was produced</span><span lang="ru">Как получена рецензия</span><span class="note"><span lang="en">written by Claude in an editorial session with the published checklist and schema, not through the API. File: ai_review.json.</span><span lang="ru">написана Claude в сеансе редакции по опубликованному чек-листу и схеме, не через API. Файл: ai_review.json.</span></span></td></tr><tr><td><span class='verdict'><svg viewBox="0 0 30 12" aria-hidden="true"><path d="M1 10 C9 10 11 1 15 1 S21 10 29 10" class="trace"/></svg><span lang="en">Passed</span><span lang="ru">Пройдено</span></span></td><td class='lvl'>—</td><td class='ref'><span lang="en">Fits the journal scope: computational or theoretical work whose results can be reproduced from the attached model.</span><span lang="ru">Fits the journal scope: computational or theoretical work whose results can be reproduced from the attached model.</span><span class="note"><span lang="en">Computational work (curve fit of a published model) that can be reproduced from the data listed in Methods and the attached spreadsheet.</span><span lang="ru">Computational work (curve fit of a published model) that can be reproduced from the data listed in Methods and the attached spreadsheet.</span></span></td></tr><tr><td><span class='verdict'><svg viewBox="0 0 30 12" aria-hidden="true"><path d="M1 10 C9 10 11 6 15 6 S21 10 29 10" class="trace dashed"/></svg><span lang="en">Check by hand</span><span lang="ru">Проверить вручную</span></span></td><td class='lvl'>—</td><td class='ref'><span lang="en">States a clear research question or aim, and what is new compared with prior work.</span><span lang="ru">States a clear research question or aim, and what is new compared with prior work.</span><span class="note"><span lang="en">The aim is clear (Introduction: &quot;We ask how well the three-parameter GAB equation describes a small illustrative data set&quot;), but nothing is said about what is new compared with prior work; the manuscript is explicitly a synthetic test, so novelty is essentially absent.</span><span lang="ru">The aim is clear (Introduction: &quot;We ask how well the three-parameter GAB equation describes a small illustrative data set&quot;), but nothing is said about what is new compared with prior work; the manuscript is explicitly a synthetic test, so novelty is essentially absent.</span></span></td></tr><tr><td><span class='verdict'><svg viewBox="0 0 30 12" aria-hidden="true"><path d="M1 10 C9 10 11 6 15 6 S21 10 29 10" class="trace dashed"/></svg><span lang="en">Check by hand</span><span lang="ru">Проверить вручную</span></span></td><td class='lvl'>—</td><td class='ref'><span lang="en">Methods, equations, assumptions and parameter values are given in enough detail to reproduce every result.</span><span lang="ru">Methods, equations, assumptions and parameter values are given in enough detail to reproduce every result.</span><span class="note"><span lang="en">The equation, the six (aw, X) points and the parameter definitions are given, and I could reproduce the predictions. Missing: the source of the six data points (measured elsewhere, taken from literature, or constructed?), the objective function and weighting (absolute vs relative residuals), the solver and starting values, and the temperature is stated only in the Abstract (25 °C), not in Methods.</span><span lang="ru">The equation, the six (aw, X) points and the parameter definitions are given, and I could reproduce the predictions. Missing: the source of the six data points (measured elsewhere, taken from literature, or constructed?), the objective function and weighting (absolute vs relative residuals), the solver and starting values, and the temperature is stated only in the Abstract (25 °C), not in Methods.</span></span></td></tr><tr><td><span class='verdict'><svg viewBox="0 0 30 12" aria-hidden="true"><path d="M1 10 C9 10 11 1 15 1 S21 10 29 10" class="trace"/></svg><span lang="en">Passed</span><span lang="ru">Пройдено</span></span></td><td class='lvl'>—</td><td class='ref'><span lang="en">Every conclusion follows from the results shown; nothing is claimed beyond what was calculated or measured.</span><span lang="ru">Every conclusion follows from the results shown; nothing is claimed beyond what was calculated or measured.</span><span class="note"><span lang="en">Reported R², RMSE and largest residual agree with my recomputation (largest residual about +0.0007 g/g at aw = 0.33). Conclusions are limited to the data range. The Discussion statement that &quot;the constants C and K are correlated&quot; is asserted but not shown; it should be supported by a computed correlation coefficient or removed as a claim.</span><span lang="ru">Reported R², RMSE and largest residual agree with my recomputation (largest residual about +0.0007 g/g at aw = 0.33). Conclusions are limited to the data range. The Discussion statement that &quot;the constants C and K are correlated&quot; is asserted but not shown; it should be supported by a computed correlation coefficient or removed as a claim.</span></span></td></tr><tr><td><span class='verdict'><svg viewBox="0 0 30 12" aria-hidden="true"><path d="M1 10 C9 10 11 6 15 6 S21 10 29 10" class="trace dashed"/></svg><span lang="en">Check by hand</span><span lang="ru">Проверить вручную</span></span></td><td class='lvl'>—</td><td class='ref'><span lang="en">Model predictions and hypotheses are not presented as measured or proven facts; uncertainty is stated.</span><span lang="ru">Model predictions and hypotheses are not presented as measured or proven facts; uncertainty is stated.</span><span class="note"><span lang="en">The text repeatedly states that the fit is descriptive and not validated, which is good. However, parameters are reported without any uncertainty (Results: &quot;Parameter uncertainties were not estimated&quot;), and an R² of 0.9998 from a 3-parameter fit to 6 points (3 degrees of freedom) may give an impression of precision that the data cannot support.</span><span lang="ru">The text repeatedly states that the fit is descriptive and not validated, which is good. However, parameters are reported without any uncertainty (Results: &quot;Parameter uncertainties were not estimated&quot;), and an R² of 0.9998 from a 3-parameter fit to 6 points (3 degrees of freedom) may give an impression of precision that the data cannot support.</span></span></td></tr><tr><td><span class='verdict'><svg viewBox="0 0 30 12" aria-hidden="true"><path d="M1 10 C9 10 11 6 15 6 S21 10 29 10" class="trace dashed"/></svg><span lang="en">Check by hand</span><span lang="ru">Проверить вручную</span></span></td><td class='lvl'>—</td><td class='ref'><span lang="en">Key statements are supported by appropriate references; no reference appears to be cited for something it does not say.</span><span lang="ru">Key statements are supported by appropriate references; no reference appears to be cited for something it does not say.</span><span class="note"><span lang="en">Only one reference (Timmermann 2003), which the pipeline confirmed exists with matching metadata. It is plausibly appropriate for the GAB model, but a single reference is thin for the statement that GAB is &quot;commonly&quot; used for food powders, and no source is given for the GAB equation form or for the data. Is Timmermann (2003) intended as support for the claim of common use in food powders specifically?</span><span lang="ru">Only one reference (Timmermann 2003), which the pipeline confirmed exists with matching metadata. It is plausibly appropriate for the GAB model, but a single reference is thin for the statement that GAB is &quot;commonly&quot; used for food powders, and no source is given for the GAB equation form or for the data. Is Timmermann (2003) intended as support for the claim of common use in food powders specifically?</span></span></td></tr><tr><td><span class='verdict'><svg viewBox="0 0 30 12" aria-hidden="true"><path d="M1 10 C9 10 11 1 15 1 S21 10 29 10" class="trace"/></svg><span lang="en">Passed</span><span lang="ru">Пройдено</span></span></td><td class='lvl'>—</td><td class='ref'><span lang="en">Limitations and the experiments needed to confirm the predictions are stated honestly.</span><span lang="ru">Limitations and the experiments needed to confirm the predictions are stated honestly.</span><span class="note"><span lang="en">Discussion states the small number of points, C–K correlation, no information above aw = 0.75, and that isotherms at several temperatures are needed for sorption enthalpy; Conclusions state the result is not validated against new measurements.</span><span lang="ru">Discussion states the small number of points, C–K correlation, no information above aw = 0.75, and that isotherms at several temperatures are needed for sorption enthalpy; Conclusions state the result is not validated against new measurements.</span></span></td></tr><tr><td><span class='verdict'><svg viewBox="0 0 30 12" aria-hidden="true"><path d="M1 10 C9 10 11 1 15 1 S21 10 29 10" class="trace"/></svg><span lang="en">Passed</span><span lang="ru">Пройдено</span></span></td><td class='lvl'>—</td><td class='ref'><span lang="en">The AI-use statement names models, describes what AI did, and states that a human verified the content and is responsible.</span><span lang="ru">The AI-use statement names models, describes what AI did, and states that a human verified the content and is responsible.</span><span class="note"><span lang="en">Methods names the model (Claude, Anthropic, claude-opus-5-5), states it checked spreadsheet formulas and edited English, and states the author re-derived the equation, checked every number and is responsible. Consider moving this to a separate, clearly labelled AI-use statement.</span><span lang="ru">Methods names the model (Claude, Anthropic, claude-opus-5-5), states it checked spreadsheet formulas and edited English, and states the author re-derived the equation, checked every number and is responsible. Consider moving this to a separate, clearly labelled AI-use statement.</span></span></td></tr><tr><td><span class='verdict'><svg viewBox="0 0 30 12" aria-hidden="true"><path d="M1 10 C9 10 11 6 15 6 S21 10 29 10" class="trace dashed"/></svg><span lang="en">Check by hand</span><span lang="ru">Проверить вручную</span></span></td><td class='lvl'>—</td><td class='ref'><span lang="en">Data, calculation files or code needed to check the results are provided or properly referenced.</span><span lang="ru">Data, calculation files or code needed to check the results are provided or properly referenced.</span><span class="note"><span lang="en">All six data points are printed in Methods and a spreadsheet is said to be attached (Data availability), which is sufficient to reproduce the fit. The provenance of the data is not stated, and the spreadsheet should be deposited with a persistent identifier rather than only as supplementary material.</span><span lang="ru">All six data points are printed in Methods and a spreadsheet is said to be attached (Data availability), which is sufficient to reproduce the fit. The provenance of the data is not stated, and the spreadsheet should be deposited with a persistent identifier rather than only as supplementary material.</span></span></td></tr><tr><td><span class='verdict'><svg viewBox="0 0 30 12" aria-hidden="true"><path d="M1 10 C9 10 11 1 15 1 S21 10 29 10" class="trace"/></svg><span lang="en">Passed</span><span lang="ru">Пройдено</span></span></td><td class='lvl'>—</td><td class='ref'><span lang="en">Units, significant figures, and internal consistency of numbers across text and tables are correct.</span><span lang="ru">Units, significant figures, and internal consistency of numbers across text and tables are correct.</span><span class="note"><span lang="en">Recomputed: mean X = 0.0993 g/g, SS_tot ≈ 7.60e-3, SS_res ≈ 1.2e-6, giving R² ≈ 0.99984 (reported 0.9998) and RMSE ≈ 0.00045 g/g (reported 0.0004). Units (g/g dry basis) are consistent. Minor: RMSE of 0.00045 rounds to 0.0004 or 0.0005 depending on convention; state whether RMSE divides by n or by n − p (with n − p = 3 it would be about 0.0006 g/g).</span><span lang="ru">Recomputed: mean X = 0.0993 g/g, SS_tot ≈ 7.60e-3, SS_res ≈ 1.2e-6, giving R² ≈ 0.99984 (reported 0.9998) and RMSE ≈ 0.00045 g/g (reported 0.0004). Units (g/g dry basis) are consistent. Minor: RMSE of 0.00045 rounds to 0.0004 or 0.0005 depending on convention; state whether RMSE divides by n or by n − p (with n − p = 3 it would be about 0.0006 g/g).</span></span></td></tr><tr><td><span class='verdict'><svg viewBox="0 0 30 12" aria-hidden="true"><path d="M1 10 C9 10 11 1 15 1 S21 10 29 10" class="trace"/></svg><span lang="en">Passed</span><span lang="ru">Пройдено</span></span></td><td class='lvl'>—</td><td class='ref'><span lang="en">No ethical or dual-use concerns (weapons, dangerous pathogens, harm) that the journal does not accept.</span><span lang="ru">No ethical or dual-use concerns (weapons, dangerous pathogens, harm) that the journal does not accept.</span><span class="note"><span lang="en">No ethical or dual-use concerns; sorption of a food powder model.</span><span lang="ru">No ethical or dual-use concerns; sorption of a food powder model.</span></span></td></tr><tr><td><span class='verdict err'><svg viewBox="0 0 30 12" aria-hidden="true"><path d="M1 9 H9" class="trace"/><path d="M21 9 H29" class="trace"/><path d="M13 13 L9 3" class="break-mark"/><path d="M21 13 L17 3" class="break-mark"/></svg><span lang="en">Problem found</span><span lang="ru">Найдена проблема</span></span></td><td class='lvl'>—</td><td class='ref'><span lang="en">Major issue</span><span lang="ru">Серьёзное замечание</span><span class="note err"><span lang="en">Origin of the data is not stated. The Abstract says &quot;no measurements were made for this paper&quot;, but Methods does not say where the six (aw, X) points come from (literature source, earlier measurements, or constructed values). This must be stated, with a reference if applicable, because the meaning of the result depends on it.</span><span lang="ru">Origin of the data is not stated. The Abstract says &quot;no measurements were made for this paper&quot;, but Methods does not say where the six (aw, X) points come from (literature source, earlier measurements, or constructed values). This must be stated, with a reference if applicable, because the meaning of the result depends on it.</span></span></td></tr><tr><td><span class='verdict err'><svg viewBox="0 0 30 12" aria-hidden="true"><path d="M1 9 H9" class="trace"/><path d="M21 9 H29" class="trace"/><path d="M13 13 L9 3" class="break-mark"/><path d="M21 13 L17 3" class="break-mark"/></svg><span lang="en">Problem found</span><span lang="ru">Найдена проблема</span></span></td><td class='lvl'>—</td><td class='ref'><span lang="en">Major issue</span><span lang="ru">Серьёзное замечание</span><span class="note err"><span lang="en">Parameter uncertainties are not reported (Results). With nonlinear least squares, standard errors and the C–K correlation coefficient can be obtained from the Jacobian at the optimum; with only 3 degrees of freedom they are needed to interpret Xm = 0.077 g/g and to support the Discussion claim that C and K are correlated.</span><span lang="ru">Parameter uncertainties are not reported (Results). With nonlinear least squares, standard errors and the C–K correlation coefficient can be obtained from the Jacobian at the optimum; with only 3 degrees of freedom they are needed to interpret Xm = 0.077 g/g and to support the Discussion claim that C and K are correlated.</span></span></td></tr><tr><td><span class='verdict'><svg viewBox="0 0 30 12" aria-hidden="true"><path d="M1 10 C9 10 11 6 15 6 S21 10 29 10" class="trace dashed"/></svg><span lang="en">Check by hand</span><span lang="ru">Проверить вручную</span></span></td><td class='lvl'>—</td><td class='ref'><span lang="en">Minor issue</span><span lang="ru">Мелкое замечание</span><span class="note"><span lang="en">Methods: give the objective function (sum of squared absolute residuals in X?), any weighting, solver, and starting values used in the spreadsheet fit.</span><span lang="ru">Methods: give the objective function (sum of squared absolute residuals in X?), any weighting, solver, and starting values used in the spreadsheet fit.</span></span></td></tr><tr><td><span class='verdict'><svg viewBox="0 0 30 12" aria-hidden="true"><path d="M1 10 C9 10 11 6 15 6 S21 10 29 10" class="trace dashed"/></svg><span lang="en">Check by hand</span><span lang="ru">Проверить вручную</span></span></td><td class='lvl'>—</td><td class='ref'><span lang="en">Minor issue</span><span lang="ru">Мелкое замечание</span><span class="note"><span lang="en">Methods: state the temperature (25 °C), which currently appears only in the Abstract.</span><span lang="ru">Methods: state the temperature (25 °C), which currently appears only in the Abstract.</span></span></td></tr><tr><td><span class='verdict'><svg viewBox="0 0 30 12" aria-hidden="true"><path d="M1 10 C9 10 11 6 15 6 S21 10 29 10" class="trace dashed"/></svg><span lang="en">Check by hand</span><span lang="ru">Проверить вручную</span></span></td><td class='lvl'>—</td><td class='ref'><span lang="en">Minor issue</span><span lang="ru">Мелкое замечание</span><span class="note"><span lang="en">Results: state how RMSE was computed (divided by n = 6 or by n − p = 3); my recomputation gives about 0.00045 g/g with n and about 0.0006 g/g with n − p.</span><span lang="ru">Results: state how RMSE was computed (divided by n = 6 or by n − p = 3); my recomputation gives about 0.00045 g/g with n and about 0.0006 g/g with n − p.</span></span></td></tr><tr><td><span class='verdict'><svg viewBox="0 0 30 12" aria-hidden="true"><path d="M1 10 C9 10 11 6 15 6 S21 10 29 10" class="trace dashed"/></svg><span lang="en">Check by hand</span><span lang="ru">Проверить вручную</span></span></td><td class='lvl'>—</td><td class='ref'><span lang="en">Minor issue</span><span lang="ru">Мелкое замечание</span><span class="note"><span lang="en">Results: &quot;the residuals show no trend with aw&quot; — with six points (recomputed signs -, +, +, -, -, +) this is hard to judge; consider showing a residual table or plot.</span><span lang="ru">Results: &quot;the residuals show no trend with aw&quot; — with six points (recomputed signs -, +, +, -, -, +) this is hard to judge; consider showing a residual table or plot.</span></span></td></tr><tr><td><span class='verdict'><svg viewBox="0 0 30 12" aria-hidden="true"><path d="M1 10 C9 10 11 6 15 6 S21 10 29 10" class="trace dashed"/></svg><span lang="en">Check by hand</span><span lang="ru">Проверить вручную</span></span></td><td class='lvl'>—</td><td class='ref'><span lang="en">Minor issue</span><span lang="ru">Мелкое замечание</span><span class="note"><span lang="en">Introduction: support the claim that GAB is commonly used for food powders with more than one reference, and cite the source of the GAB equation form.</span><span lang="ru">Introduction: support the claim that GAB is commonly used for food powders with more than one reference, and cite the source of the GAB equation form.</span></span></td></tr><tr><td><span class='verdict'><svg viewBox="0 0 30 12" aria-hidden="true"><path d="M1 10 C9 10 11 6 15 6 S21 10 29 10" class="trace dashed"/></svg><span lang="en">Check by hand</span><span lang="ru">Проверить вручную</span></span></td><td class='lvl'>—</td><td class='ref'><span lang="en">Minor issue</span><span lang="ru">Мелкое замечание</span><span class="note"><span lang="en">Data availability: deposit the spreadsheet in a public repository with a DOI.</span><span lang="ru">Data availability: deposit the spreadsheet in a public repository with a DOI.</span></span></td></tr><tr><td><span class='verdict'><svg viewBox="0 0 30 12" aria-hidden="true"><path d="M1 9 H29" class="trace" style="opacity:.35"/></svg><span lang="en">For information</span><span lang="ru">Для сведения</span></span></td><td class='lvl'>—</td><td class='ref'><span lang="en">Question for the authors</span><span lang="ru">Вопрос к авторам</span><span class="note"><span lang="en">Where do the six equilibrium moisture values come from, and were they measured, taken from a publication, or constructed for this test?</span><span lang="ru">Where do the six equilibrium moisture values come from, and were they measured, taken from a publication, or constructed for this test?</span></span></td></tr><tr><td><span class='verdict'><svg viewBox="0 0 30 12" aria-hidden="true"><path d="M1 9 H29" class="trace" style="opacity:.35"/></svg><span lang="en">For information</span><span lang="ru">Для сведения</span></span></td><td class='lvl'>—</td><td class='ref'><span lang="en">Question for the authors</span><span lang="ru">Вопрос к авторам</span><span class="note"><span lang="en">What are the standard errors of Xm, C and K and the correlation between C and K?</span><span lang="ru">What are the standard errors of Xm, C and K and the correlation between C and K?</span></span></td></tr><tr><td><span class='verdict'><svg viewBox="0 0 30 12" aria-hidden="true"><path d="M1 9 H29" class="trace" style="opacity:.35"/></svg><span lang="en">For information</span><span lang="ru">Для сведения</span></span></td><td class='lvl'>—</td><td class='ref'><span lang="en">Question for the authors</span><span lang="ru">Вопрос к авторам</span><span class="note"><span lang="en">Was RMSE computed with n or with n − p in the denominator?</span><span lang="ru">Was RMSE computed with n or with n − p in the denominator?</span></span></td></tr><tr><td><span class='verdict'><svg viewBox="0 0 30 12" aria-hidden="true"><path d="M1 9 H29" class="trace" style="opacity:.35"/></svg><span lang="en">For information</span><span lang="ru">Для сведения</span></span></td><td class='lvl'>—</td><td class='ref'><span lang="en">Question for the authors</span><span lang="ru">Вопрос к авторам</span><span class="note"><span lang="en">Does Timmermann (2003) specifically support the statement that GAB is commonly used for food powders, or was it cited for the GAB model in general?</span><span lang="ru">Does Timmermann (2003) specifically support the statement that GAB is commonly used for food powders, or was it cited for the GAB model in general?</span></span></td></tr></tbody></table>
+  </article>
+</main>
+<footer class="foot"><span><span lang="en">Generated automatically by jvar-verify. Items marked “Requires manual check” have not been checked by anyone yet. A metadata check does not confirm the scientific conclusions of a paper.</span><span lang="ru">Сформировано автоматически jvar-verify. Пункты с отметкой «Требуется ручная проверка» пока никем не проверены. Проверка метаданных не подтверждает научные выводы статьи.</span></span></footer>
+<script>
+(function(){var r=document.documentElement;function a(l){r.setAttribute('data-lang',l);r.setAttribute('lang',l);document.querySelectorAll('.lang button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.lang===l))})}
+var s=null;try{s=localStorage.getItem('jvar-lang')}catch(e){}a(s||((navigator.language||'en').toLowerCase().indexOf('ru')===0?'ru':'en'));
+document.addEventListener('click',function(e){var b=e.target.closest('.lang button');if(!b)return;try{localStorage.setItem('jvar-lang',b.dataset.lang)}catch(x){}a(b.dataset.lang)});})();
+</script>
+</body>
+</html>

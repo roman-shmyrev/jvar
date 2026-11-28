@@ -1,0 +1,79 @@
+{
+  "summary": "The manuscript fits the three-parameter GAB equation to six equilibrium moisture points of a model starch powder (0.11 ≤ aw ≤ 0.75, 25 °C) and reports Xm = 0.077 g/g, C = 18.9, K = 0.736 with R² = 0.9998 and RMSE 0.0004 g/g. I recomputed the model at all six water activities with the reported parameters; the predicted values (0.0524, 0.0736, 0.0873, 0.1011, 0.1166, 0.1648 g/g) give residuals of -0.0003 to +0.0007 g/g, RMSE about 0.00045 g/g and R² about 0.9998, so the reported fit statistics are internally consistent. The conclusions are appropriately modest and stay within the data range, and the AI disclosure is complete. The main weaknesses are that the origin of the six data points is not stated, parameter uncertainties are not estimated even though this is straightforward, and the fitting procedure is only briefly described. These are fixable without changing the conclusions.",
+  "recommendation": "minor_revision",
+  "checklist": [
+    {
+      "item": "scope",
+      "verdict": "meets",
+      "comment": "Computational work (curve fit of a published model) that can be reproduced from the data listed in Methods and the attached spreadsheet."
+    },
+    {
+      "item": "question",
+      "verdict": "partly",
+      "comment": "The aim is clear (Introduction: \"We ask how well the three-parameter GAB equation describes a small illustrative data set\"), but nothing is said about what is new compared with prior work; the manuscript is explicitly a synthetic test, so novelty is essentially absent."
+    },
+    {
+      "item": "methods",
+      "verdict": "partly",
+      "comment": "The equation, the six (aw, X) points and the parameter definitions are given, and I could reproduce the predictions. Missing: the source of the six data points (measured elsewhere, taken from literature, or constructed?), the objective function and weighting (absolute vs relative residuals), the solver and starting values, and the temperature is stated only in the Abstract (25 °C), not in Methods."
+    },
+    {
+      "item": "results_support",
+      "verdict": "meets",
+      "comment": "Reported R², RMSE and largest residual agree with my recomputation (largest residual about +0.0007 g/g at aw = 0.33). Conclusions are limited to the data range. The Discussion statement that \"the constants C and K are correlated\" is asserted but not shown; it should be supported by a computed correlation coefficient or removed as a claim."
+    },
+    {
+      "item": "overclaiming",
+      "verdict": "partly",
+      "comment": "The text repeatedly states that the fit is descriptive and not validated, which is good. However, parameters are reported without any uncertainty (Results: \"Parameter uncertainties were not estimated\"), and an R² of 0.9998 from a 3-parameter fit to 6 points (3 degrees of freedom) may give an impression of precision that the data cannot support."
+    },
+    {
+      "item": "references",
+      "verdict": "partly",
+      "comment": "Only one reference (Timmermann 2003), which the pipeline confirmed exists with matching metadata. It is plausibly appropriate for the GAB model, but a single reference is thin for the statement that GAB is \"commonly\" used for food powders, and no source is given for the GAB equation form or for the data. Is Timmermann (2003) intended as support for the claim of common use in food powders specifically?"
+    },
+    {
+      "item": "limitations",
+      "verdict": "meets",
+      "comment": "Discussion states the small number of points, C–K correlation, no information above aw = 0.75, and that isotherms at several temperatures are needed for sorption enthalpy; Conclusions state the result is not validated against new measurements."
+    },
+    {
+      "item": "ai_disclosure",
+      "verdict": "meets",
+      "comment": "Methods names the model (Claude, Anthropic, claude-opus-5-5), states it checked spreadsheet formulas and edited English, and states the author re-derived the equation, checked every number and is responsible. Consider moving this to a separate, clearly labelled AI-use statement."
+    },
+    {
+      "item": "data",
+      "verdict": "partly",
+      "comment": "All six data points are printed in Methods and a spreadsheet is said to be attached (Data availability), which is sufficient to reproduce the fit. The provenance of the data is not stated, and the spreadsheet should be deposited with a persistent identifier rather than only as supplementary material."
+    },
+    {
+      "item": "units_numbers",
+      "verdict": "meets",
+      "comment": "Recomputed: mean X = 0.0993 g/g, SS_tot ≈ 7.60e-3, SS_res ≈ 1.2e-6, giving R² ≈ 0.99984 (reported 0.9998) and RMSE ≈ 0.00045 g/g (reported 0.0004). Units (g/g dry basis) are consistent. Minor: RMSE of 0.00045 rounds to 0.0004 or 0.0005 depending on convention; state whether RMSE divides by n or by n − p (with n − p = 3 it would be about 0.0006 g/g)."
+    },
+    {
+      "item": "ethics",
+      "verdict": "meets",
+      "comment": "No ethical or dual-use concerns; sorption of a food powder model."
+    }
+  ],
+  "major_issues": [
+    "Origin of the data is not stated. The Abstract says \"no measurements were made for this paper\", but Methods does not say where the six (aw, X) points come from (literature source, earlier measurements, or constructed values). This must be stated, with a reference if applicable, because the meaning of the result depends on it.",
+    "Parameter uncertainties are not reported (Results). With nonlinear least squares, standard errors and the C–K correlation coefficient can be obtained from the Jacobian at the optimum; with only 3 degrees of freedom they are needed to interpret Xm = 0.077 g/g and to support the Discussion claim that C and K are correlated."
+  ],
+  "minor_issues": [
+    "Methods: give the objective function (sum of squared absolute residuals in X?), any weighting, solver, and starting values used in the spreadsheet fit.",
+    "Methods: state the temperature (25 °C), which currently appears only in the Abstract.",
+    "Results: state how RMSE was computed (divided by n = 6 or by n − p = 3); my recomputation gives about 0.00045 g/g with n and about 0.0006 g/g with n − p.",
+    "Results: \"the residuals show no trend with aw\" — with six points (recomputed signs -, +, +, -, -, +) this is hard to judge; consider showing a residual table or plot.",
+    "Introduction: support the claim that GAB is commonly used for food powders with more than one reference, and cite the source of the GAB equation form.",
+    "Data availability: deposit the spreadsheet in a public repository with a DOI."
+  ],
+  "questions_for_authors": [
+    "Where do the six equilibrium moisture values come from, and were they measured, taken from a publication, or constructed for this test?",
+    "What are the standard errors of Xm, C and K and the correlation between C and K?",
+    "Was RMSE computed with n or with n − p in the denominator?",
+    "Does Timmermann (2003) specifically support the statement that GAB is commonly used for food powders, or was it cited for the GAB model in general?"
+  ]
+}
