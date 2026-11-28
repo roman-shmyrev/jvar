@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use jvar-verify or the JVAR bibliography check, please cite it as below."
+title: "jvar-verify: open verification of manuscripts for JVAR"
+type: software
+authors:
+  - family-names: Shmyrev
+    given-names: Roman
+    affiliation: "Saint Petersburg State Institute of Technology (Technical University)"
+version: 0.3.2
+date-released: 2026-11-28
+license: MIT
+repository-code: "https://github.com/romanstroy26-hash/jvar"
+url: "https://jvar.hornadamx.com"
+keywords:
+  - research verification
+  - bibliography check
+  - DOI
+  - Crossref
+  - reproducibility
+  - AI disclosure
+  - food science
