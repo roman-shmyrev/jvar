@@ -107,7 +107,7 @@ p { margin: 0 0 1em; max-width: var(--measure); }
 main { padding: 0 var(--gutter) 64px; }
 
 /* ---------- the run (home first viewport) ---------- */
-.run { padding-top: clamp(24px, 4vw, 48px); }
+.run { margin-top: 56px; }
 .run-hook { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px 48px; align-items: end; }
 .run-hook h1 em { font-style: normal; }
 .run-hook .lede { margin: 0; }
@@ -192,6 +192,23 @@ table.int .note.err { color: var(--err); }
 .state-note { border: 2px solid var(--rule); background: var(--paper); padding: 10px 14px; box-shadow: 0 8px 20px -16px rgba(20, 32, 26, 0.5); }
 .state-note p { margin: 0; font-size: 0.98rem; }
 .state-note strong { font-family: var(--face-label); font-size: 1.08rem; letter-spacing: 0.01em; }
+
+/* ---------- journal masthead (home) ---------- */
+.masthead { padding-top: clamp(28px, 5vw, 64px); }
+.masthead h1 { max-width: 16ch; }
+.hook-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; margin: 2px 0 0; font: 600 1.08rem var(--face-label); letter-spacing: 0.02em; }
+.hook-actions a:not(.btn) { color: var(--ink); text-underline-offset: 4px; text-decoration-thickness: 1.5px; }
+.hook-actions a:not(.btn):hover { color: var(--pen); }
+.facts { margin: clamp(32px, 4vw, 48px) 0 0; display: grid; grid-template-columns: 1.5fr 1.5fr 1.1fr 1.1fr 0.7fr; border-top: 2px solid var(--rule); border-bottom: 1px solid var(--grid-major); }
+.facts > div { padding: 12px 16px 14px 0; border-right: 1px solid var(--grid-major); }
+.facts > div + div { padding-left: 16px; }
+.facts > div:last-child { border-right: 0; }
+.facts dt { font: 600 0.86rem var(--face-label); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-faint); margin: 0 0 4px; }
+.facts dd { margin: 0; font-size: 0.95rem; line-height: 1.45; color: var(--ink); }
+.facts dd a { color: var(--ink); }
+.run-intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 8px 48px; align-items: end; border-top: 2px solid var(--rule); padding-top: 18px; }
+.run-intro h2 { margin: 0; }
+.run-intro .lede { margin: 0; font-size: 1.05rem; }
 
 /* ---------- editor ---------- */
 .console-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px 12px; flex-wrap: wrap; }
@@ -289,10 +306,6 @@ table.int > tbody > tr.cmp-row > td { padding: 0 10px 14px; border-bottom: 1.5px
 .cmp .rules { font-size: 0.78rem; color: var(--ink-faint); margin: 6px 0 0; max-width: none; overflow-wrap: anywhere; }
 
 /* ---------- what JVAR is now ---------- */
-.two { margin-top: 56px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 48px; border-top: 2px solid var(--rule); }
-.two > div { padding: 18px 0 6px; }
-.two h2 { margin: 0 0 8px; font-size: clamp(1.5rem, 2.6vw, 2rem); }
-.two p { color: var(--ink-soft); margin: 0; }
 .caps-sec { margin-top: 44px; }
 .caps-sec h2 { margin: 0 0 10px; }
 table.caps { width: 100%; border-collapse: collapse; background: rgba(245, 248, 242, 0.85); }
@@ -377,7 +390,10 @@ table.caps td.cap-note { color: var(--ink-soft); font-size: 0.94rem; }
   .channels a { padding: 11px 2px; border-bottom: 1px solid var(--grid-major); font-size: 1.08rem; }
   .channels a[aria-current="page"] { border-bottom-color: var(--ink); }
   .console textarea { font-size: 16px; }
-  .two { grid-template-columns: 1fr; }
+  .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .facts > div, .facts > div + div { padding: 12px 12px 14px 0; border-right: 0; border-bottom: 1px solid var(--grid-major); }
+  .facts > div:nth-child(even) { padding-left: 12px; border-left: 1px solid var(--grid-major); }
+  .run-intro { grid-template-columns: 1fr; }
   table.int > tbody > tr > td.res { width: auto; }
   .run-hook { grid-template-columns: 1fr; }
   .recorder { grid-template-columns: 1fr; }
@@ -395,6 +411,8 @@ table.caps td.cap-note { color: var(--ink-soft); font-size: 0.94rem; }
   body::before { width: 14px; background: radial-gradient(circle at 7px 20px, var(--paper) 0 3px, transparent 3.5px) 0 0 / 14px 40px repeat-y, var(--sprocket); }
   .brand-name { display: none; }
   .notes { grid-template-columns: 1fr; }
+  .facts { grid-template-columns: 1fr; }
+  .facts > div:nth-child(even) { padding-left: 0; border-left: 0; }
   .index li a { grid-template-columns: 52px 1fr; }
   .index .d { grid-column: 2; }
   table.int > thead { display: none; }
