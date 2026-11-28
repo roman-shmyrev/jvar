@@ -52,8 +52,8 @@
   "en": "AI first-pass review",
   "ru": "Первичная ИИ-рецензия",
   "status": "development",
-  "note_en": "Not validated on real runs.",
-  "note_ru": "Не проверена на реальных запусках."
+  "note_en": "Handling of the model's answer and every failure path are covered by tests. The checklist was tried blind on three synthetic manuscripts with known problems, without the API. No real API runs yet, so it is not offered.",
+  "note_ru": "Обработка ответа модели и все сбои покрыты тестами. Чек-лист опробован вслепую на трёх синтетических рукописях с заранее известными ошибками, без обращения к API. Реальных запусков через API ещё не было, поэтому возможность не предлагается."
  },
  {
   "id": "editorial",
