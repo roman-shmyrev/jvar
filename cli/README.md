@@ -53,6 +53,15 @@ The other 5 references: checked fields match. Overall result: problem found (exi
 
 To reproduce: download `examples/demo_flawed.md` and run `jvar-verify demo_flawed.md --out report.html`. Registry records can change over time; the run above was made on 28 November 2026.
 
+## Tests
+
+```
+pip install "./cli[test]"      # from a clone of the repository
+python -m pytest -q cli/tests
+```
+
+The tests run without network access on public data: recorded registry responses for the control set and the demo manuscript, and synthetic spreadsheets with known answers. Recalculation through Microsoft Excel is tested on request (`JVAR_EXCEL=1`, Windows with Excel). Changes are listed in [`CHANGELOG.md`](CHANGELOG.md); how to report problems and contribute: [`CONTRIBUTING.md`](https://github.com/romanstroy26-hash/jvar/blob/main/CONTRIBUTING.md).
+
 ## Licence
 
 MIT, see `LICENSE`. The JVAR site texts are licensed separately under CC BY 4.0.

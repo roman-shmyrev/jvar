@@ -30,6 +30,10 @@ Details and a verified example: [`cli/README.md`](cli/README.md).
 - Website texts and published articles: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - Code (`cli/`, `assets/*.js`): MIT, see [`cli/LICENSE`](cli/LICENSE).
 
+## Tests and contributing
+
+The public test suite runs on every change to `cli/` (GitHub Actions): `pip install "./cli[test]"` and `python -m pytest -q cli/tests`. How to report problems and propose changes: [`CONTRIBUTING.md`](CONTRIBUTING.md). Changes: [`cli/CHANGELOG.md`](cli/CHANGELOG.md).
+
 ## Contact
 
 Editorial office: jvar@hornadamx.com · Public questions and error reports: [GitHub Issues](https://github.com/romanstroy26-hash/jvar/issues).

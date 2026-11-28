@@ -1,0 +1,149 @@
+"""Reference checker: control set (spec), labelled calibration set, and unit rules.
+Run:  cd verify && python -m pytest -q tests"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).parent))
+from replay import CONTROL, Replay, fixed_now  # noqa: E402
+
+from jvar_verify import refcheck  # noqa: E402
+
+CONTROL_SET = json.loads(CONTROL.read_text(encoding="utf-8"))
+from paths import LABELED as _LABELED_PATH  # noqa: E402
+LABELED = json.loads(_LABELED_PATH.read_text(encoding="utf-8"))["cases"] if _LABELED_PATH else []  # private set, not published
+I18N = refcheck.load_i18n()
+
+
+def run(text: str, replay: Replay | None = None) -> dict:
+    return refcheck.check_text(text, replay or Replay(), fixed_now)
+
+
+def assert_record(rec: dict, exp: dict, text: str) -> None:
+    for key in ("category", "doiFormat", "doi", "dupOf", "partial"):
+        if key in exp:
+            assert rec.get(key) == exp[key], (key, rec.get(key), exp[key])
+    if "outcome" in exp:
+        assert (rec.get("registry") or {}).get("outcome") == exp["outcome"]
+    if "headline" in exp:
+        assert rec["headline"]["code"] == exp["headline"]
+    for code in exp.get("notHeadline", []):
+        assert rec["headline"]["code"] != code
+    for f, st in (exp.get("fields") or {}).items():
+        assert rec["fields"][f]["status"] == st, (f, rec["fields"][f]["status"], st, rec["fields"][f]["explanation"])
+    codes = [m["code"] for m in rec["messages"]] + [rec["headline"]["code"]]
+    for code in exp.get("messages", []):
+        assert code in codes, (code, codes)
+    if "notChecked" in exp:
+        assert rec["notChecked"] == exp["notChecked"]
+    if exp.get("rawIsInput"):
+        assert rec["raw"] == text.strip() and len(rec["raw"]) > 500
+
+
+@pytest.mark.parametrize("case", CONTROL_SET["cases"], ids=[c["id"] for c in CONTROL_SET["cases"]])
+def test_control_case(case):
+    rp = Replay()
+    res = run(case["input"], rp)
+    recs = res["records"]
+    assert len(recs) == len(case["expect"])
+    for rec, exp in zip(recs, case["expect"]):
+        assert_record(rec, exp, case["input"])
+    if "requests" in case:
+        assert len(rp.calls) == case["requests"], rp.calls
+    for k, v in (case.get("summary") or {}).items():
+        assert res["summary"][k] == v
+    # exclusive categories always add up to the number of records
+    assert sum(res["summary"]["counts"].values()) == res["summary"]["records"] == len(recs)
+
+
+def test_no_text_ever_says_does_not_exist():
+    """Release criterion: a valid DOI is never declared non-existent; no message claims non-existence at all."""
+    for lang in ("ru", "en"):
+        for code, text in I18N[lang]["msg"].items():
+            low = text.lower()
+            if "не существует" in low:
+                assert "не означает, что doi не существует" in low, code
+            if "does not exist" in low:
+                assert "does not mean the doi does not exist" in low, code
+
+
+def test_positive_text_is_limited_to_checked_fields():
+    rec = run(CONTROL_SET["cases"][0]["input"])["records"][0]
+    text = " ".join(refcheck.render_message(m, "ru", I18N) for m in [rec["headline"]] + rec["messages"])
+    assert "Совпали проверяемые поля" in text
+    assert "Соавторы, журнал, том и страницы не проверялись. Содержание работы не оценивалось." in text
+    assert "Подтвержд" not in text and "вся запись" not in text
+
+
+def test_retry_after_failure_updates_without_duplicates():
+    text = "Krieger IM, Dougherty TJ (1959) A mechanism for non-Newtonian flow in suspensions of rigid spheres. https://doi.org/10.1122/1.548848"
+    url = refcheck.crossref_url("10.1122/1.548848")
+    first = run(text, Replay(extra={url: {"status": 503}}))
+    assert first["records"][0]["category"] == "incomplete"
+    second = run(text, Replay())
+    assert len(second["records"]) == 1 and second["records"][0]["category"] == "match"
+
+
+def test_network_exception_is_technical_and_run_continues():
+    def boom(url):
+        if "1.548848" in url:
+            raise OSError("socket closed")
+        return Replay()(url)
+    text = CONTROL_SET["cases"][0]["input"] + "\n" + "Leiper JB (2015) Fate of ingested fluids: factors affecting gastric emptying and intestinal absorption of beverages in humans. https://doi.org/10.1093/nutrit/nuv032"
+    res = refcheck.check_text(text, boom, fixed_now)
+    assert [r["category"] for r in res["records"]] == ["incomplete", "match"]
+
+
+@pytest.mark.parametrize("raw,doi", [
+    ("x https://doi.org/10.1016/S0927-7757(03)00059-1.", "10.1016/S0927-7757(03)00059-1"),
+    ("(see https://doi.org/10.1093/nutrit/nuv032)", "10.1093/nutrit/nuv032"),
+    ("doi:10.1000/182;", "10.1000/182"),
+    ("https://doi.org/10.1002%2F(SICI)1097-0258", "10.1002/(SICI)1097-0258"),
+    ("10.1234/abc[1]x.", "10.1234/abc[1]x"),
+])
+def test_doi_cleaning(raw, doi):
+    assert refcheck.find_doi(raw)["doi"] == doi
+
+
+def test_split_rules():
+    sp = refcheck.split_records("\n\n  \nA one\n\n")
+    assert sp["records"] == []          # empty lines and junk never become sources
+    sp = refcheck.split_records("Список литературы\nKrieger IM (1959) Title words here. https://doi.org/10.1122/1.548848\n"
+                                "Krieger IM (1959) Title words here. https://doi.org/10.1122/1.548848")
+    assert len(sp["records"]) == 2     # duplicates kept, order kept
+    assert sp["records"][0]["n"] == 1 and sp["records"][1]["n"] == 2
+
+
+def test_typography_does_not_create_false_differences():
+    base = "Krieger IM, Dougherty TJ (1959) A mechanism for non‐Newtonian flow in suspensions of rigid spheres. https://doi.org/10.1122/1.548848"
+    for variant in (base, base.upper().replace("HTTPS://DOI.ORG/10.1122/1.548848", "https://doi.org/10.1122/1.548848"),
+                    base.replace("A mechanism", "«A mechanism").replace("spheres.", "spheres»."),
+                    base.replace("non‐Newtonian", "non–Newtonian")):
+        rec = run(variant)["records"][0]
+        assert rec["fields"]["title"]["status"] == "match", variant
+
+
+# ---------------------------------------------------------------- labelled calibration set
+SAFE = {"positive", "negative", "missing", "unchecked"}
+
+
+@pytest.mark.parametrize("case", [c for c in LABELED if c["kind"] in SAFE], ids=lambda c: c["id"])
+def test_labeled_exact(case):
+    rec = run(case["input"])["records"][0]
+    for f in ("title", "firstAuthor", "year"):
+        assert rec["fields"][f]["status"] == case["expect"][f], (f, rec["fields"][f])
+    assert rec["category"] == case["expect"]["category"]
+
+
+@pytest.mark.skipif(not LABELED, reason="labelled set is private (working copy only)")
+def test_labeled_partial_title_corruption_never_differs_falsely_and_rarely_matches():
+    """Partly replaced titles must not be called 'match' once 40% or more of the words are replaced."""
+    for c in LABELED:
+        if c["kind"] in ("partial40", "partial60"):
+            rec = run(c["input"])["records"][0]
+            assert rec["fields"]["title"]["status"] != "match", c["id"]
+            assert rec["category"] != "match", c["id"]

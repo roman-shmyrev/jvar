@@ -19,6 +19,13 @@ dependencies = [
 pdf = ["pymupdf>=1.24"]
 calc = ["formulas>=1.2"]
 ai = ["anthropic>=0.40"]
+test = ["pytest>=7", "formulas>=1.2", "anthropic>=0.40"]
+
+[project.urls]
+Homepage = "https://jvar.hornadamx.com"
+Source = "https://github.com/romanstroy26-hash/jvar/tree/main/cli"
+Issues = "https://github.com/romanstroy26-hash/jvar/issues"
+Changelog = "https://github.com/romanstroy26-hash/jvar/blob/main/cli/CHANGELOG.md"
 
 [project.scripts]
 jvar-verify = "jvar_verify.__main__:main"
