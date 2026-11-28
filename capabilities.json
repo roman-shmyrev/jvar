@@ -11,15 +11,15 @@
   "id": "citations",
   "en": "Citation matching within the manuscript",
   "ru": "Сверка ссылок внутри рукописи",
-  "status": "tested",
-  "note_en": "Numeric and author–year styles. Part of the command-line pipeline, which is not publicly released yet.",
-  "note_ru": "Нумерованный стиль и «автор–год». Входит в конвейер для командной строки, который ещё не выпущен публично."
+  "status": "limited",
+  "note_en": "Numeric and author–year styles only. In the command-line pipeline (<a href=\"submit.html#pipeline\">install</a>), with a verified example.",
+  "note_ru": "Только нумерованный стиль и «автор–год». В конвейере для командной строки (<a href=\"submit.html#pipeline\">установка</a>), с проверенным примером."
  },
  {
   "id": "disclosure",
   "en": "Structure and AI-disclosure check",
   "ru": "Проверка структуры и раскрытия ИИ",
-  "status": "tested",
+  "status": "limited",
   "note_en": "Finds required sections and statements. Finding a statement is not checking it: completeness and accuracy are marked for manual check.",
   "note_ru": "Находит обязательные разделы и заявления. Найти заявление не значит проверить его: полнота и достоверность помечаются для ручной проверки."
  },

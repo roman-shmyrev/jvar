@@ -1,0 +1,59 @@
+"""jvar-verify: automated verification pipeline for JVAR submissions."""
+from __future__ import annotations
+
+from dataclasses import asdict
+from datetime import datetime, timezone
+from pathlib import Path
+
+from . import checks, citations, extract, refs, repro, sections
+from .model import Check
+
+__version__ = "0.3.0"
+
+
+def run(manuscript: str | Path, extra: list[str | Path] | None = None, online: bool = True,
+        abstract_limit: int = 250, word_limit: int = 8000, calc: list[str | Path] | None = None,
+        allow_code: bool = False, ai_review: bool = False, review_model: str | None = None, fetch=None) -> dict:
+    ms = extract.load(manuscript)
+    extra_ms = [extract.load(p) for p in (extra or [])]
+    sec = sections.split(ms.paragraphs)
+    ref_list = refs.parse(sec.get("references", []))
+    body = "\n".join(p for k, ps in sec.items() if k not in ("references",) for p in ps)
+    body += "\n" + "\n".join(" ".join(row) for t in ms.tables for row in t)
+    ref_check, ref_run = refs.verify(ref_list, online=online, fetch=fetch)
+    results: list[Check] = [
+        ref_check,
+        citations.check(body, ref_list),
+        checks.disclosure(ms.text, sec, [e.text for e in extra_ms]),
+        checks.structure(sec, abstract_limit, word_limit),
+    ]
+    if calc is not None:
+        results.append(repro.check(calc, sec, ms.tables, allow_code=allow_code))
+    review_data = None
+    if ai_review:
+        from . import ai_review as air
+        text = ms.text + "\n\n" + "\n".join(" | ".join(row) for t in ms.tables for row in t)
+        kwargs = {"model": review_model} if review_model else {}
+        rchk, review_data = air.review(text, [asdict(c) for c in results], **kwargs)
+        results.append(rchk)
+    title = next((p for p in ms.paragraphs[:5] if 20 < len(p) < 300), Path(manuscript).stem)
+    out = {
+        "tool": f"jvar-verify {__version__}",
+        "checked_at": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
+        "manuscript": Path(manuscript).name,
+        "extra_files": [Path(p).name for p in (extra or [])],
+        "calc_files": [Path(p).name for p in (calc or [])],
+        "title": title,
+        "overall": _overall(results),
+        "checks": [asdict(c) for c in results],
+    }
+    if review_data:
+        out["ai_review"] = review_data
+    if ref_run:
+        out["reference_evidence"] = ref_run
+    return out
+
+
+def _overall(results: list[Check]) -> str:
+    st = [c.status for c in results]
+    return "fail" if "fail" in st else ("warn" if "warn" in st else "pass")

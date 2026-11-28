@@ -1,0 +1,705 @@
+"""Reference checker: status model shared with the browser (site/assets/refcheck.js).
+
+Three independent questions per record:
+  1. Is a DOI present and well-formed?                      -> doiFormat: ok | invalid | none
+  2. Could the identifier be resolved to a metadata source? -> registry.outcome
+  3. Do the checked fields (title, first author, year) agree with that metadata? -> fields[*].status
+
+Rules that must hold (JVAR spec P1):
+  * absence from Crossref never means "the DOI does not exist";
+  * missing data is never a discrepancy;
+  * an unchecked field never contributes to a positive result;
+  * a network failure is never a verdict about the source.
+
+The logic is a line-by-line port of refcheck.js; tests in verify/tests run both on the same control set.
+"""
+from __future__ import annotations
+
+import json
+import re
+import time
+import unicodedata
+import urllib.error
+import urllib.parse
+import urllib.request
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Callable
+
+VERSION = "0.3.0"
+TOOL = "JVAR reference checker"
+CHECKED = ("title", "firstAuthor", "year")
+NOT_CHECKED = ("coAuthors", "journal", "volume", "pages")
+TH = {"title_match": 0.85, "title_differ": 0.60, "foreign_min": 3, "timeout_s": 15}
+SOURCES = [
+    {"name": "Crossref REST API", "url": "https://api.crossref.org/works/{doi}", "when": "every DOI"},
+    {"name": "DOI registration agency lookup (doi.org)", "url": "https://doi.org/doiRA/{doi}", "when": "DOI not found in Crossref"},
+    {"name": "DataCite REST API", "url": "https://api.datacite.org/dois/{doi}", "when": "DOI registered with DataCite"},
+]
+
+def asset_path(name: str) -> Path:
+    """Shared asset: the site copy (single source) inside the repository, otherwise the copy bundled with the package."""
+    site = Path(__file__).resolve().parents[2] / "site" / "assets" / name
+    return site if site.exists() else Path(__file__).resolve().parent / "assets" / name
+
+
+I18N_PATH = asset_path("refcheck-i18n.js")
+
+
+def load_i18n() -> dict:
+    txt = I18N_PATH.read_text(encoding="utf-8")
+    return json.loads(txt[txt.index("{"): txt.rindex("}") + 1])
+
+
+# ------------------------------------------------------------------ character classes (identical in JS)
+UP = "A-ZÀ-ÖØ-ÞĀ-ſА-ЯЁΑ-Ω"
+LO = "a-zß-öø-ÿĀ-ſа-яёα-ως"
+LET = UP + LO + "'’"
+PART = r"(?:(?:[Vv]an|[Vv]on|[Dd]er|[Dd]en|[Dd]ella|[Dd]el|[Dd]e|[Dd]i|[Dd]a|[Dd]u|[Dd]os|[Dd]as|[Ll]e|[Ll]a|[Tt]er|[Tt]en)\s+)*"
+SUR = rf"[{UP}][{LET}]+(?:-[{UP}][{LET}]+)?"
+INIT = rf"(?:(?:[{UP}]\.\s?-?){{1,4}}|[{UP}]{{1,3}})"
+INITD = rf"(?:[{UP}]\.\s?-?){{1,4}}"
+END = r"(?=\s*(?:[,;.(&]|and\s|и\s|et\s+al|$))"
+RX_A = re.compile(rf"^\s*({PART})({SUR}),?\s+({INIT}){END}")
+RX_B = re.compile(rf"^\s*({INITD})\s*({PART})({SUR}){END}")
+RX_D = re.compile(rf"^\s*({PART})({SUR})\s+(?:et\s+al|и\s+др)")
+RX_C = re.compile(rf"^\s*({PART})({SUR}),\s+([{UP}][{LO}]+)(?=\s*(?:[,;.(&]|[{UP}]\.|and\s|$))")
+RX_TAIL = re.compile(rf"(?:\s*(?:,|;|&|and|и)\s*(?:{PART}{SUR}(?:\s*\([^)]*\))?,?\s+{INIT}|{INITD}\s*{PART}{SUR}))*"
+                     rf"(?:,?\s*(?:et\s+al|и\s+др)\.?)?"
+                     r"[\s.,:]*(?:\(\s*(?:[0-9]{4}[a-z]?|n\.d\.)\s*\)|[0-9]{4}[a-z]?)?[\s.,:]*")
+DOI_RX = re.compile(r"10\.[0-9]{4,9}(?:\.[0-9]+)*/[^\s\"<>]+", re.I)
+URL_RX = re.compile(r"(?:https?://|www\.)\S+", re.I)
+NUM_RX = re.compile(r"^\s*(?:\[[0-9]{1,3}\]|[0-9]{1,3}[.)])\s+")
+HEADING_RX = re.compile(r"^\s*(references|bibliography|literature cited|список литературы|литература|список источников|библиография)\s*:?\s*$", re.I)
+CYR = re.compile("[а-яё]")
+LAT = re.compile("[a-z]")
+
+STOP = set("""the and for with from into onto its their are was were has have had this that these those via using use used
+based between during under over after before upon about than then also not but our your can may new among within without
+per versus toward towards какой для при как что его это или под над без про она они оно был была были быть все всех также так""".split())
+META = set("""vol volume issue pp pages page suppl supplement doi https http org www accessed retrieved available online press
+journal edn eds editor editors russian english chinese german french spanish ред под изд вып стр том журнал art article
+january february march april may june july august september october november december jan feb mar apr jun jul aug sep sept
+oct nov dec номер выпуск""".split())
+
+
+def fold(s: str | None) -> str:
+    s = unicodedata.normalize("NFKD", s or "")
+    s = re.sub("[̀-ͯ]", "", s).lower()
+    return " ".join("".join(c if c.isalnum() else " " for c in s).split())
+
+
+def significant(s: str | None) -> list[str]:
+    return [w for w in fold(s).split() if len(w) >= 3 and not re.fullmatch(r"[0-9]+", w) and w not in STOP]
+
+
+def clean_registry(s: str | None) -> str:
+    s = re.sub(r"<[^>]+>", " ", s or "")
+    for a, b in (("&amp;", "&"), ("&lt;", "<"), ("&gt;", ">"), ("&quot;", '"'), ("&#39;", "'")):
+        s = s.replace(a, b)
+    return " ".join(s.split())
+
+
+def enc(s: str) -> str:
+    """== encodeURIComponent"""
+    return urllib.parse.quote(s, safe="!*'()")
+
+
+def crossref_url(doi: str) -> str:
+    return "https://api.crossref.org/works/" + enc(doi)
+
+
+def ra_url(doi: str) -> str:
+    return "https://doi.org/doiRA/" + "/".join(enc(p) for p in doi.split("/"))
+
+
+def datacite_url(doi: str) -> str:
+    return "https://api.datacite.org/dois/" + enc(doi)
+
+
+def doi_link(doi: str) -> str:
+    return "https://doi.org/" + "/".join(enc(p) for p in doi.split("/"))
+
+
+# ------------------------------------------------------------------ splitting
+def split_records(text: str) -> dict:
+    text = (text or "").replace("\r\n", "\n").replace("\r", "\n").replace(" ", " ")
+    lines = text.split("\n")
+    non_empty = [ln for ln in lines if ln.strip()]
+    has_blank = bool(re.search(r"\n[ \t]*\n", text.strip()))
+    numbered = sum(1 for ln in non_empty if NUM_RX.match(ln))
+    blocks: list[list[str]] = []
+    joined = 0
+    if has_blank:
+        mode = "blank"
+        cur: list[str] = []
+        for ln in lines:
+            if ln.strip():
+                cur.append(ln)
+            elif cur:
+                blocks.append(cur)
+                cur = []
+        if cur:
+            blocks.append(cur)
+    elif numbered >= 2:
+        mode = "numbered"
+        for ln in non_empty:
+            if NUM_RX.match(ln) or not blocks:
+                blocks.append([ln])
+            else:
+                blocks[-1].append(ln)
+                joined += 1
+    else:
+        mode = "lines"
+        for ln in non_empty:
+            if blocks and _continues(blocks[-1][-1], ln, bool(DOI_RX.search(_join(blocks[-1])))):
+                blocks[-1].append(ln)
+                joined += 1
+            else:
+                blocks.append([ln])
+    records, ignored = [], 0
+    for b in blocks:
+        raw = _join(b)
+        raw = NUM_RX.sub("", raw, count=1).strip()
+        if not raw or HEADING_RX.match(raw) or (not DOI_RX.search(raw) and len(fold(raw)) < 10):
+            ignored += 1
+            continue
+        records.append({"n": len(records) + 1, "raw": raw})
+    return {"mode": mode, "records": records, "joined": joined, "ignored": ignored}
+
+
+def _continues(prev: str, line: str, block_has_doi: bool = False) -> bool:
+    s = line.strip()
+    if re.match(r"^(?:https?://|doi\s*:?\s*10\.|10\.[0-9]{4})", s, re.I):
+        # a link or DOI on its own line belongs to the previous reference only if that one has no DOI yet
+        return not block_has_doi or (_url_tail(prev.rstrip()) and not re.match(r"^(?:https?://|doi|10\.)", s, re.I))
+    if re.match(f"^[{LO}]", s) and not (RX_A.match(s) or RX_D.match(s) or RX_C.match(s)):
+        return True
+    p = prev.rstrip()
+    if _url_tail(p) and re.match(r"^[a-z0-9][\w.\-/()]*$", s.split(" ")[0]):
+        return True
+    return p.endswith("-") or p.endswith(",") or p.endswith("/")
+
+
+def _join(lines: list[str]) -> str:
+    out = ""
+    for ln in lines:
+        s = ln.strip()
+        if not out:
+            out = s
+        elif _url_tail(out) and re.match(r"^[a-z0-9][\w.\-/()]*$", s.split(" ")[0] if s else ""):
+            out += s  # a DOI or URL broken across lines
+        else:
+            out += " " + s
+    return " ".join(out.split(" ")) if out else out
+
+
+def _url_tail(s: str) -> bool:
+    last = s.split(" ")[-1]
+    return bool(re.search(r"(?:doi\.org/|https?://)\S*$", last, re.I) or re.search(r"10\.[0-9]{4,9}/\S*$", last)) \
+        and bool(re.search(r"[/.\-]$", last))
+
+
+# ------------------------------------------------------------------ DOI
+def clean_doi(d: str) -> str:
+    if re.search(r"%[0-9a-f]{2}", d, re.I):
+        try:
+            d = urllib.parse.unquote(d)
+        except Exception:
+            pass
+    while d:
+        last = d[-1]
+        if last in ".,;:'\"»”’":
+            d = d[:-1]
+            continue
+        if last == ")" and d.count("(") < d.count(")"):
+            d = d[:-1]
+            continue
+        if last == "]" and d.count("[") < d.count("]"):
+            d = d[:-1]
+            continue
+        break
+    return d
+
+
+def find_doi(raw: str) -> dict:
+    raw = re.sub(r"(10\.[0-9]{4,9})%2F", r"\1/", raw, flags=re.I)
+    found = []
+    for m in DOI_RX.finditer(raw):
+        d = clean_doi(m.group(0))
+        if re.fullmatch(r"10\.[0-9]{4,9}(?:\.[0-9]+)*/\S+", d) and d.lower() not in [x.lower() for x in found]:
+            found.append(d)
+    if found:
+        return {"doi": found[0], "doiKey": found[0].lower(), "doiFormat": "ok", "doiCount": len(found)}
+    if re.search(r"\bdoi\b|doi\.org|\b10\.[0-9]", raw, re.I):
+        return {"doi": None, "doiKey": None, "doiFormat": "invalid", "doiCount": 0}
+    return {"doi": None, "doiKey": None, "doiFormat": "none", "doiCount": 0}
+
+
+def strip_ids(raw: str) -> str:
+    s = URL_RX.sub(" ", raw)
+    s = DOI_RX.sub(" ", s)
+    s = re.sub(r"\b(?:doi|DOI)\s*:?", " ", s)
+    return " ".join(s.split())
+
+
+# ------------------------------------------------------------------ parsing fields of the record
+def parse_year(rest: str) -> dict:
+    cands = []
+    for m in re.finditer(r"[0-9]+", rest):
+        s = m.group(0)
+        if len(s) != 4 or not (1800 <= int(s) <= 2099):
+            continue
+        prev = rest[m.start() - 1] if m.start() > 0 else ""
+        nxt = rest[m.end():m.end() + 2]
+        if prev and prev in ":–-—/.":
+            continue
+        if re.match(r"^[–\-—][0-9]", nxt):
+            continue
+        cands.append((s, prev == "("))
+    vals = list(dict.fromkeys(c[0] for c in cands))
+    if not vals:
+        return {"state": "missing", "parsed": None, "source": None, "candidates": []}
+    if len(vals) == 1:
+        return {"state": "ok", "parsed": vals[0], "source": vals[0], "candidates": vals}
+    par = list(dict.fromkeys(c[0] for c in cands if c[1]))
+    if len(par) == 1:
+        return {"state": "ok", "parsed": par[0], "source": "(" + par[0] + ")", "candidates": vals}
+    return {"state": "ambiguous", "parsed": None, "source": None, "candidates": vals}
+
+
+def parse_author(rest: str) -> dict:
+    if not significant(rest) and not re.search(f"[{UP}{LO}]{{2,}}", rest):
+        return {"state": "missing", "parsed": None, "source": None, "end": 0}
+    for rx, part_i, sur_i in ((RX_A, 1, 2), (RX_B, 2, 3), (RX_D, 1, 2), (RX_C, 1, 2)):
+        m = rx.match(rest)
+        if m and re.search(f"[{LO}]", m.group(sur_i)):
+            surname = (m.group(part_i) + m.group(sur_i)).strip()
+            return {"state": "ok", "parsed": surname, "source": m.group(0).strip(), "end": m.end()}
+    return {"state": "unrecognized", "parsed": None, "source": None, "end": 0}
+
+
+def title_segment(rest: str, author: dict) -> str | None:
+    q = re.search(r"[«“\"]([^»”\"]{10,})[»”\"]", rest)
+    if q:
+        return q.group(1).strip()
+    if author["state"] != "ok":
+        return None
+    start = author["end"]
+    t = RX_TAIL.match(rest, start)
+    if t:
+        start = t.end()
+    seg = rest[start:]
+    if " // " in seg:
+        seg = seg[: seg.index(" // ")]
+    m = re.search(rf"[.?!](?=\s+[{UP}0-9(]|\s*$)", seg)
+    if m:
+        seg = seg[: m.end()] if seg[m.start()] in "?!" else seg[: m.start()]
+    seg = seg.strip(" .,;:")
+    return seg if len(significant(seg)) >= 2 else None
+
+
+# ------------------------------------------------------------------ registry
+def http_fetch(url: str, timeout: float = TH["timeout_s"]) -> dict:
+    t0 = time.monotonic()
+    req = urllib.request.Request(url, headers={"Accept": "application/json", "User-Agent": f"jvar-refcheck/{VERSION}"})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            body = json.loads(r.read().decode("utf-8"))
+            return {"status": r.status, "body": body, "ms": int((time.monotonic() - t0) * 1000)}
+    except urllib.error.HTTPError as e:
+        return {"status": e.code, "body": None, "ms": int((time.monotonic() - t0) * 1000)}
+    except (TimeoutError,) as e:  # noqa: F841
+        return {"status": "timeout", "body": None, "ms": int((time.monotonic() - t0) * 1000)}
+    except urllib.error.URLError as e:
+        st = "timeout" if "timed out" in str(e.reason) else "network"
+        return {"status": st, "body": None, "ms": int((time.monotonic() - t0) * 1000)}
+    except Exception:
+        return {"status": "network", "body": None, "ms": int((time.monotonic() - t0) * 1000)}
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _tech(service: str, q: dict) -> dict:
+    st = q["status"]
+    if st == "timeout":
+        return {"code": "tech_timeout", "params": {"service": service, "sec": TH["timeout_s"]}}
+    if st == "network":
+        return {"code": "tech_network", "params": {"service": service}}
+    if st == 429:
+        return {"code": "tech_429", "params": {"service": service}}
+    return {"code": "tech_http", "params": {"service": service, "code": st}}
+
+
+def lookup(doi: str, fetch: Callable[[str], dict], now: Callable[[], str] = _now) -> dict:
+    ev: dict = {"queries": [], "outcome": None, "source": None, "ra": None, "fetchedAt": None, "recordUrl": None,
+                "crossref": None, "detail": None, "meta": None}
+
+    def q(service: str, url: str) -> dict:
+        r = fetch(url)
+        ev["queries"].append({"service": service, "url": url, "status": r["status"], "ms": r.get("ms"), "at": now()})
+        return r
+
+    cr = q("Crossref", crossref_url(doi))
+    if cr["status"] == 200 and cr.get("body"):
+        ev.update(outcome="crossref", source="Crossref", ra="Crossref", fetchedAt=ev["queries"][-1]["at"],
+                  recordUrl=crossref_url(doi), crossref="found", meta=meta_crossref(cr["body"].get("message") or {}))
+        return ev
+    if cr["status"] != 404:
+        ev.update(outcome="technical", detail=_tech("Crossref", cr), crossref="error")
+        return ev
+    ev["crossref"] = "not_found"
+    ra = q("doi.org", ra_url(doi))
+    if ra["status"] != 200 or not isinstance(ra.get("body"), list) or not ra["body"]:
+        ev.update(outcome="technical", detail=_tech("doi.org", ra))
+        return ev
+    info = ra["body"][0]
+    agency = info.get("RA")
+    status = (info.get("status") or "").lower()
+    if not agency:
+        if "does not exist" in status:
+            ev["outcome"] = "not_found"
+        elif "invalid" in status:
+            ev["outcome"] = "invalid_ra"
+        else:
+            ev.update(outcome="technical", detail={"code": "tech_http", "params": {"service": "doi.org", "code": ra["status"]}})
+        return ev
+    ev["ra"] = agency
+    if agency == "DataCite":
+        dc = q("DataCite", datacite_url(doi))
+        if dc["status"] == 200 and dc.get("body"):
+            ev.update(outcome="datacite", source="DataCite", fetchedAt=ev["queries"][-1]["at"],
+                      recordUrl=datacite_url(doi), meta=meta_datacite(dc["body"]))
+        elif dc["status"] == 404:
+            ev["outcome"] = "ra_inconsistent"
+        else:
+            ev.update(outcome="technical", detail=_tech("DataCite", dc))
+        return ev
+    if agency == "Crossref":
+        ev["outcome"] = "ra_inconsistent"
+        return ev
+    ev["outcome"] = "other_ra"
+    return ev
+
+
+def _years_cr(m: dict) -> list[int]:
+    ys = []
+    for k in ("published-print", "published-online", "issued", "published"):
+        try:
+            y = (m.get(k) or {}).get("date-parts")[0][0]
+        except (TypeError, IndexError, KeyError):
+            y = None
+        if isinstance(y, int) and y not in ys:
+            ys.append(y)
+    return ys
+
+
+def meta_crossref(m: dict) -> dict:
+    authors = m.get("author") or []
+    first = next((a for a in authors if a.get("sequence") == "first"), authors[0] if authors else None)
+    fam = (first.get("family") or first.get("name")) if first else None
+    return {
+        "title": clean_registry((m.get("title") or [""])[0]) if m.get("title") else "",
+        "subtitle": clean_registry((m.get("subtitle") or [""])[0]) if m.get("subtitle") else "",
+        "firstAuthor": fam,
+        "authors": [" ".join(x for x in (a.get("given"), a.get("family") or a.get("name")) if x) for a in authors],
+        "years": _years_cr(m),
+        "container": [clean_registry(x) for x in (m.get("container-title") or []) + (m.get("short-container-title") or [])],
+        "publisher": m.get("publisher") or "",
+        "volume": m.get("volume"), "pages": m.get("page"), "type": m.get("type"),
+    }
+
+
+def meta_datacite(body: dict) -> dict:
+    a = (body.get("data") or {}).get("attributes") or {}
+    titles = a.get("titles") or []
+    creators = a.get("creators") or []
+    c0 = creators[0] if creators else None
+    fam = None
+    if c0:
+        fam = c0.get("familyName") or (c0.get("name") or "").split(",")[0] or None
+    pub = a.get("publisher")
+    pub = pub.get("name") if isinstance(pub, dict) else (pub or "")
+    cont = a.get("container") or {}
+    y = a.get("publicationYear")
+    try:
+        y = int(y) if y is not None else None
+    except (TypeError, ValueError):
+        y = None
+    return {
+        "title": clean_registry(titles[0].get("title")) if titles else "",
+        "subtitle": "",
+        "firstAuthor": fam,
+        "authors": [c.get("name") or "" for c in creators],
+        "years": [y] if y else [],
+        "container": [cont.get("title")] if cont.get("title") else [],
+        "publisher": pub, "volume": None, "pages": None, "type": (a.get("types") or {}).get("resourceTypeGeneral"),
+    }
+
+
+# ------------------------------------------------------------------ comparison
+def _explained_set(meta: dict) -> set[str]:
+    words = set(fold(" ".join([meta.get("title") or "", meta.get("subtitle") or "", " ".join(meta.get("authors") or []),
+                               " ".join(meta.get("container") or []), meta.get("publisher") or ""])).split())
+    return words | META
+
+
+def _explained(w: str, E: set[str]) -> bool:
+    if w in E:
+        return True
+    for e in E:
+        if len(w) >= 3 and e.startswith(w):
+            return True
+        if len(e) >= 4 and w.startswith(e):
+            return True
+    return False
+
+
+def _script(words: list[str]) -> str:
+    c = sum(1 for w in words if CYR.search(w))
+    l_ = sum(1 for w in words if LAT.search(w))
+    return "cyr" if c > l_ else ("lat" if l_ else "")
+
+
+def _f(field: str, status: str, source=None, parsed=None, registry=None, code: str = "", params: dict | None = None,
+       score: dict | None = None) -> dict:
+    rule = {"title": "rule_title", "firstAuthor": "rule_author", "year": "rule_year"}.get(field)
+    return {"field": field, "status": status, "source": source, "parsed": parsed, "registry": registry,
+            "explanation": {"code": code, "params": params or {}}, "rule": rule, "score": score}
+
+
+def compare_title(rest: str, seg: str | None, meta: dict) -> dict:
+    rt = meta.get("title") or ""
+    if not rt:
+        return _f("title", "unavailable", seg, None, None, "t_unavailable")
+    words = significant(rt) or fold(rt).split()
+    rest_sig = significant(rest)
+    parsed = fold(seg) if seg else None
+    if not rest_sig:
+        return _f("title", "missing", seg, parsed, rt, "t_missing", {"hits": 0, "of": len(words)})
+    recset = set(rest_sig)
+    hits = sum(1 for w in words if w in recset)
+    cov = hits / len(words)
+    main = re.split(r"\s*[:?!]\s+|\s+[–—-]\s+|\.\s+", rt)[0]
+    mw = significant(main)
+    hm = sum(1 for w in mw if w in recset)
+    E = _explained_set(meta)
+    foreign = list(dict.fromkeys(w for w in rest_sig if not _explained(w, E)))
+    score = {"hits": hits, "of": len(words), "coverage": round(cov, 3), "foreign": foreign}
+    pct = round(cov * 100)
+    if cov >= TH["title_match"]:
+        return _f("title", "match", seg, parsed, rt, "t_match", {"hits": hits, "of": len(words), "pct": pct}, score)
+    if 3 <= len(mw) < len(words) and hm / len(mw) >= TH["title_match"]:
+        return _f("title", "match", seg, parsed, rt, "t_match_main", {"hits": hm, "of": len(mw)}, score)
+    if cov < TH["title_differ"]:
+        if len(foreign) >= TH["foreign_min"]:
+            sf, sr = _script(foreign), _script(words)
+            if sf and sr and sf != sr:
+                return _f("title", "unrecognized", seg, parsed, rt, "t_script", {}, score)
+            return _f("title", "differs", seg, parsed, rt, "t_differs",
+                      {"hits": hits, "of": len(words), "pct": pct, "foreign": ", ".join(foreign[:8])}, score)
+        wset = set(words)
+        title_like = [w for w in significant(seg) if w in wset or not _explained(w, E)] if seg else []
+        if len(title_like) >= 3:  # a title is visibly present (not just the journal), so it cannot be "not given"
+            return _f("title", "unrecognized", seg, parsed, rt, "t_uncertain", {"hits": hits, "of": len(words), "pct": pct}, score)
+        return _f("title", "missing", seg, parsed, rt, "t_missing", {"hits": hits, "of": len(words)}, score)
+    return _f("title", "unrecognized", seg, parsed, rt, "t_uncertain", {"hits": hits, "of": len(words), "pct": pct}, score)
+
+
+def compare_author(author: dict, meta: dict) -> dict:
+    reg = meta.get("firstAuthor")
+    if not reg:
+        return _f("firstAuthor", "unavailable", author.get("source"), author.get("parsed"), None, "a_unavailable")
+    if author["state"] == "missing":
+        return _f("firstAuthor", "missing", None, None, reg, "a_missing")
+    if author["state"] != "ok":
+        return _f("firstAuthor", "unrecognized", None, None, reg, "a_unrecognized")
+    a, b = fold(author["parsed"]), fold(reg)
+    if a == b or a in b.split() or b in a.split() or a.replace(" ", "") == b.replace(" ", ""):
+        return _f("firstAuthor", "match", author["source"], author["parsed"], reg, "a_match")
+    sa, sb = _script([a]), _script([b])
+    if sa and sb and sa != sb:
+        return _f("firstAuthor", "unrecognized", author["source"], author["parsed"], reg, "a_script")
+    return _f("firstAuthor", "differs", author["source"], author["parsed"], reg, "a_differs")
+
+
+def compare_year(year: dict, meta: dict) -> dict:
+    ys = meta.get("years") or []
+    regs = ", ".join(str(y) for y in ys)
+    if not ys:
+        return _f("year", "unavailable", year.get("source"), year.get("parsed"), None, "y_unavailable")
+    if year["state"] == "missing":
+        return _f("year", "missing", None, None, regs, "y_missing")
+    if year["state"] == "ambiguous":
+        return _f("year", "unrecognized", None, None, regs, "y_ambiguous", {"candidates": ", ".join(year["candidates"])})
+    if int(year["parsed"]) in ys:
+        return _f("year", "match", year["source"], year["parsed"], regs, "y_match", {"years": regs})
+    return _f("year", "differs", year["source"], year["parsed"], regs, "y_differs", {"years": regs})
+
+
+# ------------------------------------------------------------------ record
+def analyse(rec: dict) -> dict:
+    raw = rec["raw"]
+    rec.update(find_doi(raw))
+    rest = strip_ids(raw)
+    rec["_rest"] = rest
+    rec["_author"] = parse_author(rest)
+    rec["_year"] = parse_year(rest)
+    rec["_seg"] = title_segment(rest, rec["_author"])
+    rec.setdefault("dupOf", None)
+    return rec
+
+
+def compare(rec: dict, ev: dict | None) -> dict:
+    rec["registry"] = {k: v for k, v in (ev or {}).items() if k != "meta"} if ev else None
+    meta = ev.get("meta") if ev else None
+    rec["registryRecord"] = meta
+    if meta:
+        rec["fields"] = {
+            "title": compare_title(rec["_rest"], rec["_seg"], meta),
+            "firstAuthor": compare_author(rec["_author"], meta),
+            "year": compare_year(rec["_year"], meta),
+        }
+    else:
+        a, y = rec["_author"], rec["_year"]
+        rec["fields"] = {
+            "title": _f("title", "not_checked", rec["_seg"], None, None, "nometa"),
+            "firstAuthor": _f("firstAuthor", "not_checked", a.get("source"), a.get("parsed"), None, "nometa"),
+            "year": _f("year", "not_checked", y.get("source"), y.get("parsed"), None, "nometa"),
+        }
+    rec["notChecked"] = list(NOT_CHECKED)
+    classify(rec)
+    return rec
+
+
+def _m(code: str, tone: str = "", **params) -> dict:
+    return {"code": code, "params": params, "tone": tone}
+
+
+def classify(rec: dict) -> None:
+    msgs: list[dict] = []
+    ev = rec.get("registry") or {}
+    out = ev.get("outcome")
+    fields = rec["fields"]
+    st = {k: v["status"] for k, v in fields.items()}
+    rec["partial"] = False
+    if rec["doiFormat"] == "none":
+        cat, head = "manual", _m("no_doi")
+    elif rec["doiFormat"] == "invalid":
+        cat, head = "manual", _m("bad_format")
+    elif out == "technical":
+        cat, head = "incomplete", _m("technical")
+        if ev.get("crossref") == "not_found":
+            msgs.append(_m("cr_not_found"))
+        if ev.get("detail"):
+            msgs.append({**ev["detail"], "tone": ""})
+    elif out == "other_ra":
+        cat, head = "manual", _m("other_ra", ra=ev.get("ra"))
+        msgs.append(_m("cr_not_found"))
+    elif out == "not_found":
+        cat, head = "manual", _m("not_in_doi_system", "err")
+        msgs.append(_m("cr_not_found"))
+    elif out == "ra_inconsistent":
+        cat, head = "manual", _m("ra_inconsistent", ra=ev.get("ra"))
+        msgs.append(_m("cr_not_found"))
+    elif out == "invalid_ra":
+        cat, head = "manual", _m("bad_format")
+        msgs.append(_m("cr_not_found"))
+    else:
+        src = ev.get("source")
+        msgs.append(_m("found_" + (src or "").lower()))
+        differ = [k for k in CHECKED if st[k] == "differs"]
+        matched = [k for k in CHECKED if st[k] == "match"]
+        unrec = [k for k in CHECKED if st[k] == "unrecognized"]
+        if differ:
+            cat, head = "mismatch", _m("fields_differ", "err", fields=differ)
+        elif unrec:
+            cat, head = "manual", _m("fields_uncertain", fields=unrec)
+            if matched:
+                msgs.append(_m("match_some", source=src, fields=matched))
+        elif not matched and all(st[k] in ("missing", "unavailable") for k in CHECKED):
+            cat, head = "lookup", _m("metadata_only")
+            msgs.append(_m("metadata_only_body"))
+        elif not matched:
+            cat, head = "manual", _m("fields_unrecognized")
+            msgs.append(_m("fields_unrecognized_body"))
+        else:
+            cat, head = "match", _m("checked_fields_match")
+            if len(matched) == 3:
+                msgs.append(_m("match_all", source=src))
+            else:
+                rec["partial"] = True
+                msgs.append(_m("match_some", source=src, fields=matched))
+        msgs.append(_m("scope_note"))
+    if rec.get("dupOf"):
+        msgs.append(_m("dup", "warn", n=rec["dupOf"]))
+    if rec.get("doiCount", 0) > 1:
+        msgs.append(_m("multi_doi", count=rec["doiCount"]))
+    rec["category"] = cat
+    rec["headline"] = head
+    rec["messages"] = msgs
+
+
+def public(rec: dict) -> dict:
+    return {k: v for k, v in rec.items() if not k.startswith("_")}
+
+
+def summarize(recs: list[dict]) -> dict:
+    counts = {k: 0 for k in ("match", "mismatch", "manual", "incomplete", "lookup", "pending")}
+    for r in recs:
+        counts[r.get("category") or "pending"] += 1
+    dois = [r["doiKey"] for r in recs if r.get("doiKey")]
+    return {"records": len(recs), "counts": counts, "uniqueDois": len(set(dois)),
+            "duplicates": sum(1 for r in recs if r.get("dupOf")),
+            "partialMatches": sum(1 for r in recs if r.get("category") == "match" and r.get("partial"))}
+
+
+def check_text(text: str, fetch: Callable[[str], dict] = http_fetch, now: Callable[[], str] = _now,
+               delay: float = 0.0) -> dict:
+    started = now()
+    sp = split_records(text)
+    recs = [analyse(r) for r in sp["records"]]
+    first_by_doi: dict[str, int] = {}
+    cache: dict[str, dict] = {}
+    for r in recs:
+        k = r.get("doiKey")
+        if k:
+            if k in first_by_doi:
+                r["dupOf"] = first_by_doi[k]
+            else:
+                first_by_doi[k] = r["n"]
+    for r in recs:
+        ev = None
+        if r["doiFormat"] == "ok":
+            k = r["doiKey"]
+            if k not in cache:
+                try:
+                    cache[k] = lookup(r["doi"], fetch, now)
+                except Exception:  # one bad record never stops the run
+                    cache[k] = {"queries": [], "outcome": "technical", "detail": {"code": "tech_network", "params": {"service": "Crossref"}}}
+                if delay:
+                    time.sleep(delay)
+            ev = cache[k]
+        compare(r, ev)
+    return {
+        "tool": TOOL, "version": VERSION, "startedAt": started, "finishedAt": now(),
+        "scope": {"checkedFields": list(CHECKED), "notChecked": list(NOT_CHECKED),
+                  "thresholds": {"titleMatch": TH["title_match"], "titleDiffer": TH["title_differ"], "foreignMin": TH["foreign_min"]}},
+        "sources": SOURCES,
+        "input": {"text": text, "split": {k: sp[k] for k in ("mode", "joined", "ignored")}},
+        "summary": summarize(recs),
+        "records": [public(r) for r in recs],
+    }
+
+
+def render_message(m: dict, lang: str, i18n: dict) -> str:
+    L = i18n[lang]
+    tpl = L["msg"].get(m["code"], m["code"])
+    params = dict(m.get("params") or {})
+    if isinstance(params.get("fields"), list):
+        params["fields"] = ", ".join(L["fieldLower"][f] for f in params["fields"])
+    for k, v in params.items():
+        tpl = tpl.replace("{" + k + "}", str(v))
+    return tpl

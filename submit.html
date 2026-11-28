@@ -7,8 +7,8 @@
 <meta name="title-en" content="Submission — JVAR">
 <meta name="title-ru" content="Подача — JVAR">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/jvar.css?v=0.3.7">
-<script src="assets/jvar.js?v=0.3.7" defer></script>
+<link rel="stylesheet" href="assets/jvar.css?v=0.3.8">
+<script src="assets/jvar.js?v=0.3.8" defer></script>
 </head>
 <body>
 <header class="chart-head">
@@ -41,7 +41,12 @@
 </ol>
 
 <h2 id="pipeline"><span lang="en">Full verification pipeline</span><span lang="ru">Полный конвейер проверки</span></h2>
-<p><span lang="en">The full pipeline is being prepared for public release. The install command will be published together with a verified example.</span><span lang="ru">Полный конвейер готовится к публичному выпуску. Команда установки будет опубликована вместе с проверенным примером.</span></p>
+<p><span lang="en">Check a whole manuscript on your own computer before submission: references, in-text citations, required sections and the AI-use statement. It needs Python 3.10 or newer.</span><span lang="ru">Проверьте всю рукопись на своём компьютере до подачи: источники, ссылки в тексте, обязательные разделы и заявление об использовании ИИ. Нужен Python 3.10 или новее.</span></p>
+<pre class="cmd"><code>pip install "git+https://github.com/romanstroy26-hash/jvar#subdirectory=cli"
+jvar-verify manuscript.docx --out report.html --json report.json</code></pre>
+<p><span lang="en">Formats: .docx, .md, .txt (PDF with the <code>pdf</code> extra). The manuscript is processed on your computer; only DOIs are sent to Crossref, the DOI system and DataCite. The optional <code>--ai-review</code> sends the manuscript to the Claude API and is off by default.</span><span lang="ru">Форматы: .docx, .md, .txt (PDF — с дополнением <code>pdf</code>). Рукопись обрабатывается на вашем компьютере; в Crossref, систему DOI и DataCite передаются только DOI. Необязательный ключ <code>--ai-review</code> отправляет рукопись в Claude API и по умолчанию выключен.</span></p>
+<p><span lang="en">Verified example: a <a href="https://github.com/romanstroy26-hash/jvar/blob/main/cli/examples/demo_flawed.md">demo manuscript with planted errors</a> and <a href="https://github.com/romanstroy26-hash/jvar/blob/main/cli/README.md#verified-example">what the pipeline finds in it</a>. Code: <a href="https://github.com/romanstroy26-hash/jvar/tree/main/cli">GitHub</a>, MIT licence.</span><span lang="ru">Проверенный пример: <a href="https://github.com/romanstroy26-hash/jvar/blob/main/cli/examples/demo_flawed.md">демо-рукопись с заложенными ошибками</a> и <a href="https://github.com/romanstroy26-hash/jvar/blob/main/cli/README.md#verified-example">что конвейер в ней находит</a>. Код: <a href="https://github.com/romanstroy26-hash/jvar/tree/main/cli">GitHub</a>, лицензия MIT.</span></p>
+<p><span lang="en">A passed check is not acceptance: the scientific content is assessed by people.</span><span lang="ru">Пройденная проверка не означает принятия: научное содержание оценивают люди.</span></p>
 
 <h2 id="later"><span lang="en">When submissions open</span><span lang="ru">Когда приём откроется</span></h2>
 <p><span lang="en">Before the manuscript is sent you will see which materials go to which services and for which check.</span><span lang="ru">Перед отправкой рукописи вы увидите, какие материалы будут переданы, каким сервисам и для какой проверки.</span></p>

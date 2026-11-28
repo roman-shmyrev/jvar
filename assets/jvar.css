@@ -341,7 +341,7 @@ table.caps td.cap-note { color: var(--ink-soft); font-size: 0.94rem; }
 .doc-rail ul { list-style: none; padding: 6px 0 0; margin: 18px 0 0; border-top: 1.5px solid var(--rule); }
 .doc-rail li a { display: block; padding: 7px 0; color: var(--ink-soft); text-decoration: none; border-bottom: 1px solid var(--grid-major); font-size: 1rem; }
 .doc-rail li a:hover { color: var(--ink); text-decoration: underline; }
-.doc-body { background: rgba(245, 248, 242, 0.88); padding: 8px 0 24px; max-width: 78ch; }
+.doc-body { background: rgba(245, 248, 242, 0.88); padding: 8px 0 24px; max-width: 78ch; min-width: 0; }
 .doc-body h1 { font-size: clamp(2.3rem, 5vw, 4rem); margin-bottom: 0.35em; }
 .doc-body h2 { border-top: 2px solid var(--rule); padding-top: 0.5em; }
 .doc-body ul, .doc-body ol { padding-left: 1.2em; max-width: var(--measure); }
@@ -365,6 +365,10 @@ table.caps td.cap-note { color: var(--ink-soft); font-size: 0.94rem; }
   padding: 12px 18px; background: var(--pen); color: #fff; box-shadow: 0 2px 0 rgba(20, 32, 26, 0.35), 0 10px 18px -10px rgba(20, 32, 26, 0.55);
 }
 .btn:hover { background: #22449e; }
+
+/* ---------- command block (submit page) ---------- */
+pre.cmd { margin: 0 0 1em; max-width: var(--measure); overflow-x: auto; padding: 12px 14px; background: var(--paper-deep, #e9f0e6); border-top: 2px solid var(--rule); border-bottom: 1px solid var(--grid-major); font: 0.92rem/1.6 var(--face-data); color: var(--ink); }
+pre.cmd code { font: inherit; white-space: pre; }
 
 /* ---------- footer ---------- */
 .foot {
@@ -401,7 +405,7 @@ table.caps td.cap-note { color: var(--ink-soft); font-size: 0.94rem; }
   .strip { order: 2; }
   .run-hook .lede { font-size: 1.02rem; }
   .console textarea { min-height: 140px; }
-  .doc { grid-template-columns: 1fr; }
+  .doc { grid-template-columns: minmax(0, 1fr); }
   .doc-rail { position: static; display: flex; gap: 16px; align-items: baseline; flex-wrap: wrap; }
   .doc-rail .ch-big { font-size: 2.8rem; }
   .doc-rail ul { display: none; }

@@ -1,0 +1,51 @@
+# jvar-verify
+
+Command-line verification of a manuscript for JVAR (Journal of Verified AI Research).
+
+What it checks:
+
+- **References.** Finds the DOI in each entry, looks it up in Crossref, then in the DOI system and DataCite, and compares the title, first author and year. A DOI that Crossref does not have is never reported as non-existent. A missing field is not a discrepancy; a field that could not be read reliably sends the entry to manual check.
+- **In-text citations.** Every citation must match an entry in the list, and every entry must be cited.
+- **Disclosure and structure.** Presence of the AI-use statement and required sections. Presence is not proof of completeness: these items always say that a manual check is required.
+
+What it does not check: co-authors, journal, volume and pages; the scientific content of the work.
+
+## Install
+
+Python 3.10 or newer.
+
+```
+pip install "git+https://github.com/romanstroy26-hash/jvar#subdirectory=cli"
+```
+
+Optional extras: `pdf` (PDF manuscripts), `calc` (recalculate spreadsheets), `ai` (AI first-pass review via the Claude API, uses API credits).
+
+## Run
+
+```
+jvar-verify manuscript.docx --out report.html --json report.json
+```
+
+Accepted formats: `.docx`, `.md`, `.txt`, and `.pdf` with the `pdf` extra. `--extra title_page.docx` adds a separate file with declarations. `--offline` skips the registry lookups.
+
+Exit code: 0 when nothing failed, 1 when at least one check failed.
+
+## Verified example
+
+[`examples/demo_flawed.md`](examples/demo_flawed.md) is a synthetic manuscript with planted errors. Run against the live registries it reports:
+
+| Planted problem | Result |
+|---|---|
+| Real DOI attached to a wrong title | Discrepancy: title |
+| DOI that does not exist | Manual check: "No record found in Crossref. This does not mean the DOI does not exist"; the DOI system did not find it either |
+| Reference without a DOI | Manual check |
+| Citation missing from the list (Smith et al. 2021) | Citation without a matching reference |
+| Reference never cited | Reference never cited in the text |
+
+The other 5 references: checked fields match. Overall result: problem found (exit code 1).
+
+To reproduce: download `examples/demo_flawed.md` and run `jvar-verify demo_flawed.md --out report.html`. Registry records can change over time; the run above was made on 28 November 2026.
+
+## Licence
+
+MIT, see `LICENSE`. The JVAR site texts are licensed separately under CC BY 4.0.
