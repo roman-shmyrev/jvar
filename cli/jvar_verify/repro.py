@@ -49,8 +49,11 @@ def _recalc_formulas_pkg(path: Path) -> dict[str, float] | None:
         import formulas  # type: ignore
     except ImportError:
         return None
-    xl = formulas.ExcelModel().loads(str(path)).finish()
-    sol = xl.calculate()
+    try:
+        xl = formulas.ExcelModel().loads(str(path)).finish()
+        sol = xl.calculate()
+    except Exception:  # an engine failure must not break the whole report; another engine or the cached values are used
+        return None
     out = {}
     for k, v in sol.items():
         m = re.match(r"'?\[.*?\](.+?)'?!([A-Z]+\d+)$", str(k))
@@ -204,22 +207,36 @@ def check(calc_files: list[str | Path], sections: dict[str, list[str]], tables: 
                         "manual", "нет средства пересчёта (установите formulas или запустите на Windows с Excel); использованы сохранённые значения",
                         f"{f.name}: пересчёт не запускался")
             else:
-                diffs = [k for k in fcells if k in cached and k in vals
-                         and not math.isclose(cached[k], vals[k], rel_tol=1e-6, abs_tol=1e-9)]
-                missing = [k for k in fcells if k in cached and k not in vals]
+                compared = [k for k in fcells if k in cached and k in vals]
+                diffs = [k for k in compared if not math.isclose(cached[k], vals[k], rel_tol=1e-6, abs_tol=1e-9)]
+                not_evaluated = sorted(k for k in fcells if k not in vals)
+                no_saved = sorted(k for k in fcells if k in vals and k not in cached)
                 if diffs:
                     chk.add(FAIL, f"{f.name}: recalculated values differ from saved ones",
-                            f"{len(diffs)} of {len(fcells)} formula cells, e.g. " + ", ".join(diffs[:5]))
+                            f"{len(diffs)} of {len(compared)} compared formula cells, e.g. " + ", ".join(sorted(diffs)[:5]))
+                elif not fcells:
+                    chk.add(INFO, f"{f.name}: no formulas", "the workbook holds values only; there is nothing to recalculate",
+                            "found", "в таблице только значения; пересчитывать нечего", f"{f.name}: формул нет")
+                elif not_evaluated or no_saved:
+                    gaps_en = "; ".join(s for s in (
+                        f"{len(not_evaluated)} not evaluated by the engine (e.g. {', '.join(not_evaluated[:3])})" if not_evaluated else "",
+                        f"{len(no_saved)} have no saved value to compare with (e.g. {', '.join(no_saved[:3])})" if no_saved else "") if s)
+                    gaps_ru = "; ".join(s for s in (
+                        f"{len(not_evaluated)} не вычислены средством пересчёта (например, {', '.join(not_evaluated[:3])})" if not_evaluated else "",
+                        f"у {len(no_saved)} нет сохранённого значения для сравнения (например, {', '.join(no_saved[:3])})" if no_saved else "") if s)
+                    chk.add(WARN, f"{f.name}: calculation not fully reproduced",
+                            f"{len(compared)} of {len(fcells)} formula cells compared, all matching; {gaps_en}. Check the rest by hand.",
+                            "manual",
+                            f"Сравнено ячеек с формулами: {len(compared)} из {len(fcells)}, все совпали; {gaps_ru}. Остальное проверьте вручную.",
+                            f"{f.name}: расчёт воспроизведён не полностью")
                 else:
                     import hashlib
                     import platform
                     sha = hashlib.sha256(f.read_bytes()).hexdigest()[:16]
                     env = f"{engine} on {platform.system()} {platform.release()}, Python {platform.python_version()}"
-                    detail = (f"{len(fcells)} formula cells, all match the saved values"
-                              + (f" ({len(missing)} not evaluated)" if missing else "")
+                    detail = (f"{len(fcells)} formula cells, all recalculated and all match the saved values"
                               + f". Environment: {env}. File SHA-256: {sha}…. Tolerance: relative 1e-6, absolute 1e-9.")
-                    detail_ru = (f"Ячеек с формулами: {len(fcells)}, все совпадают с сохранёнными"
-                                 + (f" ({len(missing)} не вычислены)" if missing else "")
+                    detail_ru = (f"Ячеек с формулами: {len(fcells)}, все пересчитаны и совпадают с сохранёнными"
                                  + f". Среда: {env}. SHA-256 файла: {sha}…. Допуск: относительный 1e-6, абсолютный 1e-9.")
                     chk.add(PASS, f"{f.name}: calculation reproduced automatically", detail, "checked", detail_ru,
                             f"{f.name}: расчёт воспроизведён автоматически")

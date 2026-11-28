@@ -8,7 +8,7 @@ from pathlib import Path
 from . import checks, citations, extract, refs, repro, sections
 from .model import Check
 
-__version__ = "0.3.0"
+__version__ = "0.3.1"
 
 
 def run(manuscript: str | Path, extra: list[str | Path] | None = None, online: bool = True,

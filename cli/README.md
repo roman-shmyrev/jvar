@@ -28,6 +28,8 @@ jvar-verify manuscript.docx --out report.html --json report.json
 
 Accepted formats: `.docx`, `.md`, `.txt`, and `.pdf` with the `pdf` extra. `--extra title_page.docx` adds a separate file with declarations. `--offline` skips the registry lookups.
 
+`--calc results.xlsx` (with the `calc` extra) recalculates every formula and compares it with the value saved in the file. "Calculation reproduced automatically" is reported only when every formula cell was recalculated and matched; functions the engine does not know, macros, cells without a saved value and error values are sent to manual check. `--calc script.py` runs a script only with `--allow-code`.
+
 Exit code: 0 when nothing failed, 1 when at least one check failed.
 
 ## Verified example
