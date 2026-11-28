@@ -224,10 +224,12 @@ def check(calc_files: list[str | Path], sections: dict[str, list[str]], tables: 
                     gaps_ru = "; ".join(s for s in (
                         f"{len(not_evaluated)} не вычислены средством пересчёта (например, {', '.join(not_evaluated[:3])})" if not_evaluated else "",
                         f"у {len(no_saved)} нет сохранённого значения для сравнения (например, {', '.join(no_saved[:3])})" if no_saved else "") if s)
+                    ok_en = ", all matching" if compared else ""
+                    ok_ru = ", все совпали" if compared else ""
                     chk.add(WARN, f"{f.name}: calculation not fully reproduced",
-                            f"{len(compared)} of {len(fcells)} formula cells compared, all matching; {gaps_en}. Check the rest by hand.",
+                            f"{len(compared)} of {len(fcells)} formula cells compared{ok_en}; {gaps_en}. Check the rest by hand.",
                             "manual",
-                            f"Сравнено ячеек с формулами: {len(compared)} из {len(fcells)}, все совпали; {gaps_ru}. Остальное проверьте вручную.",
+                            f"Сравнено ячеек с формулами: {len(compared)} из {len(fcells)}{ok_ru}; {gaps_ru}. Остальное проверьте вручную.",
                             f"{f.name}: расчёт воспроизведён не полностью")
                 else:
                     import hashlib
