@@ -28,8 +28,8 @@
   "en": "Spreadsheet recalculation",
   "ru": "Пересчёт таблиц",
   "status": "limited",
-  "note_en": ".xlsx/.xlsm in the command-line pipeline with the <code>calc</code> extra (formulas engine). Covered by synthetic workbooks with known answers. Functions the engine does not know, macros, cells without a saved value and error values go to manual check. Recalculation through Excel is not covered by tests.",
-  "note_ru": ".xlsx/.xlsm в конвейере для командной строки с дополнением <code>calc</code> (движок formulas). Покрыт синтетическими таблицами с заранее известным ответом. Функции, неизвестные движку, макросы, ячейки без сохранённого значения и ошибки в формулах уходят на ручную проверку. Пересчёт через Excel тестами не покрыт."
+  "note_en": ".xlsx/.xlsm in the command-line pipeline with the <code>calc</code> extra (formulas engine). Covered by synthetic workbooks with known answers. Functions the engine does not know, macros, cells without a saved value and error values go to manual check. Recalculation through Excel (Windows) passes the same set; those tests run on request.",
+  "note_ru": ".xlsx/.xlsm в конвейере для командной строки с дополнением <code>calc</code> (движок formulas). Покрыт синтетическими таблицами с заранее известным ответом. Функции, неизвестные движку, макросы, ячейки без сохранённого значения и ошибки в формулах уходят на ручную проверку. Пересчёт через Excel (Windows) проходит тот же набор; эти тесты запускаются по запросу."
  },
  {
   "id": "code",
