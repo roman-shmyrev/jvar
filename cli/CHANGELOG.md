@@ -2,6 +2,12 @@
 
 All notable changes to jvar-verify. Dates are UTC.
 
+## 0.3.5 — 2026-11-28
+
+### Fixed
+- jvar-verify did not start on Python 3.10 and 3.11: one line of the HTML report used f-string syntax that only Python 3.12+ accepts (a backslash inside a replacement field). The package declares support for Python 3.10+, so this was a real bug, not only a test failure; 0.3.4 did not fix it.
+- A test now checks the source for f-string syntax that needs Python 3.12+, so this cannot return unnoticed when the tests run on newer Python.
+
 ## 0.3.4 — 2026-11-28
 
 ### Fixed

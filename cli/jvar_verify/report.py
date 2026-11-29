@@ -141,10 +141,14 @@ def render(res: dict, css_href: str | None = None) -> str:
             label = _L(e(it["label"]), e(it["label_ru"])) if it.get("label_ru") else _B(it["label"])
             note = _L(e(it["note"]), e(it["note_ru"])) if it.get("note_ru") else _B(it["note"] or "")
             lvl = _L(*LEVEL[it["level"]]) if it.get("level") in LEVEL else "—"
+            # Built outside the f-string: a backslash inside an f-string expression
+            # is a syntax error before Python 3.12.
+            note_html = (f'<span class="note{" err" if err else ""}">{note}</span>'
+                         if it["note"] else "")
             rows.append(
                 f"<tr><td><span class='verdict{' err' if err else ''}'>{_stroke(it['status'])}{_L(*WORD[it['status']])}</span></td>"
                 f"<td class='lvl'>{lvl}</td><td class='ref'>{label}"
-                f"{'<span class=\"note' + (' err' if err else '') + '\">' + note + '</span>' if it['note'] else ''}</td></tr>")
+                f"{note_html}</td></tr>")
         cerr = c["status"] == "fail"
         summ = _L(e(c.get("summary") or ""), e(c["summary_ru"])) if c.get("summary_ru") else _B(c.get("summary") or "")
         sections.append(f"""

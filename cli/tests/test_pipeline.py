@@ -100,3 +100,33 @@ def test_report_carries_file_fingerprints():
     import hashlib
     res = run(DEMO, fetch=Replay())
     assert res["fingerprints"] == {DEMO.name: hashlib.sha256(DEMO.read_bytes()).hexdigest()}
+
+
+def test_source_parses_on_python_3_10():
+    """f-strings must not use Python 3.12-only syntax (PEP 701): no backslash,
+    comment or enclosing quote character inside a replacement field.
+    The package declares requires-python >= 3.10."""
+    import io
+    import tokenize
+    if not hasattr(tokenize, "FSTRING_START"):
+        pytest.skip("on Python < 3.12 such code would not even import")
+    pkg = Path(__file__).resolve().parents[1] / "jvar_verify"
+    problems = []
+    for f in sorted(pkg.rglob("*.py")):
+        stack = []
+        for t in tokenize.generate_tokens(io.StringIO(f.read_text(encoding="utf-8")).readline):
+            if t.type == tokenize.FSTRING_START:
+                q = t.string.lstrip("fFrRbBuU")
+                if stack and q[0] == stack[-1][0]:
+                    problems.append(f"{f.name}:{t.start[0]} nested f-string reuses its quote")
+                stack.append(q)
+            elif t.type == tokenize.FSTRING_END:
+                stack.pop()
+            elif stack and t.type == tokenize.STRING:
+                if t.string.lstrip("rRbBuU")[0] == stack[-1][0]:
+                    problems.append(f"{f.name}:{t.start[0]} string inside f-string reuses its quote")
+                if "\\" in t.string:
+                    problems.append(f"{f.name}:{t.start[0]} backslash inside f-string expression")
+            elif stack and t.type == tokenize.COMMENT:
+                problems.append(f"{f.name}:{t.start[0]} comment inside f-string")
+    assert not problems, problems
