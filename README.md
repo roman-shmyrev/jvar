@@ -25,6 +25,10 @@ jvar-verify manuscript.docx --out report.html --json report.json
 
 Details and a verified example: [`cli/README.md`](cli/README.md).
 
+## Citing jvar-verify
+
+Archived on Zenodo with a DOI for every release: https://doi.org/10.5281/zenodo.24665310 (all versions). See also [`CITATION.cff`](CITATION.cff).
+
 ## Licences
 
 - Website texts and published articles: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

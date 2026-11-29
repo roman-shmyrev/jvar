@@ -62,6 +62,10 @@ python -m pytest -q cli/tests
 
 The tests run without network access on public data: recorded registry responses for the control set and the demo manuscript, and synthetic spreadsheets with known answers. Recalculation through Microsoft Excel is tested on request (`JVAR_EXCEL=1`, Windows with Excel). Changes are listed in [`CHANGELOG.md`](CHANGELOG.md); how to report problems and contribute: [`CONTRIBUTING.md`](https://github.com/romanstroy26-hash/jvar/blob/main/CONTRIBUTING.md).
 
+## Citing
+
+Every release is archived on Zenodo. To cite jvar-verify (any version): Shmyrev R. *jvar-verify: open verification of manuscripts for JVAR*. Zenodo. https://doi.org/10.5281/zenodo.24665310. Each version also has its own DOI, listed on the Zenodo record (0.3.5: https://doi.org/10.5281/zenodo.24665311).
+
 ## Licence
 
 MIT, see `LICENSE`. The JVAR site texts are licensed separately under CC BY 4.0.

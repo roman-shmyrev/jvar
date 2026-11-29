@@ -9,6 +9,7 @@ authors:
 version: 0.3.5
 date-released: 2026-11-28
 license: MIT
+doi: 10.5281/zenodo.24665310
 repository-code: "https://github.com/romanstroy26-hash/jvar"
 url: "https://jvar.hornadamx.com"
 keywords:
