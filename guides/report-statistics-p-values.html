@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en" data-lang="en" data-content-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reporting statistics so they can be checked: test statistics, p-values and totals — JVAR</title>
+<meta name="title-en" content="Reporting statistics so they can be checked: test statistics, p-values and totals — JVAR">
+<meta name="title-ru" content="Reporting statistics so they can be checked: test statistics, p-values and totals — JVAR">
+<meta name="description" content="What a complete statistical result looks like, how to get the degrees of freedom right, and the slips that make a p-value disagree with its own test statistic. With worked examples from food science.">
+<link rel="canonical" href="https://jvar.hornadamx.com/guides/report-statistics-p-values.html">
+<meta property="og:site_name" content="JVAR — Journal of Verified AI Research">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jvar.hornadamx.com/guides/report-statistics-p-values.html">
+<meta property="og:title" content="Reporting statistics so they can be checked: test statistics, p-values and totals — JVAR">
+<meta name="twitter:card" content="summary">
+<meta property="og:description" content="What a complete statistical result looks like, how to get the degrees of freedom right, and the slips that make a p-value disagree with its own test statistic. With worked examples from food science.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/jvar.css?v=0.5.1">
+<script src="../assets/jvar.js?v=0.5.1" defer></script>
+<link rel="alternate" hreflang="en" href="https://jvar.hornadamx.com/guides/report-statistics-p-values.html">
+<link rel="alternate" hreflang="ru" href="https://jvar.hornadamx.com/guides/statistika-p-znacheniya.html">
+<link rel="alternate" hreflang="x-default" href="https://jvar.hornadamx.com/guides/report-statistics-p-values.html">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Reporting statistics so they can be checked: test statistics, p-values and totals", "description": "What a complete statistical result looks like, how to get the degrees of freedom right, and the slips that make a p-value disagree with its own test statistic. With worked examples from food science.", "inLanguage": "en", "datePublished": "2026-11-30", "dateModified": "2026-11-30", "url": "https://jvar.hornadamx.com/guides/report-statistics-p-values.html", "isAccessibleForFree": true, "license": "https://creativecommons.org/licenses/by/4.0/", "publisher": {"@type": "Organization", "name": "JVAR — Journal of Verified AI Research", "url": "https://jvar.hornadamx.com/"}}</script>
+</head>
+<body>
+<a class="skip" href="#content"><span lang="en">Skip to content</span><span lang="ru">Перейти к содержанию</span></a>
+<header class="chart-head">
+  <a class="brand" href="../index.html"><span class="brand-mark">JVAR</span><span class="brand-name"><span lang="en">Journal of Verified AI Research</span><span lang="ru">Журнал проверенных ИИ-исследований</span></span></a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-aria-en="Open menu" data-aria-ru="Открыть меню" data-aria-en-open="Close menu" data-aria-ru-open="Закрыть меню"><svg viewBox="0 0 20 14" aria-hidden="true"><path d="M1 2 H19 M1 7 H19 M1 12 H19"/></svg><span lang="en">Journal sections</span><span lang="ru">Разделы журнала</span></button>
+  <nav class="channels" id="site-nav" data-aria-en="Journal sections" data-aria-ru="Разделы журнала" aria-label="Journal sections">
+    <a href="../policy.html"><span class="ch">CH01</span><span lang="en">AI policy</span><span lang="ru">Политика ИИ</span></a>
+    <a href="../authors.html"><span class="ch">CH02</span><span lang="en">For authors</span><span lang="ru">Авторам</span></a>
+    <a href="../verification.html"><span class="ch">CH03</span><span lang="en">Verification</span><span lang="ru">Проверка</span></a>
+    <a href="../editors.html"><span class="ch">CH04</span><span lang="en">Editors</span><span lang="ru">Редакция</span></a>
+    <a href="../submit.html"><span class="ch">CH05</span><span lang="en">Submit</span><span lang="ru">Подача</span></a>
+    <a href="../data.html"><span class="ch">CH06</span><span lang="en">Data processing</span><span lang="ru">Обработка данных</span></a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language / Язык"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="ru" aria-pressed="false">RU</button></div>
+</header>
+<main class="doc" id="content">
+  <aside class="doc-rail"><div class="ch-big">CH02</div><ul><li><a href="#complete"><span lang="en">A complete result</span><span lang="ru">A complete result</span></a></li><li><a href="#df"><span lang="en">Degrees of freedom</span><span lang="ru">Degrees of freedom</span></a></li><li><a href="#example"><span lang="en">Worked example</span><span lang="ru">Worked example</span></a></li><li><a href="#slips"><span lang="en">Common slips</span><span lang="ru">Common slips</span></a></li><li><a href="#totals"><span lang="en">Totals in tables</span><span lang="ru">Totals in tables</span></a></li><li><a href="#check"><span lang="en">What is checked</span><span lang="ru">What is checked</span></a></li><li><a href="#more"><span lang="en">Other guides</span><span lang="ru">Other guides</span></a></li></ul></aside>
+  <article class="doc-body">
+
+<h1>Reporting statistics so they can be checked: test statistics, p-values and totals</h1>
+<p class="hint"><a href="statistika-p-znacheniya.html" hreflang="ru" lang="ru">Читать по-русски</a></p>
+
+<p class="lede">“Differences were significant (p &lt; 0.05)” tells a reader what you concluded, not what you found. A result that gives the test, its degrees of freedom, the statistic and p can be recalculated by anyone in seconds. One that gives only p cannot be checked at all.</p>
+
+<h2 id="complete">What a complete result looks like</h2>
+<p>A complete result names four things: the test, its degrees of freedom, the value of the statistic and p.</p>
+<pre class="cmd"><code>F(2, 12) = 5.30, p = 0.022        t(8) = 2.31, p = 0.050        χ²(1, N = 120) = 3.84, p = 0.050</code></pre>
+<p>From these four numbers p follows exactly. That is why a disagreement between them is visible: if F(2, 12) = 5.30, p cannot be 0.004 or 0.20.</p>
+<p>Letters of significance (a, b, c above the bars) and “p &lt; 0.05” are a summary, not a result. Give the overall test as above, then name the post-hoc test (Tukey, Duncan, Fisher's LSD), the significance level, the number of independent replicates and whether bars show SD or SE.</p>
+
+<h2 id="df">Degrees of freedom</h2>
+<div class="req">
+<div>One-way ANOVA, <var>k</var> groups, <var>N</var> values in all</div><div>F(<var>k</var> − 1, <var>N</var> − <var>k</var>). Three formulations with five replicates each: F(2, 12).</div>
+<div>Two-sample t-test (equal variances)</div><div>t(<var>n₁</var> + <var>n₂</var> − 2). Five and five: t(8). Welch's test gives a fractional df, such as t(7.4).</div>
+<div>Paired t-test, <var>n</var> pairs</div><div>t(<var>n</var> − 1).</div>
+<div>Pearson correlation, <var>n</var> pairs</div><div>r(<var>n</var> − 2).</div>
+<div>χ² test of a table with <var>r</var> rows and <var>c</var> columns</div><div>χ²((<var>r</var> − 1)(<var>c</var> − 1)); give N as well.</div>
+</div>
+<p><var>N</var> counts independent replicates: separate batches, extractions or animals. Three measurements of the same extract are one replicate measured three times, not three replicates.</p>
+
+<h2 id="example">Worked example</h2>
+<p>Hardness of biscuits with 0, 5 and 10 % pumpkin powder, five independent batches per formulation, one-way ANOVA.</p>
+<div class="req">
+<div>Groups and replicates</div><div><var>k</var> = 3, <var>N</var> = 15, so df = (2, 12)</div>
+<div>Reported</div><div>F(2, 12) = 5.30, p = 0.022</div>
+<div>Recalculated</div><div>Upper tail of F with (2, 12) df at 5.30: <strong>p = 0.0224</strong>. The result agrees with itself.</div>
+<div>If p had been typed as 0.04</div><div>with F(2, 27) = 1.21, the recalculation gives p = 0.31: not significant. One of the three numbers is wrong, and the conclusion depends on which.</div>
+</div>
+<p>Any spreadsheet does the same: <code>=F.DIST.RT(5.30; 2; 12)</code> returns 0.0224, and <code>=T.DIST.2T(2.31; 8)</code> returns 0.0497.</p>
+
+<h2 id="slips">Common slips</h2>
+<div class="req">
+<div>Measurements counted as replicates</div><div>Three batches, each measured three times, analysed as nine values: F(2, 42) instead of F(2, 12) in the example above, and p = 0.009 instead of 0.022. Such a result agrees with itself, so no recalculation finds it; only the methods section can show it. Average the measurements within each batch first.</div>
+<div>One-tailed without saying so</div><div>t(15) = 2.50 gives p = 0.025 two-tailed and 0.012 one-tailed. A one-tailed p is acceptable only when the direction was fixed in advance, and it must be stated next to the result.</div>
+<div>p = 0.000</div><div>A p-value is never zero. Software that prints 0.000 means p &lt; 0.0005; write p &lt; 0.001.</div>
+<div>Over-rounded statistics</div><div>F(2, 12) = 5 covers everything from 4.5 to 5.5, that is p from 0.020 to 0.035. Give statistics with two decimals and p with two or three significant digits.</div>
+<div>SD and SE mixed</div><div>SE is SD divided by √n. Say which one a table or error bar shows; a reader recalculating a t-test from means needs to know.</div>
+</div>
+
+<h2 id="totals">Totals in tables</h2>
+<p>A formulation, a proximate composition or a mass balance with a “Total” row is a calculation too. With 60.0 + 0.0 + 20.0 + 19.0 + 1.0 the total is 100.0; if one ingredient is changed to 12.0 and the total stays at 100.0, the table no longer adds up. Allow for rounding: three components of 33.3 % each are a correct 100 %.</p>
+<p>Say how the components were obtained. When carbohydrate is calculated by difference, or values are given on a dry basis, the components do not need to sum to 100 %, and the table should say so in a note.</p>
+
+<h2 id="check">What JVAR checks automatically</h2>
+<p>The <a href="../verification.html">JVAR verification program</a> recalculates every complete result it finds (t, F, χ², r and z with their degrees of freedom and p, decimal point or comma, English or Russian), allowing for the rounding of both printed numbers, and says when the conclusion at α = 0.05 would change. It also re-adds every printed total from the components above it. It does not check results given only as “p &lt; 0.05” or as letters, and it cannot see pseudoreplication; those remain for the reviewer. The program is free and open: the same check can be run on a manuscript before submission to any journal.</p>
+
+<h2 id="more">Other guides</h2>
+<ul><li><a href="check-references-doi.html">How to check a reference list and its DOIs</a></li><li><a href="ai-use-statement.html">How to write an AI-use statement for a research paper</a></li><li><a href="check-spreadsheet-calculations.html">How to check the spreadsheet calculations behind a paper</a></li><li><a href="activation-energy-units.html">Activation energy from the Arrhenius equation: units and common errors</a></li></ul>
+<p><a href="index.html">All guides</a></p>
+
+  </article>
+</main>
+<footer class="foot">
+  <span><span lang="en">JVAR is preparing its first issue. Founding organisation, ISSN and editorial board are in preparation.</span><span lang="ru">JVAR готовится к первому выпуску. Учредитель, ISSN и редколлегия в подготовке.</span></span>
+  <span><a href="../publishing.html"><span lang="en">Publishing policy</span><span lang="ru">Издательская политика</span></a> · <a href="../guides/"><span lang="en">Guides</span><span lang="ru">Руководства</span></a> · <a href="https://github.com/romanstroy26-hash/jvar/issues"><span lang="en">Report a problem</span><span lang="ru">Сообщить об ошибке</span></a> · <span lang="en">Content CC BY 4.0</span><span lang="ru">Материалы CC BY 4.0</span></span>
+</footer>
+</body>
+</html>
