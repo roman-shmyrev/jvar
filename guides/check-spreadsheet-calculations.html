@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to check the spreadsheet calculations behind a paper — JVAR</title>
+<meta name="title-en" content="How to check the spreadsheet calculations behind a paper — JVAR">
+<meta name="title-ru" content="How to check the spreadsheet calculations behind a paper — JVAR">
+<meta name="description" content="Where numbers in a research spreadsheet go wrong (stale values, typed-over formulas, short ranges, units) and how to check a workbook before submitting it.">
+<link rel="canonical" href="https://jvar.hornadamx.com/guides/check-spreadsheet-calculations.html">
+<meta property="og:site_name" content="JVAR — Journal of Verified AI Research">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jvar.hornadamx.com/guides/check-spreadsheet-calculations.html">
+<meta property="og:title" content="How to check the spreadsheet calculations behind a paper — JVAR">
+<meta name="twitter:card" content="summary">
+<meta property="og:description" content="Where numbers in a research spreadsheet go wrong (stale values, typed-over formulas, short ranges, units) and how to check a workbook before submitting it.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/jvar.css?v=0.4.3">
+<script src="../assets/jvar.js?v=0.4.3" defer></script>
+<link rel="alternate" hreflang="en" href="https://jvar.hornadamx.com/guides/check-spreadsheet-calculations.html">
+<link rel="alternate" hreflang="ru" href="https://jvar.hornadamx.com/guides/proverka-raschetov-v-excel.html">
+<link rel="alternate" hreflang="x-default" href="https://jvar.hornadamx.com/guides/check-spreadsheet-calculations.html">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "How to check the spreadsheet calculations behind a paper", "description": "Where numbers in a research spreadsheet go wrong (stale values, typed-over formulas, short ranges, units) and how to check a workbook before submitting it.", "inLanguage": "en", "datePublished": "2026-11-29", "dateModified": "2026-11-29", "url": "https://jvar.hornadamx.com/guides/check-spreadsheet-calculations.html", "isAccessibleForFree": true, "license": "https://creativecommons.org/licenses/by/4.0/", "publisher": {"@type": "Organization", "name": "JVAR — Journal of Verified AI Research", "url": "https://jvar.hornadamx.com/"}}</script>
+</head>
+<body>
+<a class="skip" href="#content"><span lang="en">Skip to content</span><span lang="ru">Перейти к содержанию</span></a>
+<header class="chart-head">
+  <a class="brand" href="../index.html"><span class="brand-mark">JVAR</span><span class="brand-name"><span lang="en">Journal of Verified AI Research</span><span lang="ru">Журнал проверенных ИИ-исследований</span></span></a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-aria-en="Open menu" data-aria-ru="Открыть меню" data-aria-en-open="Close menu" data-aria-ru-open="Закрыть меню"><svg viewBox="0 0 20 14" aria-hidden="true"><path d="M1 2 H19 M1 7 H19 M1 12 H19"/></svg><span lang="en">Journal sections</span><span lang="ru">Разделы журнала</span></button>
+  <nav class="channels" id="site-nav" data-aria-en="Journal sections" data-aria-ru="Разделы журнала" aria-label="Journal sections">
+    <a href="../policy.html"><span class="ch">CH01</span><span lang="en">AI policy</span><span lang="ru">Политика ИИ</span></a>
+    <a href="../authors.html"><span class="ch">CH02</span><span lang="en">For authors</span><span lang="ru">Авторам</span></a>
+    <a href="../verification.html"><span class="ch">CH03</span><span lang="en">Verification</span><span lang="ru">Проверка</span></a>
+    <a href="../editors.html"><span class="ch">CH04</span><span lang="en">Editors</span><span lang="ru">Редакция</span></a>
+    <a href="../submit.html"><span class="ch">CH05</span><span lang="en">Submit</span><span lang="ru">Подача</span></a>
+    <a href="../data.html"><span class="ch">CH06</span><span lang="en">Data processing</span><span lang="ru">Обработка данных</span></a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language / Язык"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="ru" aria-pressed="false">RU</button></div>
+</header>
+<main class="doc" id="content">
+  <aside class="doc-rail"><div class="ch-big">CH02</div><ul><li><a href="#why"><span lang="en">Why</span><span lang="ru">Why</span></a></li><li><a href="#errors"><span lang="en">Where it breaks</span><span lang="ru">Where it breaks</span></a></li><li><a href="#steps"><span lang="en">How to check</span><span lang="ru">How to check</span></a></li><li><a href="#text"><span lang="en">Text vs table</span><span lang="ru">Text vs table</span></a></li><li><a href="#tool"><span lang="en">Automatic recalculation</span><span lang="ru">Automatic recalculation</span></a></li><li><a href="#more"><span lang="en">Other guides</span><span lang="ru">Other guides</span></a></li></ul></aside>
+  <article class="doc-body">
+
+<h1>How to check the spreadsheet calculations behind a paper</h1>
+<p class="hint"><a href="proverka-raschetov-v-excel.html" hreflang="ru" lang="ru">Читать по-русски</a></p>
+
+<p class="lede">Many results in food science and biotechnology come out of an Excel workbook. The paper shows the numbers; the workbook is where they can quietly go wrong. Ten minutes of checking before submission saves a correction after publication.</p>
+
+<h2 id="why">Why attach the workbook at all</h2>
+<p>A reviewer cannot check a fitted parameter from a table of results. With the workbook, anyone can see the formulas, change an input and watch what follows. That is what makes a calculation reproducible, and it is why JVAR asks for the calculation files with every paper.</p>
+
+<h2 id="errors">Where spreadsheets break</h2>
+<div class="req">
+<div>Stale saved values</div><div>A workbook stores both the formula and the last computed value. If the file was edited in a program that does not recalculate, or calculation was set to manual, the value you see may not be what the formula gives.</div>
+<div>Formula typed over</div><div>Someone pasted a number into a cell that used to hold a formula. It looks the same and no longer updates.</div>
+<div>Range one row short</div><div>A new data point was added under the table, but <code>SUM</code>, <code>AVERAGE</code> or <code>LINEST</code> still covers the old range.</div>
+<div>References shifted on copy</div><div>A formula copied down a column without <code>$</code> on a constant: the second row divides by the wrong cell.</div>
+<div>Units mixed</div><div>Temperature in °C where kelvin is required, grams with kilograms, minutes with hours. See the <a href="../guides/activation-energy-units.html">activation energy guide</a> for how far this can go.</div>
+<div>Rounded too early</div><div>A rounded intermediate value used in the next step changes the final digits.</div>
+</div>
+
+<h2 id="steps">How to check a workbook</h2>
+<ol>
+<li><strong>Recalculate everything.</strong> In Excel, set calculation to automatic and press <code>Ctrl+Alt+F9</code>. If any reported number changes, the file held stale values.</li>
+<li><strong>Look at the formulas, not the values.</strong> <code>Ctrl+`</code> (the key left of 1) shows formulas in every cell. A number where its neighbours have formulas is a candidate for a typed-over cell.</li>
+<li><strong>Follow each key result back.</strong> Formulas → Trace Precedents shows which cells a result depends on. Check that the range covers all the data and nothing else.</li>
+<li><strong>Check units at the inputs.</strong> Write the unit in the column header and check it against the equation.</li>
+<li><strong>Repeat one result another way.</strong> Recompute one parameter with a calculator, in another program or with a different function. Agreement to the reported precision is good evidence; disagreement is a finding.</li>
+</ol>
+
+<h2 id="text">The text must say what the table says</h2>
+<p>A common error sits between the workbook and the manuscript: a value updated in the workbook but not in the text, a claim such as “deviation below 1%” that the model's own residuals contradict, a parameter rounded differently in the abstract and in the table. Before submitting, search the manuscript for every number that comes from the workbook and compare.</p>
+
+<h2 id="tool">Automatic recalculation</h2>
+<p>JVAR's <a href="../submit.html#pipeline">command-line pipeline</a> recalculates attached .xlsx and .xlsm files with an open formula engine and reports every cell whose saved value differs from what its formula gives. Functions the engine does not know, macros and error values go to manual check rather than being guessed. It does not tell you whether the right formula was chosen; that is still the author's and the reviewer's job.</p>
+
+<h2 id="more">Other guides</h2>
+<ul><li><a href="check-references-doi.html">How to check a reference list and its DOIs</a></li><li><a href="ai-use-statement.html">How to write an AI-use statement for a research paper</a></li><li><a href="activation-energy-units.html">Activation energy from the Arrhenius equation: units and common errors</a></li></ul>
+<p><a href="index.html">All guides</a></p>
+
+  </article>
+</main>
+<footer class="foot">
+  <span><span lang="en">JVAR is preparing its first issue. Founding organisation, ISSN and editorial board are in preparation.</span><span lang="ru">JVAR готовится к первому выпуску. Учредитель, ISSN и редколлегия в подготовке.</span></span>
+  <span><a href="../publishing.html"><span lang="en">Publishing policy</span><span lang="ru">Издательская политика</span></a> · <a href="../guides/"><span lang="en">Guides</span><span lang="ru">Руководства</span></a> · <a href="https://github.com/romanstroy26-hash/jvar/issues"><span lang="en">Report a problem</span><span lang="ru">Сообщить об ошибке</span></a> · <span lang="en">Content CC BY 4.0</span><span lang="ru">Материалы CC BY 4.0</span></span>
+</footer>
+</body>
+</html>

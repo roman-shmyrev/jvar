@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Activation energy from the Arrhenius equation: units and common errors — JVAR</title>
+<meta name="title-en" content="Activation energy from the Arrhenius equation: units and common errors — JVAR">
+<meta name="title-ru" content="Activation energy from the Arrhenius equation: units and common errors — JVAR">
+<meta name="description" content="How to calculate activation energy from rate constants at two or more temperatures, with a worked example and the three unit errors that change the answer by orders of magnitude.">
+<link rel="canonical" href="https://jvar.hornadamx.com/guides/activation-energy-units.html">
+<meta property="og:site_name" content="JVAR — Journal of Verified AI Research">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jvar.hornadamx.com/guides/activation-energy-units.html">
+<meta property="og:title" content="Activation energy from the Arrhenius equation: units and common errors — JVAR">
+<meta name="twitter:card" content="summary">
+<meta property="og:description" content="How to calculate activation energy from rate constants at two or more temperatures, with a worked example and the three unit errors that change the answer by orders of magnitude.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/jvar.css?v=0.4.3">
+<script src="../assets/jvar.js?v=0.4.3" defer></script>
+<link rel="alternate" hreflang="en" href="https://jvar.hornadamx.com/guides/activation-energy-units.html">
+<link rel="alternate" hreflang="ru" href="https://jvar.hornadamx.com/guides/energiya-aktivatsii-edinitsy.html">
+<link rel="alternate" hreflang="x-default" href="https://jvar.hornadamx.com/guides/activation-energy-units.html">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Activation energy from the Arrhenius equation: units and common errors", "description": "How to calculate activation energy from rate constants at two or more temperatures, with a worked example and the three unit errors that change the answer by orders of magnitude.", "inLanguage": "en", "datePublished": "2026-11-29", "dateModified": "2026-11-29", "url": "https://jvar.hornadamx.com/guides/activation-energy-units.html", "isAccessibleForFree": true, "license": "https://creativecommons.org/licenses/by/4.0/", "publisher": {"@type": "Organization", "name": "JVAR — Journal of Verified AI Research", "url": "https://jvar.hornadamx.com/"}}</script>
+</head>
+<body>
+<a class="skip" href="#content"><span lang="en">Skip to content</span><span lang="ru">Перейти к содержанию</span></a>
+<header class="chart-head">
+  <a class="brand" href="../index.html"><span class="brand-mark">JVAR</span><span class="brand-name"><span lang="en">Journal of Verified AI Research</span><span lang="ru">Журнал проверенных ИИ-исследований</span></span></a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-aria-en="Open menu" data-aria-ru="Открыть меню" data-aria-en-open="Close menu" data-aria-ru-open="Закрыть меню"><svg viewBox="0 0 20 14" aria-hidden="true"><path d="M1 2 H19 M1 7 H19 M1 12 H19"/></svg><span lang="en">Journal sections</span><span lang="ru">Разделы журнала</span></button>
+  <nav class="channels" id="site-nav" data-aria-en="Journal sections" data-aria-ru="Разделы журнала" aria-label="Journal sections">
+    <a href="../policy.html"><span class="ch">CH01</span><span lang="en">AI policy</span><span lang="ru">Политика ИИ</span></a>
+    <a href="../authors.html"><span class="ch">CH02</span><span lang="en">For authors</span><span lang="ru">Авторам</span></a>
+    <a href="../verification.html"><span class="ch">CH03</span><span lang="en">Verification</span><span lang="ru">Проверка</span></a>
+    <a href="../editors.html"><span class="ch">CH04</span><span lang="en">Editors</span><span lang="ru">Редакция</span></a>
+    <a href="../submit.html"><span class="ch">CH05</span><span lang="en">Submit</span><span lang="ru">Подача</span></a>
+    <a href="../data.html"><span class="ch">CH06</span><span lang="en">Data processing</span><span lang="ru">Обработка данных</span></a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language / Язык"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="ru" aria-pressed="false">RU</button></div>
+</header>
+<main class="doc" id="content">
+  <aside class="doc-rail"><div class="ch-big">CH02</div><ul><li><a href="#equation"><span lang="en">The equation</span><span lang="ru">The equation</span></a></li><li><a href="#example"><span lang="en">Worked example</span><span lang="ru">Worked example</span></a></li><li><a href="#errors"><span lang="en">Three errors</span><span lang="ru">Three errors</span></a></li><li><a href="#check"><span lang="en">Sanity checks</span><span lang="ru">Sanity checks</span></a></li><li><a href="#report"><span lang="en">Reporting</span><span lang="ru">Reporting</span></a></li><li><a href="#more"><span lang="en">Other guides</span><span lang="ru">Other guides</span></a></li></ul></aside>
+  <article class="doc-body">
+
+<h1>Activation energy from the Arrhenius equation: units and common errors</h1>
+<p class="hint"><a href="energiya-aktivatsii-edinitsy.html" hreflang="ru" lang="ru">Читать по-русски</a></p>
+
+<p class="lede">Activation energy is one of the most reported numbers in food kinetics, from vitamin loss to browning and microbial inactivation. It is also one of the easiest to get wrong by a factor of 2.3, 1000 or more, through units alone.</p>
+
+<h2 id="equation">The equation</h2>
+<p>The Arrhenius equation links a rate constant <var>k</var> to absolute temperature <var>T</var>:</p>
+<pre class="cmd"><code>k = A · exp(−Ea / (R·T))        ln k = ln A − (Ea/R) · (1/T)</code></pre>
+<p>Plotting <var>ln k</var> against <var>1/T</var> gives a straight line with slope <var>−Ea/R</var>. Here <var>R</var> = 8.314 J/(mol·K), <var>T</var> is in kelvin, and <var>Ea</var> comes out in J/mol. With two temperatures:</p>
+<pre class="cmd"><code>Ea = R · ln(k₂/k₁) / (1/T₁ − 1/T₂)</code></pre>
+
+<h2 id="example">Worked example</h2>
+<p>A first-order rate constant of quality loss is 0.010 d⁻¹ at 20 °C and 0.045 d⁻¹ at 40 °C.</p>
+<div class="req">
+<div>Temperatures</div><div><var>T₁</var> = 293.15 K, <var>T₂</var> = 313.15 K</div>
+<div>1/T₁ − 1/T₂</div><div>0.0034112 − 0.0031934 = 0.00021787 K⁻¹</div>
+<div>ln(k₂/k₁)</div><div>ln 4.5 = 1.5041</div>
+<div>Ea</div><div>8.314 × 1.5041 / 0.00021787 = 57 400 J/mol = <strong>57.4 kJ/mol</strong></div>
+<div>Q₁₀</div><div>(k₂/k₁)^(10/20) = 4.5^0.5 = 2.12</div>
+</div>
+
+<h2 id="errors">Three errors that change the answer</h2>
+<div class="req">
+<div>Celsius instead of kelvin</div><div>Using 1/20 − 1/40 in °C gives 0.025 instead of 0.00021787, and Ea = 500 J/mol = <strong>0.50 kJ/mol</strong>: more than a hundred times too low.</div>
+<div>log₁₀ instead of ln</div><div>Taking log₁₀ 4.5 = 0.6532 with R = 8.314 gives <strong>24.9 kJ/mol</strong>, too low by a factor of 2.303. If the plot uses log₁₀ k, the slope is −Ea/(2.303·R).</div>
+<div>J and kJ mixed</div><div>Reporting 57 400 as “kJ/mol”, or dividing by 1000 twice, shifts the value by a factor of 1000. A table that lists Ea in kJ/mol next to ΔH in J/mol makes this easy.</div>
+</div>
+
+<h2 id="check">Sanity checks</h2>
+<ul>
+<li><strong>Order of magnitude.</strong> Many reactions relevant to food quality, such as vitamin degradation, non-enzymatic browning and lipid oxidation, usually have activation energies from a few tens to about 200 kJ/mol; for microbial inactivation the values are often several hundred kJ/mol. A value of 0.5 or 57 000 kJ/mol in this context calls for a units check before any interpretation.</li>
+<li><strong>Q₁₀ agrees.</strong> Compute Q₁₀ from your rate constants and from your Ea. If they disagree, one of them has a units error.</li>
+<li><strong>Back-calculate a rate constant.</strong> Put the fitted Ea and A back into the equation at one of your temperatures. It must return the measured <var>k</var>.</li>
+<li><strong>Use more than two temperatures</strong> when you can, and report the fit's standard error. Two points always lie on a straight line.</li>
+</ul>
+
+<h2 id="report">How to report it</h2>
+<p>State Ea with its unit and uncertainty (for example 57 ± 4 kJ/mol), the temperature range, the reaction order assumed, the value of R and whether ln or log₁₀ was used for the plot. Attach the calculation file, so that a reader can repeat the fit; the <a href="../guides/check-spreadsheet-calculations.html">spreadsheet guide</a> lists what to check in it first.</p>
+
+<h2 id="more">Other guides</h2>
+<ul><li><a href="check-references-doi.html">How to check a reference list and its DOIs</a></li><li><a href="ai-use-statement.html">How to write an AI-use statement for a research paper</a></li><li><a href="check-spreadsheet-calculations.html">How to check the spreadsheet calculations behind a paper</a></li></ul>
+<p><a href="index.html">All guides</a></p>
+
+  </article>
+</main>
+<footer class="foot">
+  <span><span lang="en">JVAR is preparing its first issue. Founding organisation, ISSN and editorial board are in preparation.</span><span lang="ru">JVAR готовится к первому выпуску. Учредитель, ISSN и редколлегия в подготовке.</span></span>
+  <span><a href="../publishing.html"><span lang="en">Publishing policy</span><span lang="ru">Издательская политика</span></a> · <a href="../guides/"><span lang="en">Guides</span><span lang="ru">Руководства</span></a> · <a href="https://github.com/romanstroy26-hash/jvar/issues"><span lang="en">Report a problem</span><span lang="ru">Сообщить об ошибке</span></a> · <span lang="en">Content CC BY 4.0</span><span lang="ru">Материалы CC BY 4.0</span></span>
+</footer>
+</body>
+</html>

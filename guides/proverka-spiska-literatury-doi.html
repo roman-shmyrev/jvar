@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ru" data-lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Как проверить список литературы и DOI — JVAR</title>
+<meta name="title-en" content="Как проверить список литературы и DOI — JVAR">
+<meta name="title-ru" content="Как проверить список литературы и DOI — JVAR">
+<meta name="description" content="Пошаговая проверка списка литературы: существует ли каждый источник, ведёт ли DOI на нужную работу и что значит, если DOI не найден в Crossref.">
+<link rel="canonical" href="https://jvar.hornadamx.com/guides/proverka-spiska-literatury-doi.html">
+<meta property="og:site_name" content="JVAR — Journal of Verified AI Research">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jvar.hornadamx.com/guides/proverka-spiska-literatury-doi.html">
+<meta property="og:title" content="Как проверить список литературы и DOI — JVAR">
+<meta name="twitter:card" content="summary">
+<meta property="og:description" content="Пошаговая проверка списка литературы: существует ли каждый источник, ведёт ли DOI на нужную работу и что значит, если DOI не найден в Crossref.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/jvar.css?v=0.4.3">
+<script src="../assets/jvar.js?v=0.4.3" defer></script>
+<link rel="alternate" hreflang="en" href="https://jvar.hornadamx.com/guides/check-references-doi.html">
+<link rel="alternate" hreflang="ru" href="https://jvar.hornadamx.com/guides/proverka-spiska-literatury-doi.html">
+<link rel="alternate" hreflang="x-default" href="https://jvar.hornadamx.com/guides/check-references-doi.html">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Как проверить список литературы и DOI", "description": "Пошаговая проверка списка литературы: существует ли каждый источник, ведёт ли DOI на нужную работу и что значит, если DOI не найден в Crossref.", "inLanguage": "ru", "datePublished": "2026-11-29", "dateModified": "2026-11-29", "url": "https://jvar.hornadamx.com/guides/proverka-spiska-literatury-doi.html", "isAccessibleForFree": true, "license": "https://creativecommons.org/licenses/by/4.0/", "publisher": {"@type": "Organization", "name": "JVAR — Journal of Verified AI Research", "url": "https://jvar.hornadamx.com/"}}</script>
+</head>
+<body>
+<a class="skip" href="#content"><span lang="en">Skip to content</span><span lang="ru">Перейти к содержанию</span></a>
+<header class="chart-head">
+  <a class="brand" href="../index.html"><span class="brand-mark">JVAR</span><span class="brand-name"><span lang="en">Journal of Verified AI Research</span><span lang="ru">Журнал проверенных ИИ-исследований</span></span></a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-aria-en="Open menu" data-aria-ru="Открыть меню" data-aria-en-open="Close menu" data-aria-ru-open="Закрыть меню"><svg viewBox="0 0 20 14" aria-hidden="true"><path d="M1 2 H19 M1 7 H19 M1 12 H19"/></svg><span lang="en">Journal sections</span><span lang="ru">Разделы журнала</span></button>
+  <nav class="channels" id="site-nav" data-aria-en="Journal sections" data-aria-ru="Разделы журнала" aria-label="Journal sections">
+    <a href="../policy.html"><span class="ch">CH01</span><span lang="en">AI policy</span><span lang="ru">Политика ИИ</span></a>
+    <a href="../authors.html"><span class="ch">CH02</span><span lang="en">For authors</span><span lang="ru">Авторам</span></a>
+    <a href="../verification.html"><span class="ch">CH03</span><span lang="en">Verification</span><span lang="ru">Проверка</span></a>
+    <a href="../editors.html"><span class="ch">CH04</span><span lang="en">Editors</span><span lang="ru">Редакция</span></a>
+    <a href="../submit.html"><span class="ch">CH05</span><span lang="en">Submit</span><span lang="ru">Подача</span></a>
+    <a href="../data.html"><span class="ch">CH06</span><span lang="en">Data processing</span><span lang="ru">Обработка данных</span></a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language / Язык"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="ru" aria-pressed="false">RU</button></div>
+</header>
+<main class="doc" id="content">
+  <aside class="doc-rail"><div class="ch-big">CH02</div><ul><li><a href="#why"><span lang="en">Почему ошибаются</span><span lang="ru">Почему ошибаются</span></a></li><li><a href="#steps"><span lang="en">По шагам</span><span lang="ru">По шагам</span></a></li><li><a href="#patterns"><span lang="en">Типичные ошибки</span><span lang="ru">Типичные ошибки</span></a></li><li><a href="#absent"><span lang="en">DOI не найден</span><span lang="ru">DOI не найден</span></a></li><li><a href="#tool"><span lang="en">Бесплатная проверка</span><span lang="ru">Бесплатная проверка</span></a></li><li><a href="#more"><span lang="en">Другие руководства</span><span lang="ru">Другие руководства</span></a></li></ul></aside>
+  <article class="doc-body">
+
+<h1>Как проверить список литературы и DOI</h1>
+<p class="hint"><a href="check-references-doi.html" hreflang="en" lang="en">Read in English</a></p>
+
+<p class="lede">Ссылка может выглядеть безупречно и всё равно быть неверной: настоящий DOI с чужим названием, год, сдвинутый на единицу, статья, которой никогда не было. Здесь — короткий способ найти такие ошибки раньше рецензента.</p>
+
+<h2 id="why">Откуда берутся ошибки в списке литературы</h2>
+<p>Чаще всего ошибки бытовые: DOI скопирован из соседней записи, год взят из онлайн-версии, а не из номера журнала, фамилия транслитерирована двумя способами. Языковые модели добавляют ещё один вид: ссылки, правдоподобные во всех полях, но несуществующие, или настоящий DOI с выдуманным названием. Читатель переходит по DOI и попадает на постороннюю статью, а утверждение, которое она должна была подтверждать, остаётся без источника.</p>
+
+<h2 id="steps">Проверка по шагам</h2>
+<ol>
+<li><strong>Каждый DOI должен открываться.</strong> Откройте <code>https://doi.org/</code> и после него DOI. Если открылась страница издательства, DOI зарегистрирован. Если doi.org сообщает, что DOI не найден, сначала ищите опечатку: пропущенную цифру, лишнюю точку в конце, букву O вместо нуля.</li>
+<li><strong>Сверяйте запись, а не только ссылку.</strong> На странице, куда ведёт DOI, должны быть то же название, тот же первый автор и тот же год, что в вашей записи. DOI, который ведёт на другую статью, хуже, чем отсутствие DOI.</li>
+<li><strong>Источники без DOI ищите по названию.</strong> Точное название — в <a href="https://search.crossref.org/">поиске Crossref</a>, Google Академии, eLIBRARY или на сайте журнала. У старых статей, книг, ГОСТов и многих российских журналов DOI нет, и это нормально.</li>
+<li><strong>Сверьте текст со списком.</strong> У каждой ссылки в тексте должна быть запись в списке, и каждая запись должна упоминаться в тексте. В стиле «автор–год» проверьте, что год в тексте совпадает с годом в списке.</li>
+<li><strong>Прочитайте то, на что ссылаетесь.</strong> Существующий источник может говорить другое. Проверка по реестрам не скажет, подтверждает ли статья ваше предложение, — это видно только при чтении.</li>
+</ol>
+
+<h2 id="patterns">Ошибки, которые встречаются снова и снова</h2>
+<div class="req">
+<div>Настоящий DOI, чужое название</div><div>DOI принадлежит другой статье, часто той же группы авторов или того же журнала. Типично для списков, собранных языковой моделью.</div>
+<div>Год отличается на единицу</div><div>Часто безобидно: год онлайн-публикации и год выхода номера. Проверьте, какой год требует стиль журнала, и держитесь его.</div>
+<div>Не совпадает первый автор</div><div>Транслитерация (Shmyrev / Shmyryov), двойная фамилия или авторы в другом порядке. Сверьте со страницей издательства.</div>
+<div>DOI нигде не найден</div><div>Опечатка, DOI агентства, которое не опрашивалось, или несуществующий источник. Прежде чем делать вывод, прочитайте следующий раздел.</div>
+<div>Ссылка без записи</div><div>Обычно запись удалили при правке или ссылку добавили в последний момент. Легко исправить, легко пропустить.</div>
+</div>
+
+<h2 id="absent">Что значит «запись не найдена»</h2>
+<div class="callout">
+<p><strong>Отсутствие DOI в Crossref не означает, что DOI не существует.</strong> Crossref — крупнейшее агентство DOI для журналов, но не единственное: DataCite регистрирует наборы данных и программы, есть агентства для отдельных стран и языков. Кроме того, у только что вышедшей статьи DOI может быть верным, но ещё не зарегистрированным.</p>
+</div>
+<p>Поэтому честная формулировка для DOI, которого не вернул ни один реестр, — «не найден, проверьте вручную», а не «подделка». Проверьте его на doi.org, на сайте издательства и по названию. Только если всё это не помогло, разумно спросить автора, откуда взята ссылка.</p>
+
+<h2 id="tool">Бесплатная проверка в браузере</h2>
+<p><a href="../index.html">Проверка библиографии</a> JVAR делает шаги 1 и 2 сразу для всего списка: ищет каждый DOI в Crossref, системе DOI и DataCite и сверяет название, первого автора и год. Для каждого итога она показывает основания, сообщает, что не проверяла, и никогда не называет DOI несуществующим только потому, что его нет в Crossref. Работает в браузере без регистрации, наружу уходят только DOI. Сверку ссылок в тексте со списком (шаг 4) выполняет <a href="../submit.html#pipeline">конвейер для командной строки</a>.</p>
+
+<h2 id="more">Другие руководства</h2>
+<ul><li><a href="zayavlenie-ob-ispolzovanii-ii.html">Как написать заявление об использовании ИИ в научной статье</a></li><li><a href="proverka-raschetov-v-excel.html">Как проверить расчёты в Excel перед подачей статьи</a></li><li><a href="energiya-aktivatsii-edinitsy.html">Энергия активации по уравнению Аррениуса: единицы и типичные ошибки</a></li></ul>
+<p><a href="index.html">Все руководства</a></p>
+
+  </article>
+</main>
+<footer class="foot">
+  <span><span lang="en">JVAR is preparing its first issue. Founding organisation, ISSN and editorial board are in preparation.</span><span lang="ru">JVAR готовится к первому выпуску. Учредитель, ISSN и редколлегия в подготовке.</span></span>
+  <span><a href="../publishing.html"><span lang="en">Publishing policy</span><span lang="ru">Издательская политика</span></a> · <a href="../guides/"><span lang="en">Guides</span><span lang="ru">Руководства</span></a> · <a href="https://github.com/romanstroy26-hash/jvar/issues"><span lang="en">Report a problem</span><span lang="ru">Сообщить об ошибке</span></a> · <span lang="en">Content CC BY 4.0</span><span lang="ru">Материалы CC BY 4.0</span></span>
+</footer>
+</body>
+</html>
