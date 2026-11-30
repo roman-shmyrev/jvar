@@ -2,6 +2,11 @@
 
 All notable changes to jvar-verify. Dates are UTC.
 
+## 0.3.8 — 2026-11-30
+
+### Changed
+- Stylesheet: the busy state of the check button is darker, so its white label reads at 5.7:1 instead of 3.7:1. No change to checks or output.
+
 ## 0.3.7 — 2026-11-30
 
 ### Changed

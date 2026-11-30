@@ -15,7 +15,8 @@
   }
   function apply(l) {
     root.setAttribute("data-lang", l);
-    root.setAttribute("lang", l);
+    // a page written in one language (a guide) keeps that language for its text; only the interface switches
+    root.setAttribute("lang", root.getAttribute("data-content-lang") || l);
     document.querySelectorAll(".lang button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.lang === l)); });
     var t = document.querySelector('meta[name="title-' + l + '"]');
     if (t) document.title = t.content;

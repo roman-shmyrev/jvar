@@ -168,7 +168,7 @@ main { max-width: var(--wide); margin: 0 auto; padding: 0 var(--gutter) 72px; }
 }
 .run-key:hover, .btn:hover { background: #38342d; }
 .run-key:active, .btn:active { transform: translateY(1px); }
-.run-key[disabled] { background: #8a847a; cursor: progress; }
+.run-key[disabled] { background: #6b665e; cursor: progress; } /* busy state is read: white on it 5.7:1 */
 .console .status { font: 0.82rem/1.45 var(--text); color: var(--ink-soft); min-height: 2.9em; margin: 0; }
 .console .fine { font-size: 0.8rem; color: var(--ink-faint); margin: 0; }
 .console-tools { display: flex; flex-wrap: wrap; gap: 2px 16px; }
