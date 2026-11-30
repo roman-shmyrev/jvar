@@ -19,6 +19,17 @@ class Ref:
     first_author: str | None
 
 
+
+def _sentences(parts) -> str:
+    """Join messages into one note. Headlines are written as headings (no final full stop) for the
+    browser; in a single line of text each one must end as a sentence or the note runs together."""
+    out = []
+    for p in parts:
+        p = (p or "").strip()
+        if p:
+            out.append(p if p[-1] in ".!?…:;" else p + ".")
+    return " ".join(out)
+
 def parse(ref_paras: list[str]) -> list[Ref]:
     refs: list[Ref] = []
     for raw in ref_paras:
@@ -58,8 +69,8 @@ def verify(refs: list[Ref], online: bool = True, fetch=None) -> tuple[Check, dic
     i18n = refcheck.load_i18n()
     run = refcheck.check_text(text, fetch or refcheck.http_fetch, delay=0.2)
     for rec in run["records"]:
-        en = " ".join(refcheck.render_message(m, "en", i18n) for m in [rec["headline"]] + rec["messages"])
-        ru = " ".join(refcheck.render_message(m, "ru", i18n) for m in [rec["headline"]] + rec["messages"])
+        en = _sentences(refcheck.render_message(m, "en", i18n) for m in [rec["headline"]] + rec["messages"])
+        ru = _sentences(refcheck.render_message(m, "ru", i18n) for m in [rec["headline"]] + rec["messages"])
         for f in refcheck.CHECKED:
             fd = rec["fields"][f]
             if fd["status"] == "differs":

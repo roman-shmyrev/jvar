@@ -53,7 +53,28 @@ def test_ai_statement_is_found_not_fully_checked():
     assert stmt["level"] == "found" and "Completeness of the disclosure needs checking" in stmt["note"]
     assert any(i["level"] == "manual" and i["status"] == "warn" for i in c["items"])
     code = next(i for i in c["items"] if i["label"] == "Calculations / code shared")
-    assert code["note_ru"] == "Ссылка на код найдена. Доступность и запуск не проверены."
+    assert code["note_ru"].startswith("В тексте упомянуты приложенные или открытые данные или код.")
+
+
+def test_attached_spreadsheet_counts_as_shared_data():
+    # found in the editorial dry run: "attached ... gab_fit.xlsx" was reported as "no link to data or code"
+    chk = checks.disclosure("Data availability\nThe data and the fit are in gab_fit.xlsx, attached to the submission.", {})
+    item = next(i for i in chk.items if i.label == "Calculations / code shared")
+    assert item.status == "info"
+
+
+def test_reference_note_reads_as_sentences():
+    from jvar_verify.refs import _sentences
+    assert _sentences(["Discrepancies found: year", "DOI found in Crossref", "Co-authors were not checked."]) == \
+        "Discrepancies found: year. DOI found in Crossref. Co-authors were not checked."
+
+
+def test_reviewer_input_keeps_whole_notes():
+    from jvar_verify.ai_review import user_message
+    note = "No record found in Crossref. " + "x" * 500 + " This does not mean that the DOI does not exist."
+    msg = user_message("text", [{"status": "warn", "title": "References", "summary": "",
+                                 "items": [{"status": "warn", "label": "ref", "note": note}]}])
+    assert "This does not mean that the DOI does not exist." in msg
 
 
 def test_heading_alone_is_not_a_statement():

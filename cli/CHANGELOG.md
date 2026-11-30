@@ -2,6 +2,15 @@
 
 All notable changes to jvar-verify. Dates are UTC.
 
+## 0.3.6 — 2026-11-29
+
+Found in an editorial dry run (a synthetic submission built from the author template, with planted errors).
+
+### Fixed
+- The pipeline findings given to the AI reviewer were cut at 400 characters per item. A cut could drop a qualifier such as "this does not mean that the DOI does not exist"; findings are now passed whole.
+- Reference notes in the report and the JSON ran together ("Discrepancies found: year DOI found in Crossref Co-authors…") because headline messages have no final full stop; each message now ends as a sentence.
+- A manuscript that says its data are in an attached spreadsheet ("gab_fit.xlsx, attached") was reported as "no link to data or code". Mentions of attached files and spreadsheet or code file names now count, and the note says what was found: a mention, not checked availability.
+
 ## 0.3.5 — 2026-11-28
 
 ### Fixed

@@ -78,7 +78,7 @@ def _pipeline_digest(checks: list[dict]) -> str:
         lines.append(f"[{c['status'].upper()}] {c['title']} — {c.get('summary') or ''}")
         for it in c["items"]:
             if it["status"] in ("fail", "warn"):
-                lines.append(f"   {it['status']}: {it['label']} — {it['note']}"[:400])
+                lines.append(f"   {it['status']}: {it['label']} — {it['note']}")  # never cut: a cut note can drop a qualifier ("this does not mean the DOI does not exist")
     return "\n".join(lines)
 
 

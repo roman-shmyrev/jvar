@@ -74,10 +74,12 @@ def disclosure(text: str, sec: dict[str, list[str]], extra_texts: list[str] | No
                       (r"\bfunding\b|financ|финансирован", "Funding statement")]:
         found = re.search(rx, full, re.I)
         chk.add(PASS if found else WARN, label, "found" if found else "not found", FOUND)
-    code = re.search(r"\b(supplementary|online resource|github|zenodo|figshare|workbook|notebook|code)\b", full, re.I)
+    code = re.search(r"\b(supplementary|online resource|github|zenodo|figshare|workbook|notebook|code|spreadsheet|attached|"
+                     r"приложен\w*)\b|\.(xlsx|xlsm|csv|py|ipynb)\b", full, re.I)
     if code:
-        chk.add(INFO, "Calculations / code shared", "Link to code found. Availability and execution not checked.", FOUND,
-                "Ссылка на код найдена. Доступность и запуск не проверены.")
+        chk.add(INFO, "Calculations / code shared",
+                "The text mentions shared or attached data or code. Availability and execution not checked here.", FOUND,
+                "В тексте упомянуты приложенные или открытые данные или код. Доступность и запуск здесь не проверялись.")
     else:
         chk.add(WARN, "Calculations / code shared", "no link to data or code", FOUND)
     return chk.settle()
