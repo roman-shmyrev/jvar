@@ -2,6 +2,13 @@
 
 All notable changes to jvar-verify. Dates are UTC.
 
+## 0.4.0 — 2026-11-30
+
+### Added
+- **Activation energy recalculated from the manuscript's rate constants** (`jvar_verify/kinetics.py`, check key `kinetics`). Tables that give a rate constant at two or more temperatures (rows or columns; English or Russian headers; °C or K, inferred from the header or the values) are fitted as ln k against 1/T. The result, with a 95% interval that covers the regression and the rounding of the printed k, is compared with the activation energy reported in the same table or in the text. A disagreement is a warning, never a failure, and the note names the common slip that would explain it (J and kJ swapped, log10 used as ln, temperature left in °C) as a possible explanation only. A reported Ea without a readable table goes to manual check; a temperature whose unit cannot be determined is not guessed.
+- Markdown manuscripts: pipe tables are now read (`Manuscript.md_tables`), kept apart from `tables` so their text is not counted twice.
+- Tests (`tests/test_kinetics.py`) on the numbers of two published papers rechecked by JVAR (Sun et al. 2020; Soceanu et al. 2021) and on synthetic cases with each slip.
+
 ## 0.3.8 — 2026-11-30
 
 ### Changed

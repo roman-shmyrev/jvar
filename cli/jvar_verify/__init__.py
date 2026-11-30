@@ -5,10 +5,10 @@ from dataclasses import asdict
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import checks, citations, extract, refs, repro, sections
+from . import checks, citations, extract, kinetics, refs, repro, sections
 from .model import Check
 
-__version__ = "0.3.8"
+__version__ = "0.4.0"
 
 
 def _sha256(path: str | Path) -> str:
@@ -39,6 +39,9 @@ def run(manuscript: str | Path, extra: list[str | Path] | None = None, online: b
         checks.disclosure(ms.text, sec, [e.text for e in extra_ms]),
         checks.structure(sec, abstract_limit, word_limit),
     ]
+    kin = kinetics.check(ms.text, ms.tables + ms.md_tables)
+    if kin is not None:
+        results.append(kin)
     if calc is not None:
         results.append(repro.check(calc, sec, ms.tables, allow_code=allow_code))
     review_data = None

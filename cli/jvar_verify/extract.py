@@ -11,6 +11,8 @@ class Manuscript:
     path: Path
     paragraphs: list[str]
     tables: list[list[list[str]]] = field(default_factory=list)
+    # tables of a Markdown/text manuscript; kept apart from `tables` because their text is already in the paragraphs
+    md_tables: list[list[list[str]]] = field(default_factory=list)
 
     @property
     def text(self) -> str:
@@ -40,11 +42,26 @@ def _from_pdf(path: Path) -> Manuscript:
     return Manuscript(path, lines)
 
 
+def _md_tables(raw: str) -> list[list[list[str]]]:
+    """Markdown pipe tables (| a | b |), without the |---| separator line."""
+    tables, cur = [], []
+    for line in raw.splitlines() + [""]:
+        t = line.strip()
+        if t.startswith("|") and t.count("|") >= 2:
+            cells = [c.strip() for c in t.strip("|").split("|")]
+            if not all(re.fullmatch(r":?-{2,}:?", c) for c in cells if c):
+                cur.append(cells)
+        elif cur:
+            tables.append(cur)
+            cur = []
+    return [t for t in tables if len(t) >= 2]
+
+
 def _from_text(path: Path) -> Manuscript:
     raw = path.read_text(encoding="utf-8", errors="replace")
     # paragraphs separated by blank lines; strip markdown heading marks
     paras = [re.sub(r"^#+\s*", "", p.strip()) for p in re.split(r"\n\s*\n", raw) if p.strip()]
-    return Manuscript(path, [re.sub(r"\s*\n\s*", " ", p) for p in paras])
+    return Manuscript(path, [re.sub(r"\s*\n\s*", " ", p) for p in paras], md_tables=_md_tables(raw))
 
 
 def load(path: str | Path) -> Manuscript:
