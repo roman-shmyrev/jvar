@@ -2,6 +2,12 @@
 
 All notable changes to jvar-verify. Dates are UTC.
 
+## 0.3.7 — 2026-11-30
+
+### Changed
+- The HTML report follows the new look of the JVAR site (Inter, neutral ground, one accent colour, hairlines). Only the stylesheet changed; the report's content and the JSON are the same.
+- A self-contained report drops the stylesheet's `@font-face` rules, so it opens offline without requests and uses system fonts. A test checks that the embedded stylesheet contains no URL.
+
 ## 0.3.6 — 2026-11-29
 
 Found in an editorial dry run (a synthetic submission built from the author template, with planted errors).

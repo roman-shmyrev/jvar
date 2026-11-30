@@ -117,6 +117,13 @@ def test_published_cli_matches_source():
         assert (src / n).read_bytes() == (pub / n).read_bytes(), f"{n}: run python tools/publish_cli.py"
 
 
+def test_self_contained_report_requests_nothing():
+    """The embedded stylesheet must not point at font files or other URLs: a saved report is opened offline."""
+    html = render(_res())
+    style = html.split("<style>", 1)[1].split("</style>", 1)[0]
+    assert "@font-face" not in style and "url(" not in style and "@import" not in style
+
+
 def test_report_carries_file_fingerprints():
     import hashlib
     res = run(DEMO, fetch=Replay())

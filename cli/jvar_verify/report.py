@@ -1,8 +1,10 @@
-"""HTML verification report in the JVAR strip-chart style (self-contained by default)."""
+"""HTML verification report in the JVAR site style (self-contained by default)."""
 from __future__ import annotations
 
 import html
 from pathlib import Path
+
+import re
 
 from .refcheck import asset_path
 
@@ -128,6 +130,8 @@ def render(res: dict, css_href: str | None = None) -> str:
         style = f'<link rel="stylesheet" href="{e(css_href)}">'
     else:
         css = CSS_PATH.read_text(encoding="utf-8") if CSS_PATH.exists() else ""
+        # a self-contained report has no font files next to it: drop @font-face so it makes no requests and uses system fonts
+        css = re.sub(r"@font-face\s*\{[^}]*\}", "", css)
         style = f"<style>{css}</style>"
     overall = res["overall"]
     menu_btn = ('<button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-aria-en="Open menu" data-aria-ru="Открыть меню" data-aria-en-open="Close menu" data-aria-ru-open="Закрыть меню">' + _L("Journal sections", "Разделы журнала") + "</button>") if css_href else "<style>.channels{display:flex !important}</style>"
@@ -175,9 +179,11 @@ def render(res: dict, css_href: str | None = None) -> str:
 .verdict-line .verdict svg {{ width: 34px; height: 14px; }}
 .verdict-line .verdict.err {{ color: var(--err); }}
 .verdict-line .summary {{ color: var(--ink-soft); }}
-.overall {{ font: 700 1.6rem/1.1 var(--face-label); margin-top: 10px; }}
+.overall {{ display:inline-flex; align-items:center; gap:8px; margin: 4px 0 16px; padding: 5px 12px; border:1px solid var(--line-strong, #ccc); border-radius:999px; font: 600 0.9rem/1.3 var(--face-label); }}
+.overall::before {{ content:""; width:8px; height:8px; border-radius:50%; background: var(--accent, #2b50c8); }}
 .overall.err {{ color: var(--err); }}
-.meta {{ display:grid; grid-template-columns: 10rem minmax(0,1fr); border-top:1.5px solid var(--rule); max-width: var(--measure); }}
+.overall.err::before {{ background: var(--err); }}
+.meta {{ display:grid; grid-template-columns: 10rem minmax(0,1fr); border-top:1px solid var(--rule); max-width: var(--measure); }}
 .meta > div {{ padding:7px 10px 7px 0; border-bottom:1px solid var(--grid-major); }}
 .meta > div:nth-child(odd) {{ font: 600 1rem var(--face-label); }}
 .meta > div {{ overflow-wrap: anywhere; }}
