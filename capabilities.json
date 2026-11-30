@@ -40,6 +40,14 @@
   "note_ru": "В конвейере для командной строки, автоматически. Находит таблицы констант скорости при двух и более температурах, строит ln k от 1/T и сравнивает результат (с 95 %-м интервалом, учитывающим округление напечатанных k) с энергией активации, заявленной в рукописи; называет частые ошибки (Дж и кДж, lg вместо ln, °C вместо K) как возможные объяснения. Подтверждено тестами на числах двух опубликованных статей, повторно проверенных JVAR, и на синтетических случаях; на поданных рукописях ещё не опробовано. Нераспознанные таблицы уходят на ручную проверку."
  },
  {
+  "id": "pvalues",
+  "en": "p-values recalculated from test statistics",
+  "ru": "Пересчёт p-значений по статистикам критериев",
+  "status": "tested",
+  "note_en": "In the command-line pipeline, automatically; the method of statcheck (Nuijten et al. 2016). Finds complete results such as <i>F</i>(2, 12) = 5.30, <i>p</i> = .022 or <i>t</i>(8) = 2.10, <i>p</i> = .03 (decimal point or comma, English or Russian), recalculates p from the statistic and its degrees of freedom, allowing for the rounding of both printed numbers, and says when the conclusion at α = 0.05 changes. Results without the statistic or degrees of freedom, and letters of significance, are not checked. Confirmed by tests against reference values; not yet tried on submitted manuscripts.",
+  "note_ru": "В конвейере для командной строки, автоматически; метод statcheck (Nuijten и соавт., 2016). Находит полные записи результатов вроде <i>F</i>(2, 12) = 5,30, <i>p</i> = 0,022 или <i>t</i>(8) = 2,10, <i>p</i> = 0,03 (десятичная точка или запятая, английский или русский текст), пересчитывает p по статистике и степеням свободы с учётом округления обоих напечатанных чисел и отмечает, когда меняется вывод при α = 0,05. Результаты без статистики или степеней свободы и буквенные обозначения значимости не проверяются. Подтверждено тестами на эталонных значениях; на поданных рукописях ещё не опробовано."
+ },
+ {
   "id": "code",
   "en": "Running submitted code",
   "ru": "Запуск кода",

@@ -21,6 +21,7 @@ TITLES = {
     "structure": ("Manuscript structure", "Структура рукописи"),
     "reproducibility": ("Calculations reproduced and numbers traced", "Пересчёт расчётов и сверка чисел"),
     "kinetics": ("Activation energy recalculated from the rate constants", "Энергия активации, пересчитанная по константам скорости"),
+    "pvalues": ("p-values recalculated from the test statistics", "p-значения, пересчитанные по статистикам критериев"),
     "ai_review": ("AI first-pass review (advisory; the editor decides)", "Первичная ИИ-рецензия (рекомендательная; решает редактор)"),
 }
 

@@ -2,6 +2,12 @@
 
 All notable changes to jvar-verify. Dates are UTC.
 
+## 0.5.0 — 2026-11-30
+
+### Added
+- **p-values recalculated from the reported test statistics** (`jvar_verify/pvalues.py`, check key `pvalues`), the method of statcheck (Nuijten et al. 2016). Complete results in the text or in .docx tables, such as t(8) = 2.10, p = .03; F(2, 12) = 5,30; р < 0,05; χ2(1, N = 120) = 3.84, p = .050; r(48) = .32, p = .02 or z = 1.96, p < .05, are recalculated: two-tailed for t, r and z, upper tail for F and χ². The statistic and p are both taken with the rounding of their printed digits. A disagreement is a warning, never a failure; the note says when the conclusion at α = 0.05 changes. A result that agrees only as a one-tailed test passes when a one-tailed test is stated next to it, goes to manual check when one-tailed tests are mentioned elsewhere, and is a warning otherwise. p = 0.000 is read as p < 0.0005. Results without a statistic or degrees of freedom are not read, and the check is absent when there are none.
+- The t, F, χ² and normal distributions are computed in the package (regularised incomplete beta and gamma functions); no new dependency. Tests (`tests/test_pvalues.py`) compare them with reference values from SciPy 1.18.
+
 ## 0.4.0 — 2026-11-30
 
 ### Added
