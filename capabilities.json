@@ -48,6 +48,14 @@
   "note_ru": "В конвейере для командной строки, автоматически; метод statcheck (Nuijten и соавт., 2016). Находит полные записи результатов вроде <i>F</i>(2, 12) = 5,30, <i>p</i> = 0,022 или <i>t</i>(8) = 2,10, <i>p</i> = 0,03 (десятичная точка или запятая, английский или русский текст), пересчитывает p по статистике и степеням свободы с учётом округления обоих напечатанных чисел и отмечает, когда меняется вывод при α = 0,05. Результаты без статистики или степеней свободы и буквенные обозначения значимости не проверяются. Подтверждено тестами на эталонных значениях; на поданных рукописях ещё не опробовано."
  },
  {
+  "id": "totals",
+  "en": "Totals in tables re-added",
+  "ru": "Пересчёт итогов в таблицах",
+  "status": "tested",
+  "note_en": "In the command-line pipeline, automatically. Where a table prints a total row or column (\"Total\", \"Итого\", \"Сумма\"), the components above it are added up for every sample and compared with the printed total, allowing for the rounding of every number. Rows in other units and rows marked as parts of another are left out. A composition without a printed total is not checked against 100 %. Confirmed by tests on synthetic tables; not yet tried on submitted manuscripts.",
+  "note_ru": "В конвейере для командной строки, автоматически. Если в таблице есть строка или столбец итога («Итого», «Сумма», «Total»), составляющие над ней складываются для каждого образца и сравниваются с напечатанным итогом с учётом округления каждого числа. Строки в других единицах и строки, входящие в другие («в т. ч.»), не учитываются. Состав без напечатанного итога на 100 % не проверяется. Подтверждено тестами на синтетических таблицах; на поданных рукописях ещё не опробовано."
+ },
+ {
   "id": "code",
   "en": "Running submitted code",
   "ru": "Запуск кода",

@@ -2,6 +2,12 @@
 
 All notable changes to jvar-verify. Dates are UTC.
 
+## 0.6.0 — 2026-11-30
+
+### Added
+- **Printed totals in tables re-added from their components** (`jvar_verify/totals.py`, check key `totals`). A row or column labelled only as a total ("Total", "Sum", "Итого", "Всего", "Сумма", with at most a unit) is compared, sample by sample, with the sum of the components printed before it, allowing for the rounding of every printed number. Rows in other units (energy, pH, mg and the like) and rows marked as parts of another ("of which", "в т. ч.") are left out; "Total phenolics" and similar quantities are not taken for totals. A sample with a missing or unreadable component is not added up and is named. A disagreement is a warning, never a failure. Compositions without a printed total are not checked against 100 %.
+- Tests (`tests/test_totals.py`) on synthetic formulation, composition and nutrition tables.
+
 ## 0.5.0 — 2026-11-30
 
 ### Added
