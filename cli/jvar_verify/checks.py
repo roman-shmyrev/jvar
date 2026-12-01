@@ -28,7 +28,8 @@ def structure(sec: dict[str, list[str]], abstract_limit: int = 250, word_limit: 
         chk.add(PASS if n <= abstract_limit else WARN, "Abstract length", f"{n} words (limit {abstract_limit})", CHECKED)
     body_keys = [k for k in sec if k not in ("front", "references", "tables", "declarations", "data", "ai_use",
                                              "funding", "competing", "acknowledgements", "keywords",
-                                             "abbreviations", "highlights")]
+                                             "abbreviations", "highlights", "contributions", "ethics",
+                                             "supplementary")]
     total = _words([p for k in body_keys for p in sec[k]]) + _words(sec.get("references", []))
     chk.add(PASS if total <= word_limit else WARN, "Length (text + references)", f"{total} words (limit {word_limit})", CHECKED)
     kw = sec.get("keywords")

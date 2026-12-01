@@ -4,23 +4,42 @@ from __future__ import annotations
 import re
 
 HEADINGS = {
-    "abstract": r"abstract|summary|аннотация",
+    "abstract": r"abstract|summary|аннотация|реферат",
     "keywords": r"key ?words?|ключевые слова",
     "abbreviations": r"abbreviations|сокращения",
     "highlights": r"highlights",
     "introduction": r"introduction|background|введение",
-    "methods": r"(materials? and )?methods?|methodology|материалы и методы|методы",
-    "results": r"results?( and discussion)?|результаты( и обсуждение)?",
-    "discussion": r"discussion|обсуждение",
-    "conclusion": r"conclusions?|заключение|выводы",
-    "references": r"references|bibliography|literature cited|литература|список литературы",
+    # variants found in published papers (docs/field-test/structfield.py)
+    "methods": r"((materials?|materiel) (and|&) (experimental )?methods?|methods? and materials?|methods?|methodology|"
+               r"experimental( (section|details|part|procedures?|setup|materials and methods?))?|experiments?|"
+               r"computational (methods?|details|procedures?)( and models?)?|computation and methodology|"
+               r"(simulation|modell?ing) (details|methods?|approach|procedures?)|models? (description|and methods?)|"
+               r"theoretical (methods?|calculations?|calculation methods?)|research design|study design|"
+               r"материалы и методы|методы( исследования)?|методика|экспериментальная часть|объекты и методы( исследования)?)",
+    "results": r"(results?( (and|&) (their |the )?discussions?( of [\w ,()-]{1,60})?)?|results?\s*/\s*discussions?|"
+               r"result analysis|результаты( и (их )?обсуждение)?|результаты исследования)",
+    "discussion": r"discussions?|general discussion|обсуждение( результатов)?",
+    "conclusion": r"(conclusions?( (and|&) [\w ,-]{1,50})?|concluding remarks|final (remarks|considerations)|"
+                  r"summary and conclusions?|future prospects? and conclusions?|заключение|выводы)",
+    "references": r"references|bibliography|literature cited|литература|список литературы|список источников",
     "declarations": r"declarations?",
-    "data": r"(availability of data( and materials?)?|data availability( statement)?)",
+    "data": r"(availability of data( and materials?)?|data availability( statement)?|(data and )?code availability"
+            r"( statement)?|data and code availability( statement)?|доступность данных( и кода)?)",
     "ai_use": r"(use of (generative )?ai.*|ai (use|disclosure).*|.*generative ai.*|"
               r"декларация об использовании искусственного интеллекта)",
-    "funding": r"funding|финансирование",
-    "competing": r"(conflicts? of interest.*|competing interests?.*|конфликт интересов)",
+    "funding": r"(funding( statement| information| sources?| details)?|sources? of funding|financial support|"
+               r"финансирование|источник финансирования)",
+    "competing": r"(conflicts? of interests?.*|competing interests?.*|(declaration of )?(competing|conflicting) interests?.*|"
+                 r"declaration of interests?|disclosure statement|конфликт интересов)",
     "acknowledgements": r"acknowledge?ments?|благодарности",
+    # back matter that is neither body text nor a JVAR declaration; recognised so its text is not counted
+    # with the section before it
+    "contributions": r"(credit )?authors?'? contributions?( statement)?|credit authorship contribution statement|"
+                     r"вклад авторов",
+    "ethics": r"(ethics|ethical) (statement|approval|considerations?)|institutional review board statement|"
+              r"informed consent statement|этическое заявление",
+    "supplementary": r"supplementary (materials?|information|data)|supporting information|associated data|"
+                     r"дополнительные материалы",
     "tables": r"tables?|figure captions",
 }
 

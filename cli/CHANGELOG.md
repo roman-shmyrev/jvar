@@ -2,6 +2,14 @@
 
 All notable changes to jvar-verify. Dates are UTC.
 
+## 0.6.5 — 2026-12-01
+
+Found by running section detection and the structure check on 318 open-access papers, laid out as a .docx gives them (`docs/field-test/structfield.py`).
+
+### Fixed
+- Structure: section headings common in published papers were not recognised, so the section was reported missing: "Experimental Section", "Experimental", "Experimental Details", "Materials & methods", "Computational Methods (and Models)", "Simulation Details", "Research Design", "Results and Discussions", "Results/Discussions", "Results and Their Discussion", "Discussions", "Conclusions and Future Perspectives" (and other "Conclusions and ..."), "Concluding Remarks", "Экспериментальная часть". Before, 134 sections were reported missing in the 318 papers; after, 87, and each of those is absent from the paper (reviews without Methods and Results, papers that end with the Discussion).
+- Structure: back matter headings are recognised ("Funding Statement", "Declaration of competing interest", "Code availability", "Author Contributions", "CRediT authorship contribution statement", "Ethics Statement", "Institutional Review Board Statement", "Supplementary Materials"). Before, their text was counted with the section before them, usually the Conclusions, and in the length of the manuscript.
+
 ## 0.6.4 — 2026-12-01
 
 The citation check reads two forms of a .docx it missed. Tried on 318 open-access papers (20,462 references), 34 of them with superscript citation numbers (npj Science of Food, J Sci Food Agric), against the publisher's markup (`docs/field-test/citfield.py xml_sup`).
