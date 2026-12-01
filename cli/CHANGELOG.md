@@ -2,6 +2,15 @@
 
 All notable changes to jvar-verify. Dates are UTC.
 
+## 0.6.6 — 2026-12-01
+
+Found by running the disclosure check on 318 open-access papers, laid out as a .docx gives them, against the publisher's markup of the back matter (`docs/field-test/discfield.py`).
+
+### Fixed
+- AI-use statement: 24 papers without one were reported as having it. 16 of them cite the "Codex Alimentarius" (a food standard, read as the AI tool Codex); in 8, "artificial intelligence" stands in the title, the keywords, a reference title or a sentence about AI as a research topic. A statement is now a sentence saying that a named AI tool was used for the work, or that the authors used AI (a language model, generative AI) for it; or a section on the use of AI. Tool names that are also ordinary words need context ("llama milk", "Claude Bernard"). The 8 statements the papers do have are found.
+- Funding, data availability, competing interests: a statement is looked for in the back matter, on the title page and in paragraphs that open with a label ("Funding: ..."), not in the body ("financial losses caused by spoilage", "innovative funding models"), and CRediT "Funding acquisition" is not a funding statement. A declaration under its own heading counts whatever its wording ("Data Availability Statement", then "Not applicable."; "Funding", then "The authors have nothing to report."). Funding acknowledged as support from a foundation, ministry or programme, or with a grant number, is found.
+- Sections: a heading with its statement on the same line ("Conflicts of Interest: The authors declare no conflicts of interest.") keeps the statement.
+
 ## 0.6.5 — 2026-12-01
 
 Found by running section detection and the structure check on 318 open-access papers, laid out as a .docx gives them (`docs/field-test/structfield.py`).

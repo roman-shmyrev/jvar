@@ -72,6 +72,10 @@ def split(paragraphs: list[str]) -> dict[str, list[str]]:
         if key:
             cur = key
             out.setdefault(cur, [])
+            # "Conflicts of Interest: The authors declare no conflicts of interest." is the heading and the statement
+            m = re.match(r"^[^:]{3,80}:\s+(\S+(\s+\S+){2,})$", par)
+            if m:
+                out[cur].append(m.group(1))
             continue
         # tables/figures captions end the reference list
         if cur == "references" and re.match(r"^(table|fig\.?|figure)\s+\d", par, re.I):

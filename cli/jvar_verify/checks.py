@@ -5,10 +5,24 @@ import re
 
 from .model import CHECKED, FAIL, FOUND, INFO, MANUAL, PASS, WARN, Check
 
-AI_RX = re.compile(r"\b(large language models?|LLMs?|ChatGPT|GPT-?\d|Claude|Gemini|Copilot|Llama|Mistral|DeepSeek|"
-                   r"Codex|generative AI|artificial intelligence|языков\w+ модел\w+|искусственн\w+ интеллект\w*)\b", re.I)
-ROLE_RX = re.compile(r"\b(used|employed|assist\w*|draft\w*|edit\w*|translat\w*|implement\w*|calculat\w*|"
-                     r"использовал\w*|применял\w*|перевод\w*|редактир\w*)\b", re.I)
+# Named AI tools. Tested on 318 published food-science papers (docs/field-test/discfield.py): "Codex Alimentarius",
+# "llama milk", "Claude Bernard" are not tools, so the names that are also ordinary words need context.
+TOOL_RX = re.compile(r"\b(ChatGPT|GPT-?\d[\w.]*|OpenAI|Claude(?!\s+(?!(?:Opus|Sonnet|Haiku|Code|Fable|Mythos|AI)\b)"
+                     r"[A-Z][a-z])|Gemini|(?:GitHub |Microsoft )?Copilot|LLaMA|Llama[ -]?\d[\w.]*|"
+                     r"Mistral(?= (?:AI|Large|Small|\d))|DeepSeek|Perplexity|Grammarly|QuillBot|"
+                     r"(?:OpenAI )?Codex(?= CLI| agent)|YandexGPT|GigaChat)\b")
+# Generic terms: AI as a research topic ("artificial intelligence models predict drying kinetics") is not a statement,
+# so a sentence with a generic term must also say that the authors used it for this work.
+GENERIC_RX = re.compile(r"\b(large language models?|(?-i:LLMs?)|language models?|generative (?:AI|artificial intelligence)|"
+                        r"(?-i:AI)(?:[- ](?:based|powered|assisted))?[- ](?:tools?|assistants?|models?|chatbots?|systems?)|"
+                        r"artificial intelligence|(?-i:AI)|языков\w+ модел\w+|искусственн\w+ интеллект\w*|(?-i:ИИ))\b", re.I)
+AI_RX = re.compile(TOOL_RX.pattern + "|" + GENERIC_RX.pattern, re.I)
+ROLE_RX = re.compile(r"\b(used|use|employed|assist\w*|draft\w*|edit\w*|translat\w*|implement\w*|calculat\w*|"
+                     r"wr[io]te|written|writing|generat\w*|help\w*|aid\w*|polish\w*|proofread\w*|"
+                     r"использ\w*|применял\w*|перевод\w*|редактир\w*|написан\w*|помощ\w*)\b", re.I)
+WORK_RX = re.compile(r"\b(the authors?|we|our|this (work|study|manuscript|paper|article|research|review)|"
+                     r"(the )?preparation of|in preparing|автор\w*|мы|(в )?(этой|данной|настоящей) (работе|статье|рукописи))\b",
+                     re.I)
 RESP_RX = re.compile(r"\b(responsib\w+|verified|checked|takes full|несёт ответственность|проверил)\b", re.I)
 
 
@@ -42,19 +56,86 @@ def structure(sec: dict[str, list[str]], abstract_limit: int = 250, word_limit: 
     return chk.settle()
 
 
+# body sections: a word found there ("financial losses", "funding models") is not a declaration
+_BODY = {"abstract", "keywords", "abbreviations", "highlights", "introduction", "methods", "results", "discussion",
+         "conclusion", "references", "tables", "contributions"}
+# an inline label opens a declaration wherever it stands ("Funding: This work was supported by ...")
+_LABEL = re.compile(r"^\s*(\d+(\.\d+)*\.?\s*)?(funding|financial support|financing|sources? of funding|acknowledge?ments?|"
+                    r"data availability|availability of data|data and (code|materials?)|code availability|"
+                    r"conflicts? of interests?|competing interests?|declaration of (competing )?interests?|"
+                    r"conflicting interests?|disclosure|declarations?|use of (generative )?(ai|artificial intelligence)|"
+                    r"ai (use|disclosure)|финансирование|благодарности|конфликт интересов|доступность данных)"
+                    r"[^:\n]{0,60}:", re.I)
+STATEMENTS = [
+    ("Data availability statement",
+     r"data availab|availability of data|data and (code|materials?) (are |is )?availab|"
+     r"data (that support|supporting|underlying|used)|(data|datasets?|code) (are|is|were|will be) (openly |publicly |freely )?"
+     r"(available|deposited|included|provided|contained)|available (from|upon|on) (the )?(corresponding )?(author|request)|"
+     r"доступност\w+ данных|данные (доступны|приведены|представлены)"),
+    ("Competing interests statement",
+     r"competing (financial )?interests?|conflicts? of interests?|conflicting interests?|declaration of interests?|"
+     r"конфликт\w* интересов"),
+    ("Funding statement",
+     r"\bfund(s|ed|ing)?\b(?!\s+acquisition)|financ\w* support|financially supported|"
+     r"supported (in part |partly |partially |financially )?by|\bgrants?\b|sponsor\w*|финансирован\w*|\bгрант\w*|"
+     # "The authors acknowledge support from the Zhejiang Provincial Natural Science Foundation (LTGN23C200008)"
+     r"\bsupport\w*\b[^.]{0,120}\b(foundation|council|ministry|programme|program|agency|fund)\b|"
+     r"\bsupport\w*\b[^.]{0,120}\([A-Z\d/.-]*\d{4,}[A-Z\d/.-]*\)|"
+     r"при (финансовой )?поддержке"),
+]
+
+
+_STATEMENT_SECTIONS = {"Data availability statement": "data", "Competing interests statement": "competing",
+                       "Funding statement": "funding"}
+
+
+def _declaration_paragraphs(text: str, sec: dict[str, list[str]], extra_texts: list[str]) -> list[str]:
+    """Paragraphs where declarations stand: back matter, the title page, and paragraphs that open with a label."""
+    if not sec or set(sec) <= {"front"}:
+        pars = text.split("\n")
+    else:
+        pars = [p for k, ps in sec.items() if k not in _BODY for p in ps]
+        pars += [p for k, ps in sec.items() if k in _BODY - {"references"} for p in ps if _LABEL.match(p)]
+    return pars + [p for t in extra_texts for p in t.split("\n")]
+
+
+def _ai_sentences(par: str) -> list[str]:
+    """Sentences saying that an AI tool was used for this work."""
+    out = []
+    for s in re.split(r"(?<=[.!?])\s+", par):
+        if not ROLE_RX.search(s):
+            continue
+        if TOOL_RX.search(s) or (GENERIC_RX.search(s) and WORK_RX.search(s)):
+            out.append(s)
+    return out
+
+
 def disclosure(text: str, sec: dict[str, list[str]], extra_texts: list[str] | None = None) -> Check:
     """AI-use statement, data availability, competing interests, funding.
 
     extra_texts: e.g. the title page, where double-blind journals keep declarations."""
     chk = Check("disclosure", "Transparency and disclosure")
-    full = "\n".join([text] + (extra_texts or []))
-    # a heading alone ("Use of AI") is not a statement: the paragraph must say something (> 60 characters)
-    ai_pars = [p for p in full.split("\n") if AI_RX.search(p) and len(p) > 60]
+    extra_texts = extra_texts or []
+    full = "\n".join([text] + extra_texts)
+    # a heading alone ("Use of AI") is not a statement: the paragraph must say something (> 60 characters).
+    # In a section on the use of AI every paragraph is the statement; elsewhere a sentence must say that an AI tool
+    # was used for this work (not AI as a research topic, a reference title or "Codex Alimentarius").
+    ai_sec = [p for p in sec.get("ai_use", []) if len(p) > 40]
+    if ai_sec:
+        ai_pars = ai_sec
+    else:
+        if sec and not set(sec) <= {"front"}:
+            body = [p for k, ps in sec.items() if k not in ("references", "keywords", "abbreviations", "tables")
+                    for p in ps]
+            body += [p for t in extra_texts for p in t.split("\n")]
+        else:
+            body = full.split("\n")
+        ai_pars = [p for p in body if len(p) > 60 and (_ai_sentences(p) or (_LABEL.match(p) and AI_RX.search(p)))]
     if not ai_pars:
         chk.add(FAIL, "AI-use statement", "No statement on the use of AI tools found (JVAR requires one)", FOUND)
     else:
-        best = max(ai_pars, key=lambda p: len(AI_RX.findall(p)) * 1000 + len(p))
-        sentences = [s for s in re.split(r"(?<=[.!?])\s+", best) if AI_RX.search(s)]
+        best = max(ai_pars, key=lambda p: len(_ai_sentences(p)) * 1000 + len(AI_RX.findall(p)) * 100 + len(p) / 1e4)
+        sentences = _ai_sentences(best) or [s for s in re.split(r"(?<=[.!?])\s+", best) if AI_RX.search(s)]
         quote = " ".join(sentences) or best
         models = sorted({m.group(0) for m in AI_RX.finditer(best)})
         has_role = bool(ROLE_RX.search(best))
@@ -70,10 +151,12 @@ def disclosure(text: str, sec: dict[str, list[str]], extra_texts: list[str] | No
                 "requires a manual check: keywords show that the statement exists, not that it is complete or true", MANUAL,
                 "требуется ручная проверка: ключевые слова показывают, что заявление есть, но не что оно полное и верное",
                 "Полнота и достоверность раскрытия ИИ")
-    for rx, label in [(r"data availab|availability of data|data and materials|доступност\w+ данных", "Data availability statement"),
-                      (r"competing interest|conflicts? of interest|конфликт интересов", "Competing interests statement"),
-                      (r"\bfunding\b|financ|финансирован", "Funding statement")]:
-        found = re.search(rx, full, re.I)
+    decl = _declaration_paragraphs(text, sec, extra_texts)
+    for label, rx in STATEMENTS:
+        # a declaration under its own heading ("Data Availability Statement", then "Data are contained within the
+        # article") is the statement, whatever its wording
+        key = _STATEMENT_SECTIONS[label]
+        found = any(len(p.strip()) > 2 for p in sec.get(key, [])) or any(re.search(rx, p, re.I) for p in decl)
         chk.add(PASS if found else WARN, label, "found" if found else "not found", FOUND)
     code = re.search(r"\b(supplementary|online resource|github|zenodo|figshare|workbook|notebook|code|spreadsheet|attached|"
                      r"приложен\w*)\b|\.(xlsx|xlsm|csv|py|ipynb)\b", full, re.I)
