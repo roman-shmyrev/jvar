@@ -24,8 +24,9 @@ _TOTAL = re.compile(r"^\s*(?:total|sum|итого|всего|сумма)\s*(?:[(
 _PART = re.compile(r"^\s*(?:[-–—•·*Σ∑]|of\s+which|including|incl\.|thereof|в\s*т\.\s*ч\.|в\s+том\s+числе|из\s+них)", re.I)
 _OTHER_UNIT = re.compile(r"kcal|\bkJ\b|ккал|кДж|energy|энерг|\bpH\b|\ba\s*_?w\b|water\s+activity|активност\w*\s+вод|"
                          r"\bmg\b|\bмг\b|µg|\bug\b|мкг|ppm|ratio|соотношени|index|индекс|°|\bIU\b|\bМЕ\b", re.I)
-# ANOVA tables: their sums are nested (model, terms, residual, lack of fit, pure error), not a list of parts
+# statistical output (ANOVA, regression): its sums are nested (model, terms, residual, lack of fit, pure error), not parts
 _ANOVA = re.compile(r"sum\s+of\s+squares|mean\s+squares?|source\s+of\s+variation|degrees\s+of\s+freedom|\bSS\b|\bMS\b|"
+                    r"^\s*d\.?f\.?\s*\d*\s*$|mean\s+sq|F[- ]?value|Pr\s*\(>|standard\s+error|upper\s+95|lower\s+95|\bt\s+stat|"
                     r"сумма\s+квадратов|средний\s+квадрат|источник\s+(?:изменчивости|вариации)", re.I)
 # columns of statistics next to the values: they are not amounts and do not add up
 _STAT_COL = re.compile(r"^\s*(?:SEM?|SD|s\.?e\.?m?\.?|p(?:[- ]?value)?|sig\.?|F(?:[- ]?value)?|CV(?:,?\s*%)?|LSD|HSD|"
@@ -111,7 +112,7 @@ def check(tables: list[list[list[str]]]) -> Check | None:
     for ti, table in enumerate(tables, 1):
         if len(table) < 3:
             continue
-        if any(_ANOVA.search(c or "") for c in table[0]) or any(_ANOVA.search(r[0] or "") for r in table if r):
+        if any(_ANOVA.search(c or "") for r in table[:3] for c in r) or any(_ANOVA.search(r[0] or "") for r in table if r):
             continue
         lines = _check_lines(table) or _check_lines(_transpose(table))
         if not lines:

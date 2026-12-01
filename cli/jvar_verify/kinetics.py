@@ -116,6 +116,30 @@ def _lines(table: list[list[str]]):
         yield "col", col[0], col[1:]
 
 
+def split_groups(table: list[list[str]]) -> list[tuple[str, list[list[str]]]]:
+    """A long table (Sample | Packaging | T | k, the samples one under another) as one sub-table per sample.
+    A label column is a column of text that repeats; rows are grouped by the values of all label columns."""
+    if len(table) < 4:
+        return [("", table)]
+    head, rows = table[0], table[1:]
+    if not any(_is_temp(h) for h in head):
+        return [("", table)]
+    labels = []
+    for j, h in enumerate(head):
+        if _is_temp(h) or _is_k(h):
+            continue
+        col = [r[j] if j < len(r) else "" for r in rows]
+        texts = [c for c in col if c.strip() and parse_number(c) is None]
+        if len(texts) >= 0.8 * len(col) and 1 < len(set(texts)) < len(col):
+            labels.append(j)
+    if not labels:
+        return [("", table)]
+    groups: dict[tuple, list[list[str]]] = {}
+    for r in rows:
+        groups.setdefault(tuple(r[j] if j < len(r) else "" for j in labels), []).append(r)
+    return [(" / ".join(k), [head] + g) for k, g in groups.items() if len(g) >= 2]
+
+
 def series_from_table(table: list[list[str]]) -> tuple[list[dict], list[tuple[float, str]]]:
     """Temperature/rate-constant series and reported Ea values (J/mol, source text) found in one table."""
     found: list[dict] = []
@@ -176,7 +200,7 @@ def reported_in_text(text: str) -> list[tuple[float, str]]:
                 parts = [tail.group(1).split("±")[0]]
             for p in parts:
                 v = parse_number(p)
-                if v and v[0] > 0:
+                if v and v[0] > 0 and not abs(v[0] * f - R_GAS) < 0.01:  # "R = 8.314 J/mol(·K)" is the gas constant
                     out.append((v[0] * f, (m.group(0) + win[:u.end()]).strip()[:160]))
     return out
 
@@ -237,6 +261,9 @@ def explain(value: float, fit: dict) -> list[tuple[str, str]]:
     if _agrees(value * LN10, fit, 0.03):
         out.append(("it matches a fit of log10 k (instead of ln k) without the factor 2.303",
                     "оно совпадает с наклоном по lg k (вместо ln k) без множителя 2,303"))
+    if fit["ea"] < 0 and _agrees(-value, fit):
+        out.append(("it matches with the sign reversed: the column may hold a time (induction period, half-life) rather than a rate constant",
+                    "оно совпадает с обратным знаком: в столбце, возможно, время (индукционный период, период полураспада), а не константа скорости"))
     cs = fit.get("ea_celsius_slip")
     if cs and abs(value - cs) <= 0.05 * abs(cs):
         out.append(("it matches a fit with the temperature left in °C instead of kelvin",
@@ -257,13 +284,22 @@ def check(text: str, tables: list[list[list[str]]]) -> Check | None:
     """None when the manuscript neither reports an activation energy nor tabulates k at several temperatures."""
     chk = Check("kinetics", "Activation energy recalculated from the rate constants")
     text_reported = reported_in_text(text)
+    # activation energies printed in any table: a table of rate constants often has its Ea in the next table
+    other_reported = [r for t in tables for g, sub in split_groups(t) for r in series_from_table(sub)[1]]
     any_series = False
     for ti, table in enumerate(tables, 1):
-        series, table_reported = series_from_table(table)
+        series, table_reported = [], []
+        for group, sub in split_groups(table):
+            ser, rep_ = series_from_table(sub)
+            for x in ser:
+                x["group"] = group
+            series += ser
+            table_reported += rep_
         for s in series:
             any_series = True
-            label = f"Table {ti}: {s['k_head']} at {len(s['T'])} temperatures"
-            label_ru = f"Таблица {ti}: {s['k_head']} при {len(s['T'])} температурах"
+            name = s["k_head"] + (f" ({s['group']})" if s.get("group") else "")
+            label = f"Table {ti}: {name} at {len(s['T'])} temperatures"
+            label_ru = f"Таблица {ti}: {name} при {len(s['T'])} температурах"
             if s["unit"] is None:
                 chk.add(INFO, label, f"The temperature unit of '{s['t_head']}' could not be determined; Ea not recalculated.", MANUAL,
                         f"Не удалось определить единицу температуры в «{s['t_head']}»; Ea не пересчитывалась.", label_ru)
@@ -276,8 +312,17 @@ def check(text: str, tables: list[list[list[str]]]) -> Check | None:
             if fit["n"] == 2:
                 calc_en += " Two points always lie on a line: the fit itself cannot be judged."
                 calc_ru += " Через две точки прямая проходит всегда: качество подбора оценить нельзя."
-            reported = table_reported or text_reported
-            where_en, where_ru = ("in the same table", "в той же таблице") if table_reported else ("in the text", "в тексте")
+            if fit["ea"] < 0:
+                calc_en += " The printed k decreases as the temperature rises, so the recalculated Ea is negative."
+                calc_ru += " Напечатанные k убывают с ростом температуры, поэтому пересчитанная Ea отрицательна."
+            if table_reported:
+                reported, where_en, where_ru = table_reported, "in the same table", "в той же таблице"
+            else:
+                reported = text_reported + [r for r in other_reported if r not in text_reported]
+                where_en, where_ru = "in the text or another table", "в тексте или другой таблице"
+            if not table_reported and reported and any(_agrees(r[0], fit) for r in reported):
+                m = next(r for r in reported if _agrees(r[0], fit))
+                where_en, where_ru = (("in the text", "в тексте") if m in text_reported else ("in another table", "в другой таблице"))
             if not reported:
                 chk.add(INFO, label, calc_en + " No reported activation energy was found to compare with.", CHECKED,
                         calc_ru + " Заявленной энергии активации для сравнения не найдено.", label_ru)
@@ -294,6 +339,13 @@ def check(text: str, tables: list[list[list[str]]]) -> Check | None:
             if hints:
                 note_en += " Possible explanation: " + "; ".join(sorted(h[0] for h in hints)) + "."
                 note_ru += " Возможное объяснение: " + "; ".join(sorted(h[1] for h in hints)) + "."
+            elif not table_reported:
+                # values from elsewhere in the paper may belong to other data (another product, process or model)
+                chk.add(INFO, label, note_en + " These values may belong to other data; check which activation energy, if any, "
+                        "was obtained from this table.", MANUAL,
+                        note_ru + " Эти значения могут относиться к другим данным; проверьте, какая энергия активации "
+                        "получена по этой таблице и получена ли.", label_ru)
+                continue
             note_en += " Check how Ea was obtained: the calculation should be shown or attached."
             note_ru += " Проверьте, как получена Ea: расчёт должен быть показан или приложен."
             chk.add(WARN, label, note_en, CHECKED, note_ru, label_ru)

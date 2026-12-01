@@ -144,3 +144,30 @@ def test_pipeline_and_report_show_the_check(tmp_path):
     assert kin["status"] == "warn" and "log10 k" in kin["items"][0]["note"]
     html = render(res)
     assert "Энергия активации, пересчитанная по константам скорости" in html and "lg k" in html
+
+
+# ---- forms met in published open-access papers (docs/field-test)
+def test_long_table_is_split_by_sample():
+    table = [["Sample", "Temperature (°C)", "k (d-1)"],
+             ["A", "20", "0.010"], ["A", "40", "0.045"], ["B", "20", "0.020"], ["B", "40", "0.090"]]
+    chk, items = _items("The activation energy was 57.4 kJ/mol.", [table])
+    assert len(items) == 2 and all(i.status == PASS for i in items)
+    assert "(A)" in items[0].label and "(B)" in items[1].label
+
+
+def test_gas_constant_is_not_an_activation_energy():
+    assert K.reported_in_text("Ea was obtained from ln k = ln A − Ea/RT, where R is 8.314 J/mol·K.") == []
+
+
+def test_value_in_another_table_counts_and_text_only_values_are_not_a_warning():
+    ea_table = [["Sample", "Ea (kJ/mol)"], ["A", "57.4"], ["B", "60.1"]]
+    chk, items = _items("", [GUIDE, ea_table])
+    assert items[0].status == PASS and "another table" in items[0].note
+    chk, items = _items("Adsorption had an activation energy of 12 kJ/mol.", [GUIDE])  # other data, no common slip
+    assert items[0].status == INFO and "may belong to other data" in items[0].note
+
+
+def test_sign_reversed_suggests_a_time_column():
+    table = [["T (°C)", "20", "40"], ["k (h)", "0.045", "0.010"]]  # decreasing: a time, not a rate constant
+    chk, items = _items("", [table, [["Oil", "Ea (kJ/mol)"], ["X", "57.4"], ["Y", "70.0"]]])
+    assert items[0].status == WARN and "sign reversed" in items[0].note and "negative" in items[0].note

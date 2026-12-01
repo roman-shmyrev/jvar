@@ -2,6 +2,20 @@
 
 All notable changes to jvar-verify. Dates are UTC.
 
+## 0.6.2 — 2026-11-30
+
+Found by running the activation energy check on 99 open-access papers that report one (`docs/field-test/`, `xml_kin`).
+
+### Changed
+- Activation energy: a long table (Sample | Packaging | T | k, the samples one under another) is split by its label columns, one series per sample; before, all rows made one series of up to 48 "temperatures".
+- Activation energy: values printed in any table of the manuscript (a table of rate constants often has its Ea in the next one) are compared as well as those in the text.
+- Activation energy: when the only values to compare with come from the text or another table, no common slip explains the difference and none agrees, the result goes to manual check: such values may belong to other data. A disagreement with the same table, or one a common slip explains, remains a warning.
+- Activation energy: a negative recalculated Ea is said to come from k decreasing with temperature, and a value that matches with the sign reversed is explained as a column that may hold a time (induction period, half-life) instead of a rate constant.
+
+### Fixed
+- Activation energy: the gas constant ("R = 8.314 J/mol·K") was taken for a reported activation energy.
+- Totals: tables of statistical output are not read when their headers are abbreviated or in a second header row (Df, SS, MS, F value, Pr(>F)) or come from a regression (standard error, lower and upper 95%, t stat).
+
 ## 0.6.1 — 2026-11-30
 
 Found by running the p-value and totals checks on open-access food-science papers from Europe PMC (`docs/field-test/`).

@@ -157,3 +157,12 @@ def test_dash_is_zero_only_if_the_sum_then_agrees():
     item = T.check([table]).items[0]
     assert item.status != WARN and "If the dashes mean zero, the sums do not agree (LO: 105" not in item.note
     assert "LO: 100 against 105" in item.note  # a dash is not made into a disagreement; the sum it would give is shown
+
+
+def test_statistical_output_tables_are_not_read():
+    anova = [["Source", "IR", "IR", "IR"], ["Source", "Df", "SS", "MS"], ["Block", "2", "0.01", "0.005"],
+             ["Treatment", "3", "0.20", "0.067"], ["Error", "6", "0.03", "0.005"], ["Total", "11", "0.24", "0.022"]]
+    assert T.check([anova]) is None
+    regression = [["", "Coefficients", "Standard Error", "Upper 95%"], ["Intercept", "0.5", "0.10", "0.7"],
+                  ["X", "1.2", "0.20", "1.6"], ["Total", "1.7", "0.30", "2.3"]]
+    assert T.check([regression]) is None
