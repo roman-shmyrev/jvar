@@ -26,7 +26,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable
 
-VERSION = "0.3.0"
+VERSION = "0.3.1"
 TOOL = "JVAR reference checker"
 CHECKED = ("title", "firstAuthor", "year")
 NOT_CHECKED = ("coAuthors", "journal", "volume", "pages")
@@ -56,18 +56,19 @@ UP = "A-ZÀ-ÖØ-ÞĀ-ſА-ЯЁΑ-Ω"
 LO = "a-zß-öø-ÿĀ-ſа-яёα-ως"
 LET = UP + LO + "'’"
 PART = r"(?:(?:[Vv]an|[Vv]on|[Dd]er|[Dd]en|[Dd]ella|[Dd]el|[Dd]e|[Dd]i|[Dd]a|[Dd]u|[Dd]os|[Dd]as|[Ll]e|[Ll]a|[Tt]er|[Tt]en)\s+)*"
-SUR = rf"[{UP}][{LET}]+(?:-[{UP}][{LET}]+)?"
+SUR = rf"[{UP}][{LET}]+(?:-[{LET}]{{2,}})?"
 INIT = rf"(?:(?:[{UP}]\.\s?-?){{1,4}}|[{UP}]{{1,3}})"
 INITD = rf"(?:[{UP}]\.\s?-?){{1,4}}"
 END = r"(?=\s*(?:[,;.(&]|and\s|и\s|et\s+al|$))"
 RX_A = re.compile(rf"^\s*({PART})({SUR}),?\s+({INIT}){END}")
 RX_B = re.compile(rf"^\s*({INITD})\s*({PART})({SUR}){END}")
 RX_D = re.compile(rf"^\s*({PART})({SUR})\s+(?:et\s+al|и\s+др)")
+RX_A2 = re.compile(rf"^\s*({PART})({SUR}(?:\s+{PART}{SUR}){{1,2}}),\s+({INIT}){END}")
 RX_C = re.compile(rf"^\s*({PART})({SUR}),\s+([{UP}][{LO}]+)(?=\s*(?:[,;.(&]|[{UP}]\.|and\s|$))")
 RX_TAIL = re.compile(rf"(?:\s*(?:,|;|&|and|и)\s*(?:{PART}{SUR}(?:\s*\([^)]*\))?,?\s+{INIT}|{INITD}\s*{PART}{SUR}))*"
                      rf"(?:,?\s*(?:et\s+al|и\s+др)\.?)?"
                      r"[\s.,:]*(?:\(\s*(?:[0-9]{4}[a-z]?|n\.d\.)\s*\)|[0-9]{4}[a-z]?)?[\s.,:]*")
-DOI_RX = re.compile(r"10\.[0-9]{4,9}(?:\.[0-9]+)*/[^\s\"<>]+", re.I)
+DOI_RX = re.compile(r"10\.[0-9]{4,9}(?:\.[0-9]+)*/[^\s\"]+", re.I)  # SICI DOIs contain < and >
 URL_RX = re.compile(r"(?:https?://|www\.)\S+", re.I)
 NUM_RX = re.compile(r"^\s*(?:\[[0-9]{1,3}\]|[0-9]{1,3}[.)])\s+")
 HEADING_RX = re.compile(r"^\s*(references|bibliography|literature cited|список литературы|литература|список источников|библиография)\s*:?\s*$", re.I)
@@ -83,8 +84,12 @@ january february march april may june july august september october november dec
 oct nov dec номер выпуск""".split())
 
 
+FOLD_EXTRA = str.maketrans({"ł": "l", "Ł": "L", "ø": "o", "Ø": "O", "đ": "d", "Đ": "D", "ı": "i", "æ": "ae", "Æ": "AE",
+                            "œ": "oe", "Œ": "OE", "þ": "th", "Þ": "Th"})
+
+
 def fold(s: str | None) -> str:
-    s = unicodedata.normalize("NFKD", s or "")
+    s = unicodedata.normalize("NFKD", (s or "").translate(FOLD_EXTRA))
     s = re.sub("[̀-ͯ]", "", s).lower()
     return " ".join("".join(c if c.isalnum() else " " for c in s).split())
 
@@ -218,6 +223,9 @@ def clean_doi(d: str) -> str:
         if last == "]" and d.count("[") < d.count("]"):
             d = d[:-1]
             continue
+        if last == ">" and d.count("<") < d.count(">"):  # "<https://doi.org/10.1000/x>"
+            d = d[:-1]
+            continue
         break
     return d
 
@@ -256,7 +264,8 @@ def parse_year(rest: str) -> dict:
             continue
         if re.match(r"^[–\-—][0-9]", nxt):
             continue
-        cands.append((s, prev == "("))
+        after = bool(re.search(r"[.,]\s$", rest[:m.start()])) and bool(re.match(r"[a-z]?(?:[.,;)]|$)", nxt))
+        cands.append((s, prev == "(", after))
     vals = list(dict.fromkeys(c[0] for c in cands))
     if not vals:
         return {"state": "missing", "parsed": None, "source": None, "candidates": []}
@@ -265,13 +274,16 @@ def parse_year(rest: str) -> dict:
     par = list(dict.fromkeys(c[0] for c in cands if c[1]))
     if len(par) == 1:
         return {"state": "ok", "parsed": par[0], "source": "(" + par[0] + ")", "candidates": vals}
+    aft = list(dict.fromkeys(c[0] for c in cands if c[2]))
+    if len(aft) == 1:
+        return {"state": "ok", "parsed": aft[0], "source": aft[0], "candidates": vals}
     return {"state": "ambiguous", "parsed": None, "source": None, "candidates": vals}
 
 
 def parse_author(rest: str) -> dict:
     if not significant(rest) and not re.search(f"[{UP}{LO}]{{2,}}", rest):
         return {"state": "missing", "parsed": None, "source": None, "end": 0}
-    for rx, part_i, sur_i in ((RX_A, 1, 2), (RX_B, 2, 3), (RX_D, 1, 2), (RX_C, 1, 2)):
+    for rx, part_i, sur_i in ((RX_A, 1, 2), (RX_A2, 1, 2), (RX_B, 2, 3), (RX_D, 1, 2), (RX_C, 1, 2)):
         m = rx.match(rest)
         if m and re.search(f"[{LO}]", m.group(sur_i)):
             surname = (m.group(part_i) + m.group(sur_i)).strip()
@@ -386,14 +398,22 @@ def lookup(doi: str, fetch: Callable[[str], dict], now: Callable[[], str] = _now
 
 def _years_cr(m: dict) -> list[int]:
     ys = []
-    for k in ("published-print", "published-online", "issued", "published"):
+    # the dates of the journal issue too: a digitised back issue keeps the year of print there
+    iss = m.get("journal-issue") or {}
+    for src, k in [(m, "published-print"), (m, "published-online"), (m, "issued"), (m, "published"),
+                   (iss, "published-print"), (iss, "published-online")]:
         try:
-            y = (m.get(k) or {}).get("date-parts")[0][0]
+            y = (src.get(k) or {}).get("date-parts")[0][0]
         except (TypeError, IndexError, KeyError):
             y = None
         if isinstance(y, int) and y not in ys:
             ys.append(y)
     return ys
+
+
+def _has_print_cr(m: dict) -> bool:
+    iss = m.get("journal-issue") or {}
+    return bool(m.get("published-print") or iss.get("published-print") or iss.get("published-online"))
 
 
 def meta_crossref(m: dict) -> dict:
@@ -404,8 +424,12 @@ def meta_crossref(m: dict) -> dict:
         "title": clean_registry((m.get("title") or [""])[0]) if m.get("title") else "",
         "subtitle": clean_registry((m.get("subtitle") or [""])[0]) if m.get("subtitle") else "",
         "firstAuthor": fam,
+        # full names of the authors marked first (a record may list two, or swap given and family names)
+        "firstNames": [" ".join(x for x in (a.get("given"), a.get("family") or a.get("name")) if x)
+                       for a in authors if a is first or a.get("sequence") == "first"],
         "authors": [" ".join(x for x in (a.get("given"), a.get("family") or a.get("name")) if x) for a in authors],
         "years": _years_cr(m),
+        "hasPrint": _has_print_cr(m),
         "container": [clean_registry(x) for x in (m.get("container-title") or []) + (m.get("short-container-title") or [])],
         "publisher": m.get("publisher") or "",
         "volume": m.get("volume"), "pages": m.get("page"), "type": m.get("type"),
@@ -432,6 +456,7 @@ def meta_datacite(body: dict) -> dict:
         "title": clean_registry(titles[0].get("title")) if titles else "",
         "subtitle": "",
         "firstAuthor": fam,
+        "firstNames": [c0.get("name") or ""] if c0 else [],
         "authors": [c.get("name") or "" for c in creators],
         "years": [y] if y else [],
         "container": [cont.get("title")] if cont.get("title") else [],
@@ -519,6 +544,16 @@ def compare_author(author: dict, meta: dict) -> dict:
     a, b = fold(author["parsed"]), fold(reg)
     if a == b or a in b.split() or b in a.split() or a.replace(" ", "") == b.replace(" ", ""):
         return _f("firstAuthor", "match", author["source"], author["parsed"], reg, "a_match")
+    # compound surnames written in part ("de González" / "Nuñez De González")
+    if len(a.split()[-1]) >= 3 and a.split()[-1] == b.split()[-1]:
+        return _f("firstAuthor", "match", author["source"], author["parsed"], reg, "a_match")
+    # the surname in the full name of an author marked first: given and family names swapped in the registry
+    # ("Saad" / given "Saad", family "M.S."), or two authors marked first
+    if any(f" {a} " in f" {fold(n)} " for n in meta.get("firstNames") or []):
+        return _f("firstAuthor", "match", author["source"], author["parsed"], reg, "a_match")
+    # only initials where the registry should have the surname ("C", "S"): nothing to compare
+    if all(len(t) <= 1 for t in b.split()):
+        return _f("firstAuthor", "unavailable", author["source"], author["parsed"], reg, "a_initials")
     sa, sb = _script([a]), _script([b])
     if sa and sb and sa != sb:
         return _f("firstAuthor", "unrecognized", author["source"], author["parsed"], reg, "a_script")
@@ -536,6 +571,11 @@ def compare_year(year: dict, meta: dict) -> dict:
         return _f("year", "unrecognized", None, None, regs, "y_ambiguous", {"candidates": ", ".join(year["candidates"])})
     if int(year["parsed"]) in ys:
         return _f("year", "match", year["source"], year["parsed"], regs, "y_match", {"years": regs})
+    if any(abs(int(year["parsed"]) - y) == 1 for y in ys):
+        return _f("year", "unrecognized", year["source"], year["parsed"], regs, "y_near", {"years": regs})
+    # only the date it was put online (often a back issue digitised years later), and the reference is older
+    if meta.get("hasPrint") is False and int(year["parsed"]) < min(ys):
+        return _f("year", "unrecognized", year["source"], year["parsed"], regs, "y_online_only", {"years": regs})
     return _f("year", "differs", year["source"], year["parsed"], regs, "y_differs", {"years": regs})
 
 
@@ -543,7 +583,7 @@ def compare_year(year: dict, meta: dict) -> dict:
 def analyse(rec: dict) -> dict:
     raw = rec["raw"]
     rec.update(find_doi(raw))
-    rest = strip_ids(raw)
+    rest = re.sub("[\u2010-\u2012]", "-", strip_ids(raw))  # typeset hyphens: "Crowe‐White" is one surname
     rec["_rest"] = rest
     rec["_author"] = parse_author(rest)
     rec["_year"] = parse_year(rest)

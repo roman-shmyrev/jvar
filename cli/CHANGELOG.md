@@ -2,6 +2,17 @@
 
 All notable changes to jvar-verify. Dates are UTC.
 
+## 0.6.7 — 2026-12-01
+
+Found by checking the reference lists of 25 published papers (1,152 references with a DOI, taken as printed) against the live registries (`docs/field-test/reffield.py`). Reference checker 0.3.1; the browser copy (`refcheck.js`) changed line by line with it. Before: 946 references matched, 52 discrepancies, 154 manual checks; after: 1,071, 32 and 49. The 32 discrepancies are differences between the reference and the registry record (DOIs of other works, misspelled surnames, a wrong year; 3 titles given in English where the registry keeps the Turkish original).
+
+### Fixed
+- First author not recognised: surnames with a typeset hyphen (U+2010, "Crowe‐White"), surnames of two words before the comma ("Al Hagbani, T.", "Felix da Silva, D."), a second part in lower case ("Rezagholizade‐shirvan").
+- First author reported as different: letters that Unicode decomposition does not reduce (ł, ø, ı, đ, æ, œ, þ: "Golebiewska" = "Gołębiewska"); a compound surname written in part ("de González" / "Núñez De González"); the registry swapping given and family names (given "Saad", family "M.S.") or marking two authors first. When the registry gives only initials for the surname ("C"), the author is not compared.
+- Year: a page or article number that looks like a year ("Foods 12, no. 9: 1883") no longer makes the year ambiguous; the year after the author block is taken. A year one off a registry date (online and print years differ) and a year older than the only registry date when the record has no print date (back issues digitised years later) go to manual check instead of a discrepancy; the dates of the journal issue count as registry dates.
+- DOI: old Wiley DOIs in SICI form contain "<" and ">" ("10.1002/1521-3803(20000701)44:4<242::AID-FOOD242>3.0.CO;2-1"); they were cut at "<" and reported as not existing in the DOI system.
+- 12 cases added to the control set, run by the Python tests and in the browser (`site/tests/`).
+
 ## 0.6.6 — 2026-12-01
 
 Found by running the disclosure check on 318 open-access papers, laid out as a .docx gives them, against the publisher's markup of the back matter (`docs/field-test/discfield.py`).

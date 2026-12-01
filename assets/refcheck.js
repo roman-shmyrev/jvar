@@ -2,7 +2,7 @@
 // both are tested against the same control set (site/tests/). No DOM code here.
 (function (root) {
   "use strict";
-  var VERSION = "0.3.0", TOOL = "JVAR reference checker";
+  var VERSION = "0.3.1", TOOL = "JVAR reference checker";
   var CHECKED = ["title", "firstAuthor", "year"];
   var NOT_CHECKED = ["coAuthors", "journal", "volume", "pages"];
   var TH = { title_match: 0.85, title_differ: 0.60, foreign_min: 3, timeout_s: 15 };
@@ -15,18 +15,19 @@
   // ---------- character classes (identical in Python) ----------
   var UP = "A-ZÀ-ÖØ-ÞĀ-ſА-ЯЁΑ-Ω", LO = "a-zß-öø-ÿĀ-ſа-яёα-ως", LET = UP + LO + "'’";
   var PART = "(?:(?:[Vv]an|[Vv]on|[Dd]er|[Dd]en|[Dd]ella|[Dd]el|[Dd]e|[Dd]i|[Dd]a|[Dd]u|[Dd]os|[Dd]as|[Ll]e|[Ll]a|[Tt]er|[Tt]en)\\s+)*";
-  var SUR = "[" + UP + "][" + LET + "]+(?:-[" + UP + "][" + LET + "]+)?";
+  var SUR = "[" + UP + "][" + LET + "]+(?:-[" + LET + "]{2,})?";
   var INIT = "(?:(?:[" + UP + "]\\.\\s?-?){1,4}|[" + UP + "]{1,3})";
   var INITD = "(?:[" + UP + "]\\.\\s?-?){1,4}";
   var END = "(?=\\s*(?:[,;.(&]|and\\s|и\\s|et\\s+al|$))";
   var RX_A = new RegExp("^\\s*(" + PART + ")(" + SUR + "),?\\s+(" + INIT + ")" + END);
   var RX_B = new RegExp("^\\s*(" + INITD + ")\\s*(" + PART + ")(" + SUR + ")" + END);
   var RX_D = new RegExp("^\\s*(" + PART + ")(" + SUR + ")\\s+(?:et\\s+al|и\\s+др)");
+  var RX_A2 = new RegExp("^\\s*(" + PART + ")(" + SUR + "(?:\\s+" + PART + SUR + "){1,2}),\\s+(" + INIT + ")" + END);
   var RX_C = new RegExp("^\\s*(" + PART + ")(" + SUR + "),\\s+([" + UP + "][" + LO + "]+)(?=\\s*(?:[,;.(&]|[" + UP + "]\\.|and\\s|$))");
   var TAIL = "(?:\\s*(?:,|;|&|and|и)\\s*(?:" + PART + SUR + "(?:\\s*\\([^)]*\\))?,?\\s+" + INIT + "|" + INITD + "\\s*" + PART + SUR + "))*" +
              "(?:,?\\s*(?:et\\s+al|и\\s+др)\\.?)?" +
              "[\\s.,:]*(?:\\(\\s*(?:[0-9]{4}[a-z]?|n\\.d\\.)\\s*\\)|[0-9]{4}[a-z]?)?[\\s.,:]*";
-  var DOI_SRC = "10\\.[0-9]{4,9}(?:\\.[0-9]+)*\\/[^\\s\"<>]+";
+  var DOI_SRC = "10\\.[0-9]{4,9}(?:\\.[0-9]+)*\\/[^\\s\"]+";  // SICI DOIs contain < and >
   var URL_RX = /(?:https?:\/\/|www\.)\S+/gi;
   var NUM_RX = /^\s*(?:\[[0-9]{1,3}\]|[0-9]{1,3}[.)])\s+/;
   var HEADING_RX = /^\s*(references|bibliography|literature cited|список литературы|литература|список источников|библиография)\s*:?\s*$/i;
@@ -40,8 +41,10 @@
     "oct nov dec номер выпуск");
   function toSet(s) { var o = Object.create(null); s.split(/\s+/).forEach(function (w) { if (w) o[w] = true; }); return o; }
 
+  var FOLD_EXTRA = { "ł": "l", "Ł": "L", "ø": "o", "Ø": "O", "đ": "d", "Đ": "D", "ı": "i", "æ": "ae", "Æ": "AE",
+                     "œ": "oe", "Œ": "OE", "þ": "th", "Þ": "Th" };
   function fold(s) {
-    s = String(s || "").normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase();
+    s = String(s || "").replace(/[łŁøØđĐıæÆœŒþÞ]/g, function (c) { return FOLD_EXTRA[c]; }).normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase();
     return s.replace(/[^\p{L}\p{N}]+/gu, " ").trim();
   }
   function significant(s) {
@@ -123,6 +126,7 @@
       if (".,;:'\"»”’".indexOf(last) >= 0) { d = d.slice(0, -1); continue; }
       if (last === ")" && count(d, "(") < count(d, ")")) { d = d.slice(0, -1); continue; }
       if (last === "]" && count(d, "[") < count(d, "]")) { d = d.slice(0, -1); continue; }
+      if (last === ">" && count(d, "<") < count(d, ">")) { d = d.slice(0, -1); continue; }  // "<https://doi.org/10.1000/x>"
       break;
     }
     return d;
@@ -154,18 +158,21 @@
       var nxt = rest.substr(m.index + 4, 2);
       if (prev && ":–-—/.".indexOf(prev) >= 0) continue;
       if (/^[–\-—][0-9]/.test(nxt)) continue;
-      cands.push([s, prev === "("]);
+      var after = /[.,]\s$/.test(rest.slice(0, m.index)) && /^[a-z]?(?:[.,;)]|$)/.test(nxt);
+      cands.push([s, prev === "(", after]);
     }
     var vals = uniq(cands.map(function (c) { return c[0]; }));
     if (!vals.length) return { state: "missing", parsed: null, source: null, candidates: [] };
     if (vals.length === 1) return { state: "ok", parsed: vals[0], source: vals[0], candidates: vals };
     var par = uniq(cands.filter(function (c) { return c[1]; }).map(function (c) { return c[0]; }));
     if (par.length === 1) return { state: "ok", parsed: par[0], source: "(" + par[0] + ")", candidates: vals };
+    var aft = uniq(cands.filter(function (c) { return c[2]; }).map(function (c) { return c[0]; }));
+    if (aft.length === 1) return { state: "ok", parsed: aft[0], source: aft[0], candidates: vals };
     return { state: "ambiguous", parsed: null, source: null, candidates: vals };
   }
   function parseAuthor(rest) {
     if (!significant(rest).length && !new RegExp("[" + UP + LO + "]{2,}").test(rest)) return { state: "missing", parsed: null, source: null, end: 0 };
-    var pats = [[RX_A, 1, 2], [RX_B, 2, 3], [RX_D, 1, 2], [RX_C, 1, 2]];
+    var pats = [[RX_A, 1, 2], [RX_A2, 1, 2], [RX_B, 2, 3], [RX_D, 1, 2], [RX_C, 1, 2]];
     for (var i = 0; i < pats.length; i++) {
       var m = pats[i][0].exec(rest);
       if (m && new RegExp("[" + LO + "]").test(m[pats[i][2]])) {
@@ -253,11 +260,18 @@
   }
   function yearsCr(m) {
     var ys = [];
-    ["published-print", "published-online", "issued", "published"].forEach(function (k) {
-      var y = null; try { y = m[k]["date-parts"][0][0]; } catch (e) { y = null; }
+    // the dates of the journal issue too: a digitised back issue keeps the year of print there
+    var iss = m["journal-issue"] || {};
+    [[m, "published-print"], [m, "published-online"], [m, "issued"], [m, "published"],
+     [iss, "published-print"], [iss, "published-online"]].forEach(function (p) {
+      var y = null; try { y = p[0][p[1]]["date-parts"][0][0]; } catch (e) { y = null; }
       if (typeof y === "number" && ys.indexOf(y) < 0) ys.push(y);
     });
     return ys;
+  }
+  function hasPrintCr(m) {
+    var iss = m["journal-issue"] || {};
+    return !!(m["published-print"] || iss["published-print"] || iss["published-online"]);
   }
   function metaCrossref(m) {
     var authors = m.author || [];
@@ -267,8 +281,11 @@
       title: m.title && m.title.length ? cleanRegistry(m.title[0]) : "",
       subtitle: m.subtitle && m.subtitle.length ? cleanRegistry(m.subtitle[0]) : "",
       firstAuthor: first ? (first.family || first.name || null) : null,
+      // full names of the authors marked first (a record may list two, or swap given and family names)
+      firstNames: authors.filter(function (a) { return a === first || a.sequence === "first"; })
+        .map(function (a) { return [a.given, a.family || a.name].filter(Boolean).join(" "); }),
       authors: authors.map(function (a) { return [a.given, a.family || a.name].filter(Boolean).join(" "); }),
-      years: yearsCr(m),
+      years: yearsCr(m), hasPrint: hasPrintCr(m),
       container: (m["container-title"] || []).concat(m["short-container-title"] || []).map(cleanRegistry),
       publisher: m.publisher || "", volume: m.volume || null, pages: m.page || null, type: m.type || null
     };
@@ -281,7 +298,7 @@
     var y = parseInt(a.publicationYear, 10);
     return {
       title: titles.length ? cleanRegistry(titles[0].title) : "", subtitle: "",
-      firstAuthor: fam, authors: creators.map(function (c) { return c.name || ""; }),
+      firstAuthor: fam, firstNames: c0 ? [c0.name || ""] : [], authors: creators.map(function (c) { return c.name || ""; }),
       years: isNaN(y) ? [] : [y], container: a.container && a.container.title ? [a.container.title] : [],
       publisher: pub, volume: null, pages: null, type: (a.types || {}).resourceTypeGeneral || null
     };
@@ -352,6 +369,16 @@
     var a = fold(author.parsed), b = fold(reg);
     if (a === b || b.split(" ").indexOf(a) >= 0 || a.split(" ").indexOf(b) >= 0 || a.replace(/ /g, "") === b.replace(/ /g, ""))
       return F("firstAuthor", "match", author.source, author.parsed, reg, "a_match");
+    // compound surnames written in part ("de González" / "Nuñez De González")
+    var la = a.split(" ").pop(), lb = b.split(" ").pop();
+    if (la.length >= 3 && la === lb) return F("firstAuthor", "match", author.source, author.parsed, reg, "a_match");
+    // the surname in the full name of an author marked first: given and family names swapped in the registry
+    // ("Saad" / given "Saad", family "M.S."), or two authors marked first
+    if ((meta.firstNames || []).some(function (n) { return (" " + fold(n) + " ").indexOf(" " + a + " ") >= 0; }))
+      return F("firstAuthor", "match", author.source, author.parsed, reg, "a_match");
+    // only initials where the registry should have the surname ("C", "S"): nothing to compare
+    if (b.split(" ").every(function (t) { return t.length <= 1; }))
+      return F("firstAuthor", "unavailable", author.source, author.parsed, reg, "a_initials");
     var sa = script([a]), sb = script([b]);
     if (sa && sb && sa !== sb) return F("firstAuthor", "unrecognized", author.source, author.parsed, reg, "a_script");
     return F("firstAuthor", "differs", author.source, author.parsed, reg, "a_differs");
@@ -362,13 +389,18 @@
     if (year.state === "missing") return F("year", "missing", null, null, regs, "y_missing");
     if (year.state === "ambiguous") return F("year", "unrecognized", null, null, regs, "y_ambiguous", { candidates: year.candidates.join(", ") });
     if (ys.indexOf(+year.parsed) >= 0) return F("year", "match", year.source, year.parsed, regs, "y_match", { years: regs });
+    if (ys.some(function (y) { return Math.abs(+year.parsed - y) === 1; }))
+      return F("year", "unrecognized", year.source, year.parsed, regs, "y_near", { years: regs });
+    // only the date it was put online (often a back issue digitised years later), and the reference is older
+    if (meta.hasPrint === false && +year.parsed < Math.min.apply(null, ys))
+      return F("year", "unrecognized", year.source, year.parsed, regs, "y_online_only", { years: regs });
     return F("year", "differs", year.source, year.parsed, regs, "y_differs", { years: regs });
   }
 
   // ---------- record ----------
   function analyse(rec) {
     var d = findDoi(rec.raw); for (var k in d) rec[k] = d[k];
-    var rest = stripIds(rec.raw);
+    var rest = stripIds(rec.raw).replace(/[\u2010-\u2012]/g, "-");  // typeset hyphens: "Crowe‐White" is one surname
     rec._rest = rest; rec._author = parseAuthor(rest); rec._year = parseYear(rest); rec._seg = titleSegment(rest, rec._author);
     if (rec.dupOf === undefined) rec.dupOf = null;
     return rec;
