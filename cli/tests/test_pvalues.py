@@ -118,3 +118,28 @@ def test_pipeline_and_report_show_the_check(tmp_path):
     assert pv["status"] == "warn"
     html = render(res)
     assert "p-значения, пересчитанные по статистикам критериев" in html and "F(2, 27) = 1.21" in html
+
+
+def test_p_below_zero_bound_is_read_as_half_unit():
+    chk = P.check("F(5, 6) = 611.20; p < 0.00")  # found in a published paper: p < 0.00 means p < 0.005
+    assert chk.items[0].status == PASS and "p = 0 is not possible" in chk.items[0].note
+
+
+def test_other_bracket_forms_met_in_published_papers():
+    text = "F(2/15) = 24.1, p < 0.001; F[3, 190] = 10.51, p < 0.001, ηp2 = 0.14; (F 2, 138 = 46.264; p < 0.0001)"
+    res = P.find_results(text)
+    assert [(r["df1"], r["df2"]) for r in res] == [(2, 15), (3, 190), (2, 138)]
+    assert P.find_results("F(8) = 373.4, p < 0.01") == []  # one df for F: cannot be recalculated
+
+
+def test_small_differences_are_called_small():
+    item = P.check("F(3, 66) = 3.31; p = 0.026").items[0]  # recalculated 0.025: last digit
+    assert item.status == WARN and "difference is small" in item.note
+    big = P.check("F(2, 24) = 5.027, p = 0.008").items[0]  # recalculated 0.015
+    assert "difference is small" not in big.note
+
+
+def test_named_df_correction_goes_to_manual_check():
+    near = P.check("Welch's ANOVA was used: F(2, 24) = 5.027, p = 0.008.")
+    assert near.items[0].status == INFO and "correction" in near.items[0].note
+    assert P.check("Welch's ANOVA was used: F(2, 24) = 5.027, p = 0.015.").items[0].status == PASS  # agreement stays a pass

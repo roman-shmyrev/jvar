@@ -2,6 +2,31 @@
 
 All notable changes to jvar-verify. Dates are UTC.
 
+## 0.6.1 — 2026-11-30
+
+Found by running the p-value and totals checks on open-access food-science papers from Europe PMC (`docs/field-test/`).
+
+### Fixed
+- Totals: a table with several blocks, each closed by its own "Total", added the rows of all earlier blocks to every total; the components of a total are now the rows after the header, the previous total or a section heading.
+- Totals: tables with merged cells (rows one cell short, as in ANOVA tables with a spanned first column) were read with shifted columns. A block whose rows differ in length is no longer read.
+- Totals: subtotal rows marked "Σ" ("Σ SFA") are treated as parts, like "of which".
+- Totals: a "Total" row that is the mean of the rows above it (a percentage of correct answers, for instance) is reported as not checked, not as a disagreement.
+- p-values: "p < 0.00" was compared with a bound of zero and always disagreed; it is read as p < 0.005, like "p = 0.000".
+
+### Added
+- p-values: degrees of freedom are also read in the forms F(2/15), F[3, 190] and "F 2, 138" (a subscript lost in typesetting), all met in published papers.
+- p-values: a disagreement within 10% of the reported p, with no change of conclusion, is described as small, a likely slip in the last digit.
+- p-values: when a correction that changes the degrees of freedom (Welch, Brown–Forsythe, Greenhouse–Geisser, Huynh–Feldt, Satterthwaite, Kenward–Roger) is named next to a t or F result that disagrees, the result goes to manual check instead of a warning.
+- Totals: header rows are recognised (a table may have two, "Formula 1" over "(g) | (%)"), and the column is named from both; a second label column ("Taste | % of correct answers") restricts the parts to rows with the same label.
+- Totals: a section heading merged across the row (the same text in every cell, as python-docx reads it) starts a new block.
+- Totals: a dash in a formulation is read as zero only when that makes the sum agree; otherwise the note gives the sum it would make.
+- Totals: when the listed rows add up to less than the printed total, the result is a note for manual check (unlisted minor components may make up the rest), not a warning; rows that add up to more than the total remain a warning.
+
+### Fixed (also)
+- Totals: ANOVA tables (sum of squares, mean square, source of variation) are not read; their sums are nested.
+- Totals: columns of statistics (SEM, SD, p-value, F, CV, LSD) are not added up.
+- Numbers with a comma as thousands separator and a decimal point ("22,883.10") were read as 22.883; they are read as 22 883.10 (shared by the kinetics check).
+
 ## 0.6.0 — 2026-11-30
 
 ### Added

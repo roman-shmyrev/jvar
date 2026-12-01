@@ -127,13 +127,16 @@ _NUMS = r"-?\s*\d*[.,]?\d+"
 _PNUM = r"\d*[.,]?\d+(?:\s*[×x·*]\s*10\s*\^?\s*\(?-\s*\d+\)?|[eE]-\d+)?"
 _RESULT = re.compile(
     r"(?<![A-Za-z0-9])(?P<test>t|F|r|z|Z|χ\s*\^?2|[Cc]hi[- ]?squared?|[Cc]hi\s*\^?2|X\s*\^?2)"
-    rf"\s*(?:\(\s*(?P<df1>{_DF})\s*(?:[,;]\s*(?P<df2>{_DF}))?\s*(?:[,;]\s*[Nn]\s*=\s*\d+)?\s*\))?"
+    rf"\s*(?:[(\[]\s*(?P<df1>{_DF})\s*(?:[,;/]\s*(?P<df2>{_DF}))?\s*(?:[,;]\s*[Nn]\s*=\s*\d+)?\s*[)\]]"
+    rf"|(?<=F)\s*_?\s*(?P<df1s>\d+)\s*,\s*(?P<df2s>\d+)(?=\s*=))?"  # F(2, 12), F[2, 12], F(2/12), F 2, 12 (subscript lost)
     rf"\s*(?P<rel>=|<|>)\s*(?P<val>{_NUMS})"
     r"\s*[,;:]?\s*\(?\s*(?P<p>[pP])(?:\s*-?\s*value)?\s*(?P<prel><=|>=|=|<|>|≤|≥)"
     rf"\s*(?P<pval>{_PNUM})"
     r"(?![.,]?\d|\s*(?:[GMk]?Pa|bar|atm|mbar|mm|cm|m\b|%|°))"  # p as pressure or a length is not a p-value
 )
 _ONE_TAILED = re.compile(r"one[- ]tailed|one[- ]sided|односторонн", re.I)
+# corrections that change the degrees of freedom; the printed df may be the uncorrected ones
+_DF_CORRECTION = re.compile(r"Welch|Brown[- –]Forsythe|Greenhouse|Huynh|Satterthwaite|Kenward|Уэлч|Гринхаус", re.I)
 
 
 def _num(s: str) -> tuple[float, float] | None:
@@ -155,8 +158,9 @@ def find_results(text: str) -> list[dict]:
     for m in _RESULT.finditer(s):
         raw = m.group("test")
         test = {"t": "t", "F": "F", "r": "r", "z": "z", "Z": "z"}.get(raw, "chi2")
-        df1 = float(m.group("df1")) if m.group("df1") else None
-        df2 = float(m.group("df2")) if m.group("df2") else None
+        d1, d2 = m.group("df1") or m.group("df1s"), m.group("df2") or m.group("df2s")
+        df1 = float(d1) if d1 else None
+        df2 = float(d2) if d2 else None
         if test in ("t", "r", "chi2") and (df1 is None or df2 is not None):
             continue
         if test == "F" and (df1 is None or df2 is None):
@@ -202,7 +206,7 @@ def agrees(r: dict, lo: float, hi: float) -> bool:
             return lo <= h
         return lo <= p + h and hi >= p - h
     if rel in ("<", "≤"):
-        return lo <= p
+        return lo <= (p if p > 0 else h)  # "p < 0.00" is read as p < 0.005
     return hi >= p  # ">", "≥"
 
 
@@ -258,7 +262,7 @@ def check(text: str) -> Check | None:
         tail_en, tail_ru = _TAIL[r["test"]]
         calc_en = f"Recalculated p ({tail_en}, with the rounding of the printed statistic): {_rng(lo, hi)}."
         calc_ru = f"Пересчитанное p ({tail_ru}, с учётом округления напечатанной статистики): {_ru(_rng(lo, hi))}."
-        if r["prel"] == "=" and r["p"] == 0:
+        if r["p"] == 0 and r["prel"] in ("=", "<", "≤"):
             calc_en += " p = 0 is not possible; read as p < " + _fmt(r["p_half"]) + "."
             calc_ru += " p = 0 невозможно; читается как p < " + _ru(_fmt(r["p_half"])) + "."
         if agrees(r, lo, hi):
@@ -266,6 +270,13 @@ def check(text: str) -> Check | None:
                     calc_ru + " Совпадает с заявленным p.")
             continue
         one = r["test"] in ("t", "r", "z") and agrees(r, *_range(r, one_tailed=True))
+        near = flat[max(0, r["at"] - 300):r["at"] + len(r["shown"]) + 100]
+        if r["test"] in ("t", "F") and _DF_CORRECTION.search(near):
+            chk.add(INFO, r["shown"], calc_en + " Does not agree with the reported p as printed, but a correction that changes the degrees "
+                    "of freedom (Welch, Greenhouse–Geisser and the like) is named next to the result; check it by hand.", MANUAL,
+                    calc_ru + " С напечатанным p не совпадает, но рядом с результатом названа поправка, меняющая степени свободы "
+                    "(Уэлча, Гринхауса–Гейссера и т. п.); проверьте вручную.")
+            continue
         if one and _ONE_TAILED.search(flat[max(0, r["at"] - 200):r["at"] + len(r["shown"]) + 60]):
             chk.add(PASS, r["shown"], calc_en + " Agrees with the reported p for a one-tailed test, which is stated next to the result.",
                     CHECKED, calc_ru + " Совпадает с заявленным p для одностороннего критерия, указанного рядом с результатом.")
@@ -288,6 +299,9 @@ def check(text: str) -> Check | None:
         if one:
             note_en += " It would agree for a one-tailed test, which the text does not mention."
             note_ru += " Совпало бы для одностороннего критерия, но в тексте он не упомянут."
+        elif r["prel"] == "=" and r["p"] > 0 and min(abs(r["p"] - lo), abs(r["p"] - hi)) <= 0.1 * r["p"]:
+            note_en += " The difference is small (within 10% of the reported p); a slip in the last digit is the likely cause."
+            note_ru += " Расхождение небольшое (в пределах 10 % от заявленного p); вероятнее всего, это ошибка в последней цифре."
         note_en += " Check the statistic, the degrees of freedom and p: one may be mistyped, or the test may differ from the one named."
         note_ru += " Проверьте статистику, степени свободы и p: одно из чисел может быть опечаткой или критерий может отличаться от названного."
         chk.add(WARN, r["shown"], note_en, CHECKED, note_ru)
