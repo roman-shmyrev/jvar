@@ -2,6 +2,15 @@
 
 All notable changes to jvar-verify. Dates are UTC.
 
+## 0.6.4 — 2026-12-01
+
+The citation check reads two forms of a .docx it missed. Tried on 318 open-access papers (20,462 references), 34 of them with superscript citation numbers (npj Science of Food, J Sci Food Agric), against the publisher's markup (`docs/field-test/citfield.py xml_sup`).
+
+### Added
+- Citations: superscript citation numbers of a .docx ("as reported¹,²", "at 37 °C³⁹", alone in a table cell) are read as citations. A superscript of digits is not taken for one when it is a power of ten (10⁵, 2.1 × 10¹²), the square or cube of a unit or a one-letter variable (m², cm³, R²), or the mass number of an isotope written before its symbol (¹²⁹Xe, ¹³C); signs ("s⁻¹", "Fe³⁺") never match. Superscripts in the title block before the first heading (affiliation marks) are left out. Other checks read the text as before.
+- Citations: a reference list numbered by Word's automatic numbering (the number is not in the paragraph text) is read as numbered; before, such a list was taken for an author–year one.
+- Citations: numbers in a table column headed "Ref.", "References", "Литература" or "Ссылки" are read as citations to those references.
+
 ## 0.6.3 — 2026-12-01
 
 Found by running the citation check on 284 open-access papers (221 with numbered references, 63 author–year; 18,500 references), where the publisher's markup links every in-text citation to its reference (`docs/field-test/citfield.py`).

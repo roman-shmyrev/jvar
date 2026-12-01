@@ -46,6 +46,25 @@ def _authors(r: Ref) -> tuple[str, str]:
     return first, block
 
 
+_REF_COLUMN = re.compile(r"(?i)^\s*(refs?\.?|references?|литература|ссылк[аи])\s*$")
+
+
+def table_citations(tables: list[list[list[str]]]) -> str:
+    """Numbers in a table column headed "Ref." / "References" ("12", "3, 5", "7–9") written as citations "[12]":
+    tables that list their sources in such a column print the numbers as plain digits."""
+    out = []
+    for t in tables:
+        if not t:
+            continue
+        for j, h in enumerate(t[0]):
+            if _REF_COLUMN.match(h or ""):
+                for row in t[1:]:
+                    cell = (row[j] if j < len(row) else "").strip().strip("[]")
+                    if re.fullmatch(r"\d{1,3}(?:\s*[,–\-]\s*\d{1,3})*", cell):
+                        out.append(f"[{cell}]")
+    return " ".join(out)
+
+
 def _not_citation(spec: str) -> bool:
     """Square brackets that hold something else: an interval "[0, 1]", a direction "[001]", a grant number
     "[2021] 002", a symbol "[4181]". References are numbered from 1 and a list of a thousand is not written."""

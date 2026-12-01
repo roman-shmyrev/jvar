@@ -118,3 +118,81 @@ def test_year_of_publication_is_parsed_from_the_right_place():
     assert [x.year for x in r] == ["2020", "2017", "2023", "2012", "n.d.-a", "2021a"]
     assert [x.first_author for x in refs.parse(["Öztürkoğlu Budak, S. 2016. Nuts. Food Chem. 3: 4.",
                                                 "Al Hagbani, T. 2018. Gums. Int. J. Pharm. 1: 2."])] == ["Öztürkoğlu", "Hagbani"]
+
+
+# --- superscript citations and Word's automatic numbering (.docx); cases from the field test (0.6.4)
+
+from jvar_verify import extract, run  # noqa: E402
+
+
+def _j(*pieces):
+    return extract.cite_join(pieces)
+
+
+def test_superscript_citations_are_bracketed():
+    T, F = True, False
+    assert _j(("Rice is a staple food", F), ("1,2", T), (". Starch", F), ("3–5", T), (".", F)) == \
+        "Rice is a staple food[1,2]. Starch[3–5]."
+    # after numbers, short names and symbols, after a space, a group with a plain comma, alone in a cell
+    assert _j(("at 37 °C", F), ("39", T), ("; by 2045", F), ("1", T), ("; vitamin E", F), ("14", T),
+              ("; HEI2020", F), ("25", T), ("; about 10%", F), ("59,60", T), ("; peptides ", F), ("44", T),
+              ("; livestock.", F), ("4", T), (", ", F), ("7", T)) == \
+        "at 37 °C[39]; by 2045[1]; vitamin E[14]; HEI2020[25]; about 10%[59,60]; peptides[44]; livestock.[4], [7]"
+    assert _j(("98", T)) == "[98]"
+
+
+def test_superscripts_that_are_not_citations_stay():
+    T, F = True, False
+    text = _j(("density 1.2 g/cm", F), ("3", T), (", area 2 m", F), ("2", T), (", R", F), ("2", T),
+              (" = 0.99, 10", F), ("5", T), (" CFU, 2.1 × 10", F), ("12", T), (", s", F), ("−1", T),
+              (", Fe", F), ("3+", T), (", ", F), ("129", T), ("Xe and ", F), ("13", T), ("C NMR", F))
+    assert "[" not in text
+
+
+def _docx(path):
+    import docx
+    d = docx.Document()
+    d.add_paragraph("Superscript citations in a food study")
+    p = d.add_paragraph("Anna Ivanova")
+    p.add_run("1").font.superscript = True
+    p.add_run(", Petr Petrov")
+    p.add_run("2").font.superscript = True
+    d.add_paragraph("Introduction")
+    p = d.add_paragraph("Rice is a staple food")
+    p.add_run("1,2").font.superscript = True
+    p.add_run(". Starch was studied at 37 °C")
+    p.add_run("3").font.superscript = True
+    p.add_run("; density 1.2 g/cm")
+    p.add_run("3").font.superscript = True
+    p.add_run(" and 10")
+    p.add_run("6").font.superscript = True
+    p.add_run(" CFU/g.")
+    t = d.add_table(rows=2, cols=2)
+    t.cell(0, 0).text, t.cell(0, 1).text = "Sample", "Ref."
+    t.cell(1, 0).text, t.cell(1, 1).text = "Rice flour", "5"
+    t2 = d.add_table(rows=1, cols=2)
+    t2.cell(0, 0).text = "Moisture"
+    t2.cell(0, 1).paragraphs[0].add_run("4").font.superscript = True
+    d.add_paragraph("References")
+    for i in range(1, 6):
+        d.add_paragraph(f"Author{i} A, Writer B. Title of paper number {i}. Food Chem. 2020;{i}:1-9.",
+                        style="List Number")
+    d.save(path)
+
+
+def test_docx_superscripts_and_automatic_numbering(tmp_path):
+    f = tmp_path / "sup.docx"
+    _docx(f)
+    ms = extract.load(f)
+    assert ms.paragraphs[-1].startswith("5. Author5")  # Word's numbering is part of the text
+    assert "food[1,2]" in " ".join(ms.cite_paragraphs) and "g/cm3" in " ".join(ms.cite_paragraphs)
+    assert "food1,2" in " ".join(ms.paragraphs)  # other checks read the text as it is
+    c = next(c for c in run(f, online=False)["checks"] if c["key"] == "citations")
+    assert c["summary"] == "Numeric style: 5 distinct references cited, 5 listed"
+    assert {i["status"] for i in c["items"]} == {"pass"}  # affiliation marks 1, 2 are not citations
+
+
+def test_reference_column_of_a_table():
+    tables = [[["Sample", "Value", "Ref."], ["A", "120", "12"], ["B", "240", "3, 5"]],
+              [["Source", "df"], ["Error", "120"]]]
+    assert citations.table_citations(tables) == "[12] [3, 5]"

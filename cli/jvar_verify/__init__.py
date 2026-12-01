@@ -8,7 +8,7 @@ from pathlib import Path
 from . import checks, citations, extract, kinetics, pvalues, refs, repro, sections, totals
 from .model import Check
 
-__version__ = "0.6.3"
+__version__ = "0.6.4"
 
 
 def _sha256(path: str | Path) -> str:
@@ -30,8 +30,16 @@ def run(manuscript: str | Path, extra: list[str | Path] | None = None, online: b
     extra_ms = [extract.load(p) for p in (extra or [])]
     sec = sections.split(ms.paragraphs)
     ref_list = refs.parse(sec.get("references", []))
-    running = "\n".join(p for k, ps in sec.items() if k not in ("references",) for p in ps)
-    body = running + "\n" + "\n".join(" ".join(row) for t in ms.tables for row in t)
+    if ms.cite_paragraphs is None:
+        running = "\n".join(p for k, ps in sec.items() if k not in ("references",) for p in ps)
+    else:
+        # superscript citation numbers read as "[n]"; the title block before the first heading is left out,
+        # since its superscripts mark affiliations ("Ivanova¹, Petrov²")
+        csec = sections.split(ms.cite_paragraphs)
+        skip = {"references"} | ({"front"} if len(csec) > 1 else set())
+        running = "\n".join(p for k, ps in csec.items() if k not in skip for p in ps)
+    body = running + "\n" + "\n".join(" ".join(row) for t in (ms.cite_tables or ms.tables) for row in t)
+    body += "\n" + citations.table_citations(ms.tables + ms.md_tables)
     ref_check, ref_run = refs.verify(ref_list, online=online, fetch=fetch)
     results: list[Check] = [
         ref_check,
