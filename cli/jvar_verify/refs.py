@@ -30,23 +30,39 @@ def _sentences(parts) -> str:
             out.append(p if p[-1] in ".!?…:;" else p + ".")
     return " ".join(out)
 
+# hyphens of typeset text (U+2010, U+2011, U+2012) as the ASCII hyphen: "Crowe‐White" is one surname
+HYPHENS = str.maketrans({"‐": "-", "‑": "-", "‒": "-"})
+
+
 def parse(ref_paras: list[str]) -> list[Ref]:
     refs: list[Ref] = []
     for raw in ref_paras:
         raw = raw.strip()
-        if len(raw) < 20:
-            continue
         m = re.match(r"^\s*\[?(\d{1,3})[\].)]\s+", raw)
+        # a short line is kept when it is numbered: "47. Sorghum 2024." is still reference 47
+        if len(raw) < 20 and not (m and len(raw) > m.end() + 2):
+            continue
         number = int(m.group(1)) if m else None
-        body = raw[m.end():] if m else raw
+        body = (raw[m.end():] if m else raw).translate(HYPHENS)
         d = refcheck.find_doi(body)
-        y = re.search(r"\((\d{4}[a-z]?|n\.d\.)\)", body)
-        if y:
+        # the year of publication: "(2020)" or a year set off by punctuation (". 2020.", "Journal. 2017;52",
+        # "Cambridge: 2012."), whichever comes first: a year in a title ("by NRC (2001)") comes later, and
+        # "GBD 2015 Obesity Collaborators ... 2017." is not a year of publication
+        found = [m for m in (re.search(r"\((\d{4}[a-z]?|n\.d\.)\)", body),
+                             re.search(r"(?<=[.,:;)]\s)\(?((?:19|20)\d{2}[a-z]?)\)?(?=[.,;:)]|$)", body)) if m]
+        y = min(found, key=lambda m: m.start()) if found else None
+        nd = re.match(r"[^\d]{0,150}?\bn\.d\.(?:-[a-z]\b)?", body)  # "National Institutes of Health (NIH). n.d.-b."
+        if nd and (y is None or nd.end() <= y.start()):
+            year = re.search(r"n\.d\.(?:-[a-z]\b)?", nd.group(0)).group(0)
+        elif y:
             year = y.group(1)
+        elif nd:
+            year = re.search(r"n\.d\.(?:-[a-z]\b)?", nd.group(0)).group(0)
         else:
-            y2 = re.search(r"\b(?:19|20)\d{2}\b", body)
+            y2 = re.search(r"(?<![\d\-–/:])\b(?:19|20)\d{2}(?:[a-z]\b)?(?!\d)", body)  # not "CXS 210-1999"; "2021a" kept
             year = y2.group(0) if y2 else None
-        fa = re.match(r"^\s*(?:(?:de|van|von|da|del|di|le|la|der|den)\s+)*([A-ZА-ЯЁ][\w'’\-]+)", body)
+        fa = re.match(r"^\s*(?:(?i:de|van|von|da|del|di|le|la|der|den|al|el|dos|das|du)\s+)*([^\W\d_][\w'’\-]+)", body)
+        fa = fa if fa and fa.group(1)[0].isupper() else None  # "Öztürkoğlu", "Ávila-Gámiz", "Çalışkan"
         refs.append(Ref(raw, number, d["doi"], year, fa.group(1) if fa else None))
     return refs
 

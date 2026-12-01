@@ -2,6 +2,20 @@
 
 All notable changes to jvar-verify. Dates are UTC.
 
+## 0.6.3 — 2026-12-01
+
+Found by running the citation check on 284 open-access papers (221 with numbered references, 63 author–year; 18,500 references), where the publisher's markup links every in-text citation to its reference (`docs/field-test/citfield.py`).
+
+### Fixed
+- Citations, numbered style: square brackets that are not citations were read as citations to non-existent references: degrees of freedom ("F[1, 114] = 4.64"), intervals ("[0, 1]"), crystal directions ("[001]"), grant numbers ("[2021] 002") and other numbers of four digits.
+- Citations, numbered style: a short numbered reference ("47. Sorghum 2024.") was dropped from the list, so citations to it were reported as citing nothing.
+- Citations, numbered style: the order of first citation is judged from the running text only; a reference also cited in a table (read apart from the paragraphs of a .docx) is left out of it, since its place is unknown. The note now names the first jump ("reference 4 is cited before reference 3 first appears").
+- Citations, author–year style: surnames written with a typographic hyphen (U+2010, "Crowe‐White"), with capitals outside A–Z ("Öztürkoğlu", "Ávila-Gámiz", "Çalışkan"), with "ø", "ł" and the like, or with a typographic apostrophe ("O’Brien") were split or lost, so their citations were reported as missing and their references as never cited.
+- Citations, author–year style: compound surnames ("Soleymani Majd", "Felix da Silva", "Ladrón de Guevara-Miranda", "Al Hagbani") are matched by any part of the first author's surname; a citation naming another author of the reference ("De La Hera, Oliete, and Gómez 2013") is matched too.
+- Citations, author–year style: years with letters ("2021a"), "n.d.-b", and organisations cited by their acronym ("FAO 2003" for "Food and Agriculture Organization (FAO)") are matched; "2023a" in the text is matched to a reference whose year is printed without the letter.
+- Citations, author–year style: text that only looks like a citation is not reported: "In 2023", "August and December 2023", "UV 1900i", "Directive 2010/63", "TR 2023 003533", "Version 2025b", "GBD 2015 Obesity Collaborators".
+- References: the year of publication is the first year in parentheses or set off by punctuation ("D.. 2020.", "Journal. 2017;52", "Cambridge: 2012."), not a year inside a title ("NRC (2001)"), a name ("GBD 2015") or a standard number ("CXS 210-1999").
+
 ## 0.6.2 — 2026-11-30
 
 Found by running the activation energy check on 99 open-access papers that report one (`docs/field-test/`, `xml_kin`).

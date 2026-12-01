@@ -12,8 +12,8 @@
   "en": "Citation matching within the manuscript",
   "ru": "Сверка ссылок внутри рукописи",
   "status": "limited",
-  "note_en": "Numeric and author–year styles only. In the command-line pipeline (<a href=\"submit.html#pipeline\">install</a>), with a verified example.",
-  "note_ru": "Только нумерованный стиль и «автор–год». В конвейере для командной строки (<a href=\"submit.html#pipeline\">установка</a>), с проверенным примером."
+  "note_en": "Numeric [1] and author–year styles only; superscript numbers are not read. In the command-line pipeline (<a href=\"submit.html#pipeline\">install</a>), with a verified example. Tried on 284 open-access papers (18,500 references) whose publisher markup links every citation to its reference: no false reports remain. It found every reference the markup shows as never cited (4 papers) and, in 7 papers, citations with no matching reference that are slips in the papers themselves (a misspelt name, a wrong year, a source missing from the list).",
+  "note_ru": "Только нумерованный стиль [1] и «автор–год»; надстрочные номера не читаются. В конвейере для командной строки (<a href=\"submit.html#pipeline\">установка</a>), с проверенным примером. Опробована на 284 статьях открытого доступа (18 500 источников), в разметке которых издатель связал каждую ссылку с источником: ложных сообщений не осталось. Найдены все источники, на которые по разметке нет ссылок (4 статьи), и в 7 статьях ссылки без источника — это ошибки самих статей (опечатка в фамилии, другой год, источник не включён в список)."
  },
  {
   "id": "disclosure",
