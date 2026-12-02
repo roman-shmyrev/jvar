@@ -2,7 +2,7 @@
 // both are tested against the same control set (site/tests/). No DOM code here.
 (function (root) {
   "use strict";
-  var VERSION = "0.3.1", TOOL = "JVAR reference checker";
+  var VERSION = "0.3.2", TOOL = "JVAR reference checker";
   var CHECKED = ["title", "firstAuthor", "year"];
   var NOT_CHECKED = ["coAuthors", "journal", "volume", "pages"];
   var TH = { title_match: 0.85, title_differ: 0.60, foreign_min: 3, timeout_s: 15 };
@@ -16,13 +16,14 @@
   var UP = "A-ZÀ-ÖØ-ÞĀ-ſА-ЯЁΑ-Ω", LO = "a-zß-öø-ÿĀ-ſа-яёα-ως", LET = UP + LO + "'’";
   var PART = "(?:(?:[Vv]an|[Vv]on|[Dd]er|[Dd]en|[Dd]ella|[Dd]el|[Dd]e|[Dd]i|[Dd]a|[Dd]u|[Dd]os|[Dd]as|[Ll]e|[Ll]a|[Tt]er|[Tt]en)\\s+)*";
   var SUR = "[" + UP + "][" + LET + "]+(?:-[" + LET + "]{2,})?";
-  var INIT = "(?:(?:[" + UP + "]\\.\\s?-?){1,4}|[" + UP + "]{1,3})";
+  var INIT = "(?:(?:[" + UP + "]\\.\\s?-?){1,4}|[" + UP + "](?:[" + UP + "]|d){0,4})";  // "LTGF", "EdS" (PubMed)
   var INITD = "(?:[" + UP + "]\\.\\s?-?){1,4}";
   var END = "(?=\\s*(?:[,;.(&]|and\\s|и\\s|et\\s+al|$))";
   var RX_A = new RegExp("^\\s*(" + PART + ")(" + SUR + "),?\\s+(" + INIT + ")" + END);
   var RX_B = new RegExp("^\\s*(" + INITD + ")\\s*(" + PART + ")(" + SUR + ")" + END);
   var RX_D = new RegExp("^\\s*(" + PART + ")(" + SUR + ")\\s+(?:et\\s+al|и\\s+др)");
-  var RX_A2 = new RegExp("^\\s*(" + PART + ")(" + SUR + "(?:\\s+" + PART + SUR + "){1,2}),\\s+(" + INIT + ")" + END);
+  var ORG = "(?:Organi[sz]ation|Institute|Association|Committee|Authority|Panel|Society|Council|Department|Agency|Foundation|University|Ministry|Commission|Office|Board|Cent(?:re|er)|Group|Consortium|Service|Bureau|Federation|Network|Union|Alimentarius)";
+  var RX_A2 = new RegExp("^(?![^,.;]*\\b" + ORG + "\\b)\\s*(" + PART + ")(" + SUR + "(?:\\s+" + PART + SUR + "){1,2}),?\\s+(" + INIT + ")" + END);
   var RX_C = new RegExp("^\\s*(" + PART + ")(" + SUR + "),\\s+([" + UP + "][" + LO + "]+)(?=\\s*(?:[,;.(&]|[" + UP + "]\\.|and\\s|$))");
   var TAIL = "(?:\\s*(?:,|;|&|and|и)\\s*(?:" + PART + SUR + "(?:\\s*\\([^)]*\\))?,?\\s+" + INIT + "|" + INITD + "\\s*" + PART + SUR + "))*" +
              "(?:,?\\s*(?:et\\s+al|и\\s+др)\\.?)?" +
@@ -158,8 +159,10 @@
       var nxt = rest.substr(m.index + 4, 2);
       if (prev && ":–-—/.".indexOf(prev) >= 0) continue;
       if (/^[–\-—][0-9]/.test(nxt)) continue;
-      var after = /[.,]\s$/.test(rest.slice(0, m.index)) && /^[a-z]?(?:[.,;)]|$)/.test(nxt);
-      cands.push([s, prev === "(", after]);
+      var paren = prev === "(" && (m.index < 2 || /\s/.test(rest.charAt(m.index - 2)));
+      var after = /(^|[^\d])[.,]\s$/.test(rest.slice(0, m.index)) && /^[a-z]?(?:[.,;)]|$)/.test(nxt);
+      var vol = /^[a-z]?\s*[,;]\s*(?!(?:19|20)\d\d\b)\d/.test(rest.slice(m.index + 4));
+      cands.push([s, paren, after || vol]);
     }
     var vals = uniq(cands.map(function (c) { return c[0]; }));
     if (!vals.length) return { state: "missing", parsed: null, source: null, candidates: [] };

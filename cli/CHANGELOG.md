@@ -2,6 +2,17 @@
 
 All notable changes to jvar-verify. Dates are UTC.
 
+## 0.6.8 — 2026-12-01
+
+Found by writing the journal references of 20 published papers (1,356 references with a DOI, every field from the publisher's markup) in five citation styles, Vancouver, APA 7, MDPI/ACS, Harvard and GOST R 7.0.5, and checking each against the registries (`docs/field-test/stylefield.py`). The same facts in every style, so a result that depends on the style is a reading error. Reference checker 0.3.2, the browser copy changed with it.
+
+Before: Vancouver 51 manual checks and GOST 44, against 28 in APA, MDPI and Harvard; 25 references had a result that depended on the style. After: 27 or 28 manual checks and 13 discrepancies in every style; one reference still depends on the style ("Ma Zw", initials garbled in the markup).
+
+### Fixed
+- First author: a surname of two or three words also without the comma, as Vancouver and GOST write it ("Nikbakht Nasrabadi M", "Lo Scalzo R."); names of organisations are not taken for a surname with initials ("World Health Organization WHO."). Initials without full stops up to five letters ("Brites LTGF") and with the Portuguese particle as PubMed writes it ("Pereira EdS").
+- Year: a year in brackets glued to the word before it is part of the title ("ASTM D1141-98(2013)"), not the year of publication; it was taken and reported as a discrepancy. A year followed by the volume ("Foods 2022, 11, ..." MDPI; "2021;12(3)" Vancouver) is taken as the year of publication; years listed in a title ("in 2014, 2017, and 2021") and an article number ("11, 2010") are not.
+- 7 cases added to the control set.
+
 ## 0.6.7 — 2026-12-01
 
 Found by checking the reference lists of 25 published papers (1,152 references with a DOI, taken as printed) against the live registries (`docs/field-test/reffield.py`). Reference checker 0.3.1; the browser copy (`refcheck.js`) changed line by line with it. Before: 946 references matched, 52 discrepancies, 154 manual checks; after: 1,071, 32 and 49. The 32 discrepancies are differences between the reference and the registry record (DOIs of other works, misspelled surnames, a wrong year; 3 titles given in English where the registry keeps the Turkish original).
