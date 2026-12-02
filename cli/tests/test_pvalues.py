@@ -143,3 +143,28 @@ def test_named_df_correction_goes_to_manual_check():
     near = P.check("Welch's ANOVA was used: F(2, 24) = 5.027, p = 0.008.")
     assert near.items[0].status == INFO and "correction" in near.items[0].note
     assert P.check("Welch's ANOVA was used: F(2, 24) = 5.027, p = 0.015.").items[0].status == PASS  # agreement stays a pass
+
+
+def test_notations_found_in_the_second_field_run():
+    # degrees of freedom before the superscript 2, "df = 6" given apart, "df =" inside the brackets, a plus sign
+    text = ("( χ(1)2 = 194, p < 0.001); (t = 3.242, df = 6, p = 0.0176); χ2 = 12.9, df = 2, p = 0.002; "
+            "χ2(df=33) = 41.01, p-value = 0.159; r(30) = +0.45, p = .01")
+    res = P.find_results(text)
+    assert [(r["test"], r["df1"]) for r in res] == [("chi2", 1), ("t", 6), ("chi2", 2), ("chi2", 33), ("r", 30)]
+    assert res[0]["shown"] == "χ(1)2 = 194, p < 0.001"  # shown as printed
+    assert res[1]["shown"].startswith("t = 3.242, df = 6")
+    assert all(i.status == PASS for i in P.check(text).items)
+
+
+def test_sample_size_formula_is_not_a_result():
+    # "95% confidence interval, z = 1.96, p = 0.5": the critical value and an expected proportion
+    text = "Based on standard sample size assumptions (95% confidence interval, z = 1.96, p = 0.5), the minimum was 385."
+    assert P.check(text) is None
+    assert P.check("Steiger's test: z = 2.591, p = 0.001.").items[0].status == WARN  # a real z result is still read
+
+
+def test_truncated_p_is_explained():
+    item = P.check("F(3,34) = 0.39, p = 0.75").items[0]  # recalculated 0.757: cut off, not rounded
+    assert item.status == WARN and "cut off" in item.note and "0.757 printed as 0.75" in item.note
+    assert "обрезано" in item.note_ru and "0,75)" in item.note_ru
+    assert "cut off" not in P.check("F(3,34) = 1.10, p = 0.29").items[0].note  # recalculated 0.36

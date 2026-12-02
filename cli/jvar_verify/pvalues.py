@@ -123,11 +123,11 @@ _SPACES = str.maketrans({" ": " ", " ": " ", " ": " ", " ": " ", "−": "
                          "⁻": "-", "⁰": "0", "¹": "1", "²": "2", "³": "3", "⁴": "4", "⁵": "5", "⁶": "6",
                          "⁷": "7", "⁸": "8", "⁹": "9", "р": "p", "Р": "P", "≦": "≤", "≧": "≥"})
 _DF = r"\d+(?:\.\d+)?"
-_NUMS = r"-?\s*\d*[.,]?\d+"
+_NUMS = r"[-+]?\s*\d*[.,]?\d+"
 _PNUM = r"\d*[.,]?\d+(?:\s*[×x·*]\s*10\s*\^?\s*\(?-\s*\d+\)?|[eE]-\d+)?"
 _RESULT = re.compile(
     r"(?<![A-Za-z0-9])(?P<test>t|F|r|z|Z|χ\s*\^?2|[Cc]hi[- ]?squared?|[Cc]hi\s*\^?2|X\s*\^?2)"
-    rf"\s*(?:[(\[]\s*(?P<df1>{_DF})\s*(?:[,;/]\s*(?P<df2>{_DF}))?\s*(?:[,;]\s*[Nn]\s*=\s*\d+)?\s*[)\]]"
+    rf"\s*(?:[(\[]\s*(?:d\.?f\.?\s*=\s*)?(?P<df1>{_DF})\s*(?:[,;/]\s*(?P<df2>{_DF}))?\s*(?:[,;]\s*[Nn]\s*=\s*\d+)?\s*[)\]]"
     rf"|(?<=F)\s*_?\s*(?P<df1s>\d+)\s*,\s*(?P<df2s>\d+)(?=\s*=))?"  # F(2, 12), F[2, 12], F(2/12), F 2, 12 (subscript lost)
     rf"\s*(?P<rel>=|<|>)\s*(?P<val>{_NUMS})"
     r"\s*[,;:]?\s*\(?\s*(?P<p>[pP])(?:\s*-?\s*value)?\s*(?P<prel><=|>=|=|<|>|≤|≥)"
@@ -142,18 +142,40 @@ _DF_CORRECTION = re.compile(r"Welch|Brown[- –]Forsythe|Greenhouse|Huynh|Satter
 def _num(s: str) -> tuple[float, float] | None:
     """Value and the half-unit of its last printed digit; '.03' and '0,03' are read as 0.03."""
     s = re.sub(r"\s+", "", s).replace(",", ".")
-    m = re.fullmatch(r"(-?)(\d*)\.?(\d*)(?:[×x·*]10\^?\(?(-\d+)\)?|[eE](-\d+))?", s)
+    m = re.fullmatch(r"([-+]?)(\d*)\.?(\d*)(?:[×x·*]10\^?\(?(-\d+)\)?|[eE](-\d+))?", s)
     if not m or not (m.group(2) or m.group(3)):
         return None
     mant = float(f"{m.group(2) or '0'}.{m.group(3) or '0'}")
     exp = int(m.group(4) or m.group(5) or 0)
     half = 0.5 * 10 ** (exp - len(m.group(3)))
-    return (-1 if m.group(1) else 1) * mant * 10 ** exp, half
+    return (-1 if m.group(1) == "-" else 1) * mant * 10 ** exp, half
+
+
+# notations rewritten to the usual form before reading, keeping the length so positions stay the same:
+# "χ(1)2 = 19.4" (degrees of freedom written before the superscript 2) and "t = 3.24, df = 6, p = .02" (df given apart)
+_CHI_DF_FIRST = re.compile(r"χ(\s*)([(\[][^()\[\]]{1,20}[)\]])(\s*\^?2)(?!\d)")
+_DF_APART = re.compile(r"(?<![A-Za-z0-9])(t|r|χ\s*\^?2|[Cc]hi[- ]?squared?)(\s*=\s*[-+]?\s*\d*[.,]?\d+\s*[,;]\s*)"
+                       r"(d\.?\s?f\.?\s*=\s*(\d+(?:\.\d+)?))(\s*[,;])")
+
+
+# a sample-size formula: "95% confidence, z = 1.96, p = 0.5" gives the critical value and an expected proportion
+_SAMPLE_SIZE = re.compile(r"sample\s+size|margin\s+of\s+error|confidence\s+(?:level|interval)|expected\s+proportion|"
+                          r"prevalence|объ[её]м\w*\s+выборк|доверительн|погрешност", re.I)
+
+
+def _pad(new: str, old: str) -> str:
+    return new + " " * (len(old) - len(new))
+
+
+def _normalise(s: str) -> str:
+    s = _CHI_DF_FIRST.sub(lambda m: _pad("χ2" + m.group(2), m.group(0)), s)
+    return _DF_APART.sub(lambda m: _pad(f"{m.group(1)}({m.group(4)}){m.group(2)}", m.group(0)), s)
 
 
 def find_results(text: str) -> list[dict]:
     """Complete results (statistic, degrees of freedom where the test needs them, p) in the order they appear."""
-    s = (text or "").translate(_SPACES)
+    orig = (text or "").translate(_SPACES)
+    s = _normalise(orig)
     out, seen = [], set()
     for m in _RESULT.finditer(s):
         raw = m.group("test")
@@ -169,11 +191,13 @@ def find_results(text: str) -> list[dict]:
             continue
         if m.group("rel") != "=":  # "t < 1" gives no value to recalculate from
             continue
+        if test == "z" and _SAMPLE_SIZE.search(s[max(0, m.start() - 250):m.start()]):
+            continue
         val, p = _num(m.group("val")), _num(m.group("pval"))
         if val is None or p is None or p[0] > 1:
             continue
         prel = {"<=": "≤", ">=": "≥"}.get(m.group("prel"), m.group("prel"))
-        shown = re.sub(r"\s+", " ", m.group(0)).strip()
+        shown = re.sub(r"\s+", " ", orig[m.start():m.end()]).strip()  # as printed
         if shown.count("(") > shown.count(")"):
             shown += ")"
         key = re.sub(r"\s+", "", m.group(0))
@@ -299,6 +323,13 @@ def check(text: str) -> Check | None:
         if one:
             note_en += " It would agree for a one-tailed test, which the text does not mention."
             note_ru += " Совпало бы для одностороннего критерия, но в тексте он не упомянут."
+        elif r["prel"] == "=" and r["p"] > 0 and r["p"] < hi and lo < r["p"] + 2 * r["p_half"]:
+            # "p = 0.75" for a recalculated 0.757: the digits after the last printed one were cut off, not rounded
+            shown_p = f"{r['p']:.{max(0, round(-math.log10(2 * r['p_half'])))}f}"
+            note_en += (" It agrees if the reported p was cut off after its last digit instead of rounded"
+                        f" ({_fmt(lo)} printed as {shown_p}); rounding is the convention.")
+            note_ru += (" Совпало бы, если заявленное p не округлено, а обрезано после последней цифры"
+                        f" ({_ru(_fmt(lo))} напечатано как {_ru(shown_p)}); принято округлять.")
         elif r["prel"] == "=" and r["p"] > 0 and min(abs(r["p"] - lo), abs(r["p"] - hi)) <= 0.1 * r["p"]:
             note_en += " The difference is small (within 10% of the reported p); a slip in the last digit is the likely cause."
             note_ru += " Расхождение небольшое (в пределах 10 % от заявленного p); вероятнее всего, это ошибка в последней цифре."

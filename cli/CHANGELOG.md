@@ -2,6 +2,17 @@
 
 All notable changes to jvar-verify. Dates are UTC.
 
+## 0.6.9 — 2026-12-02
+
+Found by a second field run of the p-value check: 194 more open-access papers chosen for complete test results (consumer, sensory and nutrition studies in Nutrients, Foods, Food Sci Nutr, Front Nutr; `docs/field-test/statfield.py`, which also lists statistic-like strings the check did not read). Both samples together: 363 papers, 62 with complete results, 603 results recalculated, 569 agree, 34 disagree in 17 papers; each disagreement was read in the paper and is a disagreement in the paper itself.
+
+### Fixed
+- Notations that were not read: degrees of freedom before the superscript 2 ("χ(1)2 = 194", as χ²₍₁₎ comes out of the publisher's markup), degrees of freedom given apart ("t = 3.242, df = 6, p = 0.0176"), "df =" inside the brackets ("χ2(df=33) = 41.01"), a plus sign ("r(30) = +0.45"). The result is shown as printed.
+- A sample-size formula ("95% confidence interval, z = 1.96, p = 0.5": a critical value and an expected proportion) was read as a z-test and reported as a disagreement; z next to sample size, margin of error, confidence level or prevalence is not read.
+
+### Added
+- A disagreement that goes away if the reported p was cut off after its last digit instead of rounded ("p = 0.75" for 0.757, "p = 0.01" for 0.019) says so; it stays a disagreement, since rounding is the convention. Found in two papers with several such results each.
+
 ## 0.6.8 — 2026-12-01
 
 Found by writing the journal references of 20 published papers (1,356 references with a DOI, every field from the publisher's markup) in five citation styles, Vancouver, APA 7, MDPI/ACS, Harvard and GOST R 7.0.5, and checking each against the registries (`docs/field-test/stylefield.py`). The same facts in every style, so a result that depends on the style is a reading error. Reference checker 0.3.2, the browser copy changed with it.
