@@ -62,7 +62,7 @@ def test_other_units_and_parts_are_left_out():
 
 def test_missing_component_is_not_added_up():
     table = [r[:] for r in FORMULATION]
-    table[2][1] = "n.d."
+    table[1][1] = "n.d."  # wheat flour: read as zero, the sum does not agree, so the column is not re-added
     chk = T.check([table])
     item = chk.items[0]
     assert item.status == PASS and "2 of 3 totals" in item.note and "Control" in item.note
@@ -166,3 +166,62 @@ def test_statistical_output_tables_are_not_read():
     regression = [["", "Coefficients", "Standard Error", "Upper 95%"], ["Intercept", "0.5", "0.10", "0.7"],
                   ["X", "1.2", "0.20", "1.6"], ["Total", "1.7", "0.30", "2.3"]]
     assert T.check([regression]) is None
+
+
+# ---- cases met in the second field run (238 papers with formulations, diets, fatty-acid and amino-acid tables)
+
+def test_two_tables_side_by_side():
+    # "Ingredients | % | Nutrients | %": the total belongs to the left half only
+    table = [["Ingredients", "Contents %", "Nutrient levels", "Contents %"],
+             ["Corn", "60.00", "CP", "15.09"], ["Soybean meal", "30.00", "Ca", "0.79"], ["Premix", "10.00", "NDF", "33.34"],
+             ["Total", "100.00", "ADF", "19.79"]]
+    item = T.check([table]).items[0]
+    assert item.status == PASS and "1 of 1 totals" in item.note
+
+
+def test_score_table_is_not_added_up():
+    table = [["AAS", "Soybean meal", "Rapeseed meal"], ["Thr", "0.45", "0.24"], ["Val", "0.26", "0.13"],
+             ["Lys", "0.66", "0.33"], ["Total", "0.66", "0.35"]]
+    assert T.check([table]) is None
+
+
+def test_total_over_several_sections():
+    table = [["Amino acid (%)", "A", "B"], ["Essential", "Essential", "Essential"], ["Lys", "2.0", "3.0"], ["Leu", "3.0", "3.0"],
+             ["Non-essential", "Non-essential", "Non-essential"], ["Ala", "1.0", "2.0"], ["Gly", "4.0", "2.0"],
+             ["Total", "10.0", "10.0"]]
+    item = T.check([table]).items[0]
+    assert item.status == PASS and "4 components" in item.note
+    raw = [["Ingredients (%)", "Contents"], ["Raw grain", ""], ["Corn", "50.0"], ["Pea", "20.0"], ["Pellets", ""],
+           ["Soybean meal", "25.0"], ["Premix", "5.0"], ["Total", "100.0"]]
+    assert T.check([raw]).items[0].status == PASS
+
+
+def test_total_heading_its_section_is_not_read():
+    # "Relative contribution | Total 100 | Wheat 100 | SBM -": the parts come below the total
+    table = [["Item", "Wheat", "SBM"], ["Dry matter, %", "92.1", "92.7"], ["Crude protein, %", "9.03", "21.6"],
+             ["Relative contribution, %", "", ""], ["Total", "100.0", "100.0"], ["Wheat", "100.0", "-"], ["Soybean meal", "-", "100.0"]]
+    assert T.check([table]) is None
+
+
+def test_group_rows_are_left_out_when_their_parts_are_listed():
+    table = [["Fatty acid (%)", "A", "B"], ["C16:0", "20.0", "22.0"], ["C18:0", "5.0", "4.0"], ["C18:1", "30.0", "31.0"],
+             ["C18:2", "45.0", "43.0"], ["SFA", "25.0", "26.0"], ["MUFA", "30.0", "31.0"], ["PUFA", "45.0", "43.0"],
+             ["Total", "100.0", "100.0"]]
+    assert T.check([table]).items[0].status == PASS
+    only_groups = [["Class (%)", "A"], ["SFA", "25.0"], ["MUFA", "30.0"], ["PUFA", "45.0"], ["Total", "100.0"]]
+    assert T.check([only_groups]).items[0].status == PASS
+
+
+def test_not_detected_is_zero_when_the_sum_then_agrees():
+    table = [["Compound (µg/g)", "WF1"], ["Gallic acid", "173.04 ± 4.24"], ["Vanillin", "ND"], ["Rutin", "89.73 ± 1.62 a"],
+             ["Catechin", "Not detected"], ["Total", "262.77"]]
+    item = T.check([table]).items[0]
+    assert item.status == PASS and "not detected" in item.note and "не обнаружено" in item.note_ru
+
+
+def test_rows_beside_dashes_that_exceed_the_total_disagree():
+    # the other rows alone give 100.81: a dash can only add to that
+    table = [["Ingredient (%)", "SO", "LO"], ["Corn", "99.81", "99.81"], ["Soybean oil", "1.00", "—"], ["Linseed oil", "—", "1.00"],
+             ["Total", "100", "100"]]
+    item = T.check([table]).items[0]
+    assert item.status == WARN and "alone exceed the total" in item.note and "только увеличит" in item.note_ru

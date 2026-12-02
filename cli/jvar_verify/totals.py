@@ -32,7 +32,18 @@ _ANOVA = re.compile(r"sum\s+of\s+squares|mean\s+squares?|source\s+of\s+variation
 _STAT_COL = re.compile(r"^\s*(?:SEM?|SD|s\.?e\.?m?\.?|p(?:[- ]?value)?|sig\.?|F(?:[- ]?value)?|CV(?:,?\s*%)?|LSD|HSD|"
                        r"t(?:[- ]?value)?|χ2|df|r|R2|n)\s*$", re.I)
 _DASH = re.compile(r"^\s*[-–—]\s*$")
-_EMPTY = re.compile(r"^\s*(?:|[-–—]|n\.?\s*d\.?|nd|н\.?\s*о\.?|tr\.?|traces?|следы)\s*$", re.I)
+_EMPTY = re.compile(r"^\s*(?:|[-–—]|n\.?\s*d\.?|nd|н\.?\s*о\.?|tr\.?|traces?|следы|not\s+detected|не\s+обнаружен\w*|"
+                    r"[<˂]\s*(?:LOD|LOQ)|b\.?\s*d\.?\s*l\.?|below\s+(?:LOD|LOQ|detection\s+limit))\s*$", re.I)
+# "none" in a cell: a dash, or a compound not detected; read as zero only when that makes the sum agree
+_ZERO_LIKE = re.compile(r"^\s*(?:[-–—]|n\.?\s*d\.?|nd|н\.?\s*о\.?|not\s+detected|не\s+обнаружен\w*|[<˂]\s*(?:LOD|LOQ)|"
+                        r"b\.?\s*d\.?\s*l\.?|below\s+(?:LOD|LOQ|detection\s+limit))\s*$", re.I)
+# group rows that are sums of other rows when the table lists both: fatty-acid classes, amino-acid groups
+_GROUP = re.compile(r"^\s*(?:total\s+)?(?:SFAs?|MUFAs?|PUFAs?|USFAs?|UFAs?|TFAs?|LC-?PUFAs?|HUFAs?|n-?[36]\s*(?:PUFAs?)?|"
+                    r"ω-?[36]\s*(?:PUFAs?)?|omega-?[36]|EAAs?|NEAAs?|TEAAs?|TNEAAs?|BCAAs?|AAAs?|"
+                    r"(?:non-?)?essential\s+amino\s+acids|saturated|(?:mono|poly)?unsaturated|"
+                    r"НЖК|МНЖК|ПНЖК|(?:не)?заменимые\s+аминокислоты)\b[^\d]{0,25}$", re.I)
+# tables of scores and indices: a "Total" score is not the sum of the rows ("AAS | Thr | Val ... | Total")
+_SCORE = re.compile(r"\bscores?\b|\bAAS\b|\bPDCAAS\b|\bDIAAS\b|\bCS\b|\bEAAI\b|\bindex\b|\bratios?\b|скор|индекс", re.I)
 
 
 def _fmt(v: float) -> str:
@@ -56,49 +67,103 @@ def _check_lines(table: list[list[str]]) -> list[dict]:
         nhead += 1
     if nhead >= len(table):
         return found
-    start = nhead  # components of a total are the rows after the header, a previous total or a section heading
+    heading = lambda r: len({(c or "").strip() for c in r if (c or "").strip()}) <= 1  # noqa: E731
+    # columns of names further right ("Ingredients | % | Nutrients | %": two tables side by side); a total in the first
+    # column does not belong to the columns after a second column of names
+    body = [r for r in table[nhead:] if not heading(r)]
+    text_cols = set()
+    for k in range(1, len(table[0])):
+        cells = [(r[k] or "").strip() for r in body if k < len(r)]
+        cells = [c for c in cells if c and not _EMPTY.match(c)]
+        if cells and sum(not numeric(c) for c in cells) >= 0.6 * len(cells):
+            text_cols.add(k)
+    block, sections = nhead, []  # components: the rows after the header or a previous total; section headings inside
     for ti in range(nhead, len(table)):
         row = table[ti]
         # a section heading ("Coconut oil"), merged across the row (the same text in every cell), or an empty row
-        if len({(c or "").strip() for c in row if (c or "").strip()}) <= 1 and not _TOTAL.match(row[0] if row else ""):
-            start = ti + 1
+        if heading(row) and not _TOTAL.match(row[0] if row else ""):
+            sections.append(ti + 1)
             continue
         if not row or not _TOTAL.match(row[0] or ""):
             continue
-        segment, start = table[start:ti], ti + 1
-        # merged cells shift the columns of some rows; such a block cannot be aligned, so it is not read at all
-        if len(table[0]) != len(row) or any(len(r) != len(row) for r in segment):
+        # the total may close the last section or several ("Essential | ... | Non-essential | ... | Total" adds up every
+        # section): the start that makes the most columns agree is taken, the last section when none does better
+        heads_section = bool(sections) and sections[-1] == ti  # "Relative contribution | Total | Wheat | SBM": parts below
+        starts = list(dict.fromkeys([st for st in reversed(sections)] + [block]))
+        block, sections = ti + 1, []
+        if heads_section:
             continue
-        # a second label column ("Taste | % of correct answers"): only rows with the same second label are parts
-        lab = 2 if len(row) > 2 and (row[1] or "").strip() and not numeric(row[1]) else 1
-        comps = [r for r in segment if (r[0] or "").strip() and (lab == 1 or r[1] == row[1])]
-        comps = [r for r in comps if not _PART.match(r[0]) and not _OTHER_UNIT.search(r[0]) and not _TOTAL.match(r[0])]
-        if len(comps) < 2:
-            continue
-        for j in range(lab, len(row)):
-            tot = parse_number(row[j]) if numeric(row[j]) else None
-            if tot is None:
+        best = None
+        for st in starts:
+            segment = [r for r in table[st:ti] if not heading(r)]
+            # merged cells shift the columns of some rows; such a block cannot be aligned, so it is not read at all
+            if len(table[0]) != len(row) or any(len(r) != len(row) for r in segment):
                 continue
-            names = []
-            for h in range(nhead):
-                c = (table[h][j] or "").strip()
-                if c and c not in names:
-                    names.append(c)
-            col = " ".join(names) or f"column {j + 1}"
-            if _STAT_COL.match(names[-1] if names else ""):
-                continue
-            vals, unread, dashes = [], [], []
-            for r in comps:
-                cell = r[j] if j < len(r) else ""
-                p = parse_number(cell) if numeric(cell) else None
-                if p is None or _EMPTY.match(cell):
-                    unread.append(r[0].strip())
-                    dashes.append(bool(_DASH.match(cell)))
-                else:
-                    vals.append(p)
-            found.append({"total_label": row[0].strip(), "col": col, "total": tot, "vals": vals,
-                          "unread": unread, "n": len(comps), "only_dashes": bool(dashes) and all(dashes)})
+            # group rows ("SFA", "PUFA") are left out when the rows they sum are listed too, and kept when only they are
+            for drop in (False, True):
+                lines = _lines_for(table, nhead, row, segment, numeric, text_cols, drop)
+                if not lines:
+                    continue
+                key = (sum(_agrees(x) for x in lines), -_distance(lines))
+                if best is None or key > best[0]:
+                    best = (key, lines)
+        if best:
+            found.extend(best[1])
     return found
+
+
+def _distance(lines: list[dict]) -> float:
+    """How far the sums are from the printed totals, relative; with no agreement, the nearest reading is reported."""
+    d = [abs(sum(v for v, _ in x["vals"]) - x["total"][0]) / max(abs(x["total"][0]), 1e-9) for x in lines if not x["unread"]]
+    return sum(d) / len(d) if d else float("inf")
+
+
+def _agrees(ln: dict) -> bool:
+    s = sum(v for v, _ in ln["vals"])
+    tol = sum(h for _, h in ln["vals"]) + ln["total"][1] + 1e-9
+    return (not ln["unread"] or ln["only_dashes"]) and abs(s - ln["total"][0]) <= tol
+
+
+def _lines_for(table, nhead, row, segment, numeric, text_cols, drop_groups=False) -> list[dict]:
+    """The totals of one total row, re-added from the rows of one segment."""
+    out = []
+    # a second label column ("Taste | % of correct answers"): only rows with the same second label are parts
+    lab = 2 if len(row) > 2 and (row[1] or "").strip() and not numeric(row[1]) else 1
+    comps = [r for r in segment if (r[0] or "").strip() and (lab == 1 or r[1] == row[1])]
+    comps = [r for r in comps if not _PART.match(r[0]) and not _OTHER_UNIT.search(r[0]) and not _TOTAL.match(r[0])]
+    if drop_groups:
+        if not any(_GROUP.match(r[0]) for r in comps):
+            return out
+        comps = [r for r in comps if not _GROUP.match(r[0])]
+    if len(comps) < 2:
+        return out
+    for j in range(lab, len(row)):
+        if any(lab <= k < j for k in text_cols):
+            break
+        tot = parse_number(row[j]) if numeric(row[j]) else None
+        if tot is None:
+            continue
+        names = []
+        for h in range(nhead):
+            c = (table[h][j] or "").strip()
+            if c and c not in names:
+                names.append(c)
+        col = " ".join(names) or f"column {j + 1}"
+        if _STAT_COL.match(names[-1] if names else ""):
+            continue
+        vals, unread, zeros = [], [], []
+        for r in comps:
+            cell = r[j] if j < len(r) else ""
+            p = parse_number(cell) if numeric(cell) else None
+            if p is None or _EMPTY.match(cell):
+                unread.append(r[0].strip())
+                zeros.append("dash" if _DASH.match(cell) else "nd" if _ZERO_LIKE.match(cell) else "")
+            else:
+                vals.append(p)
+        out.append({"total_label": row[0].strip(), "col": col, "total": tot, "vals": vals,
+                    "unread": unread, "n": len(comps), "only_dashes": bool(zeros) and all(zeros),
+                    "nd": "nd" in zeros})
+    return out
 
 
 def _transpose(table: list[list[str]]) -> list[list[str]]:
@@ -114,6 +179,8 @@ def check(tables: list[list[list[str]]]) -> Check | None:
             continue
         if any(_ANOVA.search(c or "") for r in table[:3] for c in r) or any(_ANOVA.search(r[0] or "") for r in table if r):
             continue
+        if _SCORE.search(table[0][0] or ""):
+            continue
         lines = _check_lines(table) or _check_lines(_transpose(table))
         if not lines:
             continue
@@ -127,6 +194,10 @@ def check(tables: list[list[list[str]]]) -> Check | None:
                     ln["dash_zero"] = True
                     ln["sum"], ln["tol"] = s, tol
                     ok.append(ln)
+                elif ln["only_dashes"] and s > ln["total"][0] + tol:
+                    # the other rows alone exceed the total: whatever the dashes stand for can only add to the sum
+                    ln["sum"], ln["tol"], ln["over"] = s, tol, True
+                    bad.append(ln)
                 else:
                     skipped.append(ln)
                 continue
@@ -144,7 +215,7 @@ def check(tables: list[list[list[str]]]) -> Check | None:
         label = f"Table {ti}: row '{lines[0]['total_label']}'"
         label_ru = f"Таблица {ti}: строка «{lines[0]['total_label']}»"
         n_comp = lines[0]["n"]
-        n_done = len(ok) + len(bad) + sum(1 for x in skipped if x.get("short") or x.get("mean"))
+        n_done = len(ok) + len(bad) + sum(1 for x in skipped if x.get("short") or x.get("mean"))  # "over" ones are in bad
         en = f"{n_done} of {len(lines)} totals re-added from {n_comp} components (with the rounding of every printed number)."
         ru = f"Пересчитано итогов: {n_done} из {len(lines)}, по {n_comp} составляющим (с учётом округления каждого числа)."
         if bad:
@@ -154,6 +225,11 @@ def check(tables: list[list[list[str]]]) -> Check | None:
                    "number may be mistyped.")
             ru += (f" Не совпадают: {det_ru}. Если часть строк входит в другие (промежуточные итоги), это ожидаемо; иначе "
                    "одно из чисел может быть опечаткой.")
+            if any(b.get("over") for b in bad):
+                en += (" Where a cell is a dash or 'not detected', the sum is of the other rows: they alone exceed the total, "
+                       "and any value in place of the dash would only add to it.")
+                ru += (" Где в ячейке прочерк или «не обнаружено», сложены остальные строки: они одни уже больше итога, а любое "
+                       "значение на месте прочерка только увеличит сумму.")
         elif ok and len(ok) == len(lines):
             en += " All agree."
             ru += " Все совпадают."
@@ -161,11 +237,17 @@ def check(tables: list[list[list[str]]]) -> Check | None:
         if dashed:
             det_en = "; ".join(f"{x['col']}: {_fmt(sum(v for v, _ in x['vals']))} against {_fmt(x['total'][0])}" for x in dashed[:6])
             det_ru = "; ".join(f"{x['col']}: {_ru(_fmt(sum(v for v, _ in x['vals'])))} при итоге {_ru(_fmt(x['total'][0]))}" for x in dashed[:6])
-            en += f" If the dashes mean zero, the sums do not agree ({det_en}); if they mean 'not determined', the sums cannot be checked."
-            ru += f" Если прочерк означает ноль, суммы не сходятся ({det_ru}); если «не определяли», сумму проверить нельзя."
+            en += (f" If the dashes or 'not detected' mean zero, the sums do not agree ({det_en}); if they mean 'not determined',"
+                   " the sums cannot be checked.")
+            ru += (f" Если прочерк или «не обнаружено» означает ноль, суммы не сходятся ({det_ru}); если «не определяли», сумму"
+                   " проверить нельзя.")
         if any(x.get("dash_zero") for x in ok):
-            en += " Dashes were read as zero (no such ingredient), which makes these sums agree."
-            ru += " Прочерки прочитаны как ноль (компонента нет); при этом суммы сходятся."
+            if any(x.get("dash_zero") and x["nd"] for x in ok):
+                en += " Cells marked 'not detected' (or a dash) were read as zero, which makes these sums agree."
+                ru += " Ячейки «не обнаружено» (или прочерк) прочитаны как ноль; при этом суммы сходятся."
+            else:
+                en += " Dashes were read as zero (no such ingredient), which makes these sums agree."
+                ru += " Прочерки прочитаны как ноль (компонента нет); при этом суммы сходятся."
         elif ok:
             en += f" Agree: {len(ok)}."
             ru += f" Совпадают: {len(ok)}."

@@ -2,6 +2,21 @@
 
 All notable changes to jvar-verify. Dates are UTC.
 
+## 0.6.10 — 2026-12-02
+
+Found by a second field run of the totals check: 238 more open-access papers chosen for tables with a printed total (formulations, diets, fatty-acid and amino-acid profiles; `python fetch.py 60 xml_tot`, `python run.py xml_tot`). Both samples together: 377 papers, 73 tables with a total, 63 agree, 6 disagree, 4 left for manual check; each disagreement was read in the paper and is a disagreement in the paper itself. On the new sample alone, before the fixes: 48 agree, 5 disagree, 12 manual; after: 56, 5, 3 (one false disagreement gone, one real one found).
+
+### Fixed
+- Two tables printed side by side ("Ingredients | % | Nutrients | %"): the total in the first column was also added up for the right half and reported as a disagreement. Columns after a second column of names are not read.
+- A total over several sections ("Essential amino acids ... Non-essential ... Total"; "Raw grain ... Pellets ... Total") was compared with the last section only and reported as falling short. The total is now compared with the last section, the sections before it and the whole block, and the reading that agrees is taken; when none agrees, the nearest is reported.
+- Group rows without Σ ("SFA", "MUFA", "PUFA", "EAA", "essential amino acids") were added in with the rows they sum. They are left out when their parts are listed too, and kept when only they are.
+- A "Total" at the head of its own section ("Relative contribution | Total | Wheat | SBM") was compared with the rows above it; it is not read.
+- Tables of scores and indices ("AAS", "PDCAAS", "index", "ratio"): a "Total" score is not a sum and is not read.
+- "Not detected", "ND", "<LOD", "below LOQ" are read as zero when that makes the sum agree, as dashes already were.
+
+### Added
+- Where the other rows alone exceed the total, a column with dashes or "not detected" is reported as a disagreement instead of being left unchecked: whatever the dash stands for can only add to the sum (found: 730.1 against a printed 646.8; 100.81 against 100 in a formulation).
+
 ## 0.6.9 — 2026-12-02
 
 Found by a second field run of the p-value check: 194 more open-access papers chosen for complete test results (consumer, sensory and nutrition studies in Nutrients, Foods, Food Sci Nutr, Front Nutr; `docs/field-test/statfield.py`, which also lists statistic-like strings the check did not read). Both samples together: 363 papers, 62 with complete results, 603 results recalculated, 569 agree, 34 disagree in 17 papers; each disagreement was read in the paper and is a disagreement in the paper itself.
