@@ -171,3 +171,97 @@ def test_sign_reversed_suggests_a_time_column():
     table = [["T (°C)", "20", "40"], ["k (h)", "0.045", "0.010"]]  # decreasing: a time, not a rate constant
     chk, items = _items("", [table, [["Oil", "Ea (kJ/mol)"], ["X", "57.4"], ["Y", "70.0"]]])
     assert items[0].status == WARN and "sign reversed" in items[0].note and "negative" in items[0].note
+
+
+# ---- cases met in the second field run (262 papers reporting an activation energy)
+
+def _k(ea_kj: float, t_c: float, a: float = 1e6) -> str:
+    return f"{a * 2.718281828459045 ** (-ea_kj * 1000 / (8.314462618 * (t_c + 273.15))):.4g}"
+
+
+def test_samples_one_under_another_with_digits_in_their_names_and_blank_cells():
+    # "Sample 1" reads as a number; the name is printed once and the cells below are blank
+    table = [["Sample No.", "Temperature (°C)", "Drying rate constant, k (h-1)"],
+             ["Sample 1", "55", _k(40, 55)], ["", "60", _k(40, 60)], ["", "65", _k(40, 65)],
+             ["Sample 2", "55", _k(60, 55)], ["", "60", _k(60, 60)], ["", "65", _k(60, 65)]]
+    chk, items = _items("The activation energies were 40.0 and 60.0 kJ/mol.", [table])
+    assert len(items) == 2 and all(i.status == PASS for i in items)
+    assert "(Sample 1)" in items[0].label and "(Sample 2)" in items[1].label
+
+
+def test_section_headings_carry_their_own_activation_energy():
+    table = [["Incubation temperature", "Inactivation rate constant kd"], ["K", "min-1"],
+             ["Wild type (Ea = 50.0 kcal mol-1)"] * 2] + [[str(t), _k(50 * 4.184, t - 273.15, 1e28)] for t in (353, 348, 343, 338)] + \
+            [["Mutant (Ea = 35.0 kcal mol-1)"] * 2] + [[str(t), _k(35 * 4.184, t - 273.15, 1e19)] for t in (353, 348, 343, 338)]
+    chk, items = _items("", [table])
+    assert len(items) == 2 and all(i.status == PASS for i in items)
+    assert "Mutant" in items[1].label and "for the same series" in items[1].note
+
+
+def test_two_label_columns_and_restarting_temperatures():
+    pair = [["Sample", "Packaging", "Storage temperature (°C)", "k (d-1)"]]
+    for smp in ("Beans", "Roast"):
+        for pk, ea in (("BT", 50), ("CC", 70)):
+            pair += [[smp, pk, str(t), _k(ea, t)] for t in (15, 25, 40)]
+    chk, items = _items("Ea = 50.0 kJ/mol; Ea = 70.0 kJ/mol", [pair])
+    assert len(items) == 4 and all(i.status == PASS for i in items)
+    restart = [["Treatment", "Frying temperature (°C)", "k (s-1)"],
+               ["Non-PEF", "170", _k(100, 170)], ["(blanching only)", "180", _k(100, 180)], ["", "190", _k(100, 190)],
+               ["PEF low", "170", _k(80, 170)], ["(1 kV/cm)", "180", _k(80, 180)], ["", "190", _k(80, 190)]]
+    chk, items = _items("Ea of 100.0 and 80.0 kJ/mol", [restart])
+    assert len(items) == 2 and all(i.status == PASS for i in items)
+
+
+def test_repeated_temperatures_are_not_one_series():
+    # a review table: k at 24, 20, 20, 20 °C from different studies; also no division by zero
+    table = [["Matrix", "T (°C)", "k × 103"], ["zein", "20", "67"], ["zein", "20", "48"], ["chitosan", "20", "24"], ["zein", "20", "18"]]
+    chk, items = _items("Ea = 50 kJ/mol", [table])
+    assert any(i.status == INFO and "temperatures repeat" in i.note for i in items)
+
+
+def test_label_rows_and_ranges_are_not_data_points():
+    table = [["Temperature (°C)", "k × 10-2 (min-1)", "D value (min)"]] + \
+            [[str(t), _k(55, t, 1e7), "1.0"] for t in (120, 130, 140, 150)] + \
+            [["Ea 55.0 ± 6.8 kJ/mol (0.93)", "Ea 55.0 ± 6.8 kJ/mol (0.93)", "zT 61.7 °C"]]
+    chk, items = _items("", [table])
+    assert len(items) == 1 and items[0].status == PASS and "at 4 temperatures" in items[0].label
+    ranges = [["Sample", "T, °C", "k150C, s-1"], ["10a", "160–180", "0.015"], ["10f", "110–120", "0.084"], ["10g", "80–105", "12"]]
+    assert K.series_from_table(ranges)[0] == []
+
+
+def test_ratio_of_rate_constants_and_unit_exponent_are_not_read():
+    assert not K._is_k("kH/kD")
+    table = [["Carotenoid", "Temperature", "k (days‒1)", "Ea (kJ·mol‒1)"],
+             ["Z", "4 °C", _k(20, 4), "20.0"], ["Z", "25 °C", _k(20, 25), "-"], ["Z", "40 °C", _k(20, 40), "-"]]
+    found, reported = K.series_from_table(table)
+    assert [round(v) for v, _ in reported] == [20000]  # not the "1" of "mol‒1"
+
+
+def test_activation_energy_over_r_in_kelvin():
+    table = [["T (°C)", "20", "40"], ["k (d-1)", _k(57.4, 20), _k(57.4, 40)], ["Ea/R", "6904", ""]]
+    chk, items = _items("", [table])
+    assert items[0].status == PASS
+
+
+def test_agreement_means_reproduced_not_inside_a_wide_interval():
+    # three scattered points: 20 kJ/mol lies inside the 95% interval of the fit but does not come out of the printed k
+    table = [["T (°C)", "50", "60", "70"], ["k (h-1)", "0.0100", "0.0180", "0.0220"]]
+    chk, items = _items("", [table, [["Sample", "Ea (kJ/mol)"], ["A", "20.0"]]])
+    assert items[0].status == INFO and "not reproduced" in items[0].note and "не воспроизводится" in items[0].note_ru
+
+
+def test_printed_ea_of_another_series_in_the_table():
+    # one Ea printed for the table; it comes from the zero-order series, the first-order series has none of its own
+    table = [["Temperature (°C)", "Kinetic model", "k (h-1)", "Ea (kJ/mol)"]]
+    for t in (60, 70, 80, 90):
+        table += [[str(t), "0", _k(12, t, 10), "12.0"], [str(t), "1", _k(4, t, 10), "12.0"]]
+    chk, items = _items("", [table])
+    assert sorted(i.status for i in items) == [INFO, PASS]
+    assert any("agrees with another series" in i.note for i in items)
+
+
+def test_peleg_constants_are_not_rate_constants():
+    table = [["Parameter", "Beans", "Beans", "Beans"], ["T", "18", "25", "32"], ["k1", "0.92", "1.16", "0.36"],
+             ["k2", "0.83", "0.75", "0.81"], ["Ea/R", "6099", "", ""]]
+    chk, items = _items("Hydration was described with the Peleg model.", [table])
+    assert len(items) == 2 and all(i.status == INFO and "Peleg" in i.note for i in items)

@@ -2,6 +2,26 @@
 
 All notable changes to jvar-verify. Dates are UTC.
 
+## 0.6.11 — 2026-12-02
+
+Found by a second field run of the activation-energy check: 163 more open-access papers (`python fetch.py 120 xml_kin`; 262 in all, 173 of them report an activation energy). In 44 papers it found 169 series of rate constants (the first 99 papers: 52 series, against 27 before): 77 reproduce the reported value, 3 do not (each read in the paper: disagreements in the papers themselves), 89 go to manual check with the reason.
+
+### Fixed
+- A table whose temperatures were all equal stopped the whole run with a division by zero. Such a series is not fitted.
+- Samples one under another were mixed into one series when the sample name had a digit in it ("Sample 1", "pH = 6", "10:1", "C3dG5G"), was printed only on its first row, sat under a section heading, or needed two columns ("Sample | Packaging"). A table is now split by a label column (blank cells carry the label above), a pair of them, section headings, or the restart of the temperatures, and a split is taken only if no temperature repeats inside a series; the same across (T in a row, the samples side by side). A series whose temperatures still repeat is not recalculated and is sent to manual check.
+- Rows that are labels with numbers in them ("Ea 55.75 ± 6.83 kJ/mol", "Wild-type (Ea = 49.42 kcal mol-1)") were taken for data points, and a range ("160–180 °C") for a temperature.
+- "kJ·mol‒1" (figure dash) gave a reported Ea of 1; "Q274N (Ea = 35.64 kcal mol-1)" gave 274. The value after "Ea =" is taken and the unit exponent is left out.
+- "kH/kD" (a kinetic isotope effect) was read as a rate constant.
+- Each series is compared with the Ea printed for its own group when the group has one.
+
+### Changed
+- "Agrees" now means reproduced: the author fitted the same printed constants, so the reported Ea must come out of them within what the rounding of the printed k allows (and 2 %). Before, any value inside the 95 % interval of the fit agreed; with three points that interval can run from −900 to 750 kJ/mol, and a value from elsewhere in the text agreed by chance. A value inside the interval but not reproduced goes to manual check; outside it, a disagreement as before. The common slips (J and kJ, log10, °C, sign) are named when they land inside a meaningful interval.
+- When the Ea printed in a table agrees with one series and not with another (zero- and first-order fits of the same data), the other goes to manual check instead of a disagreement.
+- Peleg constants (k1, k2, when the text names the Peleg model) are not rate constants and are not recalculated.
+
+### Added
+- "Ea/R" in kelvin is read as an activation energy (× 8.314 J/(mol·K)).
+
 ## 0.6.10 — 2026-12-02
 
 Found by a second field run of the totals check: 238 more open-access papers chosen for tables with a printed total (formulations, diets, fatty-acid and amino-acid profiles; `python fetch.py 60 xml_tot`, `python run.py xml_tot`). Both samples together: 377 papers, 73 tables with a total, 63 agree, 6 disagree, 4 left for manual check; each disagreement was read in the paper and is a disagreement in the paper itself. On the new sample alone, before the fixes: 48 agree, 5 disagree, 12 manual; after: 56, 5, 3 (one false disagreement gone, one real one found).
