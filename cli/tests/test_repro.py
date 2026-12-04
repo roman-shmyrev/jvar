@@ -98,6 +98,35 @@ def test_values_only_workbook_has_nothing_to_reproduce(tmp_path):
     assert not _reproduced(chk)
 
 
+def test_values_only_workbook_is_not_sent_to_the_engine(tmp_path, monkeypatch):
+    # field test: a 7.7 MB workbook without formulas took all the memory in the engine
+    def boom(path):
+        raise AssertionError("engine called")
+    monkeypatch.setattr(repro, "_recalc_formulas_pkg", boom)
+    chk = _check(tmp_path, {"Data": {"A1": 16.5, "A2": 10.0}})
+    assert _wb_item(chk).status == INFO and "no formulas" in _wb_item(chk).label
+    assert any(i.status == PASS and "traced" in i.label for i in chk.items)  # its values are still traced
+
+
+def test_declared_sheet_size_is_not_walked(tmp_path):
+    # field test: a sheet of 4781 cells declared as A1:XDI17061 was walked as 290 million empty cells
+    import time
+    import zipfile
+    p = build(tmp_path / "wide.xlsx", {"Data": {"A1": 2.5, "A2": 4, "A3": ("=A1*A2", 10.0)}})
+    q = tmp_path / "wide2.xlsx"
+    with zipfile.ZipFile(p) as zin, zipfile.ZipFile(q, "w", zipfile.ZIP_DEFLATED) as zout:
+        for i in zin.infolist():
+            data = zin.read(i)
+            if i.filename == "xl/worksheets/sheet1.xml":
+                data = data.replace(b"<sheetData>", b'<dimension ref="A1:XDI17061"/><sheetData>')
+                data = data.replace(b"</sheetData>", b'<row r="17061"><c r="XDI17061" s="0"/></row></sheetData>')
+            zout.writestr(i, data)
+    t0 = time.time()
+    chk = repro.check([q], RESULTS, [])
+    assert time.time() - t0 < 60
+    assert _wb_item(chk).status == PASS
+
+
 def test_cross_sheet_reference_with_cyrillic_and_spaces(tmp_path):
     chk = _check(tmp_path, {"Входные данные": {"B2": 3}, "Calc sheet": {"C1": ("='Входные данные'!B2^2", 9.0)}})
     assert _wb_item(chk).status == PASS
@@ -122,15 +151,78 @@ def test_no_engine_uses_saved_values_and_says_so(tmp_path, monkeypatch):
 
 
 def test_engine_crash_does_not_break_the_report(tmp_path, monkeypatch):
-    import formulas
-
-    class Broken:
-        def loads(self, *a, **k):
-            raise RuntimeError("parser failure")
-    monkeypatch.setattr(formulas, "ExcelModel", Broken)
+    monkeypatch.setattr(repro, "_ENGINE_CODE", "raise RuntimeError('parser failure')")
     chk = _check(tmp_path, {"Data": {"A1": 2.5, "A2": 4, "A3": ("=A1*A2", 10.0)}})
-    assert "recalculation not run" in _wb_item(chk).label
+    it = _wb_item(chk)
+    assert "recalculation not run" in it.label
+    assert "could not read this workbook" in it.note and "parser failure" in it.note  # the real reason, not "install formulas"
+    assert "install" not in it.note
     assert not _reproduced(chk)
+
+
+def test_engine_that_hangs_is_stopped(tmp_path, monkeypatch):
+    # a workbook that keeps the engine busy must not stop the whole report
+    monkeypatch.setattr(repro, "_ENGINE_CODE", "import time; time.sleep(60)")
+    monkeypatch.setenv("JVAR_RECALC_TIMEOUT", "2")
+    chk = _check(tmp_path, {"Data": {"A1": 2.5, "A2": 4, "A3": ("=A1*A2", 10.0)}})
+    it = _wb_item(chk)
+    assert "recalculation not run" in it.label and "did not finish in 2 s" in it.note
+    assert "не закончило расчёт за 2 с" in it.note_ru
+    assert not _reproduced(chk)
+
+
+def test_engine_error_in_linest_statistics_is_not_a_failure(tmp_path):
+    # field test: the `formulas` engine returns the standard errors of LINEST in the opposite order (checked
+    # against Excel); a cell that depends on them must not be reported as a stale value in the author's file
+    xs, ys = [1, 2, 3, 4], [2.1, 3.9, 6.2, 7.8]
+    data = {f"A{i}": x for i, x in enumerate(xs, 1)} | {f"B{i}": y for i, y in enumerate(ys, 1)}
+    data |= {"D1": ("=INDEX(LINEST(B1:B4,A1:A4,TRUE,TRUE),1,1)", 1.94),           # slope: the engine agrees
+             "D2": ("=INDEX(LINEST(B1:B4,A1:A4,TRUE,TRUE),2,1)", 0.0905538513813742),  # SE of the slope (Excel)
+             "E2": ("=D2*8.314", 0.0905538513813742 * 8.314)}                          # depends on it
+    chk = _check(tmp_path, {"Fit": data})
+    it = _wb_item(chk)
+    assert it.status == WARN and it.level == "manual"
+    assert "because of the engine, not the file" in it.note and "LINEST" in it.note
+    assert "FIT!D2" in it.note and "FIT!E2" in it.note
+    assert not any(i.status == FAIL for i in chk.items)
+    assert not _reproduced(chk)
+
+
+def test_stale_value_beside_linest_is_still_a_failure(tmp_path):
+    xs, ys = [1, 2, 3, 4], [2.1, 3.9, 6.2, 7.8]
+    data = {f"A{i}": x for i, x in enumerate(xs, 1)} | {f"B{i}": y for i, y in enumerate(ys, 1)}
+    data |= {"D2": ("=INDEX(LINEST(B1:B4,A1:A4,TRUE,TRUE),2,1)", 0.0905538513813742),
+             "F1": ("=SUM(B1:B4)", 21.0)}  # 20.0 in fact: a stale value with no LINEST behind it
+    it = _wb_item(_check(tmp_path, {"Fit": data}))
+    assert it.status == FAIL and "FIT!F1" in it.note and "FIT!D2" not in it.note
+
+
+def test_volatile_functions_are_not_a_failure(tmp_path):
+    chk = _check(tmp_path, {"Data": {"A1": ("=RAND()", 0.123456), "A2": ("=A1*2", 0.246912), "A3": 5,
+                                     "A4": ("=A3*2", 10.0)}})
+    it = _wb_item(chk)
+    assert it.status == WARN and "RAND, NOW or TODAY" in it.note and "2 matching" not in it.note
+    assert "1 matching" in it.note or "2 of 3" in it.note or "3 of 3" in it.note
+    assert not _reproduced(chk)
+
+
+def test_text_results_are_compared_not_left_unevaluated(tmp_path):
+    # field test: 480 formulas such as =CONCATENATE("tx",E2) were reported as "not evaluated"
+    chk = _check(tmp_path, {"Data": {"A1": 7, "B1": ('=CONCATENATE("tx",A1)', "tx7"), "C1": ("=A1*2", 14.0)}})
+    it = _wb_item(chk)
+    assert it.status == PASS and "2 formula cells" in it.note
+
+
+def test_text_result_that_differs_goes_to_manual_check(tmp_path):
+    it = _wb_item(_check(tmp_path, {"Data": {"A1": 7, "B1": ('=CONCATENATE("tx",A1)', "tx8"), "C1": ("=A1*2", 14.0)}}))
+    assert it.status == WARN and "text results differ" in it.note and "DATA!B1" in it.note
+
+
+def test_precedents_follow_ranges_and_other_sheets():
+    fmap = {"A!B1": "=LINEST(C1:C3)", "B!A1": "=SUM(A!B1:B2)*2", "B!A2": "=LOG10(B!A1)", "B!A3": "=1+1"}
+    assert "LINEST" in repro._precedent_functions("B!A2", fmap)
+    assert "LINEST" not in repro._precedent_functions("B!A3", fmap)
+    assert "LOG10" in repro._precedent_functions("B!A2", fmap)  # LOG10( is a function, not cell LOG10
 
 
 def test_no_calculation_files(tmp_path):

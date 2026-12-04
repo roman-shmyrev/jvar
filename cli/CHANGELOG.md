@@ -2,6 +2,23 @@
 
 All notable changes to jvar-verify. Dates are UTC.
 
+## 0.6.12 — 2026-12-04
+
+Found by the first field run of the spreadsheet recalculation on real workbooks: 98 open .xlsx datasets from Zenodo (food science, nutrition, biotechnology; `docs/field-test/recalcfield.py fetch`, `recalccheck.py`). Now: 26 reproduced, 64 without formulas, 8 sent to manual check with the reason, no failures. Before: one false failure, one workbook that stopped the whole run, and 480 text formulas counted as not evaluated.
+
+### Fixed
+- A false failure: the `formulas` engine returns the standard errors of LINEST (and LOGEST) with statistics in the opposite order to Excel (checked against Excel), so cells that depend on them came out "recalculated values differ from saved ones", accusing a correct file. A difference in a cell that depends, directly or through other cells and ranges, on LINEST or LOGEST now goes to manual check and names the engine as the cause; a stale value elsewhere in the same workbook is still a failure.
+- Where Excel is installed (Windows), it settles the remaining differences: a cell whose saved value Excel reproduces is the engine's error, not the file's.
+- Cells that depend on RAND, RANDBETWEEN, RANDARRAY, NOW or TODAY are not compared as failures: they change at every recalculation.
+- Formulas with a text result (=CONCATENATE("tx",E2), =TEXT(…)) were counted as "not evaluated". Their result is now compared with the saved text; a differing text goes to manual check.
+- A workbook of 4781 cells whose sheet was formatted out to XDI17061 was walked as 290 million cells and stopped the run (memory). Workbooks are now read as a stream of the filled cells, and the engine gets a copy without empty formatted cells (no value, no formula; addresses unchanged).
+- A workbook without formulas is no longer sent to the engine.
+- When the engine fails on a workbook, the report says why (for example "Not a valid formula: =C40/1E9") instead of "no engine available (install formulas)", and asks for a recalculation in Excel.
+
+### Changed
+- The engine runs in a separate process with a time limit (300 s, `JVAR_RECALC_TIMEOUT`); a workbook that keeps it busy is reported as not recalculated instead of stopping the report.
+- Array formulas are counted as formula cells.
+
 ## 0.6.11 — 2026-12-02
 
 Found by a second field run of the activation-energy check: 163 more open-access papers (`python fetch.py 120 xml_kin`; 262 in all, 173 of them report an activation energy). In 44 papers it found 169 series of rate constants (the first 99 papers: 52 series, against 27 before): 77 reproduce the reported value, 3 do not (each read in the paper: disagreements in the papers themselves), 89 go to manual check with the reason.
