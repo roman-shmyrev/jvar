@@ -1,0 +1,30 @@
+# JVAR — Journal of Verified AI Research
+
+> Open-access scientific journal for computational and theoretical research in food science and technology, biotechnology and nutrition done with AI tools. Every article is to be published with an open verification report. No fees, CC BY 4.0. Submissions open since 28 November 2026; no articles published yet; ISSN, founding organisation and editorial board in preparation.
+
+JVAR does not ask whether authors used AI; it asks them to disclose exactly how (tool, version, role, human checks) and checks what can be checked: references against DOI registries, p-values against test statistics, totals in tables, activation energies against rate constants, attached Excel workbooks. Absence of a DOI from Crossref is never reported as a non-existent DOI. The status of each check (available, limited, confirmed by tests, in development) is in https://jvar.hornadamx.com/capabilities.json.
+
+## Journal
+- [AI policy](https://jvar.hornadamx.com/policy.html): what AI may do, what must be disclosed, what is never accepted
+- [For authors](https://jvar.hornadamx.com/authors.html): scope, article types, required sections and files
+- [Verification](https://jvar.hornadamx.com/verification.html): what is checked, how results are stated, evidence levels
+- [Submission](https://jvar.hornadamx.com/submit.html): how to submit (jvar@hornadamx.com)
+- [Editors](https://jvar.hornadamx.com/editors.html): founder, open seats
+- [Publishing policy](https://jvar.hornadamx.com/publishing.html): review, corrections, archiving, licence
+- [Questions and answers](https://jvar.hornadamx.com/faq.html) ([in Russian](https://jvar.hornadamx.com/voprosy.html))
+
+## Tools
+- [Bibliography check](https://jvar.hornadamx.com/index.html#check): free, in the browser, no sign-up; looks up DOIs in Crossref, the DOI system and DataCite and compares title, first author and year
+- jvar-verify 0.6.14, open-source (MIT) command-line verification: `pip install "git+https://github.com/romanstroy26-hash/jvar#subdirectory=cli"`; source and tests: https://github.com/romanstroy26-hash/jvar; DOI of all versions: https://doi.org/10.5281/zenodo.24665310
+
+## Guides (English; each also in Russian)
+- [How to check a reference list and its DOIs](https://jvar.hornadamx.com/guides/check-references-doi.html)
+- [How to write an AI-use statement for a research paper](https://jvar.hornadamx.com/guides/ai-use-statement.html)
+- [How to check the spreadsheet calculations behind a paper](https://jvar.hornadamx.com/guides/check-spreadsheet-calculations.html)
+- [Activation energy from the Arrhenius equation: units and common errors](https://jvar.hornadamx.com/guides/activation-energy-units.html)
+- [Reporting statistics so they can be checked](https://jvar.hornadamx.com/guides/report-statistics-p-values.html)
+
+## Optional
+- [Topics for authors](https://jvar.hornadamx.com/topics.html): 120 research topics in scope
+- [Sample verification report](https://jvar.hornadamx.com/report-demo.html)
+- [Data processing](https://jvar.hornadamx.com/data.html): what the site and the editors store and send
