@@ -105,7 +105,9 @@ for k, v in sol.items():
             out[key] = float(val)
         except Exception:
             pass
-    elif isinstance(val, str) and not str(val).startswith("#"):  # error values are not results
+    elif isinstance(val, str) and str(val).startswith("#"):  # error values (#DIV/0!, #NUM!, ...)
+        out[key] = {"err": str(val)}
+    elif isinstance(val, str):
         out[key] = {"text": str(val)}
 print(json.dumps({"__status__": "ok", "values": out}))
 """
@@ -118,25 +120,53 @@ _EMPTY_XML = [re.compile(rb"<c\s[^>]*/>"), re.compile(rb"<c\s[^>]*>\s*</c>"), re
               re.compile(rb"<row\s[^>]*/>"), re.compile(rb"<row\s[^>]*>\s*</row>")]
 
 
+_SCI = re.compile(r"(?<![A-Za-z_$\d.])(\d+(?:\.\d*)?|\.\d+)[eE]([+-]?\d+)(?![\w(!])")
+_FILTER_NAME = re.compile(rb'<definedName\s[^>]*name="_xlnm\._FilterDatabase"[^>]*>.*?</definedName>', re.S)
+_FORMULA_XML = re.compile(rb"(<f\b[^>]*>)(.*?)(</f>)", re.S)
+
+
+def _plain_numbers(formula: str) -> str:
+    """=C40/1E9 -> =C40/1000000000, outside quoted text; the value is the same."""
+    from decimal import Decimal
+    parts = formula.split('"')
+    for i in range(0, len(parts), 2):  # even parts are outside string literals
+        parts[i] = _SCI.sub(lambda m: format(Decimal(m.group(0)).normalize(), "f"), parts[i])
+    return '"'.join(parts)
+
+
+PCT_STAND_IN = "\uff05"  # FULLWIDTH PERCENT SIGN: "%" in a sheet name breaks the engine (it formats strings with %)
+
+
 def _slim_copy(path: Path, folder: Path) -> Path:
     """A copy without empty cells (formatting only, no value, no formula), empty rows and the declared sheet size.
     They change no result, but the engine walks them all: field test, a cell formatted at XDI17061 kept it busy
-    for minutes. Cell addresses stay the same."""
+    for minutes. Numbers in scientific notation inside formulas are written out (the engine cannot parse 1E9).
+    Cell addresses stay the same."""
     import zipfile
     out = folder / ("slim" + path.suffix.lower())
     with zipfile.ZipFile(path) as zin, zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as zout:
+        names = re.findall(rb'<sheet\s[^>]*name="([^"]*%[^"]*)"', zin.read("xl/workbook.xml")) if "xl/workbook.xml" in zin.namelist() else []
+        renames = [(n, n.replace(b"%", PCT_STAND_IN.encode("utf-8"))) for n in sorted(set(names), key=len, reverse=True)]
         for item in zin.infolist():
             data = zin.read(item)
+            if renames and (item.filename == "xl/workbook.xml" or item.filename.startswith("xl/worksheets/")):
+                for old, new in renames:  # the sheet name in workbook.xml and in references to it
+                    data = data.replace(b'name="' + old + b'"', b'name="' + new + b'"')
+                    data = data.replace(b"'" + old + b"'!", b"'" + new + b"'!")
+            if item.filename == "xl/workbook.xml":  # autofilter ranges change no result; on a sheet named "… (%)"
+                data = _FILTER_NAME.sub(b"", data)  # they make the engine fail (field test)
             if item.filename.startswith("xl/worksheets/") and item.filename.endswith(".xml"):
                 for rx in _EMPTY_XML:
                     data = rx.sub(b"", data)
+                data = _FORMULA_XML.sub(lambda m: m.group(1) + _plain_numbers(m.group(2).decode("utf-8")).encode("utf-8")
+                                        + m.group(3), data)
             zout.writestr(item, data)
     return out
 
 
 def _recalc_formulas_pkg(path: Path, timeout: int | None = None) -> dict[str, float] | None:
     timeout = timeout or int(os.environ.get("JVAR_RECALC_TIMEOUT", ENGINE_TIMEOUT))
-    info = {"status": "failed", "reason": "", "text": {}}
+    info = {"status": "failed", "reason": "", "text": {}, "errors": {}}
     _DETAILS[str(path)] = info
     tmp = Path(tempfile.mkdtemp(prefix="jvar_formulas_"))  # empty working folder: nothing beside it is imported
     try:
@@ -165,8 +195,9 @@ def _recalc_formulas_pkg(path: Path, timeout: int | None = None) -> dict[str, fl
     info["status"], info["reason"] = res.get("__status__", "failed"), res.get("__reason__", "")
     if info["status"] != "ok":
         return None
-    vals = res.get("values", {})
-    info["text"] = {k: v["text"] for k, v in vals.items() if isinstance(v, dict)}
+    vals = {k.replace(PCT_STAND_IN, "%"): v for k, v in res.get("values", {}).items()}
+    info["text"] = {k: v["text"] for k, v in vals.items() if isinstance(v, dict) and "text" in v}
+    info["errors"] = {k: v["err"] for k, v in vals.items() if isinstance(v, dict) and "err" in v}
     out = {k: v for k, v in vals.items() if not isinstance(v, dict)}
     if not out and not info["text"]:
         info.update(status="failed", reason="the engine returned no values")
@@ -192,21 +223,32 @@ def _col(letters: str) -> int:
     return n
 
 
+_EXTERNAL = re.compile(r"\[\d+\]")  # =[1]Sheet!A1: a cell of another workbook
+
+
 def _precedent_functions(cell: str, fmap: dict[str, str], limit: int = 20000) -> set[str]:
     """Functions used by a formula cell and by every formula cell it depends on (through references and ranges)."""
+    return {fn for k in _precedents(cell, fmap, limit) for fn in _FUNC.findall(fmap[k].upper())}
+
+
+def _uses_other_workbook(cell: str, fmap: dict[str, str]) -> bool:
+    return any(_EXTERNAL.search(fmap[k]) for k in _precedents(cell, fmap))
+
+
+def _precedents(cell: str, fmap: dict[str, str], limit: int = 20000) -> set[str]:
+    """The formula cell and every formula cell it depends on (through references and ranges)."""
     by_sheet: dict[str, list[tuple[int, int, str]]] = {}
     for k in fmap:
         sh, ref = k.rsplit("!", 1)
         m = re.match(r"([A-Z]+)(\d+)$", ref)
         by_sheet.setdefault(sh, []).append((int(m.group(2)), _col(m.group(1)), k))
-    seen, todo, funcs = set(), [cell.upper()], set()
+    seen, todo = set(), [cell.upper()]
     while todo and len(seen) < limit:
         k = todo.pop()
         if k in seen or k not in fmap:
             continue
         seen.add(k)
         f = fmap[k].upper()
-        funcs |= set(_FUNC.findall(f))
         here = k.rsplit("!", 1)[0]
         for q, plain, c1, r1, c2, r2 in _REF.findall(f):
             sh = (q.replace("''", "'") or plain or here).upper()
@@ -216,7 +258,7 @@ def _precedent_functions(cell: str, fmap: dict[str, str], limit: int = 20000) ->
             ra, rb = sorted((int(r1), int(r2)))
             ca, cb = sorted((_col(c1), _col(c2)))
             todo += [key for r, c, key in by_sheet.get(sh, ()) if ra <= r <= rb and ca <= c <= cb]
-    return funcs
+    return seen
 
 
 _EXCEL_PS = r"""
@@ -397,11 +439,24 @@ def check(calc_files: list[str | Path], sections: dict[str, list[str]], tables: 
                     engine_err += by_excel
                 compared += sorted(text_same | set(text_diff))
                 not_evaluated = sorted(k for k in fcells if k not in vals and k not in text_new)
+                err_new = up(info.get("errors", {})) if engine == "formulas" else {}
+                external = []
+                if not_evaluated:  # a link to a file that is not attached comes first: the engine gives #REF! for it
+                    fmap = fmap if diffs or volatile or engine_err else _formula_map(f)
+                    external = [k for k in not_evaluated if _uses_other_workbook(k, fmap)]
+                errors = sorted(k for k in not_evaluated if k in err_new and k not in external)
+                saved_raw = {f"{sh}!{co}".upper(): v for sh, co, v in _cells(f, True)} if errors else {}
+                # an error where the file saved a number is the engine's failure (e.g. #NAME? for a function it does
+                # not know), not an error in the file: it stays "not evaluated"
+                errors = [k for k in errors if not isinstance(saved_raw.get(k), (int, float))
+                          and not (isinstance(saved_raw.get(k), str) and not saved_raw[k].startswith("#"))]
+                same_err = [k for k in errors if saved_raw.get(k) == err_new[k]]
+                not_evaluated = [k for k in not_evaluated if k not in errors and k not in external]
                 no_saved = sorted(k for k in fcells if (k in vals and k not in cached) or (k in text_new and k not in text_saved))
                 if diffs:
                     chk.add(FAIL, f"{f.name}: recalculated values differ from saved ones",
                             f"{len(diffs)} of {len(compared)} compared formula cells, e.g. " + ", ".join(sorted(diffs)[:5]))
-                elif not_evaluated or no_saved or volatile or engine_err or text_diff:
+                elif not_evaluated or no_saved or volatile or engine_err or text_diff or errors or external:
                     eg = lambda xs: ", ".join(sorted(xs)[:3])
                     unrel = sorted({fn for k in engine_err for fn in ENGINE_DIFFERS} & {fn for k in engine_err for fn in _precedent_functions(k, fmap)}) if engine_err and not by_excel else []
                     gaps_en = "; ".join(s for s in (
@@ -411,7 +466,10 @@ def check(calc_files: list[str | Path], sections: dict[str, list[str]], tables: 
                          + ("Excel reproduces the saved values" if by_excel else
                             f"they depend on {', '.join(unrel)}, which the `formulas` engine computes differently from Excel")) if engine_err else "",
                         f"{len(volatile)} depend on RAND, NOW or TODAY, which change at every recalculation (e.g. {eg(volatile)})" if volatile else "",
-                        f"{len(text_diff)} text results differ from the saved ones (e.g. {eg(text_diff)})" if text_diff else "") if s)
+                        f"{len(text_diff)} text results differ from the saved ones (e.g. {eg(text_diff)})" if text_diff else "",
+                        (f"{len(errors)} give an error value (e.g. {errors[0]}: {err_new[errors[0]]})"
+                         + (f", {'all' if len(same_err) == len(errors) else len(same_err)} the same as saved in the file" if same_err else "")) if errors else "",
+                        f"{len(external)} depend on other workbooks ([1]…, links to files that are not attached) (e.g. {eg(external)})" if external else "") if s)
                     gaps_ru = "; ".join(s for s in (
                         f"{len(not_evaluated)} не вычислены средством пересчёта (например, {eg(not_evaluated)})" if not_evaluated else "",
                         f"у {len(no_saved)} нет сохранённого значения для сравнения (например, {eg(no_saved)})" if no_saved else "",
@@ -419,7 +477,10 @@ def check(calc_files: list[str | Path], sections: dict[str, list[str]], tables: 
                          + ("Excel воспроизводит сохранённые значения" if by_excel else
                             f"они зависят от {', '.join(unrel)}, которые formulas считает иначе, чем Excel")) if engine_err else "",
                         f"{len(volatile)} зависят от СЛЧИС, ТДАТА или СЕГОДНЯ, значения которых меняются при каждом пересчёте (например, {eg(volatile)})" if volatile else "",
-                        f"у {len(text_diff)} текстовый результат отличается от сохранённого (например, {eg(text_diff)})" if text_diff else "") if s)
+                        f"у {len(text_diff)} текстовый результат отличается от сохранённого (например, {eg(text_diff)})" if text_diff else "",
+                        (f"{len(errors)} дают ошибку (например, {errors[0]}: {err_new[errors[0]]})"
+                         + (f", {'все' if len(same_err) == len(errors) else len(same_err)} — ту же, что сохранена в файле" if same_err else "")) if errors else "",
+                        f"{len(external)} зависят от других книг ([1]…, ссылки на файлы, которые не приложены) (например, {eg(external)})" if external else "") if s)
                     matched = len(compared) - len(volatile) - len(engine_err) - len(text_diff)
                     ok_en = f", {matched} matching" if (volatile or engine_err or text_diff) else ", all matching" if compared else ""
                     ok_ru = f", совпали {matched}" if (volatile or engine_err or text_diff) else ", все совпали" if compared else ""

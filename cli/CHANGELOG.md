@@ -2,6 +2,16 @@
 
 All notable changes to jvar-verify. Dates are UTC.
 
+## 0.6.13 — 2026-12-05
+
+Found by reading why the engine left cells unevaluated in the 98 field-run workbooks (`docs/field-test/recalcgaps.py`). The verdicts stay 26 reproduced, 64 without formulas, 8 manual, no failures, but each manual verdict now says what stopped the comparison, and two workbooks the engine could not read are now read by it.
+
+### Fixed
+- An error result (#DIV/0! from an AVERAGE of empty cells, #REF! from a formula broken in the file) was counted as "not evaluated by the engine". The report now names the error and says whether the file saved the same one. An error where the file saved a number (#NAME? for a function the engine does not know) stays "not evaluated".
+- A formula that refers to another workbook (=[1]Completo!$M$2) was "not evaluated"; the report now says that it depends on a file that is not attached.
+- A number in scientific notation in a formula (=C40/1E9) made the engine reject the whole workbook. The engine's copy writes such numbers out (1000000000); the value is the same.
+- A range on a sheet whose name contains "%" ("EGG PRODUCTION (%)") made the engine fail ("unsupported format character"). In the engine's copy "%" in sheet names is replaced with a look-alike and restored in the results; the % operator in formulas is untouched. Autofilter ranges, which change no result, are left out of the engine's copy.
+
 ## 0.6.12 — 2026-12-04
 
 Found by the first field run of the spreadsheet recalculation on real workbooks: 98 open .xlsx datasets from Zenodo (food science, nutrition, biotechnology; `docs/field-test/recalcfield.py fetch`, `recalccheck.py`). Now: 26 reproduced, 64 without formulas, 8 sent to manual check with the reason, no failures. Before: one false failure, one workbook that stopped the whole run, and 480 text formulas counted as not evaluated.

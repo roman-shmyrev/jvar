@@ -40,6 +40,10 @@ def _wb_item(chk):
     return chk.items[0]
 
 
+def _reproduced_item(it) -> bool:
+    return it.status == PASS and "reproduced automatically" in it.label
+
+
 def _reproduced(chk) -> bool:
     return any(i.status == PASS and "reproduced automatically" in i.label for i in chk.items)
 
@@ -89,6 +93,37 @@ def test_error_value_is_not_reproduced(tmp_path):
     chk = _check(tmp_path, {"Data": {"A1": 1, "A2": 0, "A3": ("=A1/A2", "#DIV/0!")}})
     assert _wb_item(chk).status in (WARN, FAIL)
     assert not _reproduced(chk)
+
+
+def test_error_value_is_named_and_compared_with_the_saved_one(tmp_path):
+    # field test: =AVERAGE() of empty cells and LN() of a negative number were reported as "not evaluated"
+    it = _wb_item(_check(tmp_path, {"Data": {"A1": 1, "A2": 0, "A3": ("=A1/A2", "#DIV/0!"), "A4": ("=A1*3", 3.0)}}))
+    assert it.status == WARN and "error value" in it.note and "#DIV/0!" in it.note
+    assert "the same as saved in the file" in it.note and "not evaluated" not in it.note
+    assert "дают ошибку" in it.note_ru
+
+
+def test_scientific_notation_does_not_stop_the_engine(tmp_path):
+    # field test: =C40/1E9 made the engine reject the whole workbook
+    chk = _check(tmp_path, {"Data": {"A1": 2.5e9, "A2": ("=A1/1E9", 2.5), "A3": ('=CONCATENATE("x1E9",A2)', "x1E92.5")}})
+    assert _wb_item(chk).status == PASS
+
+
+def test_link_to_another_workbook_is_named(tmp_path):
+    # field test: =[1]Completo!$M$2 refers to a file that is not attached
+    it = _wb_item(_check(tmp_path, {"Data": {"A1": ("=[1]Completo!$M$2", 4.0), "A2": ("=A1*2", 8.0), "A3": 5,
+                                             "A4": ("=A3+1", 6.0)}}))
+    assert it.status in (WARN, INFO) and not _reproduced_item(it)
+    if "recalculation not run" not in it.label:
+        assert "depend on other workbooks" in it.note and "DATA!A1" in it.note
+
+
+def test_percent_sign_in_a_sheet_name_does_not_stop_the_engine(tmp_path):
+    # field test: a range on the sheet "EGG PRODUCTION (%)" made the engine fail with "unsupported format character"
+    chk = _check(tmp_path, {"Egg production (%)": {"A1": 1, "A2": 2, "A3": 3},
+                            "Calc": {"B1": ("=SUM('Egg production (%)'!A1:A3)", 6.0), "B2": ("=B1*5%", 0.3)}})
+    it = _wb_item(chk)
+    assert it.status == PASS, it.note
 
 
 def test_values_only_workbook_has_nothing_to_reproduce(tmp_path):
