@@ -109,7 +109,7 @@ def test_values_only_workbook_is_not_sent_to_the_engine(tmp_path, monkeypatch):
 
 
 def test_declared_sheet_size_is_not_walked(tmp_path):
-    # field test: a sheet of 4781 cells declared as A1:XDI17061 was walked as 290 million empty cells
+    # field test: a sheet of 4781 cells declared as A1:XDI17061 was walked as 279 million empty cells
     import time
     import zipfile
     p = build(tmp_path / "wide.xlsx", {"Data": {"A1": 2.5, "A2": 4, "A3": ("=A1*A2", 10.0)}})

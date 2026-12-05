@@ -28,7 +28,7 @@ NUM_RX = re.compile(r"(?<![\w.\-/])[−-]?\d{1,3}(?:[   ,]\d{3})+(?:[.,]\d+)?
 # ---------------------------------------------------------------- workbook values
 def _cells(path: Path, data_only: bool):
     """(sheet, coordinate, value) of every filled cell, streamed. A sheet's stated size is not trusted: a table of
-    4781 cells declared as A1:XDI17061 (field test) would otherwise be walked as 290 million empty cells."""
+    4781 cells declared as A1:XDI17061 (field test) would otherwise be walked as 279 million empty cells."""
     import openpyxl
     from openpyxl.cell.read_only import EmptyCell
     wb = openpyxl.load_workbook(path, read_only=True, data_only=data_only)

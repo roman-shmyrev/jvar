@@ -11,7 +11,7 @@ Found by the first field run of the spreadsheet recalculation on real workbooks:
 - Where Excel is installed (Windows), it settles the remaining differences: a cell whose saved value Excel reproduces is the engine's error, not the file's.
 - Cells that depend on RAND, RANDBETWEEN, RANDARRAY, NOW or TODAY are not compared as failures: they change at every recalculation.
 - Formulas with a text result (=CONCATENATE("tx",E2), =TEXT(…)) were counted as "not evaluated". Their result is now compared with the saved text; a differing text goes to manual check.
-- A workbook of 4781 cells whose sheet was formatted out to XDI17061 was walked as 290 million cells and stopped the run (memory). Workbooks are now read as a stream of the filled cells, and the engine gets a copy without empty formatted cells (no value, no formula; addresses unchanged).
+- A workbook of 4781 cells whose sheet was formatted out to XDI17061 was walked as 279 million cells and stopped the run (memory). Workbooks are now read as a stream of the filled cells, and the engine gets a copy without empty formatted cells (no value, no formula; addresses unchanged).
 - A workbook without formulas is no longer sent to the engine.
 - When the engine fails on a workbook, the report says why (for example "Not a valid formula: =C40/1E9") instead of "no engine available (install formulas)", and asks for a recalculation in Excel.
 
