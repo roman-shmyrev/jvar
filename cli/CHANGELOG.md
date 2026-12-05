@@ -2,6 +2,21 @@
 
 All notable changes to jvar-verify. Dates are UTC.
 
+## 0.6.14 — 2026-12-05
+
+Second field test of the AI-use statement, this time on papers that have one: 123 open-access papers (`docs/field-test/aifield.py`) with MDPI and Elsevier statements on generative AI, statements that no AI was used, and papers about AI as a research topic. Every result was read in the paper. The first sample was re-run (now 481 papers, `discfield.py`).
+
+### Fixed
+- AI as a research topic was taken for a statement in 6 papers that have none ("this paper will focus on AI technology-assisted food freshness detection", "we aimed to explore the potential role of AI", "with the launch of ChatGPT … being implemented in academia"), and in the first sample a Gemini C18 chromatography column and "SHAP explainable AI" used as a method. A sentence with a generic term (AI, artificial intelligence) now counts outside a declaration only if it is about writing the paper; a sentence with a tool name only if it is about this work or its text. Statements under their own heading are read as before.
+- "AI" and "generative AI" were reported as named models: 17 statements that no AI was used, and statements such as "the author used AI service to improve the language", passed "Tools / models named". Only names count now; a statement that names none gets "no model named".
+- A statement that no AI was used ("The authors did not use AI or AI-assisted technologies in the writing process") is now reported as such: tools, role and accountability are not asked for. "Did not use AI … except for a language editor (Paper Pal)" is a use.
+- "The authors did not use generative AI tools in preparing this work." (11 words) was taken for a section heading and the statement was lost. A sentence of more than six words ending with a full stop is no longer a heading.
+- Tool names: DeepL, Writefull, Paperpal / Paper Pal, Trinka, Wordvice AI, Wordtune, SciSpace, Julius AI, Jenni AI, Google Bard, Bing Chat, Qwen, ERNIE Bot, Doubao; ChatGPT, DeepSeek, Grammarly and QuillBot in any case ("chatGPT", "deepseek"); the same name in a link (chat.openai.com) is not counted twice. "Reviewed" and "revised" by the authors count as a human check.
+
+### Field result
+- Second sample: a statement is found in all 87 papers that have one, in none of the 36 without (AI as a topic, references to ChatGPT papers); 18 of the 87 say no AI was used. One borderline case: a study of GPT-4o as a meal planner, with no declaration, is reported as having a statement (the model is described in the Methods); its completeness goes to the editor in any case.
+- First sample (481 papers): no paper without a statement is reported as having one; the remaining disagreements with the publisher's markup are the markup's (statements it does not tag; "utm_source=chatgpt.com" in a reference link).
+
 ## 0.6.13 — 2026-12-05
 
 Found by reading why the engine left cells unevaluated in the 98 field-run workbooks (`docs/field-test/recalcgaps.py`). The verdicts stay 26 reproduced, 64 without formulas, 8 manual, no failures, but each manual verdict now says what stopped the comparison, and two workbooks the engine could not read are now read by it.

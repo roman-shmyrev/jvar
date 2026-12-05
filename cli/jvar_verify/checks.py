@@ -7,10 +7,13 @@ from .model import CHECKED, FAIL, FOUND, INFO, MANUAL, PASS, WARN, Check
 
 # Named AI tools. Tested on 318 published food-science papers (docs/field-test/discfield.py): "Codex Alimentarius",
 # "llama milk", "Claude Bernard" are not tools, so the names that are also ordinary words need context.
-TOOL_RX = re.compile(r"\b(ChatGPT|GPT-?\d[\w.]*|OpenAI|Claude(?!\s+(?!(?:Opus|Sonnet|Haiku|Code|Fable|Mythos|AI)\b)"
+TOOL_RX = re.compile(r"\b((?i:ChatGPT)|GPT-?\d[\w.]*|OpenAI|Claude(?!\s+(?!(?:Opus|Sonnet|Haiku|Code|Fable|Mythos|AI)\b)"
                      r"[A-Z][a-z])|Gemini|(?:GitHub |Microsoft )?Copilot|LLaMA|Llama[ -]?\d[\w.]*|"
-                     r"Mistral(?= (?:AI|Large|Small|\d))|DeepSeek|Perplexity|Grammarly|QuillBot|"
-                     r"(?:OpenAI )?Codex(?= CLI| agent)|YandexGPT|GigaChat)\b")
+                     r"Mistral(?= (?:AI|Large|Small|\d))|(?i:DeepSeek)|Perplexity|(?i:Grammarly|QuillBot)|"
+                     r"(?:OpenAI )?Codex(?= CLI| agent)|YandexGPT|GigaChat|"
+                     # writing and translation tools named in published statements (docs/field-test/aifield.py)
+                     r"DeepL|Writefull|Paper ?[Pp]al|Trinka|Wordvice(?: AI)?|Wordtune|SciSpace|Julius AI|Jenni AI|"
+                     r"(?:Google )?Bard(?= \(|,| was| AI)|Bing Chat|Qwen[\w.-]*|ERNIE Bot|Doubao)\b")
 # Generic terms: AI as a research topic ("artificial intelligence models predict drying kinetics") is not a statement,
 # so a sentence with a generic term must also say that the authors used it for this work.
 GENERIC_RX = re.compile(r"\b(large language models?|(?-i:LLMs?)|language models?|generative (?:AI|artificial intelligence)|"
@@ -23,7 +26,22 @@ ROLE_RX = re.compile(r"\b(used|use|employed|assist\w*|draft\w*|edit\w*|translat\
 WORK_RX = re.compile(r"\b(the authors?|we|our|this (work|study|manuscript|paper|article|research|review)|"
                      r"(the )?preparation of|in preparing|автор\w*|мы|(в )?(этой|данной|настоящей) (работе|статье|рукописи))\b",
                      re.I)
-RESP_RX = re.compile(r"\b(responsib\w+|verified|checked|takes full|несёт ответственность|проверил)\b", re.I)
+RESP_RX = re.compile(r"\b(responsib\w+|verified|checked|reviewed|revised|takes full|несёт ответственность|проверил\w*)\b",
+                     re.I)
+# A generic term ("AI", "artificial intelligence") is also a research topic: outside a declaration, a sentence with one
+# counts only if it is about writing this paper (field test: "this paper will focus on AI technology-assisted
+# detection", "we aimed to explore the potential role of AI" were taken for statements).
+WRITING_RX = re.compile(r"\b(manuscript|writing|written|language|grammar\w*|readability|wording|phrasing|proofread\w*|"
+                        r"translat\w*|edit\w*|draft\w*|text|style|spelling|preparation of|preparing|"
+                        r"рукопис\w*|текст\w*|язык\w*|перевод\w*|редактир\w*)\b", re.I)
+# "The authors did not use AI or AI-assisted technologies in the writing process": a statement, but one that says no
+# tool was used, so there is no model, role or check to name. "did not use AI ... except for improving readability"
+# is a use.
+NONE_RX = re.compile(r"\b(did|do|does|have|has|had|were|was|is|are)\s+not\b[^.]{0,40}?\b(use|used|using|employ\w*|utili[sz]\w*|"
+                     r"involve\w*|assist\w*)\b|\bno\s+(?:generative\s+)?(?:AI|artificial intelligence|LLMs?|AI[- ]\w+ (?:tools?|"
+                     r"technolog\w+))\b[^.]{0,60}\bused\b|\bwithout (?:the )?(?:use|help|assistance) of\b|\bне использ\w*",
+                     re.I)
+EXCEPT_RX = re.compile(r"\b(except|other than|apart from|besides|only (?:for|to)|but|however|кроме|за исключением)\b", re.I)
 
 
 def _words(paras: list[str]) -> int:
@@ -105,7 +123,9 @@ def _ai_sentences(par: str) -> list[str]:
     for s in re.split(r"(?<=[.!?])\s+", par):
         if not ROLE_RX.search(s):
             continue
-        if TOOL_RX.search(s) or (GENERIC_RX.search(s) and WORK_RX.search(s)):
+        if TOOL_RX.search(s) and (WORK_RX.search(s) or WRITING_RX.search(s)):
+            out.append(s)
+        elif GENERIC_RX.search(s) and WRITING_RX.search(s) and (WORK_RX.search(s) or NONE_RX.search(s)):
             out.append(s)
     return out
 
@@ -137,16 +157,31 @@ def disclosure(text: str, sec: dict[str, list[str]], extra_texts: list[str] | No
         best = max(ai_pars, key=lambda p: len(_ai_sentences(p)) * 1000 + len(AI_RX.findall(p)) * 100 + len(p) / 1e4)
         sentences = _ai_sentences(best) or [s for s in re.split(r"(?<=[.!?])\s+", best) if AI_RX.search(s)]
         quote = " ".join(sentences) or best
-        models = sorted({m.group(0) for m in AI_RX.finditer(best)})
+        # named tools only: "AI" or "generative AI" is not a model name (field test: 'tools: AI' was a pass);
+        # names inside a link (chat.openai.com) and the same name in another case are counted once
+        names = {}
+        for m in TOOL_RX.finditer(re.sub(r"https?://\S+", " ", best)):
+            names.setdefault(m.group(0).lower(), m.group(0))
+        models = sorted(names.values(), key=str.lower)
+        none_used = bool(sentences) and all(NONE_RX.search(s) and not EXCEPT_RX.search(s) for s in sentences)
         has_role = bool(ROLE_RX.search(best))
         has_resp = bool(RESP_RX.search(best))
-        chk.add(PASS, "AI-use statement",
-                "AI-use statement found. Completeness of the disclosure needs checking. Quote: " + quote, FOUND,
-                "Раздел об использовании ИИ найден. Полнота раскрытия требует проверки. Цитата: " + quote)
-        chk.add(PASS if models else WARN, "Tools / models named", ", ".join(models) or "no model named", CHECKED)
-        chk.add(PASS if has_role else WARN, "Role of AI described", "yes" if has_role else "describe what the AI did", CHECKED)
-        chk.add(PASS if has_resp else WARN, "Human accountability stated",
-                "yes" if has_resp else "state that a human verified the content and is responsible", CHECKED)
+        if none_used:
+            chk.add(PASS, "AI-use statement",
+                    "AI-use statement found: it says that no AI tool was used. Quote: " + quote, FOUND,
+                    "Заявление об использовании ИИ найдено: в нём сказано, что ИИ не использовался. Цитата: " + quote)
+            chk.add(INFO, "Tools / models named", "not applicable: the statement says no AI tool was used", CHECKED,
+                    "не требуется: по заявлению ИИ не использовался", "Названы инструменты и модели")
+        else:
+            chk.add(PASS, "AI-use statement",
+                    "AI-use statement found. Completeness of the disclosure needs checking. Quote: " + quote, FOUND,
+                    "Раздел об использовании ИИ найден. Полнота раскрытия требует проверки. Цитата: " + quote)
+            chk.add(PASS if models else WARN, "Tools / models named",
+                    ", ".join(models) or "no model named (a generic term such as \u201cAI\u201d is not a name)", CHECKED)
+            chk.add(PASS if has_role else WARN, "Role of AI described", "yes" if has_role else "describe what the AI did",
+                    CHECKED)
+            chk.add(PASS if has_resp else WARN, "Human accountability stated",
+                    "yes" if has_resp else "state that a human verified the content and is responsible", CHECKED)
         chk.add(WARN, "Completeness and accuracy of the AI disclosure",
                 "requires a manual check: keywords show that the statement exists, not that it is complete or true", MANUAL,
                 "требуется ручная проверка: ключевые слова показывают, что заявление есть, но не что оно полное и верное",

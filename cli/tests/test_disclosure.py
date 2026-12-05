@@ -87,3 +87,75 @@ def test_data_statement_is_found(back):
 def test_inline_conflict_statement_after_the_conclusions():
     it = _items(_paper(back=["Conflicts of Interest: The authors declare no conflicts of interest."]))
     assert it["Competing interests statement"].status == "pass"
+
+
+# ----------------------------------------------------------------------------------------- second field test (0.6.14)
+# docs/field-test/aifield.py: 123 papers with an AI-use statement, a statement that no AI was used, or AI as a topic.
+
+@pytest.mark.parametrize("sentence", [
+    "As AI technology has obvious advantages over traditional chemical sensors, this paper will focus on the research "
+    "progress of AI technology-assisted food freshness detection methods.",
+    "We aimed to explore the potential role of AI in predicting the risk for malnutrition in cancer survivors.",
+    "With the launch of ChatGPT in recent years, this subject has gained popularity and is now often discussed "
+    "globally and is being implemented in a variety of sectors, including academia.",
+    "We developed a rapid process that used colorimetric methods and artificial intelligence image preprocessing.",
+    "A Gemini C18 (Phenomenex, USA), 5 μm, 150 mm × 4.6 mm chromatographic column was applied.",
+])
+def test_ai_as_a_research_topic_or_a_column_name_is_not_a_statement(sentence):
+    assert _items(_paper(body=[sentence]))["AI-use statement"].status == "fail"
+
+
+@pytest.mark.parametrize("sentence", [
+    "The authors did not use generative AI tools in preparing this work.",
+    "We did not use any types of AI and AI-assisted technologies in the writing process.",
+    "No generative AI was used writing this text.",
+])
+def test_statement_that_no_ai_was_used(sentence):
+    backs = [["Declaration of generative AI in scientific writing", sentence]]
+    if len(sentence) > 60:  # a shorter paragraph without a heading of its own is not taken for a statement
+        backs.append(["Acknowledgements", sentence])
+    for back in backs:
+        it = _items(_paper(back=back))
+        assert it["AI-use statement"].status == "pass", back
+        assert "no AI tool was used" in it["AI-use statement"].note
+        assert it["Tools / models named"].status == "info"
+        assert "Role of AI described" not in it and "Human accountability stated" not in it
+
+
+def test_a_short_statement_is_not_taken_for_a_heading():
+    from jvar_verify import sections
+    assert sections.classify("The authors did not use generative AI tools in preparing this work.") is None
+    assert sections.classify("Declaration of generative AI in scientific writing") == "ai_use"
+
+
+def test_not_used_except_is_a_use():
+    s = ("During the preparation of this work, the authors did not use any generative AI or AI-assisted technologies, "
+         "except for a language editor (Paper Pal).")
+    it = _items(_paper(back=["Use of AI tools", s]))
+    assert "no AI tool was used" not in it["AI-use statement"].note
+    assert it["Tools / models named"].status == "pass" and it["Tools / models named"].note == "Paper Pal"
+
+
+@pytest.mark.parametrize("sentence, names", [
+    ("During the preparation of this work the author used AI service in order to improve the language quality.", ""),
+    ("During the preparation of this work, the authors used DeepL (DeepL SE, Cologne, Germany) to improve readability "
+     "and language.", "DeepL"),
+    ("During the preparation of this manuscript, the authors used Wordvice AI for grammar checking.", "Wordvice AI"),
+    ("During the preparation of this work the authors used OpenAI (https://chat.openai.com) in order to improve "
+     "language.", "OpenAI"),
+    ("The authors used chatGPT and deepseek to polish the English of the manuscript.", "chatGPT, deepseek"),
+])
+def test_only_real_names_count_as_named_models(sentence, names):
+    it = _items(_paper(back=["Acknowledgements", sentence]))
+    assert it["AI-use statement"].status == "pass"
+    tools = it["Tools / models named"]
+    if names:
+        assert tools.status == "pass" and tools.note == names
+    else:
+        assert tools.status == "warn" and tools.note.startswith("no model named")
+
+
+def test_reviewed_by_the_authors_is_accountability():
+    s = ("Generative AI was used to assist with language editing during manuscript revision. All text produced by the "
+         "AI was critically reviewed by the authors.")
+    assert _items(_paper(back=["Use of AI", s]))["Human accountability stated"].status == "pass"

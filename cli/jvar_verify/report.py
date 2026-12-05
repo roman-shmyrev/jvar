@@ -54,6 +54,7 @@ _RU = [
     (r'^No statement on the use of AI tools found \(JVAR requires one\)$', 'Заявление об использовании ИИ не найдено (в JVAR оно обязательно)'),
     (r'^found: ', 'найдено: '), (r'^found$', 'найдено'), (r'^not found$', 'не найдено'),
     (r'^Tools / models named$', 'Названы инструменты и модели'), (r'^no model named$', 'модель не названа'),
+    (r'^no model named \(a generic term such as “AI” is not a name\)$', 'модель не названа (общее слово вроде «ИИ» — не название)'),
     (r'^Role of AI described$', 'Описана роль ИИ'), (r'^describe what the AI did$', 'опишите, что делал ИИ'),
     (r'^Human accountability stated$', 'Указана ответственность человека'),
     (r'^state that a human verified the content and is responsible$', 'укажите, что человек проверил содержание и отвечает за него'),

@@ -50,6 +50,10 @@ def classify(par: str) -> str | None:
     """Return the section key if the paragraph looks like a heading."""
     if len(par) > 120 or len(par.split()) > 12:
         return None
+    # a sentence is not a heading: "The authors did not use generative AI tools in preparing this work." matched
+    # ".*generative ai.*" and the statement was lost (field test, docs/field-test/aifield.py)
+    if par.rstrip().endswith(".") and len(par.split()) > 6 and ":" not in par:
+        return None
     for key, rx in _COMPILED.items():
         if rx.match(par):
             return key
