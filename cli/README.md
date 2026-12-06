@@ -39,7 +39,7 @@ Exit code: 0 when nothing failed, 1 when at least one check failed.
 
 ## Verified example
 
-[`examples/demo_flawed.md`](examples/demo_flawed.md) is a synthetic manuscript with planted errors. Run against the live registries it reports:
+[`examples/demo_flawed.md`](https://github.com/romanstroy26-hash/jvar/blob/main/cli/examples/demo_flawed.md) is a synthetic manuscript with planted errors. Run against the live registries it reports:
 
 | Planted problem | Result |
 |---|---|

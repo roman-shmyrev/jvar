@@ -2,6 +2,22 @@
 
 All notable changes to jvar-verify. Dates are UTC.
 
+## 0.6.15 — 2026-12-06
+
+Second field test of the in-text citation check: 555 open-access papers in three new samples (statistics, totals in tables, AI statements; 35,244 references), each with publisher markup that links every citation to its reference (`docs/field-test/citfield.py`). The first samples (481 papers) give the same results as 0.6.14 (`docs/field-test/citcompare.py`).
+
+### Fixed
+- Numbers in parentheses, "(1, 2)" and "(4-5)" as Frontiers and some MDPI journals print them, were not read: in 46 papers every reference was reported as never cited. When the brackets cite almost nothing and parentheses cite most of the list, parentheses are read as citations; "Eq. (2)", "No. (3)" and "r (65) = 0.41" are not. In this mode a number outside the list is not reported as an error (it may be a quantity), only references never cited.
+- "[66,]" and "[15,,16]" were not read as citations.
+- A range in a table after a mean and SD, "17.9 ± 9.15 [5, 53]", and a superscript model number, "ANKOM[220]", were read as citations of references that do not exist. Numbers more than twice the length of the list are no longer counted.
+- The year of a reference was taken from its title ("Protein requirements 2050 scenarios … Br J Nutr 2012;108") and the citation "(Millward 2012)" was reported as having no reference (9 papers). A year before ";volume" and a year that closes the entry are now preferred; a year more than a year in the future is never a year of publication.
+- Organisations cited by an acronym the list does not print: IPCC (Intergovernmental Panel on Climate Change), FAO (Food and Agriculture Organization of the United Nations), USDA.
+- "Reiβner" (Greek beta for the German ß) did not match "Reißner"; a citation that names six authors before the year was not found.
+
+### Field result
+- 30 papers flagged (one paper is in two samples). All eight with numeric citations agree with the markup: references never cited (6 papers), three citations of references 63–65 in a list of 62, one out-of-order first citation.
+- The others are author–year citations with no matching reference. Those read are slips in the papers themselves (Osborne for Osborn, Kawabe 2019 for 2010, Soon and Wahab 2020 for 2022, WHO 2007 against a reference dated 2024, AACC 1990 missing from the list) or software cited with a year (OriginPro, PyCharm).
+
 ## 0.6.14 — 2026-12-05
 
 Second field test of the AI-use statement, this time on papers that have one: 123 open-access papers (`docs/field-test/aifield.py`) with MDPI and Elsevier statements on generative AI, statements that no AI was used, and papers about AI as a research topic. Every result was read in the paper. The first sample was re-run (now 481 papers, `discfield.py`).

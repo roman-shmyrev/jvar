@@ -120,6 +120,49 @@ def test_year_of_publication_is_parsed_from_the_right_place():
                                                 "Al Hagbani, T. 2018. Gums. Int. J. Pharm. 1: 2."])] == ["Öztürkoğlu", "Hagbani"]
 
 
+# --- second field sample (0.6.15): numbers in parentheses, odd brackets, Vancouver years, organisations
+
+
+def test_numbers_in_parentheses_are_citations():
+    body = ("Earlier studies (1, 2) found this. Tables (3) and reviews (4-5) agree. "
+            "As in Eq. (2), r (65) = 0.41 and n = (3).")
+    items, c = _check(body, NUMBERED)
+    assert "parentheses" in c.summary
+    assert _status(items, "References never cited") == "pass", items["References never cited in the text"].note
+
+
+def test_numbers_in_parentheses_uncited_reference_is_found():
+    items, c = _check("Earlier studies (1, 2) found this. Later (3). Also (4) and Eq. (5).", NUMBERED)
+    assert "parentheses" in c.summary
+    assert items["References never cited in the text"].note == "5"
+
+
+def test_odd_brackets_and_table_ranges():
+    body = "Text [1,]. More [2,,3] and [4]. Mean 17.9 ± 9.15 [5, 53]. ANKOM[220] analyser. Also [5]."
+    items, _ = _check(body, NUMBERED)
+    assert _status(items, "Citations pointing") == "pass"
+    assert _status(items, "References never cited") == "pass"
+
+
+def test_year_after_vancouver_journal_and_at_the_end():
+    r = refs.parse(["Millward DJ. Protein requirements 2050 scenarios. Br J Nutr 2012;108:S3–21.",
+                    "Grand View Research. Plant-based meat market report 2030. 2023. https://example.org"])
+    assert [x.year for x in r] == ["2012", "2023"]
+
+
+def test_organisation_acronyms_and_sharp_s():
+    paras = ["Intergovernmental Panel on Climate Change. 2023. Climate Change 2023. IPCC, Geneva.",
+             "Food and Agriculture Organization of the United Nations, World Health Organization. 2019. Sustainable diets. Rome.",
+             "United States Department of Agriculture. 2020. FoodData Central. USDA.",
+             "Reißner, A. M. , and S. Al-Hamimi . 2019. “Composition.” Food Funct. 10: 1.",
+             "Russo, V. , L. Fontanesi , E. Scotti , F. Tazzoli , S. Dall'Olio , and R. Davoli . 2007. “Genes.” J. Anim. Sci. 1: 2."]
+    body = ("Emissions (IPCC 2023). Diets (FAO and WHO 2019). Data (USDA 2020). Fibre (Reiβner et al. 2019). "
+            "Genes (Russo, Fontanesi, Scotti, Tazzoli, & Stefania Dall'Olio, and Roberta Davoli., 2007).")
+    items, _ = _check(body, paras)
+    assert _status(items, "Citations without") == "pass", items["Citations without a matching reference (author + year)"].note
+    assert _status(items, "References never cited") == "pass", items["References never cited in the text"].note
+
+
 # --- superscript citations and Word's automatic numbering (.docx); cases from the field test (0.6.4)
 
 from jvar_verify import extract, run  # noqa: E402

@@ -48,8 +48,14 @@ def parse(ref_paras: list[str]) -> list[Ref]:
         # the year of publication: "(2020)" or a year set off by punctuation (". 2020.", "Journal. 2017;52",
         # "Cambridge: 2012."), whichever comes first: a year in a title ("by NRC (2001)") comes later, and
         # "GBD 2015 Obesity Collaborators ... 2017." is not a year of publication
+        # A Vancouver-style "Journal 2012;108:1-10" is a year of publication too: without it the first year anywhere
+        # was taken, "A critique of the 2007 WHO/FAO/UNU report. Br J Nutr 2012;108" gave 2007 (field test,
+        # docs/field-test/citfield.py)
         found = [m for m in (re.search(r"\((\d{4}[a-z]?|n\.d\.)\)", body),
-                             re.search(r"(?<=[.,:;)]\s)\(?((?:19|20)\d{2}[a-z]?)\)?(?=[.,;:)]|$)", body)) if m]
+                             re.search(r"(?<=[.,:;)]\s)\(?((?:19|20)\d{2}[a-z]?)\)?(?=[.,;:)]|$)", body),
+                             re.search(r"(?<=\s)((?:19|20)\d{2}[a-z]?)(?=;\s?\d)", body),
+                             # "Journal of Food 2023. doi: ...": the year closes the entry
+                             re.search(r"(?<=\s)((?:19|20)\d{2}[a-z]?)(?=\.?\s*(?:doi\b|https?:|$))", body)) if m]
         y = min(found, key=lambda m: m.start()) if found else None
         nd = re.match(r"[^\d]{0,150}?\bn\.d\.(?:-[a-z]\b)?", body)  # "National Institutes of Health (NIH). n.d.-b."
         if nd and (y is None or nd.end() <= y.start()):

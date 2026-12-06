@@ -1,14 +1,15 @@
 """In-text citations vs reference list (numeric [1–3] or author–year styles)."""
 from __future__ import annotations
 
+import datetime
 import re
 import unicodedata
 
-from .model import FAIL, PASS, WARN, Check
+from .model import FAIL, INFO, PASS, WARN, Check
 from .refs import HYPHENS, Ref
 
 # "[3]", "[1–4, 7]"; not a statistic with its degrees of freedom in brackets, "F[1, 114] = 4.64"
-NUM_CIT = re.compile(r"\[(\d+(?:\s*[–\-,]\s*\d+)*)\](?!\s*=)")
+NUM_CIT = re.compile(r"\[(\d+(?:\s*(?:[–\-]|,+)\s*\d+)*),?\](?!\s*=)")
 _NAME = r"[^\W\d_][\w'’\-]*"
 AY_CIT = re.compile(
     rf"({_NAME}(?:\s\([^\W\d_]+\))?(?:\s(?:and|&)\s{_NAME}|\set\sal\.)?)"
@@ -21,7 +22,7 @@ _NOT_NAMES = {"january", "february", "march", "april", "may", "june", "july", "a
               "november", "december", "spring", "summer", "autumn", "winter", "between", "since", "until", "from",
               "in", "by", "during", "before", "after", "of", "the", "for", "to", "version", "year", "years"}
 _FOLD_EXTRA = str.maketrans({"’": "'", "ø": "o", "Ø": "O", "æ": "ae", "Æ": "Ae", "œ": "oe", "ß": "ss", "ł": "l",
-                             "Ł": "L", "đ": "d", "Đ": "D", "ı": "i", "þ": "th"})
+                             "Ł": "L", "đ": "d", "Đ": "D", "ı": "i", "þ": "th", "β": "ss"})
 
 
 def _fold(s: str) -> str:
@@ -46,6 +47,25 @@ def _authors(r: Ref) -> tuple[str, str]:
     return first, block
 
 
+_STOP = {"of", "on", "and", "the", "for", "in", "de", "la", "et", "du", "des", "&"}
+
+
+def _org_acronyms(block: str) -> set[str]:
+    """Acronyms an organisation is cited by when the list does not print them: "Intergovernmental Panel on Climate
+    Change" -> IPCC, "Food and Agriculture Organization of the United Nations" -> FAO (the name up to "of the ...")
+    and FAOUN, "United States Department of Agriculture" -> USDA (field test: "IPCC 2023" reported as citing nothing)."""
+    out = set()
+    for part in re.split(r"\s*[,;/]\s*", block):
+        words = re.findall(r"[^\W\d_][\w'’\-]*", part)
+        if len(words) < 2 or not all(w[0].isupper() or w.lower() in _STOP for w in words):
+            continue
+        for ws in (words, re.split(r"\s+of\s+", part)[0].split()):
+            ac = "".join(w[0] for w in ws if w.lower() not in _STOP and w[0].isupper())
+            if len(ac) >= 3:
+                out.add(ac.lower())
+    return out
+
+
 _REF_COLUMN = re.compile(r"(?i)^\s*(refs?\.?|references?|литература|ссылк[аи])\s*$")
 
 
@@ -65,6 +85,25 @@ def table_citations(tables: list[list[list[str]]]) -> str:
     return " ".join(out)
 
 
+# "(1, 2)", "(3-5)": numbers in parentheses, the style of Frontiers and some other journals (field test: 46 papers
+# where no citation was read and every reference was reported uncited). Used only when square brackets cite few
+# references and parentheses cite most. Not citations: equation numbers ("Eq. (2)"), a number after "=" or "<",
+# degrees of freedom before "=" ("r (65) = 0.31"). Citations: "tables (10)", "the second step (17, 62)",
+# "Cochran's formula (21)", "in R (65)" (field test).
+PAR_CIT = re.compile(r"(?<![\w.])\((\d{1,3}(?:\s*[–\-,]\s*\d{1,3})*)\)")
+_NOT_PAR_BEFORE = re.compile(r"(?i)(\b(eqs?|equations?|schemes?|no)\.?|[=<>≤≥±×])\s*$")
+
+
+def _paren_citations(text: str, nums: set[int]) -> list[int]:
+    out: list[int] = []
+    for m in PAR_CIT.finditer(text):
+        if _not_citation(m.group(1)) or _NOT_PAR_BEFORE.search(text[max(0, m.start() - 25):m.start()]) \
+                or re.match(r"\s*=", text[m.end():m.end() + 3]):
+            continue
+        out += _expand(m.group(1))
+    return out
+
+
 def _not_citation(spec: str) -> bool:
     """Square brackets that hold something else: an interval "[0, 1]", a direction "[001]", a grant number
     "[2021] 002", a symbol "[4181]". References are numbered from 1 and a list of a thousand is not written."""
@@ -73,7 +112,7 @@ def _not_citation(spec: str) -> bool:
 
 def _expand(spec: str) -> list[int]:
     out: list[int] = []
-    for part in re.split(r"\s*,\s*", spec):
+    for part in re.split(r"\s*,+\s*", spec):
         if re.search(r"[–\-]", part):
             a, b = [int(x) for x in re.split(r"\s*[–\-]\s*", part)]
             out += list(range(a, b + 1))
@@ -95,15 +134,37 @@ def check(body: str, refs: list[Ref], order_text: str | None = None) -> Check:
     if numeric:
         cited: list[int] = []
         for m in NUM_CIT.finditer(body):
-            if _not_citation(m.group(1)):
+            # "17.9 ± 9.15 [5, 53]": a range after a mean and SD in a table, not citations (field test)
+            if _not_citation(m.group(1)) or re.search(r"±\s*[\d.,]+\s*$", body[max(0, m.start() - 20):m.start()]):
                 continue
             cited += _expand(m.group(1))
         nums = {r.number for r in refs if r.number}
-        missing = sorted(set(cited) - nums)
+        paren = False
+        if len(set(cited) & nums) < 0.3 * len(nums):
+            pc = _paren_citations(body, nums)
+            if len(set(pc) & nums) >= 0.5 * len(nums) and len(set(pc) & nums) > len(set(cited) & nums):
+                paren, cited = True, [n for n in pc if n in nums]
+        if paren:
+            uncited = sorted(nums - set(cited))
+            chk.add(INFO, "Citations pointing to non-existent references",
+                    "not checked: the citations are numbers in parentheses, and a number beyond the list may be "
+                    "something else", "",
+                    "не проверялось: ссылки — числа в круглых скобках, и число больше длины списка может быть не ссылкой")
+            chk.add(WARN if uncited else PASS, "References never cited in the text",
+                    ", ".join(map(str, uncited)) or "none")
+            chk.add(INFO, "Numbering follows order of first citation",
+                    "not checked for citations in parentheses (equation and item numbers look the same)", "",
+                    "для ссылок в круглых скобках не проверялось (номера уравнений и пунктов выглядят так же)")
+            chk.summary = (f"Numeric style, numbers in parentheses: {len(set(cited))} distinct references cited, "
+                           f"{len(nums)} listed")
+            return chk.settle()
+        # a number more than twice the length of the list is something else: "ANKOM[220] Fiber Analyzer" with a
+        # superscript model number, "[7, 168]" as a range (field test); a reference cited by mistake is a few past the end
+        missing = sorted(n for n in set(cited) - nums if not nums or n <= 2 * max(nums))
         uncited = sorted(nums - set(cited))
         first_seen: list[int] = []
         running = [n for m in NUM_CIT.finditer(order_text if order_text is not None else body)
-                   if not _not_citation(m.group(1)) for n in _expand(m.group(1))]
+                   if not _not_citation(m.group(1)) for n in _expand(m.group(1)) if not nums or n <= 2 * max(nums)]
         # a reference also cited in a table may first appear there: its place in the order is unknown
         elsewhere = {n for n in set(cited) if cited.count(n) > running.count(n)}
         for n in running:
@@ -127,7 +188,8 @@ def check(body: str, refs: list[Ref], order_text: str | None = None) -> Check:
     keyed = [r for r in refs if r.first_author and r.year]
     info = {id(r): (_tokens(_authors(r)[0]), _tokens(_authors(r)[1])) for r in keyed}
     # "World Health Organization (WHO). 2020." is cited as "WHO 2020"
-    acronyms = {id(r): {a.lower() for a in re.findall(r"\(([A-Z]{2,})\)", _authors(r)[1])} for r in keyed}
+    acronyms = {id(r): {a.lower() for a in re.findall(r"\(([A-Z]{2,})\)", _authors(r)[1])} | _org_acronyms(_authors(r)[1])
+                for r in keyed}
     by_year: dict[str, list[Ref]] = {}
     for r in keyed:
         by_year.setdefault(r.year, []).append(r)
@@ -141,7 +203,8 @@ def check(body: str, refs: list[Ref], order_text: str | None = None) -> Check:
         if not name[0].isupper() or _fold(name) in _NOT_NAMES:
             continue
         want, year = _tokens(name), m.group(2)
-        if not want:
+        # a year still to come is part of a name: "FOSS-Soxtec 2050", "Agenda 2063" (field test)
+        if not want or (year[:4].isdigit() and int(year[:4]) > datetime.date.today().year + 1):
             continue
         # the cited surname is (part of) the first author's surname: "Majd" for "Soleymani Majd", "Budak" for
         # "Ozturkoglu-Budak"; else one of the other authors, as in "De La Hera, Oliete, and Gómez 2013"
@@ -170,8 +233,8 @@ def check(body: str, refs: list[Ref], order_text: str | None = None) -> Check:
         first, block = _authors(r)
         yr = re.escape(r.year)
         words = [t for t in re.split(r"[^a-z']+", _fold(first)) if len(t) > 1]
-        acr = re.findall(r"\(([A-Z]{2,})\)", block)  # "Food and Agriculture Organization (FAO)"
-        if any(re.search(rf"\b{re.escape(w)}\b[^()]{{0,60}}?\(?{yr}", fbody) for w in words[:3]) \
+        acr = re.findall(r"\(([A-Z]{2,})\)", block) + sorted(acronyms[id(r)])  # "Food and Agriculture Organization (FAO)"
+        if any(re.search(rf"\b{re.escape(w)}\b[^()]{{0,120}}?\(?{yr}", fbody) for w in words[:3]) \
                 or any(re.search(rf"\b{re.escape(a.lower())}\b\)?[\s,]*\(?{yr}", fbody) for a in acr) \
                 or re.search(rf"{re.escape(_fold(block).strip(' .'))}\s*\(?{yr}", fbody):
             used.add(id(r))
