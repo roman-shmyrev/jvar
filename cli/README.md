@@ -39,7 +39,7 @@ Exit code: 0 when nothing failed, 1 when at least one check failed.
 
 ## Verified example
 
-[`examples/demo_flawed.md`](https://github.com/romanstroy26-hash/jvar/blob/main/cli/examples/demo_flawed.md) is a synthetic manuscript with planted errors. Run against the live registries it reports:
+[`examples/demo_flawed.md`](https://github.com/roman-shmyrev/jvar/blob/main/cli/examples/demo_flawed.md) is a synthetic manuscript with planted errors. Run against the live registries it reports:
 
 | Planted problem | Result |
 |---|---|
@@ -60,7 +60,7 @@ pip install "./cli[test]"      # from a clone of the repository
 python -m pytest -q cli/tests
 ```
 
-The tests run without network access on public data: recorded registry responses for the control set and the demo manuscript, and synthetic spreadsheets with known answers. Recalculation through Microsoft Excel is tested on request (`JVAR_EXCEL=1`, Windows with Excel). Changes are listed in [`CHANGELOG.md`](CHANGELOG.md); how to report problems and contribute: [`CONTRIBUTING.md`](https://github.com/romanstroy26-hash/jvar/blob/main/CONTRIBUTING.md).
+The tests run without network access on public data: recorded registry responses for the control set and the demo manuscript, and synthetic spreadsheets with known answers. Recalculation through Microsoft Excel is tested on request (`JVAR_EXCEL=1`, Windows with Excel). Changes are listed in [`CHANGELOG.md`](CHANGELOG.md); how to report problems and contribute: [`CONTRIBUTING.md`](https://github.com/roman-shmyrev/jvar/blob/main/CONTRIBUTING.md).
 
 ## Citing
 

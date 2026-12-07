@@ -10,7 +10,7 @@ version: 0.6.26
 date-released: 2026-11-28
 license: MIT
 doi: 10.5281/zenodo.24665310
-repository-code: "https://github.com/romanstroy26-hash/jvar"
+repository-code: "https://github.com/roman-shmyrev/jvar"
 url: "https://jvar.hornadamx.com"
 keywords:
   - research verification

@@ -12,6 +12,7 @@ The manual checks of the field run were read by kind. The largest kind that came
 
 ### Changed
 - Two browser control cases expected a manual check for an organisation named first ("World Health Organization WHO", "DataCite Metadata Working Group"); they now expect a match of the first author.
+- The GitHub account was renamed: project links (package metadata, README, citation file) now point to https://github.com/roman-shmyrev/jvar. The old address redirects for now.
 
 ### Field result
 - `refdiff.py` on the 6,058 printed references of all samples: 15 manual checks are now matches; no result is worse. Both style samples: no result is worse.

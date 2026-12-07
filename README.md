@@ -40,4 +40,4 @@ The public test suite runs on every change to `cli/` (GitHub Actions): `pip inst
 
 ## Contact
 
-Editorial office: jvar@hornadamx.com · Public questions and error reports: [GitHub Issues](https://github.com/romanstroy26-hash/jvar/issues).
+Editorial office: jvar@hornadamx.com · Public questions and error reports: [GitHub Issues](https://github.com/roman-shmyrev/jvar/issues).

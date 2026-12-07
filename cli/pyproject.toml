@@ -23,9 +23,9 @@ test = ["pytest>=7", "formulas>=1.2", "anthropic>=2.0; python_version >= '3.11'"
 
 [project.urls]
 Homepage = "https://jvar.hornadamx.com"
-Source = "https://github.com/romanstroy26-hash/jvar/tree/main/cli"
-Issues = "https://github.com/romanstroy26-hash/jvar/issues"
-Changelog = "https://github.com/romanstroy26-hash/jvar/blob/main/cli/CHANGELOG.md"
+Source = "https://github.com/roman-shmyrev/jvar/tree/main/cli"
+Issues = "https://github.com/roman-shmyrev/jvar/issues"
+Changelog = "https://github.com/roman-shmyrev/jvar/blob/main/cli/CHANGELOG.md"
 
 [project.scripts]
 jvar-verify = "jvar_verify.__main__:main"

@@ -4,7 +4,7 @@ Thank you for helping. This repository holds the JVAR website and **jvar-verify*
 
 ## Reporting a problem
 
-Open an issue: https://github.com/romanstroy26-hash/jvar/issues
+Open an issue: https://github.com/roman-shmyrev/jvar/issues
 
 Helpful reports include:
 

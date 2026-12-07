@@ -3,7 +3,7 @@ name: publish to PyPI
 # Run by hand only (Actions -> "publish to PyPI" -> Run workflow), after a version is published on the site.
 # Uses PyPI trusted publishing: no token is stored. Before the first run, on pypi.org:
 #   Account -> Publishing -> Add a new pending publisher -> GitHub
-#   project name: jvar-verify, owner: romanstroy26-hash, repository: jvar,
+#   project name: jvar-verify, owner: roman-shmyrev, repository: jvar,
 #   workflow: pypi.yml, environment: pypi
 # A version number can be uploaded to PyPI only once; bump __version__ before running again.
 
