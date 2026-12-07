@@ -460,6 +460,14 @@ def _years_cr(m: dict) -> list[int]:
     return ys
 
 
+def _year_of(parts) -> int | None:
+    try:
+        y = parts[0][0]
+    except (TypeError, IndexError, KeyError):
+        return None
+    return y if isinstance(y, int) else None
+
+
 def _has_print_cr(m: dict) -> bool:
     iss = m.get("journal-issue") or {}
     return bool(m.get("published-print") or iss.get("published-print") or iss.get("published-online"))
@@ -489,6 +497,8 @@ def meta_crossref(m: dict) -> dict:
     return {
         "title": registry_title((m.get("title") or [""])[0]) if m.get("title") else "",
         "subtitle": clean_registry((m.get("subtitle") or [""])[0]) if m.get("subtitle") else "",
+        # the other titles of the record, usually the English translation of a title in another language
+        "altTitles": [t for t in (registry_title(x) for x in (m.get("title") or [])[1:]) if t],
         "firstAuthor": fam,
         # full names of the authors marked first (a record may list two, or swap given and family names)
         "firstNames": [" ".join(x for x in (a.get("given"), a.get("family") or a.get("name")) if x)
@@ -498,6 +508,8 @@ def meta_crossref(m: dict) -> dict:
         "firstPerson": next((a.get("family") for a in authors if a.get("family")), None) if first and not first.get("family") else None,
         "years": _years_cr(m),
         "hasPrint": _has_print_cr(m),
+        # the year the DOI was registered: an article put online ahead of its issue is often cited by that year
+        "created": _year_of((m.get("created") or {}).get("date-parts")),
         "container": [clean_registry(x) for x in (m.get("container-title") or []) + (m.get("short-container-title") or [])],
         "publisher": m.get("publisher") or "",
         "volume": m.get("volume"), "pages": m.get("page"), "type": m.get("type"),
@@ -527,6 +539,8 @@ def meta_datacite(body: dict) -> dict:
     return {
         "title": registry_title(titles[0].get("title")) if titles else "",
         "subtitle": "",
+        "altTitles": [t for t in (registry_title(x.get("title")) for x in titles[1:]
+                                  if x.get("titleType") in ("TranslatedTitle", "AlternativeTitle")) if t],
         "firstAuthor": fam,
         "firstNames": [c0.get("name") or ""] if c0 else [],
         "authors": [c.get("name") or "" for c in creators],
@@ -568,6 +582,19 @@ def _f(field: str, status: str, source=None, parsed=None, registry=None, code: s
 
 
 def compare_title(rest: str, seg: str | None, meta: dict) -> dict:
+    res = _compare_title(rest, seg, meta)
+    if res["status"] == "match":
+        return res
+    # the reference gives another title of the record (the registry lists the original first, then the translation)
+    for alt in meta.get("altTitles") or []:
+        r = _compare_title(rest, seg, {**meta, "title": alt})
+        if r["status"] == "match":
+            r["explanation"] = {"code": "t_match_alt", "params": {"title": meta.get("title") or ""}}
+            return r
+    return res
+
+
+def _compare_title(rest: str, seg: str | None, meta: dict) -> dict:
     rt = meta.get("title") or ""
     if not rt:
         return _f("title", "unavailable", seg, None, None, "t_unavailable")
@@ -663,6 +690,9 @@ def compare_year(year: dict, meta: dict) -> dict:
     # only the date it was put online (often a back issue digitised years later), and the reference is older
     if meta.get("hasPrint") is False and int(year["parsed"]) < min(ys):
         return _f("year", "unrecognized", year["source"], year["parsed"], regs, "y_online_only", {"years": regs})
+    # the year the DOI was registered, before the issue: the article was online ahead of print
+    if meta.get("created") == int(year["parsed"]) and meta["created"] < min(ys):
+        return _f("year", "unrecognized", year["source"], year["parsed"], regs, "y_created", {"years": regs, "created": meta["created"]})
     return _f("year", "differs", year["source"], year["parsed"], regs, "y_differs", {"years": regs})
 
 

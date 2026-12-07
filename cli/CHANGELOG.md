@@ -2,6 +2,17 @@
 
 All notable changes to jvar-verify. Dates are UTC.
 
+## 0.6.25 — 2026-12-07
+
+The remaining discrepancies of the field run were read one by one. Most are real (misspelled surnames, wrong DOIs, another first author in the paper). Two kinds came from the registry record, not from the reference. The browser copy (refcheck.js) is changed line by line.
+
+### Fixed
+- A record with a title in another language lists the original first and the English translation after it ("Estratégias de comunicação…", "Marketing communication strategies…"). Only the first title was compared, so a reference giving the translation was reported as another title. All titles of the record are now compared; a match with a translation says so and shows the main title (`t_match_alt`). DataCite translated and alternative titles are used too, subtitles are not.
+- An article put online ahead of its issue is often cited by the year it went online, while the registry dates the issue (online 2024, issue 2026). When the cited year is the year the DOI was registered and earlier than the issue, the year goes to manual check (`y_created`) instead of a discrepancy. Any other year is still a discrepancy.
+
+### Field result
+- `refdiff.py` on the 6,058 printed references of all samples: 4 discrepancies are now matches and 3 are manual checks; no result is worse.
+
 ## 0.6.24 — 2026-12-07
 
 The field run was repeated on all samples and the remaining year checks and first-author discrepancies were read one by one. Most are real: a year one off between online and print, back issues digitised years later, misspelled surnames and wrong DOIs in the papers. Three kinds were reading errors or registry defects. The browser copy (refcheck.js) is changed line by line.

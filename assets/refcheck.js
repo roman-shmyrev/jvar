@@ -322,6 +322,10 @@
       .map(function (u) { return { type: u.type, doi: u.DOI || "", date: dateCr(u.updated), source: u.source || "" }; });
     return ups.sort(function (a, b) { return UPDATES.indexOf(a.type) - UPDATES.indexOf(b.type); });
   }
+  function yearOf(parts) {
+    var y = parts && parts[0] ? parts[0][0] : null;
+    return typeof y === "number" ? y : null;
+  }
   function metaCrossref(m) {
     var authors = m.author || [];
     var first = null; for (var i = 0; i < authors.length; i++) if (authors[i].sequence === "first") { first = authors[i]; break; }
@@ -329,6 +333,8 @@
     return {
       title: m.title && m.title.length ? registryTitle(m.title[0]) : "",
       subtitle: m.subtitle && m.subtitle.length ? cleanRegistry(m.subtitle[0]) : "",
+      // the other titles of the record, usually the English translation of a title in another language
+      altTitles: (m.title || []).slice(1).map(registryTitle).filter(Boolean),
       firstAuthor: first ? (first.family || first.name || null) : null,
       // full names of the authors marked first (a record may list two, or swap given and family names)
       firstNames: authors.filter(function (a) { return a === first || a.sequence === "first"; })
@@ -337,6 +343,8 @@
       // the registry lists a group first ("WRITING COMMITTEE MEMBERS*"): the first person after it
       firstPerson: first && !first.family ? ((authors.filter(function (a) { return a.family; })[0] || {}).family || null) : null,
       years: yearsCr(m), hasPrint: hasPrintCr(m),
+      // the year the DOI was registered: an article put online ahead of its issue is often cited by that year
+      created: yearOf((m.created || {})["date-parts"]),
       container: (m["container-title"] || []).concat(m["short-container-title"] || []).map(cleanRegistry),
       publisher: m.publisher || "", volume: m.volume || null, pages: m.page || null, type: m.type || null,
       updates: updatesCr(m),
@@ -353,6 +361,8 @@
     var y = parseInt(a.publicationYear, 10);
     return {
       title: titles.length ? registryTitle(titles[0].title) : "", subtitle: "",
+      altTitles: titles.slice(1).filter(function (x) { return x.titleType === "TranslatedTitle" || x.titleType === "AlternativeTitle"; })
+        .map(function (x) { return registryTitle(x.title); }).filter(Boolean),
       firstAuthor: fam, firstNames: c0 ? [c0.name || ""] : [], authors: creators.map(function (c) { return c.name || ""; }),
       years: isNaN(y) ? [] : [y], container: a.container && a.container.title ? [a.container.title] : [],
       publisher: pub, volume: null, pages: null, type: (a.types || {}).resourceTypeGeneral || null
@@ -387,6 +397,17 @@
              rule: RULE[field] || null, score: score || null };
   }
   function compareTitle(rest, seg, meta) {
+    var res = compareTitleOne(rest, seg, meta);
+    if (res.status === "match") return res;
+    // the reference gives another title of the record (the registry lists the original first, then the translation)
+    var alts = meta.altTitles || [];
+    for (var i = 0; i < alts.length; i++) {
+      var r = compareTitleOne(rest, seg, Object.assign({}, meta, { title: alts[i] }));
+      if (r.status === "match") { r.explanation = { code: "t_match_alt", params: { title: meta.title || "" } }; return r; }
+    }
+    return res;
+  }
+  function compareTitleOne(rest, seg, meta) {
     var rt = meta.title || "";
     if (!rt) return F("title", "unavailable", seg, null, null, "t_unavailable");
     var words = significant(rt); if (!words.length) words = fold(rt).split(" ").filter(Boolean);
@@ -466,6 +487,9 @@
     // only the date it was put online (often a back issue digitised years later), and the reference is older
     if (meta.hasPrint === false && +year.parsed < Math.min.apply(null, ys))
       return F("year", "unrecognized", year.source, year.parsed, regs, "y_online_only", { years: regs });
+    // the year the DOI was registered, before the issue: the article was online ahead of print
+    if (meta.created === +year.parsed && meta.created < Math.min.apply(null, ys))
+      return F("year", "unrecognized", year.source, year.parsed, regs, "y_created", { years: regs, created: meta.created });
     return F("year", "differs", year.source, year.parsed, regs, "y_differs", { years: regs });
   }
 

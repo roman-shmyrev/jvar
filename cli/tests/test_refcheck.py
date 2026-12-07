@@ -273,3 +273,35 @@ def test_a_pubmed_note_about_another_record_is_not_part_of_the_reference(raw, ye
 def test_a_group_listed_first_and_a_letter_moved_into_the_given_names(parsed, authors, status, code):
     f = refcheck.compare_author({"state": "ok", "parsed": parsed, "source": parsed}, refcheck.meta_crossref({"author": authors}))
     assert (f["status"], f["explanation"]["code"]) == (status, code)
+
+
+def test_the_reference_may_give_the_translated_title_of_the_record():
+    m = {"title": ["Antalya Ekolojik Koşullarında Bazı Avokado Çeşitlerinin Meyve Özellikleri",
+                   "Fruit characteristics of some avocado cultivars in Antalya ecological conditions"]}
+    meta = refcheck.meta_crossref(m)
+    rest = "Celik C. Fruit characteristics of some avocado cultivars in Antalya ecological conditions. Anadolu J Agr Sci. 2022;37:1."
+    f = refcheck.compare_title(rest, None, meta)
+    assert (f["status"], f["explanation"]["code"]) == ("match", "t_match_alt")
+    assert f["registry"].startswith("Fruit characteristics")
+    # a title that matches neither stays a difference
+    other = "Celik C. Protein of bee pollen across harvest seasons and storage. Anadolu J Agr Sci. 2022;37:1."
+    assert refcheck.compare_title(other, None, meta)["status"] == "differs"
+
+
+def test_datacite_translated_titles_but_not_subtitles():
+    body = {"data": {"attributes": {"titles": [{"title": "Haltbarkeit von Brot"}, {"title": "Shelf life of bread", "titleType": "TranslatedTitle"},
+                                               {"title": "a study", "titleType": "Subtitle"}]}}}
+    assert refcheck.meta_datacite(body)["altTitles"] == ["Shelf life of bread"]
+
+
+@pytest.mark.parametrize("parsed, created, status, code", [
+    ("2024", 2024, "unrecognized", "y_created"),   # online in 2024, the issue in 2026
+    ("2023", 2024, "differs", "y_differs"),        # neither the issue nor the registration year
+    ("2024", None, "differs", "y_differs"),
+])
+def test_a_year_of_online_publication_ahead_of_the_issue(parsed, created, status, code):
+    m = {"published-print": {"date-parts": [[2026, 3]]}, "issued": {"date-parts": [[2026, 3]]}}
+    if created:
+        m["created"] = {"date-parts": [[created, 12, 23]]}
+    f = refcheck.compare_year({"state": "ok", "parsed": parsed, "source": parsed}, refcheck.meta_crossref(m))
+    assert (f["status"], f["explanation"]["code"]) == (status, code)
