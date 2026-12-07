@@ -168,7 +168,13 @@
       var vol = /^[a-z]?\s*[,;]\s*(?!(?:19|20)\d\d\b)\d/.test(rest.slice(m.index + 4));
       // a page or issue number after its label ("Vol. 12. No. 7. P. 1985" in GOST) is not a year
       var page = /[.;]\s+(?:P|pp?|Pp|С|с|No|Art|№)\.?\s*$/.test(rest.slice(0, m.index));
-      cands.push([s, paren, after || vol, vol, page]);
+      // a year inside a title in quotation marks ("“… in Southwest Ethiopia, 2022.” BMC Nutrition") belongs to the title
+      var pre = rest.slice(0, m.index), post = rest.slice(m.index + 4);
+      var quoted = [["“", "”"], ["«", "»"]].some(function (q) { return pre.lastIndexOf(q[0]) > pre.lastIndexOf(q[1]) && post.indexOf(q[1]) >= 0; }) ||
+        (pre.split('"').length % 2 === 0 && post.indexOf('"') >= 0);
+      // right after the author list ("Yimer, S., 2022. Title", Harvard as Elsevier prints it)
+      var auth = /\b[A-Z]\.?,\s$/.test(pre);
+      cands.push([s, paren, after || vol, vol, page || quoted, auth]);
     }
     if (cands.some(function (c) { return !c[4]; })) cands = cands.filter(function (c) { return !c[4]; });
     var vals = uniq(cands.map(function (c) { return c[0]; }));
@@ -180,6 +186,8 @@
     if (vy.length === 1) return { state: "ok", parsed: vy[0], source: vy[0], candidates: vals };
     var par = uniq(cands.filter(function (c) { return c[1]; }).map(function (c) { return c[0]; }));
     if (par.length === 1) return { state: "ok", parsed: par[0], source: "(" + par[0] + ")", candidates: vals };
+    var au = uniq(cands.filter(function (c) { return c[5]; }).map(function (c) { return c[0]; }));
+    if (au.length === 1) return { state: "ok", parsed: au[0], source: au[0], candidates: vals };
     var aft = uniq(cands.filter(function (c) { return c[2]; }).map(function (c) { return c[0]; }));
     if (aft.length === 1) return { state: "ok", parsed: aft[0], source: aft[0], candidates: vals };
     return { state: "ambiguous", parsed: null, source: null, candidates: vals };
@@ -396,6 +404,10 @@
     // only initials where the registry should have the surname ("C", "S"): nothing to compare
     if (b.split(" ").every(function (t) { return t.length <= 1; }))
       return F("firstAuthor", "unavailable", author.source, author.parsed, reg, "a_initials");
+    // letters the registry lost to a broken encoding ("\ufffdzelmas" for "Özelmas"): the rest agrees, compare by eye
+    // (folded text has only letters, digits and spaces, so nothing to escape)
+    if (reg.indexOf("\ufffd") >= 0 && new RegExp("^(?:" + reg.split("\ufffd").map(fold).join("[^ ]?") + ")$", "u").test(a))
+      return F("firstAuthor", "unrecognized", author.source, author.parsed, reg, "a_garbled");
     var sa = script([a]), sb = script([b]);
     if (sa && sb && sa !== sb) return F("firstAuthor", "unrecognized", author.source, author.parsed, reg, "a_script");
     return F("firstAuthor", "differs", author.source, author.parsed, reg, "a_differs");

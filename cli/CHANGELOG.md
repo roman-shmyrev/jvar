@@ -2,6 +2,18 @@
 
 All notable changes to jvar-verify. Dates are UTC.
 
+## 0.6.20 — 2026-12-07
+
+The first-author differences and unrecognised years of all samples were read one by one. Most differences are real (wrong DOIs, misspelled names in the papers); three kinds were reading errors or registry defects. The browser copy (refcheck.js) is changed line by line.
+
+### Fixed
+- A surname with letters lost to a broken encoding in the registry ("�zelmas" for "Özelmas", "Andrulionyt�") was reported as another first author. When the other letters agree, the author now goes to manual check with an explanation (`a_garbled`).
+- A year inside a title in quotation marks ("“… in Southwest Ethiopia, 2022.” BMC Nutrition 9") competed with the year of publication, and the year was left unrecognised.
+- Harvard as Elsevier prints it: a year ending the title ("… School-Aged Children, 2019. BMC Nutr. 8, 34") competed with the year right after the authors ("Yimer, S., 2022."). The year right after the authors' initials now wins.
+
+### Field result
+- `refdiff.py` on the 6,058 printed references of all samples: 2 manual checks are now matches, 2 false differences are now manual checks, no result is worse. In the second style sample results that depend on the style went from 3 to 2; the first style sample is unchanged.
+
 ## 0.6.19 — 2026-12-07
 
 The references that go to manual check in every style of the second style sample were read one by one (`docs/field-test/stylemanual.py`, 53 records). Most are real differences: a year one off between online and print, shortened or misspelled titles, garbled markup. Three were reading errors of the first author, and one of them also took a co-author for the title. The browser copy (refcheck.js) is changed line by line.

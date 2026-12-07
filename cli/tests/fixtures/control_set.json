@@ -34,6 +34,12 @@
   "https://api.crossref.org/works/10.5555%2Fjvar-style-hyphen-particle": {"status": 200, "body": {"status": "ok", "message": {"DOI": "10.5555/jvar-style-hyphen-particle", "type": "journal-article", "title": ["Local-based k values for multi-label k-nearest neighbors rule"], "author": [{"given": "J. A.", "family": "Romero-del-Castillo", "sequence": "first"}], "published-print": {"date-parts": [[2022]]}, "issued": {"date-parts": [[2022]]}}}},
   "https://api.crossref.org/works/10.5555%2Fjvar-style-connector-e": {"status": 200, "body": {"status": "ok", "message": {"DOI": "10.5555/jvar-style-connector-e", "type": "journal-article", "title": ["Near-infrared techniques for fraud detection in dairy products: a review"], "author": [{"given": "J. P.", "family": "Hebling e Tavares", "sequence": "first"}], "published-print": {"date-parts": [[2022]]}, "issued": {"date-parts": [[2022]]}}}},
   "https://api.crossref.org/works/10.5555%2Fjvar-style-apa-last-hyphen": {"status": 200, "body": {"status": "ok", "message": {"DOI": "10.5555/jvar-style-apa-last-hyphen", "type": "journal-article", "title": ["Investor behavior on sustainable products: the case of Spanish investors"], "author": [{"given": "L.", "family": "de Carlos Fraile", "sequence": "first"}], "published-print": {"date-parts": [[2023]]}, "issued": {"date-parts": [[2023]]}}}}
+,
+  "https://api.crossref.org/works/10.5555%2Fjvar-registry-garbled-author": {"status": 200, "body": {"status": "ok", "message": {"DOI": "10.5555/jvar-registry-garbled-author", "type": "journal-article", "title": ["Drying kinetics of apricot slices in a convective dryer"], "author": [{"given": "U.", "family": "\ufffdzelmas", "sequence": "first"}], "published-print": {"date-parts": [[1995]]}, "issued": {"date-parts": [[1995]]}}}}
+,
+  "https://api.crossref.org/works/10.5555%2Fjvar-year-in-quoted-title": {"status": 200, "body": {"status": "ok", "message": {"DOI": "10.5555/jvar-year-in-quoted-title", "type": "journal-article", "title": ["Complementary feeding practices among mothers in a market town, 2022"], "author": [{"given": "T.", "family": "Debessa", "sequence": "first"}], "published-print": {"date-parts": [[2023]]}, "issued": {"date-parts": [[2023]]}}}}
+,
+  "https://api.crossref.org/works/10.5555%2Fjvar-harvard-year-after-authors": {"status": 200, "body": {"status": "ok", "message": {"DOI": "10.5555/jvar-harvard-year-after-authors", "type": "journal-article", "title": ["Breakfast skipping and school performance of children in a rural district, 2019"], "author": [{"given": "L.", "family": "Abebe", "sequence": "first"}], "published-print": {"date-parts": [[2022]]}, "issued": {"date-parts": [[2022]]}}}}
  },
  "cases": [
   {"id": "correct_full", "label": "Корректная полная запись",
@@ -240,6 +246,18 @@
    "expect": [{"category": "match", "fields": {"title": "match", "firstAuthor": "match", "year": "match"}}]},
   {"id": "style_apa_last_author_hyphenated", "label": "APA: последний автор после «, &» с фамилией через дефис не принимается за название",
    "input": "de Carlos Fraile, L., Crespo-Cebada, E., Mirón-Sanguino, Á. S., & Díaz-Caro, C. (2023). Investor behaviour on sustainable products: the case of Spanish investors. Econ. Bus. Lett., 12, 115–120. https://doi.org/10.5555/jvar-style-apa-last-hyphen",
+   "requests": 1,
+   "expect": [{"category": "match", "fields": {"title": "match", "firstAuthor": "match", "year": "match"}}]},
+  {"id": "registry_surname_garbled_by_encoding", "label": "В реестре буква фамилии испорчена кодировкой («\ufffdzelmas»): не «другой автор», а ручная проверка",
+   "input": "Özelmas U, Akay MT. Drying kinetics of apricot slices in a convective dryer. J. Food Eng. 1995;25:1–10. https://doi.org/10.5555/jvar-registry-garbled-author",
+   "requests": 1,
+   "expect": [{"category": "manual", "fields": {"title": "match", "firstAuthor": "unrecognized", "year": "match"}}]},
+  {"id": "style_year_inside_quoted_title", "label": "Год внутри названия в кавычках («…, 2022.”») не мешает найти год издания",
+   "input": "Debessa, T., and E. Negera. 2023. “Complementary Feeding Practices Among Mothers in a Market Town, 2022.” BMC Nutrition 9, no. 1: 118. https://doi.org/10.5555/jvar-year-in-quoted-title",
+   "requests": 1,
+   "expect": [{"category": "match", "fields": {"title": "match", "firstAuthor": "match", "year": "match"}}]},
+  {"id": "style_harvard_year_after_authors", "label": "Harvard: год сразу после авторов («Yimer, S., 2022.») важнее года в конце названия",
+   "input": "Abebe, L., Mengistu, N., Yimer, S., 2022. Breakfast skipping and school performance of children in a rural district, 2019. BMC Nutr. 8, 34. https://doi.org/10.5555/jvar-harvard-year-after-authors",
    "requests": 1,
    "expect": [{"category": "match", "fields": {"title": "match", "firstAuthor": "match", "year": "match"}}]}
  ]

@@ -273,7 +273,13 @@ def parse_year(rest: str) -> dict:
         vol = bool(re.match(r"[a-z]?\s*[,;]\s*(?!(?:19|20)\d\d\b)\d", rest[m.end():]))
         # a page or issue number after its label ("Vol. 12. No. 7. P. 1985" in GOST) is not a year
         page = bool(re.search(r"[.;]\s+(?:P|pp?|Pp|С|с|No|Art|№)\.?\s*$", rest[:m.start()]))
-        cands.append((s, paren, after or vol, vol, page))
+        # a year inside a title in quotation marks ("“… in Southwest Ethiopia, 2022.” BMC Nutrition") belongs to the title
+        pre, post = rest[:m.start()], rest[m.end():]
+        quoted = any(pre.rfind(o) > pre.rfind(c) and c in post for o, c in (("“", "”"), ("«", "»"))) or \
+            (pre.count('"') % 2 == 1 and '"' in post)
+        # right after the author list ("Yimer, S., 2022. Title", Harvard as Elsevier prints it)
+        auth = bool(re.search(r"\b[A-Z]\.?,\s$", pre))
+        cands.append((s, paren, after or vol, vol, page or quoted, auth))
     if any(not c[4] for c in cands):
         cands = [c for c in cands if not c[4]]
     vals = list(dict.fromkeys(c[0] for c in cands))
@@ -289,6 +295,9 @@ def parse_year(rest: str) -> dict:
     par = list(dict.fromkeys(c[0] for c in cands if c[1]))
     if len(par) == 1:
         return {"state": "ok", "parsed": par[0], "source": "(" + par[0] + ")", "candidates": vals}
+    au = list(dict.fromkeys(c[0] for c in cands if c[5]))
+    if len(au) == 1:
+        return {"state": "ok", "parsed": au[0], "source": au[0], "candidates": vals}
     aft = list(dict.fromkeys(c[0] for c in cands if c[2]))
     if len(aft) == 1:
         return {"state": "ok", "parsed": aft[0], "source": aft[0], "candidates": vals}
@@ -572,6 +581,10 @@ def compare_author(author: dict, meta: dict) -> dict:
     # only initials where the registry should have the surname ("C", "S"): nothing to compare
     if all(len(t) <= 1 for t in b.split()):
         return _f("firstAuthor", "unavailable", author["source"], author["parsed"], reg, "a_initials")
+    # letters the registry lost to a broken encoding ("\ufffdzelmas" for "Özelmas"): the rest agrees, compare by eye
+    # (folded text has only letters, digits and spaces, so nothing to escape)
+    if "\ufffd" in reg and re.fullmatch("[^ ]?".join(fold(p) for p in reg.split("\ufffd")), a):
+        return _f("firstAuthor", "unrecognized", author["source"], author["parsed"], reg, "a_garbled")
     sa, sb = _script([a]), _script([b])
     if sa and sb and sa != sb:
         return _f("firstAuthor", "unrecognized", author["source"], author["parsed"], reg, "a_script")

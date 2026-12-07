@@ -165,3 +165,30 @@ def test_compound_surnames_and_the_title_after_them(raw, author, title):
     a = refcheck.parse_author(raw)
     assert a["parsed"] == author
     assert refcheck.title_segment(raw, a) == title
+
+
+@pytest.mark.parametrize("parsed, registry, status, code", [
+    ("Özelmas", "�zelmas", "unrecognized", "a_garbled"),        # the registry lost "Ö" to a broken encoding
+    ("Andrulionyte", "Andrulionyt�", "unrecognized", "a_garbled"),
+    ("Smith", "�ones", "differs", "a_differs"),                  # the other letters do not agree: still another author
+    ("Özelmas", "Özelmas", "match", "a_match"),
+])
+def test_a_surname_garbled_in_the_registry_is_not_another_author(parsed, registry, status, code):
+    f = refcheck.compare_author({"state": "ok", "parsed": parsed, "source": parsed}, {"firstAuthor": registry})
+    assert (f["status"], f["explanation"]["code"]) == (status, code)
+
+
+@pytest.mark.parametrize("raw, year", [
+    ("Debessa, T., and E. Negera. 2023. “Complementary Food Feeding in Mettu Town, Southwest Ethiopia, 2022.” "
+     "BMC Nutrition 9, no. 1: 118.", "2023"),
+    ("Anger, H. 1977. “Food Colorimetry. Westport, the Avi Publishing Company, 1975.” Food/Nahrung 21, no. 1: 90–91.", "1977"),
+    ('Smith J. "Survey 2019" Foods 2021, 3, 4.', "2021"),
+    ("Müller A. „Lebensmittel 2010“ Zeitschrift 2012, 5, 1.", "2012"),   # German quotes close with “: not taken for an opening
+])
+def test_a_year_inside_a_quoted_title_is_not_the_date(raw, year):
+    assert refcheck.parse_year(raw)["parsed"] == year
+
+
+def test_the_year_right_after_the_authors_wins_over_a_year_ending_the_title():
+    raw = "Abebe, L., Yimer, S., 2022. Breakfast Skipping in Ethiopian School-Aged Children, 2019. BMC Nutr. 8, 34."
+    assert refcheck.parse_year(raw)["parsed"] == "2022"
