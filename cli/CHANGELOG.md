@@ -2,6 +2,18 @@
 
 All notable changes to jvar-verify. Dates are UTC.
 
+## 0.6.19 — 2026-12-07
+
+The references that go to manual check in every style of the second style sample were read one by one (`docs/field-test/stylemanual.py`, 53 records). Most are real differences: a year one off between online and print, shortened or misspelled titles, garbled markup. Three were reading errors of the first author, and one of them also took a co-author for the title. The browser copy (refcheck.js) is changed line by line.
+
+### Fixed
+- A surname of three hyphenated parts, "Romero-del-Castillo", "Moreno-Gomez-Toledano", "Shakil-ur-Rehman", was not recognised.
+- A compound surname joined by "e", "y" or "i", "Hebling e Tavares", "Garcia e Silva", was not recognised.
+- APA: a co-author after ", &" ("…, Mirón-Sanguino, Á. S., & Díaz-Caro, C. (2023). Title") ended the author list, and the last author was taken for the title when the surname was hyphenated ("& Lee-Wong, K"). Co-authors with a compound surname ("da Silva Medeiros, M. L.") ended it too.
+
+### Field result
+- `refdiff.py` on the 6,058 printed references of all samples: 3 manual checks are now matches, no result is worse. In the second style sample 2 more references match in every style; the first style sample is unchanged.
+
 ## 0.6.18 — 2026-12-07
 
 Second field test of the reference check across citation styles (`docs/field-test/stylefield.py`): the journal references of 32 new papers (1,553 with a DOI) written in Vancouver, APA 7, MDPI/ACS, Harvard and GOST R 7.0.5. Every style carries the same facts, so a result that depends on the style is a reading error. Before the fixes 7 references did; after, 3 (two with initials already garbled in the publisher's markup, "Velasco Jn"). The first style sample: from 7 to 1. The browser copy (refcheck.js) is changed line by line.

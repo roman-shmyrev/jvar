@@ -30,6 +30,10 @@
   "https://api.crossref.org/works/10.5555%2Fjvar-style-gost-page": {"status": 200, "body": {"status": "ok", "message": {"DOI": "10.5555/jvar-style-gost-page", "type": "journal-article", "title": ["Impact of taste on food choices in adolescence: systematic review and meta-analysis"], "author": [{"given": "A. O.", "family": "Bawajeeh", "sequence": "first"}], "published-print": {"date-parts": [[2020]]}, "issued": {"date-parts": [[2020]]}}}},
   "https://api.crossref.org/works/10.5555%2Fjvar-style-year-in-title": {"status": 200, "body": {"status": "ok", "message": {"DOI": "10.5555/jvar-style-year-in-title", "type": "journal-article", "title": ["Breakfast skipping and its relationship with academic performance in Ethiopian school-aged children, 2019"], "author": [{"given": "L.", "family": "Abebe", "sequence": "first"}], "published-print": {"date-parts": [[2022]]}, "issued": {"date-parts": [[2022]]}}}},
   "https://api.crossref.org/works/10.5555%2Fjvar-style-review-year": {"status": 200, "body": {"status": "ok", "message": {"DOI": "10.5555/jvar-style-review-year", "type": "journal-article", "title": ["Lipid Oxidation (2005), 2nd edn, edited by E.N. Frankel"], "author": [{"given": "B. M.", "family": "Mehta", "sequence": "first"}], "published-print": {"date-parts": [[2015]]}, "issued": {"date-parts": [[2015]]}}}}
+,
+  "https://api.crossref.org/works/10.5555%2Fjvar-style-hyphen-particle": {"status": 200, "body": {"status": "ok", "message": {"DOI": "10.5555/jvar-style-hyphen-particle", "type": "journal-article", "title": ["Local-based k values for multi-label k-nearest neighbors rule"], "author": [{"given": "J. A.", "family": "Romero-del-Castillo", "sequence": "first"}], "published-print": {"date-parts": [[2022]]}, "issued": {"date-parts": [[2022]]}}}},
+  "https://api.crossref.org/works/10.5555%2Fjvar-style-connector-e": {"status": 200, "body": {"status": "ok", "message": {"DOI": "10.5555/jvar-style-connector-e", "type": "journal-article", "title": ["Near-infrared techniques for fraud detection in dairy products: a review"], "author": [{"given": "J. P.", "family": "Hebling e Tavares", "sequence": "first"}], "published-print": {"date-parts": [[2022]]}, "issued": {"date-parts": [[2022]]}}}},
+  "https://api.crossref.org/works/10.5555%2Fjvar-style-apa-last-hyphen": {"status": 200, "body": {"status": "ok", "message": {"DOI": "10.5555/jvar-style-apa-last-hyphen", "type": "journal-article", "title": ["Investor behavior on sustainable products: the case of Spanish investors"], "author": [{"given": "L.", "family": "de Carlos Fraile", "sequence": "first"}], "published-print": {"date-parts": [[2023]]}, "issued": {"date-parts": [[2023]]}}}}
  },
  "cases": [
   {"id": "correct_full", "label": "Корректная полная запись",
@@ -224,6 +228,18 @@
    "expect": [{"category": "match", "fields": {"title": "match", "firstAuthor": "match", "year": "match"}}]},
   {"id": "style_bracketed_year_inside_title", "label": "Год в скобках посреди названия («Lipid Oxidation (2005), …»)",
    "input": "Mehta BM. Lipid Oxidation (2005), 2nd edn, edited by E.N. Frankel. Int J Dairy Technol. 2015;1:148-9. doi:10.5555/jvar-style-review-year",
+   "requests": 1,
+   "expect": [{"category": "match", "fields": {"title": "match", "firstAuthor": "match", "year": "match"}}]},
+  {"id": "style_hyphenated_surname_with_particle", "label": "Фамилия из трёх частей через дефис («Romero-del-Castillo»)",
+   "input": "Romero-del-Castillo, J. A., Mendoza-Hurtado, M., & Ortiz-Boyer, D. (2022). Local-based k values for multi-label k-nearest neighbors rule. Eng. Appl. Artif. Intell., 116, 105487. https://doi.org/10.5555/jvar-style-hyphen-particle",
+   "requests": 1,
+   "expect": [{"category": "match", "fields": {"title": "match", "firstAuthor": "match", "year": "match"}}]},
+  {"id": "style_compound_surname_with_e", "label": "Составные фамилии с «e» и «da» («Hebling e Tavares», «da Silva Medeiros»)",
+   "input": "Hebling e Tavares, J. P., da Silva Medeiros, M. L., & Barbin, D. F. (2022). Near-infrared techniques for fraud detection in dairy products: a review. J. Food Sci., 87, 1943–1960. https://doi.org/10.5555/jvar-style-connector-e",
+   "requests": 1,
+   "expect": [{"category": "match", "fields": {"title": "match", "firstAuthor": "match", "year": "match"}}]},
+  {"id": "style_apa_last_author_hyphenated", "label": "APA: последний автор после «, &» с фамилией через дефис не принимается за название",
+   "input": "de Carlos Fraile, L., Crespo-Cebada, E., Mirón-Sanguino, Á. S., & Díaz-Caro, C. (2023). Investor behaviour on sustainable products: the case of Spanish investors. Econ. Bus. Lett., 12, 115–120. https://doi.org/10.5555/jvar-style-apa-last-hyphen",
    "requests": 1,
    "expect": [{"category": "match", "fields": {"title": "match", "firstAuthor": "match", "year": "match"}}]}
  ]

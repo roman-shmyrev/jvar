@@ -147,3 +147,21 @@ def test_labeled_partial_title_corruption_never_differs_falsely_and_rarely_match
             rec = run(c["input"])["records"][0]
             assert rec["fields"]["title"]["status"] != "match", c["id"]
             assert rec["category"] != "match", c["id"]
+
+
+# ------------------------------------------------------------------ field test of styles, 0.6.19 (docs/field-test/stylemanual.py)
+@pytest.mark.parametrize("raw, author, title", [
+    # APA: the last co-author after ", &" with a hyphenated surname was taken for the title
+    ("de Carlos Fraile, L., Crespo-Cebada, E., Mirón-Sanguino, Á. S., & Díaz-Caro, C. (2023). Is Investor Behavior on "
+     "Sustainable Products Heterogeneous? Econ. Bus. Lett., 12, 115–120.", "de Carlos Fraile",
+     "Is Investor Behavior on Sustainable Products Heterogeneous?"),
+    ("Romero-del-Castillo, J. A., Mendoza-Hurtado, M. (2022). Local-based k values. Eng. Appl., 116, 1.",
+     "Romero-del-Castillo", "Local-based k values"),
+    ("Hebling e Tavares, J. P., da Silva Medeiros, M. L., & Barbin, D. F. (2022). Near-infrared techniques. "
+     "J Food Sci, 87, 1943.", "Hebling e Tavares", "Near-infrared techniques"),
+    ("Smith, J., & Lee-Wong, K. (2020). Drying of apples. J Food Eng, 1, 1.", "Smith", "Drying of apples"),
+])
+def test_compound_surnames_and_the_title_after_them(raw, author, title):
+    a = refcheck.parse_author(raw)
+    assert a["parsed"] == author
+    assert refcheck.title_segment(raw, a) == title

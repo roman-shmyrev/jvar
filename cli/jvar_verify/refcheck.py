@@ -56,7 +56,7 @@ UP = "A-ZÀ-ÖØ-ÞĀ-ſƀ-ɏḀ-ỿА-ЯЁΑ-Ω"
 LO = "a-zß-öø-ÿĀ-ſƀ-ɏḀ-ỿа-яёα-ως"
 LET = UP + LO + "'’"
 PART = r"(?:(?:[Vv]an|[Vv]on|[Dd]er|[Dd]en|[Dd]ella|[Dd]el|[Dd]e|[Dd]i|[Dd]a|[Dd]u|[Dd]os|[Dd]as|[Ll]e|[Ll]a|[Tt]er|[Tt]en)\s+)*"
-SUR = rf"[{UP}][{LET}]+(?:-[{LET}]{{2,}})?"
+SUR = rf"[{UP}][{LET}]+(?:-[{LET}]{{2,}}){{0,3}}"  # "Romero-del-Castillo"
 INIT = rf"(?:(?:[{UP}]\.\s?-?){{1,4}}|[{UP}](?:-?[{UP}]|d){{0,4}})"  # "LTGF", "EdS", "S-M", "G-JE" (PubMed)
 INITD = rf"(?:[{UP}]\.\s?-?){{1,4}}"
 END = r"(?=\s*(?:[,;.(&]|and\s|и\s|et\s+al|$))"
@@ -64,9 +64,9 @@ RX_A = re.compile(rf"^\s*({PART})({SUR}),?\s+({INIT}){END}")
 RX_B = re.compile(rf"^\s*({INITD})\s*({PART})({SUR}){END}")
 RX_D = re.compile(rf"^\s*({PART})({SUR})\s+(?:et\s+al|и\s+др)")
 ORG = r"(?:Organi[sz]ation|Institute|Association|Committee|Authority|Panel|Society|Council|Department|Agency|Foundation|University|Ministry|Commission|Office|Board|Cent(?:re|er)|Group|Consortium|Service|Bureau|Federation|Network|Union|Alimentarius)"
-RX_A2 = re.compile(rf"^(?![^,.;]*\b{ORG}\b)\s*({PART})({SUR}(?:\s+{PART}{SUR}){{1,2}}),?\s+({INIT}){END}")
+RX_A2 = re.compile(rf"^(?![^,.;]*\b{ORG}\b)\s*({PART})({SUR}(?:\s+(?:[eyi]\s+)?{PART}{SUR}){{1,2}}),?\s+({INIT}){END}")
 RX_C = re.compile(rf"^\s*({PART})({SUR}),\s+([{UP}][{LO}]+)(?=\s*(?:[,;.(&]|[{UP}]\.|and\s|$))")
-RX_TAIL = re.compile(rf"(?:\s*(?:,|;|&|and|и)\s*(?:{PART}{SUR}(?:\s*\([^)]*\))?,?\s+{INIT}|{INITD}\s*{PART}{SUR}))*"
+RX_TAIL = re.compile(rf"(?:\s*(?:,\s*(?:&|and)|,|;|&|and|и)\s*(?:{PART}{SUR}(?:\s+(?:[eyi]\s+)?{PART}{SUR}){{0,2}}(?:\s*\([^)]*\))?,?\s+{INIT}|{INITD}\s*{PART}{SUR}))*"
                      rf"(?:,?\s*(?:et\s+al|и\s+др)\.?)?"
                      r"[\s.,:]*(?:\(\s*(?:[0-9]{4}[a-z]?|n\.d\.)\s*\)|[0-9]{4}[a-z]?)?[\s.,:]*")
 DOI_RX = re.compile(r"10\.[0-9]{4,9}(?:\.[0-9]+)*/[^\s\"]+", re.I)  # SICI DOIs contain < and >
