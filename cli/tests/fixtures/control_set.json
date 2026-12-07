@@ -26,6 +26,10 @@
   "https://api.crossref.org/works/10.5555%2Fjvar-style-mdpi": {"status": 200, "body": {"status": "ok", "message": {"DOI": "10.5555/jvar-style-mdpi", "type": "journal-article", "title": ["Plant-based products sold in supermarkets in 2014, 2017, and 2021"], "author": [{"given": "P. G.", "family": "Brooks", "sequence": "first"}, {"given": "G. A.", "family": "Hendry", "sequence": "additional"}], "published-print": {"date-parts": [[2022]]}, "issued": {"date-parts": [[2022]]}}}},
   "https://api.crossref.org/works/10.5555%2Fjvar-style-gost": {"status": 200, "body": {"status": "ok", "message": {"DOI": "10.5555/jvar-style-gost", "type": "journal-article", "title": ["Annurca apple fruit: texture during storage"], "author": [{"given": "R.", "family": "Lo Scalzo", "sequence": "first"}, {"given": "A.", "family": "Testoni", "sequence": "additional"}], "published-print": {"date-parts": [[2001]]}, "issued": {"date-parts": [[2001]]}}}},
   "https://api.crossref.org/works/10.5555%2Fjvar-style-org": {"status": 200, "body": {"status": "ok", "message": {"DOI": "10.5555/jvar-style-org", "type": "journal-article", "title": ["Guideline: sodium intake for adults and children"], "author": [{"name": "World Health Organization", "sequence": "first"}], "published-print": {"date-parts": [[2012]]}, "issued": {"date-parts": [[2012]]}}}}
+,
+  "https://api.crossref.org/works/10.5555%2Fjvar-style-gost-page": {"status": 200, "body": {"status": "ok", "message": {"DOI": "10.5555/jvar-style-gost-page", "type": "journal-article", "title": ["Impact of taste on food choices in adolescence: systematic review and meta-analysis"], "author": [{"given": "A. O.", "family": "Bawajeeh", "sequence": "first"}], "published-print": {"date-parts": [[2020]]}, "issued": {"date-parts": [[2020]]}}}},
+  "https://api.crossref.org/works/10.5555%2Fjvar-style-year-in-title": {"status": 200, "body": {"status": "ok", "message": {"DOI": "10.5555/jvar-style-year-in-title", "type": "journal-article", "title": ["Breakfast skipping and its relationship with academic performance in Ethiopian school-aged children, 2019"], "author": [{"given": "L.", "family": "Abebe", "sequence": "first"}], "published-print": {"date-parts": [[2022]]}, "issued": {"date-parts": [[2022]]}}}},
+  "https://api.crossref.org/works/10.5555%2Fjvar-style-review-year": {"status": 200, "body": {"status": "ok", "message": {"DOI": "10.5555/jvar-style-review-year", "type": "journal-article", "title": ["Lipid Oxidation (2005), 2nd edn, edited by E.N. Frankel"], "author": [{"given": "B. M.", "family": "Mehta", "sequence": "first"}], "published-print": {"date-parts": [[2015]]}, "issued": {"date-parts": [[2015]]}}}}
  },
  "cases": [
   {"id": "correct_full", "label": "Корректная полная запись",
@@ -209,6 +213,18 @@
   {"id": "style_organisation_not_surname", "label": "Организация с аббревиатурой не принимается за фамилию с инициалами",
    "input": "World Health Organization WHO. Guideline: sodium intake for adults and children. Geneva; 2012. doi:10.5555/jvar-style-org",
    "requests": 1,
-   "expect": [{"category": "manual", "fields": {"firstAuthor": "unrecognized", "year": "match"}}]}
+   "expect": [{"category": "manual", "fields": {"firstAuthor": "unrecognized", "year": "match"}}]},
+  {"id": "style_gost_page_like_a_year", "label": "ГОСТ: номер страницы «P. 1985» не год",
+   "input": "Bawajeeh A.O., Albar S.A., Zhang H. [et al.] Impact of taste on food choices in adolescence: systematic review and meta-analysis // Nutrients. 2020. Vol. 12. No. 7. P. 1985. DOI: 10.5555/jvar-style-gost-page",
+   "requests": 1,
+   "expect": [{"category": "match", "fields": {"title": "match", "firstAuthor": "match", "year": "match"}}]},
+  {"id": "style_year_in_title_and_before_volume", "label": "Год в названии («Children, 2019.») и год перед томом («2022;8»)",
+   "input": "Abebe L, Mengistu N, Tesfaye TS. Breakfast skipping and its relationship with academic performance in Ethiopian school-aged children, 2019. BMC Nutr. 2022;8:12. doi:10.5555/jvar-style-year-in-title",
+   "requests": 1,
+   "expect": [{"category": "match", "fields": {"title": "match", "firstAuthor": "match", "year": "match"}}]},
+  {"id": "style_bracketed_year_inside_title", "label": "Год в скобках посреди названия («Lipid Oxidation (2005), …»)",
+   "input": "Mehta BM. Lipid Oxidation (2005), 2nd edn, edited by E.N. Frankel. Int J Dairy Technol. 2015;1:148-9. doi:10.5555/jvar-style-review-year",
+   "requests": 1,
+   "expect": [{"category": "match", "fields": {"title": "match", "firstAuthor": "match", "year": "match"}}]}
  ]
 }

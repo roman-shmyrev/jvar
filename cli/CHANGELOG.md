@@ -2,6 +2,18 @@
 
 All notable changes to jvar-verify. Dates are UTC.
 
+## 0.6.18 — 2026-12-07
+
+Second field test of the reference check across citation styles (`docs/field-test/stylefield.py`): the journal references of 32 new papers (1,553 with a DOI) written in Vancouver, APA 7, MDPI/ACS, Harvard and GOST R 7.0.5. Every style carries the same facts, so a result that depends on the style is a reading error. Before the fixes 7 references did; after, 3 (two with initials already garbled in the publisher's markup, "Velasco Jn"). The first style sample: from 7 to 1. The browser copy (refcheck.js) is changed line by line.
+
+### Fixed
+- Year: a page number after its label was read as a candidate year, "Nutrients. 2020. Vol. 12. No. 7. P. 1985" (GOST), and the year went to manual check. A number after "P.", "pp.", "С.", "No.", "Art." is not a year when the reference has another one.
+- Year: a year before the volume, "BMC Nutr. 2022;8" or "Foods 2020, 9, 1", now wins over a year in the title ("… Ethiopian School-Aged Children, 2019."), which sent the reference to manual check.
+- Year: a year in parentheses counts as the date only when the bracket closes a part of the reference ("(2015). Title", "Smith J (2015) Title"). In "Lipid Oxidation (2005), 2nd edn … Int J Dairy Technol. 2015;1:148" (a book review) the year was taken from the title and reported as different from the registry.
+
+### Field result
+- `docs/field-test/refdiff.py` runs the published and the new version on the same references: on the 6,058 printed references with a DOI of all samples, no result changed. The three new cases are in the control set, which runs in the browser and in Python.
+
 ## 0.6.17 — 2026-12-07
 
 Second field test of the funding, data-availability and competing-interest statements: 555 new open-access papers (the statistics, totals and AI samples), checked against the publisher's markup (`docs/field-test/discfield.py`); the first 481 papers re-run.

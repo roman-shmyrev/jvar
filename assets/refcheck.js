@@ -159,14 +159,24 @@
       var nxt = rest.substr(m.index + 4, 2);
       if (prev && ":–-—/.".indexOf(prev) >= 0) continue;
       if (/^[–\-—][0-9]/.test(nxt)) continue;
-      var paren = prev === "(" && (m.index < 2 || /\s/.test(rest.charAt(m.index - 2)));
+      // a year in parentheses is the date only when the bracket closes a part ("(2015). Title", "Smith J (2015) Title"),
+      // not inside a title ("Lipid Oxidation (2005), 2nd edn")
+      var paren = prev === "(" && (m.index < 2 || /\s/.test(rest.charAt(m.index - 2))) &&
+        /^[a-z]?\)(?:[.:]|\s|$)/.test(rest.slice(m.index + 4));
       var after = /(^|[^\d])[.,]\s$/.test(rest.slice(0, m.index)) && /^[a-z]?(?:[.,;)]|$)/.test(nxt);
       var vol = /^[a-z]?\s*[,;]\s*(?!(?:19|20)\d\d\b)\d/.test(rest.slice(m.index + 4));
-      cands.push([s, paren, after || vol]);
+      // a page or issue number after its label ("Vol. 12. No. 7. P. 1985" in GOST) is not a year
+      var page = /[.;]\s+(?:P|pp?|Pp|С|с|No|Art|№)\.?\s*$/.test(rest.slice(0, m.index));
+      cands.push([s, paren, after || vol, vol, page]);
     }
+    if (cands.some(function (c) { return !c[4]; })) cands = cands.filter(function (c) { return !c[4]; });
     var vals = uniq(cands.map(function (c) { return c[0]; }));
     if (!vals.length) return { state: "missing", parsed: null, source: null, candidates: [] };
     if (vals.length === 1) return { state: "ok", parsed: vals[0], source: vals[0], candidates: vals };
+    // the year before the volume ("BMC Nutr. 2022;8", "Foods 2020, 9, 1") wins over a year in the title
+    // ("... School-Aged Children, 2019. BMC Nutr. 2022;8")
+    var vy = uniq(cands.filter(function (c) { return c[3]; }).map(function (c) { return c[0]; }));
+    if (vy.length === 1) return { state: "ok", parsed: vy[0], source: vy[0], candidates: vals };
     var par = uniq(cands.filter(function (c) { return c[1]; }).map(function (c) { return c[0]; }));
     if (par.length === 1) return { state: "ok", parsed: par[0], source: "(" + par[0] + ")", candidates: vals };
     var aft = uniq(cands.filter(function (c) { return c[2]; }).map(function (c) { return c[0]; }));

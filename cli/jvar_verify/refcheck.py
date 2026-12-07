@@ -265,15 +265,27 @@ def parse_year(rest: str) -> dict:
             continue
         if re.match(r"^[–\-—][0-9]", nxt):
             continue
-        paren = prev == "(" and (m.start() < 2 or rest[m.start() - 2].isspace())
+        # a year in parentheses is the date only when the bracket closes a part ("(2015). Title", "Smith J (2015) Title"),
+        # not inside a title ("Lipid Oxidation (2005), 2nd edn")
+        paren = prev == "(" and (m.start() < 2 or rest[m.start() - 2].isspace()) and \
+            bool(re.match(r"[a-z]?\)(?:[.:]|\s|$)", rest[m.end():]))
         after = bool(re.search(r"(^|[^\d])[.,]\s$", rest[:m.start()])) and bool(re.match(r"[a-z]?(?:[.,;)]|$)", nxt))
         vol = bool(re.match(r"[a-z]?\s*[,;]\s*(?!(?:19|20)\d\d\b)\d", rest[m.end():]))
-        cands.append((s, paren, after or vol))
+        # a page or issue number after its label ("Vol. 12. No. 7. P. 1985" in GOST) is not a year
+        page = bool(re.search(r"[.;]\s+(?:P|pp?|Pp|С|с|No|Art|№)\.?\s*$", rest[:m.start()]))
+        cands.append((s, paren, after or vol, vol, page))
+    if any(not c[4] for c in cands):
+        cands = [c for c in cands if not c[4]]
     vals = list(dict.fromkeys(c[0] for c in cands))
     if not vals:
         return {"state": "missing", "parsed": None, "source": None, "candidates": []}
     if len(vals) == 1:
         return {"state": "ok", "parsed": vals[0], "source": vals[0], "candidates": vals}
+    # the year before the volume ("BMC Nutr. 2022;8", "Foods 2020, 9, 1") wins over a year in the title
+    # ("... School-Aged Children, 2019. BMC Nutr. 2022;8")
+    vy = list(dict.fromkeys(c[0] for c in cands if c[3]))
+    if len(vy) == 1:
+        return {"state": "ok", "parsed": vy[0], "source": vy[0], "candidates": vals}
     par = list(dict.fromkeys(c[0] for c in cands if c[1]))
     if len(par) == 1:
         return {"state": "ok", "parsed": par[0], "source": "(" + par[0] + ")", "candidates": vals}
