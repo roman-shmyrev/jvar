@@ -12,10 +12,10 @@ What it does not check: co-authors, journal, volume and pages; the scientific co
 
 ## Install
 
-Python 3.10 or newer.
+Python 3.10 or newer. The package is on PyPI: https://pypi.org/project/jvar-verify/
 
 ```
-pip install "git+https://github.com/romanstroy26-hash/jvar#subdirectory=cli"
+pip install jvar-verify
 ```
 
 Optional extras: `pdf` (PDF manuscripts), `calc` (recalculate spreadsheets), `ai` (AI first-pass review via the Claude API, uses API credits; needs Python 3.11 or newer).

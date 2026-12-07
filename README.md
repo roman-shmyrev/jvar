@@ -19,7 +19,7 @@ An open-access journal for computational and theoretical research in food scienc
 Checks a whole manuscript on your own computer: references, in-text citations, required sections, the AI-use statement and, with the `calc` extra, recalculation of attached spreadsheets.
 
 ```
-pip install "git+https://github.com/romanstroy26-hash/jvar#subdirectory=cli"
+pip install jvar-verify
 jvar-verify manuscript.docx --out report.html --json report.json
 ```
 
