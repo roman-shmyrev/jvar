@@ -75,6 +75,48 @@ def test_funding_statement_is_found(back):
     assert _items(_paper(back=back))["Funding statement"].status == "pass"
 
 
+# ----------------------------------------------------------------------------------------- third field test (0.6.17)
+# discfield.py on 555 new papers: funding stated only in the Methods was not found.
+
+@pytest.mark.parametrize("sentence", [
+    "Written consent was obtained from all adolescents and their parents. The study was supported by the Scientific "
+    "Research Projects Unit of Erciyes University (project no: TDK-2022-12042).",
+    "This work was financially supported by the National Natural Science Foundation of China.",
+    "Sampling was funded in part by the Ministry of Agriculture under grant No. 2021-AB-117.",
+])
+def test_funding_in_the_main_text_is_found(sentence):
+    it = _items(_paper(body=[sentence]))
+    assert it["Funding statement"].status == "pass"
+    assert "main text" in it["Funding statement"].note
+
+
+@pytest.mark.parametrize("sentence", [
+    "This finding is supported by the literature on the acceptance of insects in animal feed.",
+    "Participants were informed about the study, with no financial incentives provided.",
+    "The model is supported by the data in Table 2 (2019).",
+    "Ethical approval was granted by the committee (No. 09/71).",
+    "The hypothesis was supported by the results of experiment 2 (n = 12345).",
+])
+def test_words_in_the_main_text_are_still_not_a_funding_statement(sentence):
+    assert _items(_paper(body=[sentence]))["Funding statement"].status == "warn"
+
+
+def test_data_sharing_and_disclosure_headings_after_the_conclusions():
+    # Dove Medical Press: the statements stood inside the Conclusions and were not found
+    back = ["Data Sharing Statement",
+            "The datasets generated and used in this current study are available from the corresponding author on "
+            "reasonable request.",
+            "Disclosure", "The authors have no conflicts of interest with respect to this study."]
+    it = _items(_paper(back=back))
+    assert it["Data availability statement"].status == "pass"
+    assert it["Competing interests statement"].status == "pass"
+
+
+def test_funding_in_a_reference_title_is_not_a_statement():
+    refs = ["1. Smith J. This study was supported by the national grant programme: lessons. J Food Sci. 2020;1:1."]
+    assert _items(_paper(refs=refs))["Funding statement"].status == "warn"
+
+
 @pytest.mark.parametrize("back", [
     ["Data Availability Statement", "Not applicable."],
     ["Data Availability Statement", "Data are contained within the article."],

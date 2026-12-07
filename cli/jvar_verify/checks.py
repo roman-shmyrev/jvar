@@ -103,6 +103,18 @@ STATEMENTS = [
 ]
 
 
+# Funding stated in the main text, not among the declarations ("Participants gave consent. The study was supported by
+# the Scientific Research Projects Unit of Erciyes University (project no: TDK-2022-12042)."): only these explicit
+# forms count there, never a word ("supported by the literature", "financial incentives", "Funding acquisition").
+_BODY_FUNDING = re.compile(
+    r"\b(this|the|our|present) (work|study|research|project|trial|survey|investigation) (was|is|has been) "
+    r"(partly |partially |in part |financially |jointly )?(supported|funded|financed|sponsored) by\b|"
+    r"\b(supported|funded|financed) (in part |partly |financially )?by\b[^.]{0,200}?"
+    r"(\b(grants?|projects?|awards?|contracts?)\b[^.]{0,25}?(no\.?|number|nos\.?|#)?\s*[:.]?\s*[A-Z]{0,8}[-/]?\d[\w/-]{2,}|"
+    r"\((?=[A-Z\d/.-]{6,}\))[A-Z\d/.-]*\d{4,}[A-Z\d/.-]*\))|"
+    r"\bfinancial support (was |has been )?(provided |received )?(by|from)\b", re.I)
+
+
 _STATEMENT_SECTIONS = {"Data availability statement": "data", "Competing interests statement": "competing",
                        "Funding statement": "funding"}
 
@@ -192,6 +204,16 @@ def disclosure(text: str, sec: dict[str, list[str]], extra_texts: list[str] | No
         # article") is the statement, whatever its wording
         key = _STATEMENT_SECTIONS[label]
         found = any(len(p.strip()) > 2 for p in sec.get(key, [])) or any(re.search(rx, p, re.I) for p in decl)
+        if not found and key == "funding":
+            # sentences; "grant No. 2021-AB-117" is not split at "No."
+            body = [s for p in full.split("\n") for s in re.split(r"(?<=[.!?])\s+(?=[A-Z])", p)
+                    if _BODY_FUNDING.search(s)]
+            refs = set(sec.get("references", []))
+            body = [s for s in body if not any(s in r for r in refs)]
+            if body:
+                chk.add(PASS, label, "found in the main text, not among the declarations: " + body[0][:300], FOUND,
+                        "найдено в основном тексте, а не среди заявлений: " + body[0][:300])
+                continue
         chk.add(PASS if found else WARN, label, "found" if found else "not found", FOUND)
     code = re.search(r"\b(supplementary|online resource|github|zenodo|figshare|workbook|notebook|code|spreadsheet|attached|"
                      r"приложен\w*)\b|\.(xlsx|xlsm|csv|py|ipynb)\b", full, re.I)

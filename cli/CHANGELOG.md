@@ -2,6 +2,19 @@
 
 All notable changes to jvar-verify. Dates are UTC.
 
+## 0.6.17 — 2026-12-07
+
+Second field test of the funding, data-availability and competing-interest statements: 555 new open-access papers (the statistics, totals and AI samples), checked against the publisher's markup (`docs/field-test/discfield.py`); the first 481 papers re-run.
+
+### Fixed
+- Funding stated only in the main text, not among the declarations ("Written consent was obtained … The study was supported by the Scientific Research Projects Unit of Erciyes University (project no: TDK-2022-12042)."), was reported as not found. In the main text only explicit forms count: "This work/study was supported (funded, financed) by", or "supported/funded by" followed by a grant, project or award number. A word ("supported by the literature", "financial incentives", "Funding acquisition") still does not, nor does a reference title. The report says the statement is in the main text.
+- The headings "Data Sharing Statement" and "Disclosure" (Dove Medical Press) were not recognised: the data statement and "The authors have no conflicts of interest" stood inside the Conclusions and were reported as not found. "Disclosure" is read as a declaration section; what it states is decided by its wording.
+
+### Field result
+- New sample (555 papers): no paper has a funding, data or competing-interest statement that the program misses, and none is reported where the paper has none. Earlier disagreements with the markup were the field script's: its reference counted "competing financial interests", "ethical approval was granted" and "Grant T" in the reference list as funding, and Wiley's declarations kept as front-matter notes were not laid out as text; both fixed in `discfield.py`.
+- First sample (481 papers): the same, apart from one EFSA opinion whose section "Available standardised toxicity tests" the markup reference takes for a data statement.
+- Section detection on both samples is unchanged by the new headings.
+
 ## 0.6.16 — 2026-12-06
 
 Second field test of the reference check against live registries (29 papers, 1,311 references with a DOI; `docs/field-test/reffield.py`) and of section detection (555 papers; `structfield.py`). The first samples give the same results except where noted.

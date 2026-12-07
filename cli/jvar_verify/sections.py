@@ -27,9 +27,11 @@ HEADINGS = {
                   r"concluding remarks|final (remarks|considerations)|"
                   r"summary and conclusions?|future prospects? and conclusions?|заключение|выводы)",
     "references": r"references|bibliography|literature cited|литература|список литературы|список источников",
-    "declarations": r"declarations?",
+    # "Disclosure" (Dove Medical Press) holds the conflict-of-interest statement, sometimes funding: a declaration
+    # section whose wording decides what it states
+    "declarations": r"declarations?|disclosures?",
     "data": r"(availability of data( and materials?)?|data availability( statement)?|(data and )?code availability"
-            r"( statement)?|data and code availability( statement)?|доступность данных( и кода)?)",
+            r"( statement)?|data and code availability( statement)?|data sharing( statement)?|доступность данных( и кода)?)",
     "ai_use": r"(use of (generative )?ai.*|ai (use|disclosure).*|.*generative ai.*|"
               r"декларация об использовании искусственного интеллекта)",
     "funding": r"(funding( statement| information| sources?| details)?|sources? of funding|financial support|"
