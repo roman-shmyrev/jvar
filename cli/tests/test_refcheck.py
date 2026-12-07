@@ -192,3 +192,22 @@ def test_a_year_inside_a_quoted_title_is_not_the_date(raw, year):
 def test_the_year_right_after_the_authors_wins_over_a_year_ending_the_title():
     raw = "Abebe, L., Yimer, S., 2022. Breakfast Skipping in Ethiopian School-Aged Children, 2019. BMC Nutr. 8, 34."
     assert refcheck.parse_year(raw)["parsed"] == "2022"
+
+
+@pytest.mark.parametrize("raw, author, title", [
+    ("Adcock EW 3rd, Teasdale T, August CS, et al. Human chorionic gonadotropin: its role in lymphocyte suppression. "
+     "Science. 1973;181:845-847.", "Adcock", "Human chorionic gonadotropin: its role in lymphocyte suppression"),
+    ("Jacobs DR Jr, Mebane IL, Muldoon MF . Report of the conference on low blood cholesterol. Circulation. (1992) 86:1046.",
+     "Jacobs", "Report of the conference on low blood cholesterol"),
+    ("Peng H-y, Man C-f, Xu J, Fan Y. Elevated homocysteine levels and cardiovascular mortality. J Zhejiang Univ. 2015;16:78.",
+     "Peng", "Elevated homocysteine levels and cardiovascular mortality"),
+    ("Deepika, Dakal TC, Sharma NK, Maurya PK. Naringenin regulates the reactive oxygen species pathways. Biogerontology. "
+     "2022;23:1.", "Deepika", "Naringenin regulates the reactive oxygen species pathways"),
+    # initials in capitals are not the second part of a co-author's surname ("Jones AB" is not "Jones AB" + "B")
+    ("Smith J, Jones AB, Brown C. A study of browning in stored apples. J. Food Sci. 2020;1:2.",
+     "Smith", "A study of browning in stored apples"),
+])
+def test_suffixes_hyphenated_initials_and_single_names(raw, author, title):
+    a = refcheck.parse_author(raw)
+    assert a["parsed"] == author
+    assert refcheck.title_segment(raw, a) == title

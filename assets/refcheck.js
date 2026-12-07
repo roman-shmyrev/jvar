@@ -16,7 +16,8 @@
   var UP = "A-ZÀ-ÖØ-ÞĀ-ſƀ-ɏḀ-ỿА-ЯЁΑ-Ω", LO = "a-zß-öø-ÿĀ-ſƀ-ɏḀ-ỿа-яёα-ως", LET = UP + LO + "'’";
   var PART = "(?:(?:[Vv]an|[Vv]on|[Dd]er|[Dd]en|[Dd]ella|[Dd]el|[Dd]e|[Dd]i|[Dd]a|[Dd]u|[Dd]os|[Dd]as|[Ll]e|[Ll]a|[Tt]er|[Tt]en)\\s+)*";
   var SUR = "[" + UP + "][" + LET + "]+(?:-[" + LET + "]{2,}){0,3}";  // "Romero-del-Castillo"
-  var INIT = "(?:(?:[" + UP + "]\\.\\s?-?){1,4}|[" + UP + "](?:-?[" + UP + "]|d){0,4})";  // "LTGF", "EdS", "S-M", "G-JE" (PubMed)
+  var INIT = "(?:(?:(?:[" + UP + "]\\.\\s?-?){1,4}|[" + UP + "](?:-?[" + UP + "]|-[a-z]|d){0,4})(?:,?\\s+(?:Jr|Sr|2nd|3rd|[4-9]th|III|II|IV)\\b\\.?)?)";
+  // "LTGF", "EdS", "S-M", "G-JE", "H-y" (PubMed); a suffix after the initials: "Adcock EW 3rd", "Jacobs DR Jr"
   var INITD = "(?:[" + UP + "]\\.\\s?-?){1,4}";
   var END = "(?=\\s*(?:[,;.(&]|and\\s|и\\s|et\\s+al|$))";
   var RX_A = new RegExp("^\\s*(" + PART + ")(" + SUR + "),?\\s+(" + INIT + ")" + END);
@@ -24,8 +25,11 @@
   var RX_D = new RegExp("^\\s*(" + PART + ")(" + SUR + ")\\s+(?:et\\s+al|и\\s+др)");
   var ORG = "(?:Organi[sz]ation|Institute|Association|Committee|Authority|Panel|Society|Council|Department|Agency|Foundation|University|Ministry|Commission|Office|Board|Cent(?:re|er)|Group|Consortium|Service|Bureau|Federation|Network|Union|Alimentarius)";
   var RX_A2 = new RegExp("^(?![^,.;]*\\b" + ORG + "\\b)\\s*(" + PART + ")(" + SUR + "(?:\\s+(?:[eyi]\\s+)?" + PART + SUR + "){1,2}),?\\s+(" + INIT + ")" + END);
+  // one name only, before a co-author in Vancouver form ("Deepika, Dakal TC, Sharma NK"); the comma stays for the co-authors
+  var RX_E = new RegExp("^\\s*()([" + UP + "][" + LO + "]{2,})(?=,\\s+" + PART + SUR + ",?\\s+" + INIT + END + ")");
   var RX_C = new RegExp("^\\s*(" + PART + ")(" + SUR + "),\\s+([" + UP + "][" + LO + "]+)(?=\\s*(?:[,;.(&]|[" + UP + "]\\.|and\\s|$))");
-  var TAIL = "(?:\\s*(?:,\\s*(?:&|and)|,|;|&|and|и)\\s*(?:" + PART + SUR + "(?:\\s+(?:[eyi]\\s+)?" + PART + SUR + "){0,2}" +
+  // the second part of a compound surname is not initials in capitals ("Mebane IL, Muldoon MF" is not "Mebane IL" + "M")
+  var TAIL = "(?:\\s*(?:,\\s*(?:&|and)|,|;|&|and|и)\\s*(?:" + PART + SUR + "(?:\\s+(?:[eyi]\\s+)?" + PART + "(?![" + UP + "]+(?![" + LET + "]))" + SUR + "){0,2}" +
              "(?:\\s*\\([^)]*\\))?,?\\s+" + INIT + "|" + INITD + "\\s*" + PART + SUR + "))*" +
              "(?:,?\\s*(?:et\\s+al|и\\s+др)\\.?)?" +
              "[\\s.,:]*(?:\\(\\s*(?:[0-9]{4}[a-z]?|n\\.d\\.)\\s*\\)|[0-9]{4}[a-z]?)?[\\s.,:]*";
@@ -194,7 +198,7 @@
   }
   function parseAuthor(rest) {
     if (!significant(rest).length && !new RegExp("[" + UP + LO + "]{2,}").test(rest)) return { state: "missing", parsed: null, source: null, end: 0 };
-    var pats = [[RX_A, 1, 2], [RX_A2, 1, 2], [RX_B, 2, 3], [RX_D, 1, 2], [RX_C, 1, 2]];
+    var pats = [[RX_A, 1, 2], [RX_A2, 1, 2], [RX_B, 2, 3], [RX_D, 1, 2], [RX_C, 1, 2], [RX_E, 1, 2]];
     for (var i = 0; i < pats.length; i++) {
       var m = pats[i][0].exec(rest);
       if (m && new RegExp("[" + LO + "]").test(m[pats[i][2]])) {

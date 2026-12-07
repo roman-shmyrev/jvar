@@ -40,6 +40,10 @@
   "https://api.crossref.org/works/10.5555%2Fjvar-year-in-quoted-title": {"status": 200, "body": {"status": "ok", "message": {"DOI": "10.5555/jvar-year-in-quoted-title", "type": "journal-article", "title": ["Complementary feeding practices among mothers in a market town, 2022"], "author": [{"given": "T.", "family": "Debessa", "sequence": "first"}], "published-print": {"date-parts": [[2023]]}, "issued": {"date-parts": [[2023]]}}}}
 ,
   "https://api.crossref.org/works/10.5555%2Fjvar-harvard-year-after-authors": {"status": 200, "body": {"status": "ok", "message": {"DOI": "10.5555/jvar-harvard-year-after-authors", "type": "journal-article", "title": ["Breakfast skipping and school performance of children in a rural district, 2019"], "author": [{"given": "L.", "family": "Abebe", "sequence": "first"}], "published-print": {"date-parts": [[2022]]}, "issued": {"date-parts": [[2022]]}}}}
+,
+  "https://api.crossref.org/works/10.5555%2Fjvar-author-suffix": {"status": 200, "body": {"status": "ok", "message": {"DOI": "10.5555/jvar-author-suffix", "type": "journal-article", "title": ["Low blood cholesterol and mortality in a cohort of older adults"], "author": [{"given": "X.", "family": "Jacobs", "sequence": "first"}], "published-print": {"date-parts": [[1992]]}, "issued": {"date-parts": [[1992]]}}}},
+  "https://api.crossref.org/works/10.5555%2Fjvar-author-hyphen-lower": {"status": 200, "body": {"status": "ok", "message": {"DOI": "10.5555/jvar-author-hyphen-lower", "type": "journal-article", "title": ["Homocysteine levels and cardiovascular mortality: a meta-analysis"], "author": [{"given": "X.", "family": "Peng", "sequence": "first"}], "published-print": {"date-parts": [[2015]]}, "issued": {"date-parts": [[2015]]}}}},
+  "https://api.crossref.org/works/10.5555%2Fjvar-author-single-name": {"status": 200, "body": {"status": "ok", "message": {"DOI": "10.5555/jvar-author-single-name", "type": "journal-article", "title": ["Naringenin and the oxidative stress pathways of ageing"], "author": [{"given": "X.", "family": "Deepika", "sequence": "first"}], "published-print": {"date-parts": [[2022]]}, "issued": {"date-parts": [[2022]]}}}}
  },
  "cases": [
   {"id": "correct_full", "label": "Корректная полная запись",
@@ -258,6 +262,18 @@
    "expect": [{"category": "match", "fields": {"title": "match", "firstAuthor": "match", "year": "match"}}]},
   {"id": "style_harvard_year_after_authors", "label": "Harvard: год сразу после авторов («Yimer, S., 2022.») важнее года в конце названия",
    "input": "Abebe, L., Mengistu, N., Yimer, S., 2022. Breakfast skipping and school performance of children in a rural district, 2019. BMC Nutr. 8, 34. https://doi.org/10.5555/jvar-harvard-year-after-authors",
+   "requests": 1,
+   "expect": [{"category": "match", "fields": {"title": "match", "firstAuthor": "match", "year": "match"}}]},
+  {"id": "style_author_generational_suffix", "label": "Суффикс после инициалов («Jacobs DR Jr», «Adcock EW 3rd»)",
+   "input": "Jacobs DR Jr, Mebane IL, Muldoon MF. Low blood cholesterol and mortality in a cohort of older adults. Circulation. 1992;86:1046–60. https://doi.org/10.5555/jvar-author-suffix",
+   "requests": 1,
+   "expect": [{"category": "match", "fields": {"title": "match", "firstAuthor": "match", "year": "match"}}]},
+  {"id": "style_hyphenated_initials_lowercase", "label": "Инициалы через дефис со строчной буквой («Peng H-y, Man C-f»)",
+   "input": "Peng H-y, Man C-f, Xu J, Fan Y. Homocysteine levels and cardiovascular mortality: a meta-analysis. J Zhejiang Univ Sci B. 2015;16:78–86. https://doi.org/10.5555/jvar-author-hyphen-lower",
+   "requests": 1,
+   "expect": [{"category": "match", "fields": {"title": "match", "firstAuthor": "match", "year": "match"}}]},
+  {"id": "style_single_name_first_author", "label": "Первый автор с одним именем («Deepika, Dakal TC, Sharma NK»)",
+   "input": "Deepika, Dakal TC, Sharma NK, Maurya PK. Naringenin and the oxidative stress pathways of ageing. Biogerontology. 2022;23:1–20. https://doi.org/10.5555/jvar-author-single-name",
    "requests": 1,
    "expect": [{"category": "match", "fields": {"title": "match", "firstAuthor": "match", "year": "match"}}]}
  ]

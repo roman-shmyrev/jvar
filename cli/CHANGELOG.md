@@ -2,6 +2,19 @@
 
 All notable changes to jvar-verify. Dates are UTC.
 
+## 0.6.21 — 2026-12-07
+
+The references of all samples whose first author was not recognised were read one by one (45). Most begin with an organisation (EFSA, OECD, a consortium), and manual check is right for them; four kinds were reading errors. The browser copy (refcheck.js) is changed line by line.
+
+### Fixed
+- A generational suffix after the initials, "Adcock EW 3rd", "Jacobs DR Jr", left the author unrecognised.
+- Hyphenated initials with a lowercase part, "Peng H-y, Man C-f" (PubMed for Chinese names), were not recognised.
+- A first author with one name only before co-authors in Vancouver form, "Deepika, Dakal TC, Sharma NK", was not recognised.
+- In the list of co-authors, initials in capitals were taken for the second part of a compound surname ("Mebane IL, Muldoon MF" read as "Mebane IL" with the initial "M"), so the extracted title began inside the author list. The title comparison fell back to the whole record and hid it.
+
+### Field result
+- `refdiff.py` on the 6,058 printed references of all samples: 7 manual checks are now matches, no result is worse. Both style samples are unchanged.
+
 ## 0.6.20 — 2026-12-07
 
 The first-author differences and unrecognised years of all samples were read one by one. Most differences are real (wrong DOIs, misspelled names in the papers); three kinds were reading errors or registry defects. The browser copy (refcheck.js) is changed line by line.
