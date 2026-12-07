@@ -506,6 +506,8 @@ def meta_crossref(m: dict) -> dict:
         "authors": [" ".join(x for x in (a.get("given"), a.get("family") or a.get("name")) if x) for a in authors],
         # the registry lists a group first ("WRITING COMMITTEE MEMBERS*"): the first person after it
         "firstPerson": next((a.get("family") for a in authors if a.get("family")), None) if first and not first.get("family") else None,
+        # the first author is an organisation (a name without a family name): "EFSA Scientific Committee"
+        "firstGroup": first.get("name") if first and not first.get("family") and first.get("name") else None,
         "years": _years_cr(m),
         "hasPrint": _has_print_cr(m),
         # the year the DOI was registered: an article put online ahead of its issue is often cited by that year
@@ -543,6 +545,7 @@ def meta_datacite(body: dict) -> dict:
                                   if x.get("titleType") in ("TranslatedTitle", "AlternativeTitle")) if t],
         "firstAuthor": fam,
         "firstNames": [c0.get("name") or ""] if c0 else [],
+        "firstGroup": (c0.get("name") or None) if c0 and c0.get("nameType") == "Organizational" else None,
         "authors": [c.get("name") or "" for c in creators],
         "years": [y] if y else [],
         "container": [cont.get("title")] if cont.get("title") else [],
@@ -581,7 +584,17 @@ def _f(field: str, status: str, source=None, parsed=None, registry=None, code: s
             "explanation": {"code": code, "params": params or {}}, "rule": rule, "score": score}
 
 
+# "RETRACTED ARTICLE:" before the title of a retracted work: the registry notice already warns about it, and the label
+# is not part of the title the reference gives
+RX_RETRACTED_LABEL = re.compile(r"^(?:RETRACTED|WITHDRAWN)(?:\s+ARTICLE)?\s*:\s*", re.I)
+
+
 def compare_title(rest: str, seg: str | None, meta: dict) -> dict:
+    rt = meta.get("title") or ""
+    if meta.get("updates") and RX_RETRACTED_LABEL.match(rt):
+        res = compare_title(rest, seg, {**meta, "title": RX_RETRACTED_LABEL.sub("", rt), "updates": []})
+        res["registry"] = rt
+        return res
     res = _compare_title(rest, seg, meta)
     if res["status"] == "match":
         return res
@@ -635,10 +648,30 @@ def _compare_title(rest: str, seg: str | None, meta: dict) -> dict:
     return _f("title", "unrecognized", seg, parsed, rt, "t_uncertain", {"hits": hits, "of": len(words), "pct": pct}, score)
 
 
-def compare_author(author: dict, meta: dict) -> dict:
+GROUP_STOP = {"the", "of", "on", "and", "for", "in", "to", "their", "a", "an", "de"}
+
+
+def group_at_start(rest: str, group: str | None) -> bool:
+    """The organisation the registry lists first is named at the start of the reference, in any order of its words
+    ("EFSA PPR Panel (EFSA Panel on Plant Protection Products and their Residues)" for "EFSA Panel on Plant Protection
+    Products and their Residues (PPR)"). Every word of the name must be there; one word must open the reference."""
+    words = [w for w in fold(group).split() if w not in GROUP_STOP]
+    head = fold(rest).split()
+    if not words or not head:
+        return False
+    if len(words) == 1:
+        return len(words[0]) >= 3 and head[0] == words[0]
+    near = set(head[:2 * len(words) + 3])
+    return all(w in near for w in words)
+
+
+def compare_author(author: dict, meta: dict, rest: str = "") -> dict:
     reg = meta.get("firstAuthor")
     if not reg:
         return _f("firstAuthor", "unavailable", author.get("source"), author.get("parsed"), None, "a_unavailable")
+    # an organisation as the first author, named at the start of the reference
+    if meta.get("firstGroup") and group_at_start(rest, meta["firstGroup"]):
+        return _f("firstAuthor", "match", author.get("source"), author.get("parsed"), reg, "a_group", {"group": meta["firstGroup"]})
     if author["state"] == "missing":
         return _f("firstAuthor", "missing", None, None, reg, "a_missing")
     if author["state"] != "ok":
@@ -716,7 +749,7 @@ def compare(rec: dict, ev: dict | None) -> dict:
     if meta:
         rec["fields"] = {
             "title": compare_title(rec["_rest"], rec["_seg"], meta),
-            "firstAuthor": compare_author(rec["_author"], meta),
+            "firstAuthor": compare_author(rec["_author"], meta, rec["_rest"]),
             "year": compare_year(rec["_year"], meta),
         }
     else:

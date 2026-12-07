@@ -342,6 +342,8 @@
       authors: authors.map(function (a) { return [a.given, a.family || a.name].filter(Boolean).join(" "); }),
       // the registry lists a group first ("WRITING COMMITTEE MEMBERS*"): the first person after it
       firstPerson: first && !first.family ? ((authors.filter(function (a) { return a.family; })[0] || {}).family || null) : null,
+      // the first author is an organisation (a name without a family name): "EFSA Scientific Committee"
+      firstGroup: first && !first.family && first.name ? first.name : null,
       years: yearsCr(m), hasPrint: hasPrintCr(m),
       // the year the DOI was registered: an article put online ahead of its issue is often cited by that year
       created: yearOf((m.created || {})["date-parts"]),
@@ -364,6 +366,7 @@
       altTitles: titles.slice(1).filter(function (x) { return x.titleType === "TranslatedTitle" || x.titleType === "AlternativeTitle"; })
         .map(function (x) { return registryTitle(x.title); }).filter(Boolean),
       firstAuthor: fam, firstNames: c0 ? [c0.name || ""] : [], authors: creators.map(function (c) { return c.name || ""; }),
+      firstGroup: c0 && c0.nameType === "Organizational" ? (c0.name || null) : null,
       years: isNaN(y) ? [] : [y], container: a.container && a.container.title ? [a.container.title] : [],
       publisher: pub, volume: null, pages: null, type: (a.types || {}).resourceTypeGeneral || null
     };
@@ -396,7 +399,16 @@
              registry: registry == null ? null : registry, explanation: { code: code || "", params: params || {} },
              rule: RULE[field] || null, score: score || null };
   }
+  // "RETRACTED ARTICLE:" before the title of a retracted work: the registry notice already warns about it, and the label
+  // is not part of the title the reference gives
+  var RX_RETRACTED_LABEL = /^(?:RETRACTED|WITHDRAWN)(?:\s+ARTICLE)?\s*:\s*/i;
   function compareTitle(rest, seg, meta) {
+    var rt = meta.title || "";
+    if (meta.updates && meta.updates.length && RX_RETRACTED_LABEL.test(rt)) {
+      var res0 = compareTitle(rest, seg, Object.assign({}, meta, { title: rt.replace(RX_RETRACTED_LABEL, ""), updates: [] }));
+      res0.registry = rt;
+      return res0;
+    }
     var res = compareTitleOne(rest, seg, meta);
     if (res.status === "match") return res;
     // the reference gives another title of the record (the registry lists the original first, then the translation)
@@ -440,9 +452,24 @@
     }
     return F("title", "unrecognized", seg, parsed, rt, "t_uncertain", { hits: hits, of: words.length, pct: pct }, score);
   }
-  function compareAuthor(author, meta) {
+  var GROUP_STOP = toSet("the of on and for in to their a an de");
+  // The organisation the registry lists first is named at the start of the reference, in any order of its words
+  // ("EFSA PPR Panel (EFSA Panel on Plant Protection Products and their Residues)" for "EFSA Panel on Plant Protection
+  // Products and their Residues (PPR)"). Every word of the name must be there; one word must open the reference.
+  function groupAtStart(rest, group) {
+    var words = fold(group).split(" ").filter(function (w) { return w && !GROUP_STOP[w]; });
+    var head = fold(rest).split(" ").filter(Boolean);
+    if (!words.length || !head.length) return false;
+    if (words.length === 1) return words[0].length >= 3 && head[0] === words[0];
+    var near = toSet(head.slice(0, 2 * words.length + 3).join(" "));
+    return words.every(function (w) { return near[w]; });
+  }
+  function compareAuthor(author, meta, rest) {
     var reg = meta.firstAuthor;
     if (!reg) return F("firstAuthor", "unavailable", author.source, author.parsed, null, "a_unavailable");
+    // an organisation as the first author, named at the start of the reference
+    if (meta.firstGroup && groupAtStart(rest || "", meta.firstGroup))
+      return F("firstAuthor", "match", author.source, author.parsed, reg, "a_group", { group: meta.firstGroup });
     if (author.state === "missing") return F("firstAuthor", "missing", null, null, reg, "a_missing");
     if (author.state !== "ok") return F("firstAuthor", "unrecognized", null, null, reg, "a_unrecognized");
     var a = fold(author.parsed), b = fold(reg);
@@ -506,7 +533,7 @@
     var meta = ev ? ev.meta : null;
     rec.registryRecord = meta || null;
     if (meta) {
-      rec.fields = { title: compareTitle(rec._rest, rec._seg, meta), firstAuthor: compareAuthor(rec._author, meta), year: compareYear(rec._year, meta) };
+      rec.fields = { title: compareTitle(rec._rest, rec._seg, meta), firstAuthor: compareAuthor(rec._author, meta, rec._rest), year: compareYear(rec._year, meta) };
     } else {
       var a = rec._author, y = rec._year;
       rec.fields = {

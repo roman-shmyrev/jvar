@@ -2,6 +2,20 @@
 
 All notable changes to jvar-verify. Dates are UTC.
 
+## 0.6.26 — 2026-12-07
+
+The manual checks of the field run were read by kind. The largest kind that came from reading, not from the reference: an organisation as the first author. The browser copy (refcheck.js) is changed line by line.
+
+### Fixed
+- The registry lists an organisation as the first author ("EFSA Panel on Plant Protection Products and their Residues (PPR)", "American Diabetes Association") and the reference starts with it, often in another order of words ("EFSA PPR Panel (EFSA Panel on …)", "EFSA (European Food Safety Authority)"). The first author was left unrecognised. It is now a match with an explanation (`a_group`) when every word of the name is at the start of the reference; a one-word name ("OECD") must open it. A name with a missing word ("EFSA Panel on Nutrition , Allergens" for "… Novel Foods and Food Allergens") is still a manual check.
+- "RETRACTED ARTICLE:" before a registry title is no longer compared as part of the title when the registry has the retraction notice; the warning about the retraction stays, and the label is still shown with the registry title.
+
+### Changed
+- Two browser control cases expected a manual check for an organisation named first ("World Health Organization WHO", "DataCite Metadata Working Group"); they now expect a match of the first author.
+
+### Field result
+- `refdiff.py` on the 6,058 printed references of all samples: 15 manual checks are now matches; no result is worse. Both style samples: no result is worse.
+
 ## 0.6.25 — 2026-12-07
 
 The remaining discrepancies of the field run were read one by one. Most are real (misspelled surnames, wrong DOIs, another first author in the paper). Two kinds came from the registry record, not from the reference. The browser copy (refcheck.js) is changed line by line.

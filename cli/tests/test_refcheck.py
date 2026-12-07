@@ -305,3 +305,40 @@ def test_a_year_of_online_publication_ahead_of_the_issue(parsed, created, status
         m["created"] = {"date-parts": [[created, 12, 23]]}
     f = refcheck.compare_year({"state": "ok", "parsed": parsed, "source": parsed}, refcheck.meta_crossref(m))
     assert (f["status"], f["explanation"]["code"]) == (status, code)
+
+
+@pytest.mark.parametrize("rest, group, ok", [
+    ("EFSA PPR Panel (EFSA Panel on Plant Protection Products and their Residues), 2013. Guidance on tiered risk.",
+     "EFSA Panel on Plant Protection Products and their Residues (PPR)", True),
+    ("EFSA (European Food Safety Authority), 2007. Opinion of the Scientific Panel.", "European Food Safety Authority (EFSA)", True),
+    ("American Diabetes Association, Bantle JP, Wylie-Rosett J. Nutrition recommendations.", "American Diabetes Association", True),
+    ("OECD 219 . Sediment-Water Chironomid Toxicity Using Spiked Water. 2004.", "OECD", True),
+    # a word of the name is missing ("Novel Foods"): not the same organisation for sure
+    ("EFSA Panel on Nutrition , Allergens, F., D. Turck, et al. 2021a. Safety of dried yellow mealworm.",
+     "EFSA Panel on Nutrition, Novel Foods and Food Allergens (NDA)", False),
+    # the words are in the title, far from the start
+    ("WHO Child Growth Standards based on length/height. Weight and age. Acta Paediatr Suppl. 2006.",
+     "WHO Multicentre Growth Reference Study Group", False),
+    ("Smith J. The OECD in food policy. Foods. 2020.", "OECD", False),   # one word must open the reference
+])
+def test_an_organisation_as_the_first_author(rest, group, ok):
+    meta = refcheck.meta_crossref({"author": [{"name": group, "sequence": "first"}]})
+    assert meta["firstGroup"] == group
+    f = refcheck.compare_author({"state": "unrecognized"}, meta, rest)
+    assert (f["status"] == "match") is ok
+    assert f["explanation"]["code"] == ("a_group" if ok else "a_unrecognized")
+
+
+def test_a_person_first_is_not_an_organisation():
+    assert refcheck.meta_crossref({"author": [{"given": "J", "family": "Smith", "sequence": "first"}]})["firstGroup"] is None
+    body = {"data": {"attributes": {"creators": [{"name": "World Health Organization", "nameType": "Organizational"}]}}}
+    assert refcheck.meta_datacite(body)["firstGroup"] == "World Health Organization"
+
+
+def test_the_retracted_label_is_not_part_of_the_title_when_the_registry_has_the_notice():
+    rest = "Lei T, Xie P. Fostering enterprise innovation: the impact of China's pilot free trade zones. J Knowl Econ. 2024;15:10412."
+    m = {"title": ["RETRACTED ARTICLE: Fostering Enterprise Innovation: The Impact of China's Pilot Free Trade Zones"]}
+    f = refcheck.compare_title(rest, None, refcheck.meta_crossref({**m, "updated-by": [{"type": "retraction", "DOI": "10.1/r"}]}))
+    assert f["status"] == "match" and f["registry"].startswith("RETRACTED ARTICLE:")
+    # without a notice in the registry the label stays part of the title, and the reader sees it
+    assert refcheck.compare_title(rest, None, refcheck.meta_crossref(m))["status"] != "match"
