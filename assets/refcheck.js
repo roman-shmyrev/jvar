@@ -309,6 +309,16 @@
     var iss = m["journal-issue"] || {};
     return !!(m["published-print"] || iss["published-print"] || iss["published-online"]);
   }
+  // notices the registry links to the work ("updated-by"), most serious first; corrections and errata are not listed
+  var UPDATES = ["retraction", "partial_retraction", "withdrawal", "removal", "expression_of_concern"];
+  function dateCr(d) {
+    try { return d["date-parts"][0].map(function (x, i) { return i && x < 10 ? "0" + x : String(x); }).join("-"); } catch (e) { return ""; }
+  }
+  function updatesCr(m) {
+    var ups = (m["updated-by"] || []).filter(function (u) { return UPDATES.indexOf(u.type) >= 0; })
+      .map(function (u) { return { type: u.type, doi: u.DOI || "", date: dateCr(u.updated), source: u.source || "" }; });
+    return ups.sort(function (a, b) { return UPDATES.indexOf(a.type) - UPDATES.indexOf(b.type); });
+  }
   function metaCrossref(m) {
     var authors = m.author || [];
     var first = null; for (var i = 0; i < authors.length; i++) if (authors[i].sequence === "first") { first = authors[i]; break; }
@@ -323,7 +333,11 @@
       authors: authors.map(function (a) { return [a.given, a.family || a.name].filter(Boolean).join(" "); }),
       years: yearsCr(m), hasPrint: hasPrintCr(m),
       container: (m["container-title"] || []).concat(m["short-container-title"] || []).map(cleanRegistry),
-      publisher: m.publisher || "", volume: m.volume || null, pages: m.page || null, type: m.type || null
+      publisher: m.publisher || "", volume: m.volume || null, pages: m.page || null, type: m.type || null,
+      updates: updatesCr(m),
+      // this DOI is itself the notice about another work (some publishers file the notice under the work's own DOI)
+      noticeFor: (m["update-to"] || []).filter(function (u) { return UPDATES.indexOf(u.type) >= 0 && String(u.DOI || "").toLowerCase() !== String(m.DOI || "").toLowerCase(); })
+        .map(function (u) { return u.DOI || ""; })
     };
   }
   function metaDatacite(body) {
@@ -499,6 +513,15 @@
         if (matched.length === 3) msgs.push(M("match_all", "", { source: src }));
         else { rec.partial = true; msgs.push(M("match_some", "", { source: src, fields: matched })); }
       }
+      // a retracted or withdrawn work: the fields may agree, but the reference needs a human decision
+      var meta = rec.registryRecord || {}, ups = meta.updates || [];
+      if (ups.length) {
+        var u = ups[0], note = M("upd_" + u.type, "warn", { ref: [u.doi ? "DOI " + u.doi : "", u.date].filter(Boolean).join(", ") });
+        if (cat === "match" || cat === "lookup") { msgs.unshift(head); cat = "manual"; head = note; }
+        else msgs.unshift(note);
+        msgs.push(M("upd_src_" + (u.source === "retraction-watch" ? "retraction_watch" : "publisher")));
+      }
+      if (meta.noticeFor && meta.noticeFor.length) msgs.push(M("is_notice", "warn", { doi: meta.noticeFor[0] }));
       msgs.push(M("scope_note"));
     }
     if (rec.dupOf) msgs.push(M("dup", "warn", { n: rec.dupOf }));
@@ -511,6 +534,7 @@
     recs.forEach(function (r) { counts[r.category || "pending"]++; if (r.doiKey) keys[r.doiKey] = 1; });
     return { records: recs.length, counts: counts, uniqueDois: Object.keys(keys).length,
              duplicates: recs.filter(function (r) { return r.dupOf; }).length,
+             retracted: recs.filter(function (r) { return r.registryRecord && (r.registryRecord.updates || []).length; }).length,
              partialMatches: recs.filter(function (r) { return r.category === "match" && r.partial; }).length };
   }
   // Marks duplicates; returns analysed records in input order (nothing is removed).

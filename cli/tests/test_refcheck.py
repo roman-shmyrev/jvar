@@ -230,3 +230,21 @@ def test_markup_escaped_twice_in_a_registry_title():
     raw = "Experimental immunology&lt;br&gt;The influence of vitamin B&lt;sub&gt;12&lt;/sub&gt; supplementation on rats"
     assert refcheck.registry_title(raw) == "The influence of vitamin B 12 supplementation on rats"
     assert refcheck.registry_title("Growth at p &lt; 0.05 and n &gt; 3 in yeast") == "Growth at p < 0.05 and n > 3 in yeast"
+
+
+def test_registry_notices_most_serious_first_and_corrections_left_out():
+    m = {"DOI": "10.1/a", "updated-by": [
+        {"type": "correction", "DOI": "10.1/c", "source": "publisher", "updated": {"date-parts": [[2020, 1, 2]]}},
+        {"type": "expression_of_concern", "DOI": "10.1/e", "source": "publisher", "updated": {"date-parts": [[2021]]}},
+        {"type": "retraction", "DOI": "10.1/r", "source": "retraction-watch", "updated": {"date-parts": [[2022, 11, 6]]}}]}
+    ups = refcheck.meta_crossref(m)["updates"]
+    assert [u["type"] for u in ups] == ["retraction", "expression_of_concern"]
+    assert ups[0] == {"type": "retraction", "doi": "10.1/r", "date": "2022-11-06", "source": "retraction-watch"}
+    assert ups[1]["date"] == "2021"
+
+
+def test_a_notice_filed_under_the_works_own_doi_is_not_a_notice_for_another_work():
+    m = {"DOI": "10.1007/X-1", "updated-by": [{"type": "retraction", "DOI": "10.1007/x-1", "source": "publisher"}],
+         "update-to": [{"type": "retraction", "DOI": "10.1007/x-1"}]}
+    meta = refcheck.meta_crossref(m)
+    assert meta["noticeFor"] == [] and meta["updates"][0]["type"] == "retraction"

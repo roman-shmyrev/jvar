@@ -24,7 +24,7 @@
       run: "Check sources", running: "Checking…",
       demoRun: function (d) { return "DEMO · synthetic list with planted errors · registry responses recorded " + d; },
       yourRun: function (n) { return "YOUR RUN · " + n + " references"; },
-      all: "All", extraUnique: "Unique DOIs", extraDup: "Repeated DOIs", extraPartial: "Matched, but not every field could be compared",
+      all: "All", extraUnique: "Unique DOIs", extraDup: "Repeated DOIs", extraRetracted: "Retracted, withdrawn or with an expression of concern", extraPartial: "Matched, but not every field could be compared",
       chartLabel: function (s) { return "Chart, one mark per reference: " + s; },
       legend: { match: "checked fields match", mismatch: "discrepancy", manual: "manual check", notfound: "not found in Crossref or the DOI system",
                 incomplete: "registry check not completed", lookup: "metadata only" },
@@ -62,7 +62,7 @@
       run: "Проверить источники", running: "Идёт проверка…",
       demoRun: function (d) { return "ДЕМО · синтетический список с заложенными ошибками · ответы реестров записаны " + d; },
       yourRun: function (n) { return "ВАШ ЗАПУСК · записей: " + n; },
-      all: "Все", extraUnique: "Уникальных DOI", extraDup: "Повторов DOI", extraPartial: "Совпали, но не все поля удалось сравнить",
+      all: "Все", extraUnique: "Уникальных DOI", extraDup: "Повторов DOI", extraRetracted: "Отозванных, снятых или с выражением обеспокоенности", extraPartial: "Совпали, но не все поля удалось сравнить",
       chartLabel: function (s) { return "График, один знак на запись: " + s; },
       legend: { match: "проверяемые поля совпали", mismatch: "расхождение", manual: "ручная проверка", notfound: "не найден ни в Crossref, ни в системе DOI",
                 incomplete: "проверка реестра не завершена", lookup: "только метаданные" },
@@ -242,6 +242,7 @@
     });
     var extra = [t("extraUnique") + ": " + sum.uniqueDois];
     if (sum.duplicates) extra.push(t("extraDup") + ": " + sum.duplicates);
+    if (sum.retracted) extra.push(t("extraRetracted") + ": " + sum.retracted);
     if (sum.partialMatches) extra.push(t("extraPartial") + ": " + sum.partialMatches);
     $("sum-extra").textContent = extra.join(" · ");
     $("retry-all").hidden = !(S.mode === "run" && sum.counts.incomplete && !S.running);

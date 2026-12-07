@@ -459,6 +459,23 @@ def _has_print_cr(m: dict) -> bool:
     return bool(m.get("published-print") or iss.get("published-print") or iss.get("published-online"))
 
 
+# notices the registry links to the work ("updated-by"), most serious first; corrections and errata are not listed
+UPDATES = ("retraction", "partial_retraction", "withdrawal", "removal", "expression_of_concern")
+
+
+def _date_cr(d: dict | None) -> str:
+    try:
+        return "-".join(f"{x:02d}" if i else str(x) for i, x in enumerate(d["date-parts"][0]))
+    except (KeyError, IndexError, TypeError):
+        return ""
+
+
+def _updates_cr(m: dict) -> list[dict]:
+    ups = [{"type": u.get("type"), "doi": u.get("DOI") or "", "date": _date_cr(u.get("updated")), "source": u.get("source") or ""}
+           for u in m.get("updated-by") or [] if u.get("type") in UPDATES]
+    return sorted(ups, key=lambda u: UPDATES.index(u["type"]))
+
+
 def meta_crossref(m: dict) -> dict:
     authors = m.get("author") or []
     first = next((a for a in authors if a.get("sequence") == "first"), authors[0] if authors else None)
@@ -476,6 +493,10 @@ def meta_crossref(m: dict) -> dict:
         "container": [clean_registry(x) for x in (m.get("container-title") or []) + (m.get("short-container-title") or [])],
         "publisher": m.get("publisher") or "",
         "volume": m.get("volume"), "pages": m.get("page"), "type": m.get("type"),
+        "updates": _updates_cr(m),
+        # this DOI is itself the notice about another work (some publishers file the notice under the work's own DOI)
+        "noticeFor": [u.get("DOI") or "" for u in m.get("update-to") or []
+                      if u.get("type") in UPDATES and (u.get("DOI") or "").lower() != (m.get("DOI") or "").lower()],
     }
 
 
@@ -722,6 +743,20 @@ def classify(rec: dict) -> None:
             else:
                 rec["partial"] = True
                 msgs.append(_m("match_some", source=src, fields=matched))
+        # a retracted or withdrawn work: the fields may agree, but the reference needs a human decision
+        meta = rec.get("registryRecord") or {}
+        ups = meta.get("updates") or []
+        if ups:
+            u = ups[0]
+            note = _m("upd_" + u["type"], "warn", ref=", ".join(x for x in ("DOI " + u["doi"] if u["doi"] else "", u["date"]) if x))
+            if cat in ("match", "lookup"):
+                msgs.insert(0, head)
+                cat, head = "manual", note
+            else:
+                msgs.insert(0, note)
+            msgs.append(_m("upd_src_" + ("retraction_watch" if u["source"] == "retraction-watch" else "publisher")))
+        if meta.get("noticeFor"):
+            msgs.append(_m("is_notice", "warn", doi=meta["noticeFor"][0]))
         msgs.append(_m("scope_note"))
     if rec.get("dupOf"):
         msgs.append(_m("dup", "warn", n=rec["dupOf"]))
@@ -743,6 +778,7 @@ def summarize(recs: list[dict]) -> dict:
     dois = [r["doiKey"] for r in recs if r.get("doiKey")]
     return {"records": len(recs), "counts": counts, "uniqueDois": len(set(dois)),
             "duplicates": sum(1 for r in recs if r.get("dupOf")),
+            "retracted": sum(1 for r in recs if (r.get("registryRecord") or {}).get("updates")),
             "partialMatches": sum(1 for r in recs if r.get("category") == "match" and r.get("partial"))}
 
 

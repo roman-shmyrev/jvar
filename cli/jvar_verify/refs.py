@@ -104,7 +104,9 @@ def verify(refs: list[Ref], online: bool = True, fetch=None) -> tuple[Check, dic
     s = run["summary"]
     c = s["counts"]
     chk.summary = (f"{s['records']} references: checked fields match {c['match']}, discrepancies {c['mismatch']}, "
-                   f"manual check {c['manual']}, registry check not completed {c['incomplete']}, metadata only {c['lookup']}")
+                   f"manual check {c['manual']}, registry check not completed {c['incomplete']}, metadata only {c['lookup']}"
+                   + (f"; retracted, withdrawn or with an expression of concern {s['retracted']}" if s.get("retracted") else ""))
     chk.summary_ru = (f"Записей {s['records']}: проверяемые поля совпали {c['match']}, расхождения {c['mismatch']}, "
-                      f"ручная проверка {c['manual']}, проверка реестра не завершена {c['incomplete']}, только метаданные {c['lookup']}")
+                      f"ручная проверка {c['manual']}, проверка реестра не завершена {c['incomplete']}, только метаданные {c['lookup']}"
+                      + (f"; отозванных, снятых или с выражением обеспокоенности {s['retracted']}" if s.get("retracted") else ""))
     return chk.settle(), run

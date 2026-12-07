@@ -47,6 +47,10 @@
 ,
   "https://api.crossref.org/works/10.5555%2Fjvar-registry-type-label": {"status": 200, "body": {"status": "ok", "message": {"DOI": "10.5555/jvar-registry-type-label", "type": "journal-article", "title": ["REVIEW ARTICLE: The immune system in pregnancy: a unique complexity"], "author": [{"given": "X.", "family": "Mor", "sequence": "first"}], "published-print": {"date-parts": [[2010]]}, "issued": {"date-parts": [[2010]]}}}},
   "https://api.crossref.org/works/10.5555%2Fjvar-registry-section-heading": {"status": 200, "body": {"status": "ok", "message": {"DOI": "10.5555/jvar-registry-section-heading", "type": "journal-article", "title": ["Experimental immunology&lt;br&gt;The influence of vitamin B&lt;sub&gt;12&lt;/sub&gt; supplementation on white blood cells in rats"], "author": [{"given": "X.", "family": "Lewicki", "sequence": "first"}], "published-print": {"date-parts": [[2014]]}, "issued": {"date-parts": [[2014]]}}}}
+,
+  "https://api.crossref.org/works/10.5555%2Fjvar-retracted": {"status": 200, "body": {"status": "ok", "message": {"DOI": "10.5555/jvar-retracted", "type": "journal-article", "title": ["Effect of harvest season on the protein of bee pollen"], "author": [{"given": "X.", "family": "Kahtani", "sequence": "first"}], "published-print": {"date-parts": [[2020]]}, "issued": {"date-parts": [[2020]]}, "updated-by": [{"type": "correction", "DOI": "10.5555/jvar-retracted-corr", "label": "Correction", "source": "publisher", "updated": {"date-parts": [[2021, 1, 5]]}}, {"type": "retraction", "DOI": "10.5555/jvar-retracted-notice", "label": "Retraction", "source": "retraction-watch", "updated": {"date-parts": [[2022, 11, 16]]}}]}}},
+  "https://api.crossref.org/works/10.5555%2Fjvar-concern": {"status": 200, "body": {"status": "ok", "message": {"DOI": "10.5555/jvar-concern", "type": "journal-article", "title": ["Honey and yogurt for treating vulvovaginal candidiasis in pregnancy"], "author": [{"given": "X.", "family": "Abdelmonem", "sequence": "first"}], "published-print": {"date-parts": [[2012]]}, "issued": {"date-parts": [[2012]]}, "updated-by": [{"type": "expression_of_concern", "DOI": "10.5555/jvar-concern-notice", "label": "Expression_Of_Concern", "source": "publisher", "updated": {"date-parts": [[2026, 7, 15]]}}]}}},
+  "https://api.crossref.org/works/10.5555%2Fjvar-notice": {"status": 200, "body": {"status": "ok", "message": {"DOI": "10.5555/jvar-notice", "type": "journal-article", "title": ["Retraction note: Machine learning and IoT-based waste management model"], "author": [{"given": "X.", "family": "Editors", "sequence": "first"}], "published-print": {"date-parts": [[2023]]}, "issued": {"date-parts": [[2023]]}, "update-to": [{"type": "retraction", "DOI": "10.5555/jvar-notice-work", "label": "Retraction", "source": "publisher", "updated": {"date-parts": [[2023, 12, 13]]}}]}}}
  },
  "cases": [
   {"id": "correct_full", "label": "Корректная полная запись",
@@ -286,6 +290,18 @@
   {"id": "registry_title_after_section_heading", "label": "В реестре перед названием раздел журнала через перенос строки («Experimental immunology<br>…»)",
    "input": "Lewicki S, Lewicka A, Kalicki B. The influence of vitamin B12 supplementation on white blood cells in rats. Cent Eur J Immunol. 2014;39:419–425. https://doi.org/10.5555/jvar-registry-section-heading",
    "requests": 1,
-   "expect": [{"category": "match", "fields": {"title": "match", "firstAuthor": "match", "year": "match"}}]}
+   "expect": [{"category": "match", "fields": {"title": "match", "firstAuthor": "match", "year": "match"}}]},
+  {"id": "retracted_work_all_fields_match", "label": "Отозванная статья: поля совпадают, но запись уходит на ручную проверку с предупреждением",
+   "input": "Kahtani SN, Taha EK, Khan KA. Effect of harvest season on the protein of bee pollen. PLoS One. 2020;15:e0241393. https://doi.org/10.5555/jvar-retracted",
+   "requests": 1,
+   "expect": [{"category": "manual", "headline": "upd_retraction", "messages": ["checked_fields_match", "upd_src_retraction_watch"], "fields": {"title": "match", "firstAuthor": "match", "year": "match"}}]},
+  {"id": "expression_of_concern_with_a_differing_field", "label": "Выражение обеспокоенности к статье, в записи другой год: расхождение остаётся, предупреждение добавляется",
+   "input": "Abdelmonem AM, Rasheed SM, Mohamed AS. Honey and yogurt for treating vulvovaginal candidiasis in pregnancy. Arch Gynecol Obstet. 2015;286:109–114. https://doi.org/10.5555/jvar-concern",
+   "requests": 1,
+   "expect": [{"category": "mismatch", "headline": "fields_differ", "messages": ["upd_expression_of_concern", "upd_src_publisher"], "fields": {"title": "match", "firstAuthor": "match", "year": "differs"}}]},
+  {"id": "doi_of_the_retraction_notice", "label": "DOI указывает на уведомление об отзыве, а не на саму работу",
+   "input": "Khan R, Kumar S, Srivastava AK. Machine learning and IoT-based waste management model. Comput Intell Neurosci. 2021;2021:1–11. https://doi.org/10.5555/jvar-notice",
+   "requests": 1,
+   "expect": [{"messages": ["is_notice"]}]}
  ]
 }

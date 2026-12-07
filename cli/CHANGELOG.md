@@ -2,6 +2,16 @@
 
 All notable changes to jvar-verify. Dates are UTC.
 
+## 0.6.23 — 2026-12-07
+
+### Added
+- Retracted works. When the Crossref record links a retraction, partial retraction, withdrawal, removal or expression of concern to the cited work (`updated-by`, from the publisher or from the Retraction Watch database), the reference gets a warning with the notice DOI and date and the source of the notice. A reference whose fields match goes to manual check: citing a retracted work can be right, but the author has to decide and say so; a discrepancy stays a discrepancy. The summary counts such references. Corrections and errata are not flagged, and a work without such a link is not thereby confirmed as not retracted.
+- A DOI that is itself the notice about another work (`update-to`) gets a note that the DOI of the work may be meant. A notice filed under the work's own DOI (some publishers do this) is not taken for a notice about another work.
+- Both copies (refcheck.py and refcheck.js) changed line by line; the verification page describes the rule.
+
+### Field result
+- 8,635 registry records of all samples: 8 have such a notice (7 retractions, 1 expression of concern). On the 6,058 printed references 4 references to retracted works or a work under an expression of concern moved from match to manual check; the others were already manual check or discrepancies and got the warning. No other result changed.
+
 ## 0.6.22 — 2026-12-07
 
 The references of all samples whose title went to manual check were read one by one (33). Most are real differences: shortened or misspelled titles, other papers behind the DOI. One kind was a registry defect the program did not handle. The browser copy (refcheck.js) is changed line by line.
