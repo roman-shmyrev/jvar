@@ -2,6 +2,18 @@
 
 All notable changes to jvar-verify. Dates are UTC.
 
+## 0.6.24 — 2026-12-07
+
+The field run was repeated on all samples and the remaining year checks and first-author discrepancies were read one by one. Most are real: a year one off between online and print, back issues digitised years later, misspelled surnames and wrong DOIs in the papers. Three kinds were reading errors or registry defects. The browser copy (refcheck.js) is changed line by line.
+
+### Fixed
+- A PubMed note about another record after the reference ("Erratum in: Diabetes Care. 2010 Aug;33(8):1911", "Comment in: …") added a second year, and the year was left unrecognised. The note is no longer part of the reference.
+- The registry lists a group first ("WRITING COMMITTEE MEMBERS*") and the reference starts with the first person after it: this was reported as another first author. It is now a match with an explanation (`a_after_group`).
+- A letter of the surname moved into the given names of a registry record in capitals ("P. B" + "OUCHON" for Bouchon) was reported as another first author. Only surnames in capitals of at least four letters are joined, so "K A" + "LI" is not read as "Ali".
+
+### Field result
+- `refdiff.py` on the 6,058 printed references of all samples: 2 discrepancies and 1 manual check are now matches, no result is worse. The first style sample is unchanged; in the second, one reference moved to manual check in every style because of the retraction warning of 0.6.23 (Zhu & Ren 2022, retracted).
+
 ## 0.6.23 — 2026-12-07
 
 ### Added

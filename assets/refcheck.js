@@ -158,8 +158,11 @@
     if (/\bdoi\b|doi\.org|\b10\.[0-9]/i.test(raw)) return { doi: null, doiKey: null, doiFormat: "invalid", doiCount: 0 };
     return { doi: null, doiKey: null, doiFormat: "none", doiCount: 0 };
   }
+  // a PubMed note about another record after the reference ("Erratum in: BMJ. 2024 Jun 28;385:q1450"): its year and
+  // title are not the reference's
+  var RX_PM_NOTE = /\s(?:Erratum|Comment|Retraction|Update|Expression of concern|Corrected and republished|Republished)\s(?:in|for|of|from):[\s\S]*$/;
   function stripIds(raw) {
-    var s = raw.replace(URL_RX, " ").replace(new RegExp(DOI_SRC, "gi"), " ").replace(/\b(?:doi|DOI)\s*:?/g, " ");
+    var s = raw.replace(RX_PM_NOTE, "").replace(URL_RX, " ").replace(new RegExp(DOI_SRC, "gi"), " ").replace(/\b(?:doi|DOI)\s*:?/g, " ");
     return s.split(/\s+/).filter(Boolean).join(" ");
   }
 
@@ -331,6 +334,8 @@
       firstNames: authors.filter(function (a) { return a === first || a.sequence === "first"; })
         .map(function (a) { return [a.given, a.family || a.name].filter(Boolean).join(" "); }),
       authors: authors.map(function (a) { return [a.given, a.family || a.name].filter(Boolean).join(" "); }),
+      // the registry lists a group first ("WRITING COMMITTEE MEMBERS*"): the first person after it
+      firstPerson: first && !first.family ? ((authors.filter(function (a) { return a.family; })[0] || {}).family || null) : null,
       years: yearsCr(m), hasPrint: hasPrintCr(m),
       container: (m["container-title"] || []).concat(m["short-container-title"] || []).map(cleanRegistry),
       publisher: m.publisher || "", volume: m.volume || null, pages: m.page || null, type: m.type || null,
@@ -429,6 +434,16 @@
     // ("Saad" / given "Saad", family "M.S."), or two authors marked first
     if ((meta.firstNames || []).some(function (n) { return (" " + fold(n) + " ").indexOf(" " + a + " ") >= 0; }))
       return F("firstAuthor", "match", author.source, author.parsed, reg, "a_match");
+    // a letter of the surname moved into the given names of a registry record in capitals ("P. B" + "OUCHON" for Bouchon)
+    if ((meta.firstNames || []).some(function (n) {
+      var t = fold(n).split(" "), w = n.split(/\s+/).pop();
+      return t.length >= 2 && t[t.length - 2].length === 1 && t[t.length - 2] + t[t.length - 1] === a && w === w.toUpperCase() && w !== w.toLowerCase() && t[t.length - 1].length >= 4;
+    }))
+      return F("firstAuthor", "match", author.source, author.parsed, reg, "a_match");
+    // the registry lists a group first and the reference starts with the first person after it
+    var fp = fold(meta.firstPerson);
+    if (fp && (fp === a || fp.replace(/ /g, "") === a.replace(/ /g, "")))
+      return F("firstAuthor", "match", author.source, author.parsed, reg, "a_after_group", { person: meta.firstPerson });
     // only initials where the registry should have the surname ("C", "S"): nothing to compare
     if (b.split(" ").every(function (t) { return t.length <= 1; }))
       return F("firstAuthor", "unavailable", author.source, author.parsed, reg, "a_initials");

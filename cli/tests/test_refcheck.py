@@ -248,3 +248,28 @@ def test_a_notice_filed_under_the_works_own_doi_is_not_a_notice_for_another_work
          "update-to": [{"type": "retraction", "DOI": "10.1007/x-1"}]}
     meta = refcheck.meta_crossref(m)
     assert meta["noticeFor"] == [] and meta["updates"][0]["type"] == "retraction"
+
+
+@pytest.mark.parametrize("raw, year", [
+    ("Bantle JP, Wylie-Rosett J. Nutrition recommendations for diabetes. Diabetes Care. (2008) 31(Suppl 1):S61–78. "
+     "doi: 10.2337/dc08-S061. Erratum in: Diabetes Care. 2010 Aug;33(8):1911.", "2008"),
+    ("Ramsden CE, Zamora D. Re-evaluation of the diet-heart hypothesis. BMJ. (2016) 353:i1246. doi: 10.1136/bmj.i1246. "
+     "Erratum in: BMJ. 2024 Jun 28;385:q1450.", "2016"),
+    ("Smith J. A comment in passing on bread. Foods. 2019;8:1.", "2019"),   # "comment in" inside a title stays
+])
+def test_a_pubmed_note_about_another_record_is_not_part_of_the_reference(raw, year):
+    assert refcheck.parse_year(refcheck.strip_ids(raw))["parsed"] == year
+
+
+@pytest.mark.parametrize("parsed, authors, status, code", [
+    ("O'Gara", [{"name": "WRITING COMMITTEE MEMBERS*", "sequence": "first"},
+                {"given": "Patrick T.", "family": "O’Gara", "sequence": "additional"}], "match", "a_after_group"),
+    ("Smith", [{"name": "WRITING COMMITTEE MEMBERS*", "sequence": "first"},
+               {"given": "Patrick T.", "family": "O’Gara", "sequence": "additional"}], "differs", "a_differs"),
+    ("Bouchon", [{"given": "P. B", "family": "OUCHON", "sequence": "first"}], "match", "a_match"),   # a letter moved
+    ("Ali", [{"given": "K A", "family": "LI", "sequence": "first"}], "differs", "a_differs"),        # too short to tell
+    ("Bouchon", [{"given": "P. B", "family": "Ouchon", "sequence": "first"}], "differs", "a_differs"),  # not in capitals
+])
+def test_a_group_listed_first_and_a_letter_moved_into_the_given_names(parsed, authors, status, code):
+    f = refcheck.compare_author({"state": "ok", "parsed": parsed, "source": parsed}, refcheck.meta_crossref({"author": authors}))
+    assert (f["status"], f["explanation"]["code"]) == (status, code)

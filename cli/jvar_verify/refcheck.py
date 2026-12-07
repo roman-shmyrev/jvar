@@ -264,8 +264,14 @@ def find_doi(raw: str) -> dict:
     return {"doi": None, "doiKey": None, "doiFormat": "none", "doiCount": 0}
 
 
+# a PubMed note about another record after the reference ("Erratum in: BMJ. 2024 Jun 28;385:q1450"): its year and
+# title are not the reference's
+RX_PM_NOTE = re.compile(r"\s(?:Erratum|Comment|Retraction|Update|Expression of concern|Corrected and republished|Republished)\s"
+                        r"(?:in|for|of|from):.*$", re.S)
+
+
 def strip_ids(raw: str) -> str:
-    s = URL_RX.sub(" ", raw)
+    s = URL_RX.sub(" ", RX_PM_NOTE.sub("", raw))
     s = DOI_RX.sub(" ", s)
     s = re.sub(r"\b(?:doi|DOI)\s*:?", " ", s)
     return " ".join(s.split())
@@ -488,6 +494,8 @@ def meta_crossref(m: dict) -> dict:
         "firstNames": [" ".join(x for x in (a.get("given"), a.get("family") or a.get("name")) if x)
                        for a in authors if a is first or a.get("sequence") == "first"],
         "authors": [" ".join(x for x in (a.get("given"), a.get("family") or a.get("name")) if x) for a in authors],
+        # the registry lists a group first ("WRITING COMMITTEE MEMBERS*"): the first person after it
+        "firstPerson": next((a.get("family") for a in authors if a.get("family")), None) if first and not first.get("family") else None,
         "years": _years_cr(m),
         "hasPrint": _has_print_cr(m),
         "container": [clean_registry(x) for x in (m.get("container-title") or []) + (m.get("short-container-title") or [])],
@@ -618,6 +626,14 @@ def compare_author(author: dict, meta: dict) -> dict:
     # ("Saad" / given "Saad", family "M.S."), or two authors marked first
     if any(f" {a} " in f" {fold(n)} " for n in meta.get("firstNames") or []):
         return _f("firstAuthor", "match", author["source"], author["parsed"], reg, "a_match")
+    # a letter of the surname moved into the given names of a registry record in capitals ("P. B" + "OUCHON" for Bouchon)
+    if any(len(t) >= 2 and len(t[-2]) == 1 and t[-2] + t[-1] == a and n.split()[-1].isupper() and len(t[-1]) >= 4
+           for n, t in ((n, fold(n).split()) for n in meta.get("firstNames") or [])):
+        return _f("firstAuthor", "match", author["source"], author["parsed"], reg, "a_match")
+    # the registry lists a group first and the reference starts with the first person after it
+    fp = fold(meta.get("firstPerson"))
+    if fp and (fp == a or fp.replace(" ", "") == a.replace(" ", "")):
+        return _f("firstAuthor", "match", author["source"], author["parsed"], reg, "a_after_group", {"person": meta["firstPerson"]})
     # only initials where the registry should have the surname ("C", "S"): nothing to compare
     if all(len(t) <= 1 for t in b.split()):
         return _f("firstAuthor", "unavailable", author["source"], author["parsed"], reg, "a_initials")
