@@ -42,6 +42,15 @@ from jvar_verify import checks, sections
     ("Institutional Review Board Statement", "ethics"),
     ("Supplementary Materials", "supplementary"),
     ("Declaration of generative AI and AI-assisted technologies in the writing process", "ai_use"),
+    # second field sample (0.6.16)
+    ("2. Materials and Methodology", "methods"),
+    ("Research subjects and methods", "methods"),
+    ("Methods and study population", "methods"),
+    ("Results and Analysis", "results"),
+    ("4. Findings and Discussion", "results"),
+    ("6. Conclusions, Limitations, Future Direction", "conclusion"),
+    ("4. Conclusions, Recommendations, and Future Studies", "conclusion"),
+    ("4. Discussion, Conclusions, and Perspectives", "conclusion"),
 ])
 def test_heading_variants(heading, key):
     assert sections.classify(heading) == key
@@ -66,3 +75,14 @@ def test_back_matter_is_not_counted_with_the_conclusions():
     assert sec["conclusion"] == ["Short conclusion."]
     chk = checks.structure(sec, word_limit=100)
     assert next(i for i in chk.items if i.label.startswith("Length")).status == "pass"
+
+
+def test_numbered_ethics_subsection_stays_in_the_methods():
+    paras = ["Title", "Abstract", "A short abstract.", "1. Introduction", "Text " * 10, "2. Methods",
+             "2.1. Ethical Considerations", "The protocol was approved by the board.", "2.2. Study Design",
+             "Cross-sectional survey.", "3. Results", "Text " * 10, "4. Conclusions", "Short.",
+             "Ethics Statement", "Approved.", "References", "1. Ref A. Title. J. 2020;1:1."]
+    sec = sections.split(paras)
+    assert "The protocol was approved by the board." in sec["methods"]
+    assert sec["ethics"] == ["Approved."]
+    assert all(i.status == "pass" for i in checks.structure(sec).items if i.label.startswith("Section:"))

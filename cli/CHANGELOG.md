@@ -2,6 +2,22 @@
 
 All notable changes to jvar-verify. Dates are UTC.
 
+## 0.6.16 — 2026-12-06
+
+Second field test of the reference check against live registries (29 papers, 1,311 references with a DOI; `docs/field-test/reffield.py`) and of section detection (555 papers; `structfield.py`). The first samples give the same results except where noted.
+
+### Fixed
+- References: a first author with hyphenated initials, "Huang S-M", "Nychas G-JE" (Frontiers, PubMed), was not recognised and the reference went to manual check.
+- References: surnames with Vietnamese letters ("Nguyễn", "Trương") were not recognised.
+- References: a title that matches the registry letter for letter but is spaced differently went to manual check: hyphens lost in the reference ("Crosscultural" for "Cross-Cultural", "Zerowaste") or spaces in the registry record ("M editerranean", "E urope" from small capitals). Such a title is now a match, with its own note. A changed word still is not.
+- Sections: a numbered subsection "2.1. Ethical Considerations" right after "2. Methods" took the whole Methods into an ethics statement, and Methods was reported missing (8 papers). An ethics, supplementary or abbreviations heading numbered as a subsection inside the body no longer starts a section.
+- Sections: headings "Materials and Methodology", "Research subjects and methods", "Methods and study population", "Results and Analysis", "Findings and Discussion", "Conclusions, Limitations, Future Direction", "Discussion, Conclusions, and Perspectives".
+
+### Field result
+- References, second sample: 1,226 match, 26 discrepancies, 59 manual checks. Every discrepancy was read: DOIs of other works (11), first author or year different from the record, titles of Turkish and Portuguese papers cited in English translation. In 3 the registry record itself is incomplete or wrong (only one of five authors registered; a given name registered as the surname; only the print date, two years after online publication), and the report shows both sides. Manual checks are year differences of one year (online and print), shortened titles, a retracted article whose registry title says so, and references the papers garbled.
+- Sections, second sample: reported missing 148 times before, 131 after; every remaining case was checked against the publisher's markup (reviews without Methods and Results, papers that end with the Discussion, corrections and editorials). First sample unchanged.
+- The field-test script itself joined Frontiers author lists without spaces ("XuY LuJ"), which made more than 300 references look unrecognised; fixed in `reffield.py` before the counts above.
+
 ## 0.6.15 — 2026-12-06
 
 Second field test of the in-text citation check: 555 open-access papers in three new samples (statistics, totals in tables, AI statements; 35,244 references), each with publisher markup that links every citation to its reference (`docs/field-test/citfield.py`). The first samples (481 papers) give the same results as 0.6.14 (`docs/field-test/citcompare.py`).

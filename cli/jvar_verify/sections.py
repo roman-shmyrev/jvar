@@ -10,16 +10,21 @@ HEADINGS = {
     "highlights": r"highlights",
     "introduction": r"introduction|background|введение",
     # variants found in published papers (docs/field-test/structfield.py)
-    "methods": r"((materials?|materiel) (and|&) (experimental )?methods?|methods? and materials?|methods?|methodology|"
+    "methods": r"((materials?|materiel) (and|&) (experimental )?(methods?|methodology)|methods? and materials?|methods?|methodology|"
+               r"((research )?subjects|patients|participants|samples?) (and|&) methods?|"
+               r"methods? (and|&) (study population|participants|data|subjects)|"
                r"experimental( (section|details|part|procedures?|setup|materials and methods?))?|experiments?|"
                r"computational (methods?|details|procedures?)( and models?)?|computation and methodology|"
                r"(simulation|modell?ing) (details|methods?|approach|procedures?)|models? (description|and methods?)|"
                r"theoretical (methods?|calculations?|calculation methods?)|research design|study design|"
                r"материалы и методы|методы( исследования)?|методика|экспериментальная часть|объекты и методы( исследования)?)",
     "results": r"(results?( (and|&) (their |the )?discussions?( of [\w ,()-]{1,60})?)?|results?\s*/\s*discussions?|"
-               r"result analysis|результаты( и (их )?обсуждение)?|результаты исследования)",
+               r"result analysis|results? (and|&) analys[ie]s|findings( (and|&) discussion)?|"
+               r"результаты( и (их )?обсуждение)?|результаты исследования)",
     "discussion": r"discussions?|general discussion|обсуждение( результатов)?",
-    "conclusion": r"(conclusions?( (and|&) [\w ,-]{1,50})?|concluding remarks|final (remarks|considerations)|"
+    # "Conclusions, Limitations, Future Direction", "Discussion, Conclusions, and Perspectives" (field test)
+    "conclusion": r"(conclusions?(,? (and |& )?[\w ,-]{1,60})?|discussions?,? (and |& )?conclusions?([\w ,&-]{1,50})?|"
+                  r"concluding remarks|final (remarks|considerations)|"
                   r"summary and conclusions?|future prospects? and conclusions?|заключение|выводы)",
     "references": r"references|bibliography|literature cited|литература|список литературы|список источников",
     "declarations": r"declarations?",
@@ -60,12 +65,20 @@ def classify(par: str) -> str | None:
     return None
 
 
+_BODY = {"introduction", "methods", "results", "discussion", "conclusion"}
+# headings that are a subsection when numbered as one inside the body: "2. Methods", "2.1. Ethical Considerations"
+# took the whole of the methods into an ethics statement and Methods was reported missing (field test)
+_SUBSECTION_ONLY = {"ethics", "supplementary", "abbreviations", "tables"}
+
+
 def split(paragraphs: list[str]) -> dict[str, list[str]]:
     """Map section key -> paragraphs (first occurrence wins; 'front' = before first heading)."""
     out: dict[str, list[str]] = {"front": []}
     cur = "front"
     for par in paragraphs:
         key = classify(par)
+        if key in _SUBSECTION_ONLY and cur in _BODY and re.match(r"^\s*\d+\.\d+", par):
+            key = None
         # inline "Keywords: a; b" or "Abstract. text" forms
         m = re.match(r"^\s*(abstract|key ?words?|abbreviations)\s*[:.]?\s+(.+)$", par, re.I)
         if m and (len(par) > 40 or ":" in par):

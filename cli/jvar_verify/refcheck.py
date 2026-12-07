@@ -52,12 +52,12 @@ def load_i18n() -> dict:
 
 
 # ------------------------------------------------------------------ character classes (identical in JS)
-UP = "A-ZÀ-ÖØ-ÞĀ-ſА-ЯЁΑ-Ω"
-LO = "a-zß-öø-ÿĀ-ſа-яёα-ως"
+UP = "A-ZÀ-ÖØ-ÞĀ-ſƀ-ɏḀ-ỿА-ЯЁΑ-Ω"
+LO = "a-zß-öø-ÿĀ-ſƀ-ɏḀ-ỿа-яёα-ως"
 LET = UP + LO + "'’"
 PART = r"(?:(?:[Vv]an|[Vv]on|[Dd]er|[Dd]en|[Dd]ella|[Dd]el|[Dd]e|[Dd]i|[Dd]a|[Dd]u|[Dd]os|[Dd]as|[Ll]e|[Ll]a|[Tt]er|[Tt]en)\s+)*"
 SUR = rf"[{UP}][{LET}]+(?:-[{LET}]{{2,}})?"
-INIT = rf"(?:(?:[{UP}]\.\s?-?){{1,4}}|[{UP}](?:[{UP}]|d){{0,4}})"  # "LTGF", "EdS" (PubMed)
+INIT = rf"(?:(?:[{UP}]\.\s?-?){{1,4}}|[{UP}](?:-?[{UP}]|d){{0,4}})"  # "LTGF", "EdS", "S-M", "G-JE" (PubMed)
 INITD = rf"(?:[{UP}]\.\s?-?){{1,4}}"
 END = r"(?=\s*(?:[,;.(&]|and\s|и\s|et\s+al|$))"
 RX_A = re.compile(rf"^\s*({PART})({SUR}),?\s+({INIT}){END}")
@@ -519,6 +519,9 @@ def compare_title(rest: str, seg: str | None, meta: dict) -> dict:
     pct = round(cov * 100)
     if cov >= TH["title_match"]:
         return _f("title", "match", seg, parsed, rt, "t_match", {"hits": hits, "of": len(words), "pct": pct}, score)
+    # the same letters spaced differently: "Crosscultural" / "Cross-Cultural", "M editerranean" in a registry title
+    if len(words) >= 3 and fold(rt).replace(" ", "") in fold(rest).replace(" ", ""):
+        return _f("title", "match", seg, parsed, rt, "t_match_letters", {}, score)
     if 3 <= len(mw) < len(words) and hm / len(mw) >= TH["title_match"]:
         return _f("title", "match", seg, parsed, rt, "t_match_main", {"hits": hm, "of": len(mw)}, score)
     if cov < TH["title_differ"]:

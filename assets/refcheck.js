@@ -13,10 +13,10 @@
   ];
 
   // ---------- character classes (identical in Python) ----------
-  var UP = "A-ZÀ-ÖØ-ÞĀ-ſА-ЯЁΑ-Ω", LO = "a-zß-öø-ÿĀ-ſа-яёα-ως", LET = UP + LO + "'’";
+  var UP = "A-ZÀ-ÖØ-ÞĀ-ſƀ-ɏḀ-ỿА-ЯЁΑ-Ω", LO = "a-zß-öø-ÿĀ-ſƀ-ɏḀ-ỿа-яёα-ως", LET = UP + LO + "'’";
   var PART = "(?:(?:[Vv]an|[Vv]on|[Dd]er|[Dd]en|[Dd]ella|[Dd]el|[Dd]e|[Dd]i|[Dd]a|[Dd]u|[Dd]os|[Dd]as|[Ll]e|[Ll]a|[Tt]er|[Tt]en)\\s+)*";
   var SUR = "[" + UP + "][" + LET + "]+(?:-[" + LET + "]{2,})?";
-  var INIT = "(?:(?:[" + UP + "]\\.\\s?-?){1,4}|[" + UP + "](?:[" + UP + "]|d){0,4})";  // "LTGF", "EdS" (PubMed)
+  var INIT = "(?:(?:[" + UP + "]\\.\\s?-?){1,4}|[" + UP + "](?:-?[" + UP + "]|d){0,4})";  // "LTGF", "EdS", "S-M", "G-JE" (PubMed)
   var INITD = "(?:[" + UP + "]\\.\\s?-?){1,4}";
   var END = "(?=\\s*(?:[,;.(&]|and\\s|и\\s|et\\s+al|$))";
   var RX_A = new RegExp("^\\s*(" + PART + ")(" + SUR + "),?\\s+(" + INIT + ")" + END);
@@ -349,6 +349,9 @@
     var score = { hits: hits, of: words.length, coverage: Math.round(cov * 1000) / 1000, foreign: foreign };
     var pct = Math.round(cov * 100);
     if (cov >= TH.title_match) return F("title", "match", seg, parsed, rt, "t_match", { hits: hits, of: words.length, pct: pct }, score);
+    // the same letters spaced differently: "Crosscultural" / "Cross-Cultural", "M editerranean" in a registry title
+    if (words.length >= 3 && fold(rest).split(" ").join("").indexOf(fold(rt).split(" ").join("")) >= 0)
+      return F("title", "match", seg, parsed, rt, "t_match_letters", {}, score);
     if (mw.length >= 3 && mw.length < words.length && hm / mw.length >= TH.title_match)
       return F("title", "match", seg, parsed, rt, "t_match_main", { hits: hm, of: mw.length }, score);
     if (cov < TH.title_differ) {
