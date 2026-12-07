@@ -44,6 +44,9 @@
   "https://api.crossref.org/works/10.5555%2Fjvar-author-suffix": {"status": 200, "body": {"status": "ok", "message": {"DOI": "10.5555/jvar-author-suffix", "type": "journal-article", "title": ["Low blood cholesterol and mortality in a cohort of older adults"], "author": [{"given": "X.", "family": "Jacobs", "sequence": "first"}], "published-print": {"date-parts": [[1992]]}, "issued": {"date-parts": [[1992]]}}}},
   "https://api.crossref.org/works/10.5555%2Fjvar-author-hyphen-lower": {"status": 200, "body": {"status": "ok", "message": {"DOI": "10.5555/jvar-author-hyphen-lower", "type": "journal-article", "title": ["Homocysteine levels and cardiovascular mortality: a meta-analysis"], "author": [{"given": "X.", "family": "Peng", "sequence": "first"}], "published-print": {"date-parts": [[2015]]}, "issued": {"date-parts": [[2015]]}}}},
   "https://api.crossref.org/works/10.5555%2Fjvar-author-single-name": {"status": 200, "body": {"status": "ok", "message": {"DOI": "10.5555/jvar-author-single-name", "type": "journal-article", "title": ["Naringenin and the oxidative stress pathways of ageing"], "author": [{"given": "X.", "family": "Deepika", "sequence": "first"}], "published-print": {"date-parts": [[2022]]}, "issued": {"date-parts": [[2022]]}}}}
+,
+  "https://api.crossref.org/works/10.5555%2Fjvar-registry-type-label": {"status": 200, "body": {"status": "ok", "message": {"DOI": "10.5555/jvar-registry-type-label", "type": "journal-article", "title": ["REVIEW ARTICLE: The immune system in pregnancy: a unique complexity"], "author": [{"given": "X.", "family": "Mor", "sequence": "first"}], "published-print": {"date-parts": [[2010]]}, "issued": {"date-parts": [[2010]]}}}},
+  "https://api.crossref.org/works/10.5555%2Fjvar-registry-section-heading": {"status": 200, "body": {"status": "ok", "message": {"DOI": "10.5555/jvar-registry-section-heading", "type": "journal-article", "title": ["Experimental immunology&lt;br&gt;The influence of vitamin B&lt;sub&gt;12&lt;/sub&gt; supplementation on white blood cells in rats"], "author": [{"given": "X.", "family": "Lewicki", "sequence": "first"}], "published-print": {"date-parts": [[2014]]}, "issued": {"date-parts": [[2014]]}}}}
  },
  "cases": [
   {"id": "correct_full", "label": "Корректная полная запись",
@@ -274,6 +277,14 @@
    "expect": [{"category": "match", "fields": {"title": "match", "firstAuthor": "match", "year": "match"}}]},
   {"id": "style_single_name_first_author", "label": "Первый автор с одним именем («Deepika, Dakal TC, Sharma NK»)",
    "input": "Deepika, Dakal TC, Sharma NK, Maurya PK. Naringenin and the oxidative stress pathways of ageing. Biogerontology. 2022;23:1–20. https://doi.org/10.5555/jvar-author-single-name",
+   "requests": 1,
+   "expect": [{"category": "match", "fields": {"title": "match", "firstAuthor": "match", "year": "match"}}]},
+  {"id": "registry_title_with_article_type_label", "label": "В реестре перед названием пометка типа статьи («REVIEW ARTICLE:»)",
+   "input": "Mor G, Cardenas I. The immune system in pregnancy: a unique complexity. Am J Reprod Immunol. 2010;63(6):425–433. https://doi.org/10.5555/jvar-registry-type-label",
+   "requests": 1,
+   "expect": [{"category": "match", "fields": {"title": "match", "firstAuthor": "match", "year": "match"}}]},
+  {"id": "registry_title_after_section_heading", "label": "В реестре перед названием раздел журнала через перенос строки («Experimental immunology<br>…»)",
+   "input": "Lewicki S, Lewicka A, Kalicki B. The influence of vitamin B12 supplementation on white blood cells in rats. Cent Eur J Immunol. 2014;39:419–425. https://doi.org/10.5555/jvar-registry-section-heading",
    "requests": 1,
    "expect": [{"category": "match", "fields": {"title": "match", "firstAuthor": "match", "year": "match"}}]}
  ]

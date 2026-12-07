@@ -110,6 +110,21 @@ def clean_registry(s: str | None) -> str:
     return " ".join(s.split())
 
 
+# a section heading before the title ("Experimental immunology<br>The influence of ...") and an article-type label
+# ("REVIEW ARTICLE: The Immune System ...") are not part of the title; "RETRACTED ARTICLE:" stays, it matters to the reader
+RX_TYPE_LABEL = re.compile(r"^(?:(?:REVIEW|ORIGINAL|RESEARCH|SHORT|BRIEF|RAPID|MINI|INVITED|FULL[- ]LENGTH)\s+)?"
+                           r"(?:ARTICLE|PAPER|COMMUNICATION|REPORT|REVIEW)S?:\s+")
+
+
+def registry_title(s: str | None) -> str:
+    # markup escaped twice ("Experimental immunology&lt;br&gt;The influence of vitamin B&lt;sub&gt;12&lt;/sub&gt;")
+    s = re.sub(r"&lt;(/?(?:br|sub|sup|i|b|em|strong|scp|span)\b[^&<>]*)&gt;", r"<\1>", s or "", flags=re.I)
+    parts = re.split(r"<br\s*/?>", s, flags=re.I)
+    if len(parts) > 1 and len(significant(clean_registry(parts[-1]))) >= 3:
+        s = parts[-1]
+    return RX_TYPE_LABEL.sub("", clean_registry(s))
+
+
 def enc(s: str) -> str:
     """== encodeURIComponent"""
     return urllib.parse.quote(s, safe="!*'()")
@@ -449,7 +464,7 @@ def meta_crossref(m: dict) -> dict:
     first = next((a for a in authors if a.get("sequence") == "first"), authors[0] if authors else None)
     fam = (first.get("family") or first.get("name")) if first else None
     return {
-        "title": clean_registry((m.get("title") or [""])[0]) if m.get("title") else "",
+        "title": registry_title((m.get("title") or [""])[0]) if m.get("title") else "",
         "subtitle": clean_registry((m.get("subtitle") or [""])[0]) if m.get("subtitle") else "",
         "firstAuthor": fam,
         # full names of the authors marked first (a record may list two, or swap given and family names)
@@ -481,7 +496,7 @@ def meta_datacite(body: dict) -> dict:
     except (TypeError, ValueError):
         y = None
     return {
-        "title": clean_registry(titles[0].get("title")) if titles else "",
+        "title": registry_title(titles[0].get("title")) if titles else "",
         "subtitle": "",
         "firstAuthor": fam,
         "firstNames": [c0.get("name") or ""] if c0 else [],

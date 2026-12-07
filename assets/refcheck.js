@@ -62,6 +62,16 @@
     s = s.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'");
     return s.split(/\s+/).filter(Boolean).join(" ");
   }
+  // a section heading before the title ("Experimental immunology<br>The influence of ...") and an article-type label
+  // ("REVIEW ARTICLE: The Immune System ...") are not part of the title; "RETRACTED ARTICLE:" stays, it matters to the reader
+  var RX_TYPE_LABEL = /^(?:(?:REVIEW|ORIGINAL|RESEARCH|SHORT|BRIEF|RAPID|MINI|INVITED|FULL[- ]LENGTH)\s+)?(?:ARTICLE|PAPER|COMMUNICATION|REPORT|REVIEW)S?:\s+/;
+  function registryTitle(s) {
+    // markup escaped twice ("Experimental immunology&lt;br&gt;The influence of vitamin B&lt;sub&gt;12&lt;/sub&gt;")
+    s = String(s || "").replace(/&lt;(\/?(?:br|sub|sup|i|b|em|strong|scp|span)\b[^&<>]*)&gt;/gi, "<$1>");
+    var parts = s.split(/<br\s*\/?>/i);
+    if (parts.length > 1 && significant(cleanRegistry(parts[parts.length - 1])).length >= 3) s = parts[parts.length - 1];
+    return cleanRegistry(s).replace(RX_TYPE_LABEL, "");
+  }
   function crossrefUrl(doi) { return "https://api.crossref.org/works/" + encodeURIComponent(doi); }
   function raUrl(doi) { return "https://doi.org/doiRA/" + doi.split("/").map(encodeURIComponent).join("/"); }
   function dataciteUrl(doi) { return "https://api.datacite.org/dois/" + encodeURIComponent(doi); }
@@ -304,7 +314,7 @@
     var first = null; for (var i = 0; i < authors.length; i++) if (authors[i].sequence === "first") { first = authors[i]; break; }
     if (!first && authors.length) first = authors[0];
     return {
-      title: m.title && m.title.length ? cleanRegistry(m.title[0]) : "",
+      title: m.title && m.title.length ? registryTitle(m.title[0]) : "",
       subtitle: m.subtitle && m.subtitle.length ? cleanRegistry(m.subtitle[0]) : "",
       firstAuthor: first ? (first.family || first.name || null) : null,
       // full names of the authors marked first (a record may list two, or swap given and family names)
@@ -323,7 +333,7 @@
     var pub = a.publisher; pub = pub && typeof pub === "object" ? pub.name : (pub || "");
     var y = parseInt(a.publicationYear, 10);
     return {
-      title: titles.length ? cleanRegistry(titles[0].title) : "", subtitle: "",
+      title: titles.length ? registryTitle(titles[0].title) : "", subtitle: "",
       firstAuthor: fam, firstNames: c0 ? [c0.name || ""] : [], authors: creators.map(function (c) { return c.name || ""; }),
       years: isNaN(y) ? [] : [y], container: a.container && a.container.title ? [a.container.title] : [],
       publisher: pub, volume: null, pages: null, type: (a.types || {}).resourceTypeGeneral || null

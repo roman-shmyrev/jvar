@@ -2,6 +2,16 @@
 
 All notable changes to jvar-verify. Dates are UTC.
 
+## 0.6.22 — 2026-12-07
+
+The references of all samples whose title went to manual check were read one by one (33). Most are real differences: shortened or misspelled titles, other papers behind the DOI. One kind was a registry defect the program did not handle. The browser copy (refcheck.js) is changed line by line.
+
+### Fixed
+- A registry title with an article-type label ("REVIEW ARTICLE: The Immune System in Pregnancy", "ORIGINAL ARTICLE: …") or a journal section before a line break ("Experimental immunology<br>The influence of vitamin B12 …", also with the markup escaped twice, "&lt;br&gt;") was compared whole, and the extra words pushed the title to manual check. The label and the section are no longer part of the title. "RETRACTED ARTICLE:" is kept: the reader must see it.
+
+### Field result
+- `refdiff.py` on the 6,058 printed references of all samples: 4 manual checks are now matches, no result is worse. Both style samples are unchanged.
+
 ## 0.6.21 — 2026-12-07
 
 The references of all samples whose first author was not recognised were read one by one (45). Most begin with an organisation (EFSA, OECD, a consortium), and manual check is right for them; four kinds were reading errors. The browser copy (refcheck.js) is changed line by line.

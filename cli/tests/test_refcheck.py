@@ -211,3 +211,22 @@ def test_suffixes_hyphenated_initials_and_single_names(raw, author, title):
     a = refcheck.parse_author(raw)
     assert a["parsed"] == author
     assert refcheck.title_segment(raw, a) == title
+
+
+@pytest.mark.parametrize("registry, title", [
+    ("REVIEW ARTICLE: The Immune System in Pregnancy: A Unique Complexity", "The Immune System in Pregnancy: A Unique Complexity"),
+    ("ORIGINAL ARTICLE: Imbalance of T-cell Transcription Factors", "Imbalance of T-cell Transcription Factors"),
+    ("Experimental immunology<br>The influence of vitamin B<sub>12</sub> supplementation on white blood cells",
+     "The influence of vitamin B 12 supplementation on white blood cells"),
+    ("RETRACTED ARTICLE: Solutions for the sustainability of food production",     # a retraction is kept for the reader
+     "RETRACTED ARTICLE: Solutions for the sustainability of food production"),
+    ("COVID-19: a review of food safety", "COVID-19: a review of food safety"),
+])
+def test_section_headings_and_article_type_labels_are_not_the_title(registry, title):
+    assert refcheck.registry_title(registry) == title
+
+
+def test_markup_escaped_twice_in_a_registry_title():
+    raw = "Experimental immunology&lt;br&gt;The influence of vitamin B&lt;sub&gt;12&lt;/sub&gt; supplementation on rats"
+    assert refcheck.registry_title(raw) == "The influence of vitamin B 12 supplementation on rats"
+    assert refcheck.registry_title("Growth at p &lt; 0.05 and n &gt; 3 in yeast") == "Growth at p < 0.05 and n > 3 in yeast"
