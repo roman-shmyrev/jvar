@@ -19,10 +19,11 @@ JVAR does not ask whether authors used AI; it asks them to disclose exactly how 
 
 ## Guides (English; each also in Russian)
 - [How to check a reference list and its DOIs](https://jvar.hornadamx.com/guides/check-references-doi.html)
+- [How to tell whether ChatGPT made up a reference](https://jvar.hornadamx.com/guides/chatgpt-fake-references.html)
 - [How to write an AI-use statement for a research paper](https://jvar.hornadamx.com/guides/ai-use-statement.html)
 - [How to check the spreadsheet calculations behind a paper](https://jvar.hornadamx.com/guides/check-spreadsheet-calculations.html)
 - [Activation energy from the Arrhenius equation: units and common errors](https://jvar.hornadamx.com/guides/activation-energy-units.html)
-- [Reporting statistics so they can be checked](https://jvar.hornadamx.com/guides/report-statistics-p-values.html)
+- [Reporting statistics so they can be checked: test statistics, p-values and totals](https://jvar.hornadamx.com/guides/report-statistics-p-values.html)
 
 ## Optional
 - [Topics for authors](https://jvar.hornadamx.com/topics.html): 120 research topics in scope

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en" data-lang="en" data-content-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to tell whether ChatGPT made up a reference — JVAR</title>
+<meta name="title-en" content="How to tell whether ChatGPT made up a reference — JVAR">
+<meta name="title-ru" content="How to tell whether ChatGPT made up a reference — JVAR">
+<meta name="description" content="Language models invent references that look real. How to check each one in five minutes: the DOI, the record behind it, the title search, and what “not found” does and does not prove.">
+<link rel="canonical" href="https://jvar.hornadamx.com/guides/chatgpt-fake-references.html">
+<meta property="og:site_name" content="JVAR — Journal of Verified AI Research">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jvar.hornadamx.com/guides/chatgpt-fake-references.html">
+<meta property="og:title" content="How to tell whether ChatGPT made up a reference — JVAR">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://jvar.hornadamx.com/assets/og-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="JVAR, Journal of Verified AI Research: a verification report with each reference and calculation marked">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Language models invent references that look real. How to check each one in five minutes: the DOI, the record behind it, the title search, and what “not found” does and does not prove.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/jvar.css?v=0.5.4">
+<script src="../assets/jvar.js?v=0.5.4" defer></script>
+<link rel="alternate" hreflang="en" href="https://jvar.hornadamx.com/guides/chatgpt-fake-references.html">
+<link rel="alternate" hreflang="ru" href="https://jvar.hornadamx.com/guides/vydumannye-istochniki-chatgpt.html">
+<link rel="alternate" hreflang="x-default" href="https://jvar.hornadamx.com/guides/chatgpt-fake-references.html">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "How to tell whether ChatGPT made up a reference", "description": "Language models invent references that look real. How to check each one in five minutes: the DOI, the record behind it, the title search, and what “not found” does and does not prove.", "inLanguage": "en", "datePublished": "2026-12-06", "dateModified": "2026-12-06", "url": "https://jvar.hornadamx.com/guides/chatgpt-fake-references.html", "isAccessibleForFree": true, "license": "https://creativecommons.org/licenses/by/4.0/", "publisher": {"@type": "Organization", "name": "JVAR — Journal of Verified AI Research", "url": "https://jvar.hornadamx.com/"}}</script>
+</head>
+<body>
+<a class="skip" href="#content"><span lang="en">Skip to content</span><span lang="ru">Перейти к содержанию</span></a>
+<header class="chart-head">
+  <a class="brand" href="../index.html"><span class="brand-mark">JVAR</span><span class="brand-name"><span lang="en">Journal of Verified AI Research</span><span lang="ru">Журнал проверенных ИИ-исследований</span></span></a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-aria-en="Open menu" data-aria-ru="Открыть меню" data-aria-en-open="Close menu" data-aria-ru-open="Закрыть меню"><svg viewBox="0 0 20 14" aria-hidden="true"><path d="M1 2 H19 M1 7 H19 M1 12 H19"/></svg><span lang="en">Journal sections</span><span lang="ru">Разделы журнала</span></button>
+  <nav class="channels" id="site-nav" data-aria-en="Journal sections" data-aria-ru="Разделы журнала" aria-label="Journal sections">
+    <a href="../policy.html"><span class="ch">CH01</span><span lang="en">AI policy</span><span lang="ru">Политика ИИ</span></a>
+    <a href="../authors.html"><span class="ch">CH02</span><span lang="en">For authors</span><span lang="ru">Авторам</span></a>
+    <a href="../verification.html"><span class="ch">CH03</span><span lang="en">Verification</span><span lang="ru">Проверка</span></a>
+    <a href="../editors.html"><span class="ch">CH04</span><span lang="en">Editors</span><span lang="ru">Редакция</span></a>
+    <a href="../submit.html"><span class="ch">CH05</span><span lang="en">Submit</span><span lang="ru">Подача</span></a>
+    <a href="../data.html"><span class="ch">CH06</span><span lang="en">Data processing</span><span lang="ru">Обработка данных</span></a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language / Язык"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="ru" aria-pressed="false">RU</button></div>
+</header>
+<main class="doc" id="content">
+  <aside class="doc-rail"><div class="ch-big">CH02</div><ul><li><a href="#how-often"><span lang="en">How often</span><span lang="ru">How often</span></a></li><li><a href="#signs"><span lang="en">Warning signs</span><span lang="ru">Warning signs</span></a></li><li><a href="#check"><span lang="en">Check in 5 steps</span><span lang="ru">Check in 5 steps</span></a></li><li><a href="#not-proof"><span lang="en">Not found ≠ fake</span><span lang="ru">Not found ≠ fake</span></a></li><li><a href="#prevent"><span lang="en">Prevention</span><span lang="ru">Prevention</span></a></li><li><a href="#tool"><span lang="en">Free check</span><span lang="ru">Free check</span></a></li><li><a href="#more"><span lang="en">Other guides</span><span lang="ru">Other guides</span></a></li></ul></aside>
+  <article class="doc-body">
+
+<h1>How to tell whether ChatGPT made up a reference</h1>
+<p class="hint"><a href="vydumannye-istochniki-chatgpt.html" hreflang="ru" lang="ru">Читать по-русски</a></p>
+
+<p class="lede">A chatbot can return a reference with authors, a journal, a year and a DOI, and every part of it can look right, while the paper does not exist. Here is how to tell a real reference from an invented one, and how not to accuse a real one by mistake.</p>
+
+<h2 id="how-often">How often it happens</h2>
+<p>In a study that asked ChatGPT for short literature reviews on 42 topics, 55% of the GPT-3.5 references and 18% of the GPT-4 references were fabricated; of the real ones, 43% and 24% had substantive errors such as a wrong year, volume or author <a href="https://doi.org/10.1038/s41598-023-41032-5">(Walters and Wilder, Scientific Reports, 2023)</a>. Newer models and models with web search do better, but no model guarantees that a reference is real. Every reference a model writes needs checking.</p>
+
+<h2 id="signs">Warning signs</h2>
+<div class="req">
+<div>A real DOI, another paper</div><div>The most common pattern: the DOI opens a different article, often in the same journal or by the same authors. It looks verified until someone clicks.</div>
+<div>Real authors, invented title</div><div>Well-known names in the field and a title that sounds like their work. The authors exist; the paper does not.</div>
+<div>Too neat a fit</div><div>The title says exactly what the sentence needs, in the sentence's own words.</div>
+<div>Odd details</div><div>A volume that the journal never reached, pages that do not fit the issue, a year before the journal was founded.</div>
+<div>No trace by title</div><div>The exact title is found nowhere: not in Crossref, Google Scholar, the journal's site or a library catalogue.</div>
+</div>
+
+<h2 id="check">Check in five steps</h2>
+<ol>
+<li><strong>Open the DOI.</strong> Go to <code>https://doi.org/</code> followed by the DOI. If doi.org does not know it, look for a typo before anything else.</li>
+<li><strong>Compare the record with the reference.</strong> Title, first author and year on the page the DOI opens must be the same as in the reference. A DOI that leads to a different paper means the reference is wrong, whatever else is right in it.</li>
+<li><strong>Search the exact title.</strong> In quotation marks, in <a href="https://search.crossref.org/">Crossref search</a> and Google Scholar. A real paper almost always turns up; if it turns up with a different DOI, correct the DOI.</li>
+<li><strong>Check the journal.</strong> Does it exist, and did it publish that volume in that year? The journal's archive page answers both.</li>
+<li><strong>Read the paper.</strong> A real paper can still say something else. Only reading it shows whether it supports the sentence it is cited for.</li>
+</ol>
+
+<h2 id="not-proof">“Not found” is not proof of fabrication</h2>
+<div class="callout">
+<p><strong>A DOI missing from Crossref is not a fake DOI.</strong> Crossref registers most journal DOIs, but data sets and software are registered with DataCite, and other agencies serve particular countries and languages. A paper that has just come out may not be registered yet. Books, standards, theses and many regional journals have no DOI at all.</p>
+</div>
+<p>So the fair conclusion for a reference that no registry returned is “not found, check by hand”. Ask for the source, or look for it in a library catalogue, before calling it invented. A false accusation of fabrication harms a real author as much as a fabricated reference harms the reader.</p>
+
+<h2 id="prevent">How to avoid it</h2>
+<ul>
+<li>Ask the model for search terms and read the papers yourself, rather than asking it for a reference list.</li>
+<li>Take references from the database or the paper itself (export from Crossref, Scopus, PubMed or the publisher's page), not from a chat.</li>
+<li>Keep a reference manager and cite only what is in it, with the PDF or the page open.</li>
+<li>Say in the paper how AI was used; see the guide <a href="ai-use-statement.html">how to write an AI-use statement</a>.</li>
+</ul>
+
+<h2 id="tool">A free check for a whole list</h2>
+<p>JVAR's <a href="../index.html">bibliography check</a> does steps 1 and 2 for every reference at once: it looks up each DOI in Crossref, the DOI system and DataCite and compares the title, first author and year, showing the evidence for each verdict. It never calls a DOI non-existent because Crossref lacks it. It runs in the browser without registration; only the DOIs are sent out. For a manuscript, the <a href="../submit.html#pipeline">command-line pipeline</a> also matches citations in the text to the list. More on the method: <a href="check-references-doi.html">how to check a reference list and its DOIs</a>.</p>
+
+<h2 id="more">Other guides</h2>
+<ul><li><a href="check-references-doi.html">How to check a reference list and its DOIs</a></li><li><a href="ai-use-statement.html">How to write an AI-use statement for a research paper</a></li><li><a href="check-spreadsheet-calculations.html">How to check the spreadsheet calculations behind a paper</a></li><li><a href="activation-energy-units.html">Activation energy from the Arrhenius equation: units and common errors</a></li><li><a href="report-statistics-p-values.html">Reporting statistics so they can be checked: test statistics, p-values and totals</a></li></ul>
+<p><a href="index.html">All guides</a></p>
+
+  </article>
+</main>
+<footer class="foot">
+  <span><span lang="en">JVAR is preparing its first issue. Founding organisation, ISSN and editorial board are in preparation.</span><span lang="ru">JVAR готовится к первому выпуску. Учредитель, ISSN и редколлегия в подготовке.</span></span>
+  <span><a href="../publishing.html"><span lang="en">Publishing policy</span><span lang="ru">Издательская политика</span></a> · <a href="../guides/"><span lang="en">Guides</span><span lang="ru">Руководства</span></a> · <span lang="en"><a href="../faq.html">Questions</a></span><span lang="ru"><a href="../voprosy.html">Вопросы</a></span> · <a href="https://github.com/romanstroy26-hash/jvar/issues"><span lang="en">Report a problem</span><span lang="ru">Сообщить об ошибке</span></a> · <span lang="en">Content CC BY 4.0</span><span lang="ru">Материалы CC BY 4.0</span></span>
+</footer>
+</body>
+</html>
