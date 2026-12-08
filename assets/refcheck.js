@@ -43,7 +43,7 @@
   var TAIL = "(?:\\s*(?:,\\s*(?:&|and)|,|;|&|and|и)\\s*(?:" + PART + SUR + "(?:\\s+(?:[eyi]\\s+)?" + PART + "(?![" + UP + "]+(?![" + LET + "]))" + SUR + "){0,2}" +
              "(?:\\s*\\([^)]*\\))?,?\\s+" + INIT + "(?![" + LET + "])(?:\\s+(?:da|de|do|dos|das)(?![" + LET + "]))?|" + INITD + "\\s*" + PART + SUR + "))*" +
              "(?:,?\\s*(?:et\\s+al|и\\s+др)\\.?)?" +
-             "[\\s.,:]*(?:\\(\\s*(?:[0-9]{4}[a-z]?|n\\.d\\.)\\s*\\)|[0-9]{4}[a-z]?)?[\\s.,:]*";
+             "[\\s.,:]*(?:\\(\\s*(?:[0-9]{4}[a-z]?(?:,\\s*[A-Z][a-z]+\\.?(?:\\s+\\d{1,2})?)?|n\\.d\\.)\\s*\\)|[0-9]{4}[a-z]?)?[\\s.,:]*";
   var DOI_SRC = "10\\.[0-9]{4,9}(?:\\.[0-9]+)*\\/[^\\s\"]+";  // SICI DOIs contain < and >
   var URL_RX = /(?:https?:\/\/|www\.)\S+/gi;
   var NUM_RX = /^\s*(?:\[[0-9]{1,3}\]|[0-9]{1,3}[.)])\s+/;
@@ -59,7 +59,12 @@
   function toSet(s) { var o = Object.create(null); s.split(/\s+/).forEach(function (w) { if (w) o[w] = true; }); return o; }
 
   var FOLD_EXTRA = { "ł": "l", "Ł": "L", "ø": "o", "Ø": "O", "đ": "d", "Đ": "D", "ı": "i", "æ": "ae", "Æ": "AE",
-                     "œ": "oe", "Œ": "OE", "þ": "th", "Þ": "Th" };
+                     "œ": "oe", "Œ": "OE", "þ": "th", "Þ": "Th", "ß": "ss", "ẞ": "SS" };
+  // UTF-8 read as Latin-1 in a registry record ("MÃ©dicis" for "Médicis"); left as it is if it does not decode
+  function unmojibake(s) {
+    if (!/[ÃÂÅÄ][\u0080-¿]/.test(s)) return s;
+    try { return decodeURIComponent(escape(s)); } catch (e) { return s; }
+  }
   // Cyrillic and Latin letters that look the same; a word typed in one script with a few letters of the other
   // ("Abelbaeviсh" with a Cyrillic "с" in a registry record) is read in the script of most of its letters
   var HOMO_C = "авекмнорстухіјѕ", HOMO_L = "abekmhopctyxijs";
@@ -73,7 +78,7 @@
     return /[а-яёіјѕ]/.test(v) && /[a-z]/.test(v) ? w : v;
   }
   function fold(s) {
-    s = String(s || "").replace(/[łŁøØđĐıæÆœŒþÞ]/g, function (c) { return FOLD_EXTRA[c]; }).normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase();
+    s = unmojibake(String(s || "")).replace(/[łŁøØđĐıæÆœŒþÞßẞ]/g, function (c) { return FOLD_EXTRA[c]; }).normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase();
     s = s.replace(/[^\p{L}\p{N}]+/gu, " ").trim();
     return s ? s.split(" ").map(oneScript).join(" ") : s;
   }
@@ -91,7 +96,7 @@
   var RX_TYPE_LABEL = /^(?:(?:REVIEW|ORIGINAL|RESEARCH|SHORT|BRIEF|RAPID|MINI|INVITED|FULL[- ]LENGTH)\s+)?(?:ARTICLE|PAPER|COMMUNICATION|REPORT|REVIEW)S?:\s+/;
   // the genre of a piece written before or after its title in the registry, in ordinary case ("Editorial: Immune Modulation
   // by Flavonoids", "Review Article: Sarcopenia: …", "Microwave-Assisted Extraction of Bioactive Compounds (Review)")
-  var RX_GENRE = /^(?:Editorial|Commentary|Perspective|Opinion|Correspondence|Mini[- ]?[Rr]eview|Review(?: [Aa]rticle)?|Letter(?: to the [Ee]ditor)?)\s*:\s+|\s*\((?:Review|Mini[- ]?[Rr]eview|Editorial)\)\s*$/g;
+  var RX_GENRE = /^(?:Editorial|Commentary|Perspective|Opinion|Correspondence|Mini[- ]?[Rr]eview|Review(?: [Aa]rticle)?|Letter(?: to the [Ee]ditor)?)\s*:\s+|^Review(?:\.\s+|\s+(?=[A-Z]))|\s*\((?:Review|Mini[- ]?[Rr]eview|Editorial)\)\s*$/g;
   function registryTitle(s) {
     // markup escaped twice ("Experimental immunology&lt;br&gt;The influence of vitamin B&lt;sub&gt;12&lt;/sub&gt;")
     s = String(s || "").replace(/&lt;(\/?(?:br|sub|sup|i|b|em|strong|scp|span)\b[^&<>]*)&gt;/gi, "<$1>");
@@ -219,7 +224,7 @@
       // a year in parentheses is the date only when the bracket closes a part ("(2015). Title", "Smith J (2015) Title"),
       // not inside a title ("Lipid Oxidation (2005), 2nd edn")
       var paren = prev === "(" && (m.index < 2 || /\s/.test(rest.charAt(m.index - 2))) &&
-        /^[a-z]?\)(?:[.:]|\s|$)/.test(rest.slice(m.index + 4));
+        /^[a-z]?(?:,\s*[A-Z][a-z]+\.?(?:\s+\d{1,2})?)?\)(?:[.:]|\s|$)/.test(rest.slice(m.index + 4));
       var after = /(^|[^\d])[.,]\s$/.test(rest.slice(0, m.index)) && /^[a-z]?(?:[.,;)]|$)/.test(nxt);
       var vol = /^[a-z]?\s*[,;]\s*(?!(?:19|20)\d\d\b)\d/.test(rest.slice(m.index + 4));
       // a page or issue number after its label ("Vol. 12. No. 7. P. 1985" in GOST) is not a year
@@ -690,8 +695,18 @@
       return F("firstAuthor", "unavailable", author.source, author.parsed, reg, "a_initials");
     // letters the registry lost to a broken encoding ("\ufffdzelmas" for "Özelmas"): the rest agrees, compare by eye
     // (folded text has only letters, digits and spaces, so nothing to escape)
-    if (reg.indexOf("\ufffd") >= 0 && new RegExp("^(?:" + reg.split("\ufffd").map(fold).join("[^ ]?") + ")$", "u").test(a))
+    // A "?" in place of the lost letter ("?lejkovec" for "\u0160lejkovec") counts the same
+    var rq = reg.replace(/\?/g, "\ufffd");
+    if (rq.indexOf("\ufffd") >= 0 && new RegExp("^(?:" + rq.split("\ufffd").map(fold).join("[^ ]?") + ")$", "u").test(a))
       return F("firstAuthor", "unrecognized", author.source, author.parsed, reg, "a_garbled");
+    // ... or the first letter dropped where the reference has a letter outside ASCII ("LEJKOVEC" for "\u0160lejkovec")
+    var src = String(author.parsed || "").split(/\s+/).filter(Boolean), al = a.split(" ").pop(), blw = b.split(" ").pop();
+    if (b && src.length && src[src.length - 1].charCodeAt(0) > 127 && al.slice(1) === blw && blw.length >= 4)
+      return F("firstAuthor", "unrecognized", author.source, author.parsed, reg, "a_garbled");
+    // a surname cut short at ten signs in the registry ("Hajimahmoo" for "Hajimahmoodi", "M. El-Mess"): some publishers
+    // deposit names cut to that length
+    if (reg.trim().length === 10 && blw.length >= 4 && al.indexOf(blw) === 0 && al !== blw)
+      return F("firstAuthor", "unrecognized", author.source, author.parsed, reg, "a_cut", { first: reg });
     var sa = script([a]), sb = script([b]);
     if (sa && sb && sa !== sb) return F("firstAuthor", "unrecognized", author.source, author.parsed, reg, "a_script");
     // the surname of the second or third author of the record: some records put the corresponding author or an
@@ -701,6 +716,14 @@
       var fn = fold(fams[i]);
       if (fn && (fn === a || fn.replace(/ /g, "") === a.replace(/ /g, "")))
         return F("firstAuthor", "unrecognized", author.source, author.parsed, reg, "a_later", { position: i + 2, first: reg });
+    }
+    // further down the list (a record that lists the authors in reverse, after an organisation); kept only for the same
+    // work, see analyse()
+    var all = (meta.authors || []).slice(3);
+    for (var k = 0; k < all.length; k++) {
+      var fw = fold(all[k].indexOf(",") >= 0 ? all[k].split(",")[0] : all[k]).split(" ").pop();
+      if (fw && fw.length >= 3 && fw === al)
+        return F("firstAuthor", "unrecognized", author.source, author.parsed, reg, "a_later", { position: k + 4, first: reg });
     }
     // the other way round: the first author of the record is the second or third author of the reference (a record
     // that lost the first authors, "Pan A, Sun Q" with Sun alone in the registry)
@@ -749,7 +772,8 @@
       // another author order is forgiven only for the same work: with another title the DOI may be a co-author's
       // other paper, and the surname stays a discrepancy
       var fa = rec.fields.firstAuthor;
-      if (fa.explanation.code === "a_cited_later" && rec.fields.title.status !== "match") {
+      if ((fa.explanation.code === "a_cited_later" || fa.explanation.code === "a_later" && fa.explanation.params.position > 3)
+          && rec.fields.title.status !== "match") {
         fa.status = "differs"; fa.explanation = { code: "a_differs", params: {} };
       }
     } else {

@@ -276,8 +276,12 @@ def test_a_pubmed_note_about_another_record_is_not_part_of_the_reference(raw, ye
     ("Detchewa", [{"name": "King Mongkut's University of Technology North Bangkok", "sequence": "first"},
                   {"family": "PRASAJAK", "sequence": "first"}, {"family": "DETCHEWA", "sequence": "additional"}],
      "unrecognized", "a_later"),
-    # the fourth author is not an order the registry could have swapped: still a difference
+    # the fourth author: a record listed in reverse is possible, so the author check alone holds it for a person;
+    # analyse() turns it back into a difference unless the title is the same work (control cases
+    # registry_authors_reversed and registry_authors_reversed_other_title)
     ("Kim", [{"family": "Choi", "sequence": "first"}, {"family": "Han"}, {"family": "Chun"}, {"family": "Kim"}],
+     "unrecognized", "a_later"),
+    ("Kim", [{"family": "Choi", "sequence": "first"}, {"family": "Han"}, {"family": "Chun"}, {"family": "Park"}],
      "differs", "a_differs"),
 ])
 def test_a_group_listed_first_and_a_letter_moved_into_the_given_names(parsed, authors, status, code):
@@ -640,3 +644,27 @@ def test_next_authors():
 
 def test_pubmed_number_after_a_six_digit_article_number():
     assert refcheck.trimmed_dois("10.1016/j.still.2023.10595940829224") == ["10.1016/j.still.2023.105959"]
+
+
+@pytest.mark.parametrize("s, folded", [
+    ("Roeßler", "roessler"), ("MÃ©dicis", "medicis"), ("Ã la carte", "a la carte"), ("Müller", "muller"),
+])
+def test_sharp_s_and_mojibake(s, folded):
+    assert refcheck.fold(s) == folded
+
+
+@pytest.mark.parametrize("text, year", [
+    ("Beaumont, M., Batejat, D. (2004, January). Caffeine effects. J X, 1.", "2004"),
+    ("Smith J (2015, March 3). Title. J.", "2015"),
+])
+def test_year_with_a_month_in_parentheses(text, year):
+    assert refcheck.parse_year(text)["parsed"] == year
+
+
+@pytest.mark.parametrize("registry, title", [
+    ("Review. Recent advances in lipid oxidation", "Recent advances in lipid oxidation"),
+    ("Review Degradation of microbial polyesters", "Degradation of microbial polyesters"),
+    ("Review of non-enzymatic browning", "Review of non-enzymatic browning"),
+])
+def test_review_label_without_a_colon(registry, title):
+    assert refcheck.registry_title(registry) == title

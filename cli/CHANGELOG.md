@@ -2,7 +2,25 @@
 
 All notable changes to jvar-verify. Dates are UTC.
 
-## 0.6.39 — 2026-12-08
+## 0.6.40 — 2026-12-08
+
+A seventh field sample, 42 papers from Central European, Chinese, Latin American and Taylor & Francis / Hindawi journals (Polish Journal of Food and Nutrition Sciences, Czech Journal of Food Sciences, Food Technology and Biotechnology, Food Science and Human Wellness, CyTA, Journal of Food Biochemistry and others; 2,235 printed references with a DOI), was checked with version 0.6.39 and read by hand. Of its 11 discrepancies, 4 are errors of the reference (two swapped DOIs, "Yong" for Yang, "Roesser" for Roeßler) and 2 registry records with the wrong first author; the other 5 were registry surnames spoilt in the record. The browser copy (refcheck.js) is changed line by line.
+
+### Fixed
+- UTF-8 read as Latin-1 in a registry record ("MÃ©dicis" for "Médicis") is decoded before comparing; text that does not decode is left as it is.
+- A registry surname with "?" for a lost letter ("?lejkovec") or without its first letter where the reference has a letter outside ASCII ("LEJKOVEC" for "Šlejkovec") is a manual check (`a_garbled`), as the replacement sign U+FFFD already was.
+- A registry surname exactly ten signs long that begins the cited surname ("Hajimahmoo" for "Hajimahmoodi", "M. El-Mess" for "El-Messery": one publisher deposits names cut to that length) is a manual check (`a_cut`).
+- The first author of the reference found further down the registry list than third ("Nontasan" fourth, in a record that lists the authors in reverse after the university) is a manual check (`a_later`), only for the same work, like the reverse case.
+
+### Changed
+- "ß" is read as "ss" ("Roessler" / "Roeßler").
+- A year in parentheses with a month after it ("(2004, January)", APA) is read, and the title after it is found.
+- "Review." or "Review" before a capital at the start of the registry title ("Review. Recent advances in lipid oxidation") is left out like "Review:"; "Review of …" is not touched.
+- Field samples (`refdiff.py`, all 11,710 printed references): in the new sample 6 manual checks and 1 discrepancy became matches and 4 discrepancies became manual checks; in the older ones 2 discrepancies became manual checks ("Dinesh", fifth in the registry; "El-Messery", cut at ten signs). Nothing else changed.
+
+### Tests
+- Six control cases ("ß", a mojibake surname, "?" for a letter, a surname cut at ten signs, authors in reverse order with the same and with another title) and unit tests.
+
 
 A sixth field sample, 28 papers from journals not seen before (Applied Food Research, Future Foods, Frontiers in Nutrition, Beverages, Gels and others; 1,689 printed references with a DOI), was checked with version 0.6.38 and read by hand. Two of its 5 discrepancies were false, and several manual checks had a reading gap; all are fixed here. The browser copy (refcheck.js) is changed line by line.
 

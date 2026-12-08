@@ -83,7 +83,7 @@ RX_C = re.compile(rf"^\s*({PART})({SUR}),\s+([{UP}][{LO}]+)(?=\s*(?:[,;.(&]|[{UP
 # the second part of a compound surname is not initials in capitals ("Mebane IL, Muldoon MF" is not "Mebane IL" + "M")
 RX_TAIL = re.compile(rf"(?:\s*(?:,\s*(?:&|and)|,|;|&|and|и)\s*(?:{PART}{SUR}(?:\s+(?:[eyi]\s+)?{PART}(?![{UP}]+(?![{LET}])){SUR}){{0,2}}(?:\s*\([^)]*\))?,?\s+{INIT}(?![{LET}])(?:\s+(?:da|de|do|dos|das)(?![{LET}]))?|{INITD}\s*{PART}{SUR}))*"
                      rf"(?:,?\s*(?:et\s+al|и\s+др)\.?)?"
-                     r"[\s.,:]*(?:\(\s*(?:[0-9]{4}[a-z]?|n\.d\.)\s*\)|[0-9]{4}[a-z]?)?[\s.,:]*")
+                     r"[\s.,:]*(?:\(\s*(?:[0-9]{4}[a-z]?(?:,\s*[A-Z][a-z]+\.?(?:\s+\d{1,2})?)?|n\.d\.)\s*\)|[0-9]{4}[a-z]?)?[\s.,:]*")
 DOI_RX = re.compile(r"10\.[0-9]{4,9}(?:\.[0-9]+)*/[^\s\"]+", re.I)  # SICI DOIs contain < and >
 URL_RX = re.compile(r"(?:https?://|www\.)\S+", re.I)
 NUM_RX = re.compile(r"^\s*(?:\[[0-9]{1,3}\]|[0-9]{1,3}[.)])\s+")
@@ -101,7 +101,7 @@ oct nov dec номер выпуск""".split())
 
 
 FOLD_EXTRA = str.maketrans({"ł": "l", "Ł": "L", "ø": "o", "Ø": "O", "đ": "d", "Đ": "D", "ı": "i", "æ": "ae", "Æ": "AE",
-                            "œ": "oe", "Œ": "OE", "þ": "th", "Þ": "Th"})
+                            "œ": "oe", "Œ": "OE", "þ": "th", "Þ": "Th", "ß": "ss", "ẞ": "SS"})
 
 
 # Cyrillic and Latin letters that look the same; a word typed in one script with a few letters of the other
@@ -118,8 +118,18 @@ def _one_script(w: str) -> str:
     return v if not (re.search("[а-яёіјѕ]", v) and re.search("[a-z]", v)) else w
 
 
+def unmojibake(s: str) -> str:
+    """UTF-8 read as Latin-1 in a registry record ("MÃ©dicis" for "Médicis"); left as it is if it does not decode."""
+    if not re.search("[ÃÂÅÄ][-¿]", s):
+        return s
+    try:
+        return s.encode("latin-1").decode("utf-8")
+    except (UnicodeEncodeError, UnicodeDecodeError):
+        return s
+
+
 def fold(s: str | None) -> str:
-    s = unicodedata.normalize("NFKD", (s or "").translate(FOLD_EXTRA))
+    s = unicodedata.normalize("NFKD", unmojibake(s or "").translate(FOLD_EXTRA))
     s = re.sub("[̀-ͯ]", "", s).lower()
     return " ".join(_one_script(w) for w in "".join(c if c.isalnum() else " " for c in s).split())
 
@@ -144,7 +154,7 @@ RX_TYPE_LABEL = re.compile(r"^(?:(?:REVIEW|ORIGINAL|RESEARCH|SHORT|BRIEF|RAPID|M
 # the genre of a piece written before or after its title in the registry, in ordinary case ("Editorial: Immune Modulation
 # by Flavonoids", "Review Article: Sarcopenia: …", "Microwave-Assisted Extraction of Bioactive Compounds (Review)")
 RX_GENRE = re.compile(r"^(?:Editorial|Commentary|Perspective|Opinion|Correspondence|Mini[- ]?[Rr]eview|Review(?: [Aa]rticle)?"
-                      r"|Letter(?: to the [Ee]ditor)?)\s*:\s+|\s*\((?:Review|Mini[- ]?[Rr]eview|Editorial)\)\s*$")
+                      r"|Letter(?: to the [Ee]ditor)?)\s*:\s+|^Review(?:\.\s+|\s+(?=[A-Z]))|\s*\((?:Review|Mini[- ]?[Rr]eview|Editorial)\)\s*$")
 
 
 def registry_title(s: str | None) -> str:
@@ -340,7 +350,7 @@ def parse_year(rest: str) -> dict:
         # a year in parentheses is the date only when the bracket closes a part ("(2015). Title", "Smith J (2015) Title"),
         # not inside a title ("Lipid Oxidation (2005), 2nd edn")
         paren = prev == "(" and (m.start() < 2 or rest[m.start() - 2].isspace()) and \
-            bool(re.match(r"[a-z]?\)(?:[.:]|\s|$)", rest[m.end():]))
+            bool(re.match(r"[a-z]?(?:,\s*[A-Z][a-z]+\.?(?:\s+\d{1,2})?)?\)(?:[.:]|\s|$)", rest[m.end():]))
         after = bool(re.search(r"(^|[^\d])[.,]\s$", rest[:m.start()])) and bool(re.match(r"[a-z]?(?:[.,;)]|$)", nxt))
         vol = bool(re.match(r"[a-z]?\s*[,;]\s*(?!(?:19|20)\d\d\b)\d", rest[m.end():]))
         # a page or issue number after its label ("Vol. 12. No. 7. P. 1985" in GOST) is not a year
@@ -906,8 +916,19 @@ def compare_author(author: dict, meta: dict, rest: str = "") -> dict:
         return _f("firstAuthor", "unavailable", author["source"], author["parsed"], reg, "a_initials")
     # letters the registry lost to a broken encoding ("\ufffdzelmas" for "Özelmas"): the rest agrees, compare by eye
     # (folded text has only letters, digits and spaces, so nothing to escape)
-    if "\ufffd" in reg and re.fullmatch("[^ ]?".join(fold(p) for p in reg.split("\ufffd")), a):
+    # A "?" in place of the lost letter ("?lejkovec" for "\u0160lejkovec") counts the same
+    rq = reg.replace("?", "\ufffd")
+    if "\ufffd" in rq and re.fullmatch("[^ ]?".join(fold(p) for p in rq.split("\ufffd")), a):
         return _f("firstAuthor", "unrecognized", author["source"], author["parsed"], reg, "a_garbled")
+    # ... or the first letter dropped where the reference has a letter outside ASCII ("LEJKOVEC" for "\u0160lejkovec")
+    src = (author.get("parsed") or "").split()
+    if b and src and ord(src[-1][0]) > 127 and a.split()[-1][1:] == b.split()[-1] and len(b.split()[-1]) >= 4:
+        return _f("firstAuthor", "unrecognized", author["source"], author["parsed"], reg, "a_garbled")
+    # a surname cut short at ten signs in the registry ("Hajimahmoo" for "Hajimahmoodi", "M. El-Mess"): some publishers
+    # deposit names cut to that length
+    rl = (b.split() or [""])[-1]
+    if len(reg.strip()) == 10 and len(rl) >= 4 and a.split()[-1].startswith(rl) and a.split()[-1] != rl:
+        return _f("firstAuthor", "unrecognized", author["source"], author["parsed"], reg, "a_cut", {"first": reg})
     sa, sb = _script([a]), _script([b])
     if sa and sb and sa != sb:
         return _f("firstAuthor", "unrecognized", author["source"], author["parsed"], reg, "a_script")
@@ -916,6 +937,12 @@ def compare_author(author: dict, meta: dict, rest: str = "") -> dict:
     for i, n in enumerate((meta.get("families") or [])[1:3], start=2):
         fn = fold(n)
         if fn and (fn == a or fn.replace(" ", "") == a.replace(" ", "")):
+            return _f("firstAuthor", "unrecognized", author["source"], author["parsed"], reg, "a_later", {"position": i, "first": reg})
+    # further down the list (a record that lists the authors in reverse, after an organisation); kept only for the same
+    # work, see analyse()
+    for i, n in enumerate((meta.get("authors") or [])[3:], start=4):
+        fn = fold(n.split(",")[0] if "," in n else n).split()
+        if fn and len(fn[-1]) >= 3 and fn[-1] == a.split()[-1]:
             return _f("firstAuthor", "unrecognized", author["source"], author["parsed"], reg, "a_later", {"position": i, "first": reg})
     # the other way round: the first author of the record is the second or third author of the reference (a record
     # that lost the first authors, "Pan A, Sun Q" with Sun alone in the registry)
@@ -992,7 +1019,7 @@ def compare(rec: dict, ev: dict | None) -> dict:
         # another author order is forgiven only for the same work: with another title the DOI may be a co-author's
         # other paper, and the surname stays a discrepancy
         fa = rec["fields"]["firstAuthor"]
-        if fa["explanation"]["code"] == "a_cited_later" and rec["fields"]["title"]["status"] != "match":
+        if (fa["explanation"]["code"] == "a_cited_later" or fa["explanation"]["code"] == "a_later" and fa["explanation"]["params"]["position"] > 3)                 and rec["fields"]["title"]["status"] != "match":
             fa.update(status="differs", explanation={"code": "a_differs", "params": {}})
     else:
         a, y = rec["_author"], rec["_year"]
