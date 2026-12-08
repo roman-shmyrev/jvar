@@ -2,6 +2,17 @@
 
 All notable changes to jvar-verify. Dates are UTC.
 
+## 0.6.33 — 2026-12-08
+
+Some registry records list the authors in another order than the paper: the corresponding author or an organisation first. A reference whose first author is listed second or third there was reported as a discrepancy. The browser copy (refcheck.js) is changed line by line.
+
+### Changed
+- When the first author of the reference is the second or third author of the registry record, the field is no longer "differs" but a manual check (`a_later`), and the report says at which place the registry lists that surname and whom it lists first. Which order is right cannot be told from the registry: in the field samples, of the 7 references this changes, the reference was wrong in 2 (checked against PubMed via Europe PMC), the registry record in 2, and the other 3 have no independent record (one registry record lists an organisation first and marks two authors first, one marks no author first, one could not be checked). The fourth author or later stays a discrepancy.
+- Registry metadata keeps the family names of the first three authors (`families`), from Crossref and DataCite.
+
+### Tests
+- A control case (the second author of the record cited first) and unit tests: the corresponding author first, an organisation and two authors marked first, the fourth author.
+
 ## 0.6.32 — 2026-12-08
 
 The DOI search for references without a DOI (0.6.31) gives fewer "several works" answers and names preprints. The browser copy (refcheck.js) is changed line by line.

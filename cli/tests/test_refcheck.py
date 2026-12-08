@@ -269,10 +269,28 @@ def test_a_pubmed_note_about_another_record_is_not_part_of_the_reference(raw, ye
     ("Bouchon", [{"given": "P. B", "family": "OUCHON", "sequence": "first"}], "match", "a_match"),   # a letter moved
     ("Ali", [{"given": "K A", "family": "LI", "sequence": "first"}], "differs", "a_differs"),        # too short to tell
     ("Bouchon", [{"given": "P. B", "family": "Ouchon", "sequence": "first"}], "differs", "a_differs"),  # not in capitals
+    # the corresponding author listed first in the registry: the cited first author is second there
+    ("Ebrahimpour", [{"given": "H.", "family": "Hosseinzadeh", "sequence": "first"},
+                     {"given": "S.", "family": "Ebrahimpour", "sequence": "additional"}], "unrecognized", "a_later"),
+    # an organisation and a second author marked first: the cited first author is third
+    ("Detchewa", [{"name": "King Mongkut's University of Technology North Bangkok", "sequence": "first"},
+                  {"family": "PRASAJAK", "sequence": "first"}, {"family": "DETCHEWA", "sequence": "additional"}],
+     "unrecognized", "a_later"),
+    # the fourth author is not an order the registry could have swapped: still a difference
+    ("Kim", [{"family": "Choi", "sequence": "first"}, {"family": "Han"}, {"family": "Chun"}, {"family": "Kim"}],
+     "differs", "a_differs"),
 ])
 def test_a_group_listed_first_and_a_letter_moved_into_the_given_names(parsed, authors, status, code):
     f = refcheck.compare_author({"state": "ok", "parsed": parsed, "source": parsed}, refcheck.meta_crossref({"author": authors}))
     assert (f["status"], f["explanation"]["code"]) == (status, code)
+
+
+def test_the_position_of_a_later_author_is_named():
+    meta = refcheck.meta_crossref({"author": [{"family": "Hupperts", "sequence": "first"}, {"family": "Smolders"}]})
+    f = refcheck.compare_author({"state": "ok", "parsed": "Smolders", "source": "Smolders"}, meta)
+    assert f["explanation"]["params"] == {"position": 2, "first": "Hupperts"}
+    dc = refcheck.meta_datacite({"data": {"attributes": {"creators": [{"name": "Hupperts, R."}, {"name": "Smolders, J."}]}}})
+    assert dc["families"] == ["Hupperts", "Smolders"]
 
 
 def test_the_reference_may_give_the_translated_title_of_the_record():

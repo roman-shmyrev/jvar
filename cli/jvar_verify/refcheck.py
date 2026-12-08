@@ -541,6 +541,8 @@ def meta_crossref(m: dict) -> dict:
         "firstNames": [" ".join(x for x in (a.get("given"), a.get("family") or a.get("name")) if x)
                        for a in authors if a is first or a.get("sequence") == "first"],
         "authors": [" ".join(x for x in (a.get("given"), a.get("family") or a.get("name")) if x) for a in authors],
+        # family names of the first three authors in the order of the record
+        "families": [a.get("family") or a.get("name") or "" for a in authors[:3]],
         # the registry lists a group first ("WRITING COMMITTEE MEMBERS*"): the first person after it
         "firstPerson": next((a.get("family") for a in authors if a.get("family")), None) if first and not first.get("family") else None,
         # the first author is an organisation (a name without a family name): "EFSA Scientific Committee"
@@ -584,6 +586,7 @@ def meta_datacite(body: dict) -> dict:
         "firstNames": [c0.get("name") or ""] if c0 else [],
         "firstGroup": (c0.get("name") or None) if c0 and c0.get("nameType") == "Organizational" else None,
         "authors": [c.get("name") or "" for c in creators],
+        "families": [c.get("familyName") or (c.get("name") or "").split(",")[0] for c in creators[:3]],
         "years": [y] if y else [],
         "container": [cont.get("title")] if cont.get("title") else [],
         "publisher": pub, "volume": None, "pages": None, "type": (a.get("types") or {}).get("resourceTypeGeneral"),
@@ -756,6 +759,12 @@ def compare_author(author: dict, meta: dict, rest: str = "") -> dict:
     sa, sb = _script([a]), _script([b])
     if sa and sb and sa != sb:
         return _f("firstAuthor", "unrecognized", author["source"], author["parsed"], reg, "a_script")
+    # the surname of the second or third author of the record: some records put the corresponding author or an
+    # organisation first, and which order is right cannot be told from the registry
+    for i, n in enumerate((meta.get("families") or [])[1:3], start=2):
+        fn = fold(n)
+        if fn and (fn == a or fn.replace(" ", "") == a.replace(" ", "")):
+            return _f("firstAuthor", "unrecognized", author["source"], author["parsed"], reg, "a_later", {"position": i, "first": reg})
     return _f("firstAuthor", "differs", author["source"], author["parsed"], reg, "a_differs")
 
 

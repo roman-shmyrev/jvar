@@ -378,6 +378,8 @@
       firstNames: authors.filter(function (a) { return a === first || a.sequence === "first"; })
         .map(function (a) { return [a.given, a.family || a.name].filter(Boolean).join(" "); }),
       authors: authors.map(function (a) { return [a.given, a.family || a.name].filter(Boolean).join(" "); }),
+      // family names of the first three authors in the order of the record
+      families: authors.slice(0, 3).map(function (a) { return a.family || a.name || ""; }),
       // the registry lists a group first ("WRITING COMMITTEE MEMBERS*"): the first person after it
       firstPerson: first && !first.family ? ((authors.filter(function (a) { return a.family; })[0] || {}).family || null) : null,
       // the first author is an organisation (a name without a family name): "EFSA Scientific Committee"
@@ -404,6 +406,7 @@
       altTitles: titles.slice(1).filter(function (x) { return x.titleType === "TranslatedTitle" || x.titleType === "AlternativeTitle"; })
         .map(function (x) { return registryTitle(x.title); }).filter(Boolean),
       firstAuthor: fam, firstNames: c0 ? [c0.name || ""] : [], authors: creators.map(function (c) { return c.name || ""; }),
+      families: creators.slice(0, 3).map(function (c) { return c.familyName || String(c.name || "").split(",")[0]; }),
       firstGroup: c0 && c0.nameType === "Organizational" ? (c0.name || null) : null,
       years: isNaN(y) ? [] : [y], container: a.container && a.container.title ? [a.container.title] : [],
       publisher: pub, volume: null, pages: null, type: (a.types || {}).resourceTypeGeneral || null
@@ -551,6 +554,14 @@
       return F("firstAuthor", "unrecognized", author.source, author.parsed, reg, "a_garbled");
     var sa = script([a]), sb = script([b]);
     if (sa && sb && sa !== sb) return F("firstAuthor", "unrecognized", author.source, author.parsed, reg, "a_script");
+    // the surname of the second or third author of the record: some records put the corresponding author or an
+    // organisation first, and which order is right cannot be told from the registry
+    var fams = (meta.families || []).slice(1, 3);
+    for (var i = 0; i < fams.length; i++) {
+      var fn = fold(fams[i]);
+      if (fn && (fn === a || fn.replace(/ /g, "") === a.replace(/ /g, "")))
+        return F("firstAuthor", "unrecognized", author.source, author.parsed, reg, "a_later", { position: i + 2, first: reg });
+    }
     return F("firstAuthor", "differs", author.source, author.parsed, reg, "a_differs");
   }
   function compareYear(year, meta) {
