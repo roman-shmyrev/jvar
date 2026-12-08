@@ -59,7 +59,7 @@
   function toSet(s) { var o = Object.create(null); s.split(/\s+/).forEach(function (w) { if (w) o[w] = true; }); return o; }
 
   var FOLD_EXTRA = { "ł": "l", "Ł": "L", "ø": "o", "Ø": "O", "đ": "d", "Đ": "D", "ı": "i", "æ": "ae", "Æ": "AE",
-                     "œ": "oe", "Œ": "OE", "þ": "th", "Þ": "Th", "ß": "ss", "ẞ": "SS" };
+                     "œ": "oe", "Œ": "OE", "þ": "th", "Þ": "Th", "ß": "ss", "ẞ": "SS", "ʼ": "'" };
   // UTF-8 read as Latin-1 in a registry record ("MÃ©dicis" for "Médicis"); left as it is if it does not decode
   function unmojibake(s) {
     if (!/[ÃÂÅÄ][\u0080-¿]/.test(s)) return s;
@@ -78,7 +78,7 @@
     return /[а-яёіјѕ]/.test(v) && /[a-z]/.test(v) ? w : v;
   }
   function fold(s) {
-    s = unmojibake(String(s || "")).replace(/[łŁøØđĐıæÆœŒþÞßẞ]/g, function (c) { return FOLD_EXTRA[c]; }).normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase();
+    s = unmojibake(String(s || "")).replace(/[łŁøØđĐıæÆœŒþÞßẞʼ]/g, function (c) { return FOLD_EXTRA[c]; }).normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase();
     s = s.replace(/[^\p{L}\p{N}]+/gu, " ").trim();
     return s ? s.split(" ").map(oneScript).join(" ") : s;
   }
@@ -89,6 +89,11 @@
   function cleanRegistry(s) {
     s = String(s || "").replace(/<[^>]+>/g, " ");
     s = s.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+    // numeric references left in a deposited title ("&#x201C;Metabolic Reprogramming&#x201D;")
+    s = s.replace(/&#(?:x([0-9a-fA-F]{1,6})|([0-9]{1,7}));/g, function (m0, h, d) {
+      var c = h ? parseInt(h, 16) : parseInt(d, 10);
+      return c <= 0x10FFFF ? String.fromCodePoint(c) : m0;
+    });
     return s.split(/\s+/).filter(Boolean).join(" ");
   }
   // a section heading before the title ("Experimental immunology<br>The influence of ...") and an article-type label
@@ -190,8 +195,11 @@
     var i = d.indexOf(m[0], m[0].length);
     return i > m[0].length ? [d.slice(0, i)].concat(splitGlued(d.slice(i))) : [d];
   }
+  // a space after the slash of a DOI, a line break in the PDF ("10.1001/ jamanetworkopen.2024.3604")
+  var RX_DOI_BREAK = /(10\.[0-9]{4,9}\/)\s+(?=[A-Za-z0-9])/g;
   function findDoi(raw) {
     raw = raw.replace(/(10\.[0-9]{4,9})%2F/gi, "$1/");
+    raw = raw.replace(RX_DOI_BREAK, "$1");
     var found = [], seen = {}, rx = new RegExp(DOI_SRC, "gi"), m;
     while ((m = rx.exec(raw))) {
       splitGlued(cleanDoi(m[0])).forEach(function (d) {
@@ -206,7 +214,7 @@
   // title are not the reference's
   var RX_PM_NOTE = /\s(?:Erratum|Comment|Retraction|Update|Expression of concern|Corrected and republished|Republished)\s(?:in|for|of|from):[\s\S]*$/;
   function stripIds(raw) {
-    var s = raw.replace(RX_PM_NOTE, "").replace(URL_RX, " ").replace(new RegExp(DOI_SRC, "gi"), " ").replace(/\b(?:doi|DOI)\s*:?/g, " ");
+    var s = raw.replace(RX_DOI_BREAK, "$1").replace(RX_PM_NOTE, "").replace(URL_RX, " ").replace(new RegExp(DOI_SRC, "gi"), " ").replace(/\b(?:doi|DOI)\s*:?/g, " ");
     return s.split(/\s+/).filter(Boolean).join(" ");
   }
 
@@ -258,7 +266,7 @@
     var pats = [[RX_A, 1, 2], [RX_A2, 1, 2], [RX_B, 2, 3], [RX_D, 1, 2], [RX_C, 1, 2], [RX_E, 1, 2], [RX_F, 2, 1], [RX_G, 1, 2], [RX_H, 1, 2]];
     for (var i = 0; i < pats.length; i++) {
       var m = pats[i][0].exec(rest);
-      if (m && new RegExp("[" + LO + "]").test(m[pats[i][2]])) {
+      if (m && (new RegExp("[" + LO + "]").test(m[pats[i][2]]) || i === 0 && new RegExp("^[" + UP + "]{4,}$").test(m[2]) && /[AEIOUY]/.test(m[2]))) {
         return { state: "ok", parsed: (m[pats[i][1]] + m[pats[i][2]]).trim(), source: m[0].trim(), end: m[0].length };
       }
     }
@@ -519,7 +527,7 @@
   // function words: a title in English has some; a title in Portuguese, Spanish, French, German, Italian, Turkish,
   // Indonesian or a Nordic language has its own and none of these (folded, so "üzerine" is "uzerine")
   var FW_EN = toSet("the of and in on for with to from by an at as is are its into under during between among");
-  var FW_OTHER = toSet("de da do dos das em para por com ao aos del la el los las en con le les des du et pour sur dans und der die das von mit fur zur zum im ein eine di della delle dei il per nel nella ve ile bir uzerine icin dan yang terhadap dengan pada untuk dari dalam och av og het een voor met");
+  var FW_OTHER = toSet("de da do dos das em para por com ao aos del la el los las en con le les des du et pour sur dans und der die das von mit fur zur zum im ein eine di della delle dei il per nel nella y ve ile bir uzerine icin dan yang terhadap dengan pada untuk dari dalam och av og het een voor met");
   function translated(seg, rt) {
     // the reference gives the title in English, the registry only in the language of the paper
     var t = fold(seg).split(" ").filter(Boolean), r = fold(rt).split(" ").filter(Boolean);
@@ -527,7 +535,13 @@
     var ot = function (ws) { return ws.filter(function (w) { return FW_OTHER[w]; }).length; };
     var tEn = {};
     t.forEach(function (w) { if (FW_EN[w]) tEn[w] = 1; });
-    return r.length >= 3 && !en(r) && ot(r) > 0 && Object.keys(tEn).length >= 2 && !ot(t);
+    // one English function word is enough when two words share their first five letters with the registry's
+    // ("absorptimetry" / "absorciometria", "clinical" / "clinicas"): the same title translated
+    var stems = {}, cog = {};
+    r.forEach(function (w) { if (w.length >= 6) stems[w.slice(0, 5)] = 1; });
+    t.forEach(function (w) { if (w.length >= 6 && stems[w.slice(0, 5)]) cog[w.slice(0, 5)] = 1; });
+    var nEn = Object.keys(tEn).length, nCog = Object.keys(cog).length;
+    return r.length >= 3 && !en(r) && ot(r) > 0 && (nEn >= 2 || nEn === 1 && nCog >= 2) && !ot(t);
   }
   // forms of one word: British and American spelling ("standardised" / "standardized", "colour" / "color") and the plural
   var FORMS = [["isation", "ization"], ["ised", "ized"], ["ises", "izes"], ["ising", "izing"], ["ise", "ize"], ["our", "or"]];

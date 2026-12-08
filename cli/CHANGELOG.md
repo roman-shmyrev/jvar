@@ -2,7 +2,23 @@
 
 All notable changes to jvar-verify. Dates are UTC.
 
-## 0.6.40 — 2026-12-08
+## 0.6.41 — 2026-12-08
+
+An eighth field sample, papers from Elsevier open-access, clinical nutrition, wine chemistry and Middle-East journals (Food Chemistry: X, Ultrasonics Sonochemistry, Asia Pacific Journal of Clinical Nutrition, Lipids in Health and Disease, Molecules, Saudi Journal of Biological Sciences and others), was checked with version 0.6.40 and read by hand. 37 new papers were downloaded; 16 carry printed references with a DOI (956). Springer's plain printed text (the DOI only in the archive's structured copy) is now taken by `reffield.py --add-doi`, with the DOI added as an author would write it. Before: 922 matches, 3 discrepancies, 31 manual checks. Of the 3 discrepancies, 2 are errors of the reference (a DOI of another paper, "Jannas-Vekam" for Jannas-Vela); the third was a title cited in English translation of a Spanish one.
+
+### Fixed
+- A title cited in English while the registry has it in Spanish, Portuguese, French or another language is a manual check (`t_translated`) also when the English title has one function word, if two of its words share their first five letters with the registry's ("absorptimetry" / "absorciometría", "clinical" / "clínicas"). "y" (Spanish "and") counts as a function word of the other languages.
+- A surname in capitals before the initials ("CORNBLEET T") is read; it needs four letters or more and a vowel, so "WHO", "UNICEF." and a garbled "JJNN S" are not taken for a person.
+- A space after the slash of a DOI, a line break in the PDF ("10.1001/ jamanetworkopen.2024.3604"), no longer makes the DOI unreadable.
+- Numeric character references left in a registry title ("&#x201C;Metabolic Reprogramming&#x201D;") are decoded.
+- The modifier apostrophe in a registry title ("Crohnʼs") is read as an apostrophe.
+
+### Changed
+- Field samples: in the new sample 5 manual checks became matches (922 → 927) and 1 discrepancy became a manual check; in the older samples (all 11,710 references) nothing changed.
+
+### Tests
+- Five control cases (a translated title, a surname in capitals, a DOI broken after the slash, a numeric reference in the registry title, the modifier apostrophe) and unit tests.
+
 
 A seventh field sample, 42 papers from Central European, Chinese, Latin American and Taylor & Francis / Hindawi journals (Polish Journal of Food and Nutrition Sciences, Czech Journal of Food Sciences, Food Technology and Biotechnology, Food Science and Human Wellness, CyTA, Journal of Food Biochemistry and others; 2,235 printed references with a DOI), was checked with version 0.6.39 and read by hand. Of its 11 discrepancies, 4 are errors of the reference (two swapped DOIs, "Yong" for Yang, "Roesser" for Roeßler) and 2 registry records with the wrong first author; the other 5 were registry surnames spoilt in the record. The browser copy (refcheck.js) is changed line by line.
 

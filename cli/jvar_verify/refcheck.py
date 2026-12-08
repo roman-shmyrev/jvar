@@ -101,7 +101,7 @@ oct nov dec номер выпуск""".split())
 
 
 FOLD_EXTRA = str.maketrans({"ł": "l", "Ł": "L", "ø": "o", "Ø": "O", "đ": "d", "Đ": "D", "ı": "i", "æ": "ae", "Æ": "AE",
-                            "œ": "oe", "Œ": "OE", "þ": "th", "Þ": "Th", "ß": "ss", "ẞ": "SS"})
+                            "œ": "oe", "Œ": "OE", "þ": "th", "Þ": "Th", "ß": "ss", "ẞ": "SS", "ʼ": "'"})
 
 
 # Cyrillic and Latin letters that look the same; a word typed in one script with a few letters of the other
@@ -142,6 +142,10 @@ def clean_registry(s: str | None) -> str:
     s = re.sub(r"<[^>]+>", " ", s or "")
     for a, b in (("&amp;", "&"), ("&lt;", "<"), ("&gt;", ">"), ("&quot;", '"'), ("&#39;", "'")):
         s = s.replace(a, b)
+    # numeric references left in a deposited title ("&#x201C;Metabolic Reprogramming&#x201D;")
+    s = re.sub(r"&#(?:x([0-9a-fA-F]{1,6})|([0-9]{1,7}));",
+               lambda m: chr(int(m.group(1), 16) if m.group(1) else int(m.group(2)))
+               if (int(m.group(1), 16) if m.group(1) else int(m.group(2))) <= 0x10FFFF else m.group(0), s)
     return " ".join(s.split())
 
 
@@ -307,8 +311,13 @@ def split_glued(d: str) -> list[str]:
     return [d[:i], *split_glued(d[i:])] if i > m.end() else [d]
 
 
+# a space after the slash of a DOI, a line break in the PDF ("10.1001/ jamanetworkopen.2024.3604")
+RX_DOI_BREAK = re.compile(r"(10\.[0-9]{4,9}/)\s+(?=[A-Za-z0-9])")
+
+
 def find_doi(raw: str) -> dict:
     raw = re.sub(r"(10\.[0-9]{4,9})%2F", r"\1/", raw, flags=re.I)
+    raw = RX_DOI_BREAK.sub(r"\1", raw)
     found = []
     for m in DOI_RX.finditer(raw):
         for d in split_glued(clean_doi(m.group(0))):
@@ -328,7 +337,7 @@ RX_PM_NOTE = re.compile(r"\s(?:Erratum|Comment|Retraction|Update|Expression of c
 
 
 def strip_ids(raw: str) -> str:
-    s = URL_RX.sub(" ", RX_PM_NOTE.sub("", raw))
+    s = URL_RX.sub(" ", RX_PM_NOTE.sub("", RX_DOI_BREAK.sub(r"\1", raw)))
     s = DOI_RX.sub(" ", s)
     s = re.sub(r"\b(?:doi|DOI)\s*:?", " ", s)
     return " ".join(s.split())
@@ -391,7 +400,7 @@ def parse_author(rest: str) -> dict:
         return {"state": "missing", "parsed": None, "source": None, "end": 0}
     for rx, part_i, sur_i in ((RX_A, 1, 2), (RX_A2, 1, 2), (RX_B, 2, 3), (RX_D, 1, 2), (RX_C, 1, 2), (RX_E, 1, 2), (RX_F, 2, 1), (RX_G, 1, 2), (RX_H, 1, 2)):
         m = rx.match(rest)
-        if m and re.search(f"[{LO}]", m.group(sur_i)):
+        if m and (re.search(f"[{LO}]", m.group(sur_i)) or rx is RX_A and re.fullmatch(f"[{UP}]{{4,}}", m.group(sur_i)) and re.search("[AEIOUY]", m.group(sur_i))):
             surname = (m.group(part_i) + m.group(sur_i)).strip()
             return {"state": "ok", "parsed": surname, "source": m.group(0).strip(), "end": m.end()}
     return {"state": "unrecognized", "parsed": None, "source": None, "end": 0}
@@ -725,14 +734,19 @@ RX_CHAPTER_LABEL = re.compile(r"^(?:Chapter|CHAPTER)\s+(?:\d{1,3}|[IVXLC]{1,6})\
 # function words: a title in English has some; a title in Portuguese, Spanish, French, German, Italian, Turkish,
 # Indonesian or a Nordic language has its own and none of these (folded, so "üzerine" is "uzerine")
 FW_EN = set("the of and in on for with to from by an at as is are its into under during between among".split())
-FW_OTHER = set("de da do dos das em para por com ao aos del la el los las en con le les des du et pour sur dans und der die das von mit fur zur zum im ein eine di della delle dei il per nel nella ve ile bir uzerine icin dan yang terhadap dengan pada untuk dari dalam och av og het een voor met".split())
+FW_OTHER = set("de da do dos das em para por com ao aos del la el los las en con le les des du et pour sur dans und der die das von mit fur zur zum im ein eine di della delle dei il per nel nella y ve ile bir uzerine icin dan yang terhadap dengan pada untuk dari dalam och av og het een voor met".split())
 
 
 def _translated(seg: str | None, rt: str) -> bool:
     # the reference gives the title in English, the registry only in the language of the paper
     t, r = fold(seg).split(), fold(rt).split()
+    # one English function word is enough when two words share their first five letters with the registry's
+    # ("absorptimetry" / "absorciometria", "clinical" / "clinicas"): the same title translated
+    stems = {w[:5] for w in r if len(w) >= 6}
+    cognates = len({w[:5] for w in t if len(w) >= 6 and w[:5] in stems})
+    en = len(FW_EN.intersection(t))
     return (len(r) >= 3 and not FW_EN.intersection(r) and bool(FW_OTHER.intersection(r))
-            and len(FW_EN.intersection(t)) >= 2 and not FW_OTHER.intersection(t))
+            and (en >= 2 or en == 1 and cognates >= 2) and not FW_OTHER.intersection(t))
 
 
 # forms of one word: British and American spelling ("standardised" / "standardized", "colour" / "color") and the plural

@@ -668,3 +668,22 @@ def test_year_with_a_month_in_parentheses(text, year):
 ])
 def test_review_label_without_a_colon(registry, title):
     assert refcheck.registry_title(registry) == title
+
+
+def test_eighth_sample_rules():
+    # a title cited in English, the registry's in Spanish: one English function word and two shared stems
+    assert refcheck._translated("Dual energy X-ray absorptimetry: fundamentals, methodology, and clinical applications",
+                                "Absorciometría con rayos X de doble energía. Fundamentos, metodología y aplicaciones clínicas")
+    # one function word and no shared stems: not taken for a translation
+    assert not refcheck._translated("Protein and muscle", "Efectos de la dieta en ratas")
+    # a surname in capitals before the initials; an organisation in capitals is not a person
+    assert refcheck.parse_author("CORNBLEET T. Should we limit sugar in acne?")["parsed"] == "CORNBLEET"
+    assert refcheck.parse_author("UNICEF. The state of the world's children")["state"] == "unrecognized"
+    assert refcheck.parse_author("WHO. Guideline on sugars")["state"] == "unrecognized"
+    # capitals with no vowel are a garbled signature ("JJNN S"), not a surname
+    assert refcheck.parse_author("JJNN S. Deep learning in neural networks")["state"] == "unrecognized"
+    # a space after the slash of a DOI
+    assert refcheck.find_doi("2024;7(3):e243604. 10.1001/ jamanetworkopen.2024.3604.")["doi"] == "10.1001/jamanetworkopen.2024.3604"
+    # numeric references and the modifier apostrophe in registry text
+    assert refcheck.clean_registry("&#x201C;Metabolic Reprogramming&#x201D; in &#8220;cells&#8221;") == "“Metabolic Reprogramming” in “cells”"
+    assert refcheck.fold("Crohnʼs") == refcheck.fold("crohn’s")
