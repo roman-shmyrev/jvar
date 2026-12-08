@@ -2,6 +2,18 @@
 
 All notable changes to jvar-verify. Dates are UTC.
 
+## 0.6.30 — 2026-12-08
+
+A fifth field sample: 48 open-access papers from food-safety, veterinary, Brazilian, Italian, Japanese and Korean nutrition journals; in 5 of them the printed references carry DOIs (73 references). The browser copy (refcheck.js) is changed line by line.
+
+### Fixed
+- A chapter of a book series whose registry title starts with its number ("Chapter 1 Fish‐Induced Keriorrhea") was a manual check of the title when the reference leaves the number out. The title is now compared without the number; the registry title is still shown in full.
+- A particle written after the surname, before the initials ("Campos de ACLP" for "de Campos"), left the first author unrecognised. It is read as "de Campos". Only lowercase particles count, so a compound surname ("Campos de Souza A") is unchanged.
+
+### Field result
+- New sample: 2 of 4 manual checks are now matches (71 match, 2 manual check); the other two are a year one off and a title the registry gives differently.
+- `refdiff.py` on the 6,058 printed references of the first samples and on the third and fourth samples: no result changed.
+
 ## 0.6.29 — 2026-12-08
 
 A fourth field sample: 19 open-access papers (951 printed references) from journals not used before (Korean food and animal science journals, dairy, poultry and fermentation journals). Most of what was left are real errors in the papers. The browser copy (refcheck.js) is changed line by line.

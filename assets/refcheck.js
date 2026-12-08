@@ -27,6 +27,8 @@
   var RX_A2 = new RegExp("^(?![^,.;]*\\b" + ORG + "\\b)\\s*(" + PART + ")(" + SUR + "(?:\\s+(?:[eyi]\\s+)?" + PART + SUR + "){1,2}),?\\s+(" + INIT + ")" + END);
   // one name only, before a co-author in Vancouver form ("Deepika, Dakal TC, Sharma NK"); the comma stays for the co-authors
   var RX_E = new RegExp("^\\s*()([" + UP + "][" + LO + "]{2,})(?=,\\s+" + PART + SUR + ",?\\s+" + INIT + END + ")");
+  // the particle after the surname, before the initials ("Campos de ACLP" for "de Campos"): read as "de Campos"
+  var RX_F = new RegExp("^\\s*(" + SUR + ")\\s+((?:de|da|do|dos|das|del|della|di|du|van|von)\\s+)(" + INIT + ")" + END);
   var RX_C = new RegExp("^\\s*(" + PART + ")(" + SUR + "),\\s+([" + UP + "][" + LO + "]+)(?=\\s*(?:[,;.(&]|[" + UP + "]\\.|and\\s|$))");
   // the second part of a compound surname is not initials in capitals ("Mebane IL, Muldoon MF" is not "Mebane IL" + "M")
   var TAIL = "(?:\\s*(?:,\\s*(?:&|and)|,|;|&|and|и)\\s*(?:" + PART + SUR + "(?:\\s+(?:[eyi]\\s+)?" + PART + "(?![" + UP + "]+(?![" + LET + "]))" + SUR + "){0,2}" +
@@ -220,7 +222,7 @@
   }
   function parseAuthor(rest) {
     if (!significant(rest).length && !new RegExp("[" + UP + LO + "]{2,}").test(rest)) return { state: "missing", parsed: null, source: null, end: 0 };
-    var pats = [[RX_A, 1, 2], [RX_A2, 1, 2], [RX_B, 2, 3], [RX_D, 1, 2], [RX_C, 1, 2], [RX_E, 1, 2]];
+    var pats = [[RX_A, 1, 2], [RX_A2, 1, 2], [RX_B, 2, 3], [RX_D, 1, 2], [RX_C, 1, 2], [RX_E, 1, 2], [RX_F, 2, 1]];
     for (var i = 0; i < pats.length; i++) {
       var m = pats[i][0].exec(rest);
       if (m && new RegExp("[" + LO + "]").test(m[pats[i][2]])) {
@@ -438,6 +440,8 @@
   // "RETRACTED ARTICLE:" before the title of a retracted work: the registry notice already warns about it, and the label
   // is not part of the title the reference gives
   var RX_RETRACTED_LABEL = /^(?:RETRACTED|WITHDRAWN)(?:\s+ARTICLE)?\s*:\s*/i;
+  // the number of a chapter in a book series before its title ("Chapter 1 Fish-Induced Keriorrhea")
+  var RX_CHAPTER_LABEL = /^(?:Chapter|CHAPTER)\s+(?:\d{1,3}|[IVXLC]{1,6})\b\s*[.:\u2013\u2014-]?\s*/;
   function compareTitle(rest, seg, meta) {
     var rt = meta.title || "";
     if (meta.updates && meta.updates.length && RX_RETRACTED_LABEL.test(rt)) {
@@ -447,6 +451,11 @@
     }
     var res = compareTitleOne(rest, seg, meta);
     if (res.status === "match") return res;
+    // the chapter number is part of the registry title and seldom of the reference; the registry title is still shown
+    if (RX_CHAPTER_LABEL.test(rt) && !RX_CHAPTER_LABEL.test(rest)) {
+      var rc = compareTitleOne(rest, seg, Object.assign({}, meta, { title: rt.replace(RX_CHAPTER_LABEL, "") }));
+      if (rc.status === "match") { rc.registry = rt; return rc; }
+    }
     // the reference gives another title of the record (the registry lists the original first, then the translation)
     var alts = meta.altTitles || [];
     for (var i = 0; i < alts.length; i++) {

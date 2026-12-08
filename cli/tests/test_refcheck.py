@@ -431,3 +431,27 @@ def test_year_glued_to_a_doi(doi, cands):
 def test_online_record_never_given_its_issue(cited, meta, code):
     f = refcheck.compare_year({"state": "ok", "parsed": cited, "source": cited}, meta)
     assert f["explanation"]["code"] == code
+
+
+@pytest.mark.parametrize("raw, surname", [
+    ("Campos de ACLP, Puño-Sarmineto JJ (2018) Virulence genes in cheese.", "de Campos"),
+    ("Silva da JM, Souza RA (2018) A title about cheese.", "da Silva"),
+    ("Campos de Souza A, Lima B. 2019. A title about cheese.", "Campos de Souza"),   # a compound surname stays
+    ("Smith J, de Campos A (2018) A title about cheese.", "Smith"),
+])
+def test_particle_after_the_surname(raw, surname):
+    assert refcheck.parse_author(raw)["parsed"] == surname
+
+
+@pytest.mark.parametrize("registry, ok", [
+    ("Chapter 1 Fish‐Induced Keriorrhea", True),
+    ("Chapter XII: Fish-induced keriorrhea", True),
+    ("Chapters on fish-induced keriorrhea in history", False),
+])
+def test_chapter_number_in_the_registry_title(registry, ok):
+    rest = "Ling K, Nichols P, But P, 2009. Fish-induced keriorrhea. Adv Food Nutr Res 57:1-52."
+    a = refcheck.parse_author(rest)
+    f = refcheck.compare_title(rest, refcheck.title_segment(rest, a), {"title": registry})
+    assert (f["status"] == "match") is ok
+    if ok:
+        assert f["registry"] == registry

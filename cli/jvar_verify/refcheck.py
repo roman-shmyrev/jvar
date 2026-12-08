@@ -68,6 +68,8 @@ ORG = r"(?:Organi[sz]ation|Institute|Association|Committee|Authority|Panel|Socie
 RX_A2 = re.compile(rf"^(?![^,.;]*\b{ORG}\b)\s*({PART})({SUR}(?:\s+(?:[eyi]\s+)?{PART}{SUR}){{1,2}}),?\s+({INIT}){END}")
 # one name only, before a co-author in Vancouver form ("Deepika, Dakal TC, Sharma NK"); the comma stays for the co-authors
 RX_E = re.compile(rf"^\s*()([{UP}][{LO}]{{2,}})(?=,\s+{PART}{SUR},?\s+{INIT}{END})")
+# the particle after the surname, before the initials ("Campos de ACLP" for "de Campos"): read as "de Campos"
+RX_F = re.compile(rf"^\s*({SUR})\s+((?:de|da|do|dos|das|del|della|di|du|van|von)\s+)({INIT}){END}")
 RX_C = re.compile(rf"^\s*({PART})({SUR}),\s+([{UP}][{LO}]+)(?=\s*(?:[,;.(&]|[{UP}]\.|and\s|$))")
 # the second part of a compound surname is not initials in capitals ("Mebane IL, Muldoon MF" is not "Mebane IL" + "M")
 RX_TAIL = re.compile(rf"(?:\s*(?:,\s*(?:&|and)|,|;|&|and|и)\s*(?:{PART}{SUR}(?:\s+(?:[eyi]\s+)?{PART}(?![{UP}]+(?![{LET}])){SUR}){{0,2}}(?:\s*\([^)]*\))?,?\s+{INIT}|{INITD}\s*{PART}{SUR}))*"
@@ -342,7 +344,7 @@ def parse_year(rest: str) -> dict:
 def parse_author(rest: str) -> dict:
     if not significant(rest) and not re.search(f"[{UP}{LO}]{{2,}}", rest):
         return {"state": "missing", "parsed": None, "source": None, "end": 0}
-    for rx, part_i, sur_i in ((RX_A, 1, 2), (RX_A2, 1, 2), (RX_B, 2, 3), (RX_D, 1, 2), (RX_C, 1, 2), (RX_E, 1, 2)):
+    for rx, part_i, sur_i in ((RX_A, 1, 2), (RX_A2, 1, 2), (RX_B, 2, 3), (RX_D, 1, 2), (RX_C, 1, 2), (RX_E, 1, 2), (RX_F, 2, 1)):
         m = rx.match(rest)
         if m and re.search(f"[{LO}]", m.group(sur_i)):
             surname = (m.group(part_i) + m.group(sur_i)).strip()
@@ -622,6 +624,8 @@ def _f(field: str, status: str, source=None, parsed=None, registry=None, code: s
 # "RETRACTED ARTICLE:" before the title of a retracted work: the registry notice already warns about it, and the label
 # is not part of the title the reference gives
 RX_RETRACTED_LABEL = re.compile(r"^(?:RETRACTED|WITHDRAWN)(?:\s+ARTICLE)?\s*:\s*", re.I)
+# the number of a chapter in a book series before its title ("Chapter 1 Fish-Induced Keriorrhea")
+RX_CHAPTER_LABEL = re.compile(r"^(?:Chapter|CHAPTER)\s+(?:\d{1,3}|[IVXLC]{1,6})\b\s*[.:\u2013\u2014-]?\s*")
 
 
 def compare_title(rest: str, seg: str | None, meta: dict) -> dict:
@@ -633,6 +637,12 @@ def compare_title(rest: str, seg: str | None, meta: dict) -> dict:
     res = _compare_title(rest, seg, meta)
     if res["status"] == "match":
         return res
+    # the chapter number is part of the registry title and seldom of the reference; the registry title is still shown
+    if RX_CHAPTER_LABEL.match(rt) and not RX_CHAPTER_LABEL.search(rest):
+        r = _compare_title(rest, seg, {**meta, "title": RX_CHAPTER_LABEL.sub("", rt)})
+        if r["status"] == "match":
+            r["registry"] = rt
+            return r
     # the reference gives another title of the record (the registry lists the original first, then the translation)
     for alt in meta.get("altTitles") or []:
         r = _compare_title(rest, seg, {**meta, "title": alt})
