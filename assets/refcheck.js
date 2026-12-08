@@ -531,7 +531,13 @@
     // of the reference; the name without it must still have three words
     var core = group.replace(/\s*\([^()]*\)\s*$/, "");
     words = fold(core).split(" ").filter(function (w) { return w && !GROUP_STOP[w]; });
-    return core !== group && words.length >= 3 && words.every(function (w) { return near[w]; });
+    if (core !== group && words.length >= 3 && words.every(function (w) { return near[w]; })) return true;
+    // or the reference names the panel by that abbreviation and one more word of the name, the rest written out in
+    // another way ("EFSA (CONTAM)", "EFSA NDA Panel", "European Food Safety Authority Panel on … (ANS)"); the
+    // abbreviation tells the panels of one body apart
+    var m = /\(([A-Za-z][A-Za-z-]{2,11})\)\s*$/.exec(group);
+    var acr = m ? fold(m[1]).replace(/ /g, "") : "";
+    return acr.length >= 3 && !!near[acr] && words.some(function (w) { return near[w]; });
   }
   function compareAuthor(author, meta, rest) {
     var reg = meta.firstAuthor;

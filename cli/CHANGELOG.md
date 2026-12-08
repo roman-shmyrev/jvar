@@ -2,6 +2,17 @@
 
 All notable changes to jvar-verify. Dates are UTC.
 
+## 0.6.35 — 2026-12-08
+
+An organisation listed first in the registry ("EFSA Panel on Contaminants in the Food Chain (CONTAM)") and named in the reference by the abbreviation of the panel ("EFSA (CONTAM)", "EFSA NDA Panel") was a manual check. The browser copy (refcheck.js) is changed line by line.
+
+### Changed
+- The organisation counts as the same when the start of the reference has the abbreviation the registry gives in brackets after its name, and one more word of that name ("EFSA"). The abbreviation tells the panels of one body apart: "EFSA (CONTAM)" against "… (NDA)" in the registry is not the same; the abbreviation alone is not enough.
+- Field samples (`refdiff.py`, all 7,786 printed references): 3 manual checks became matches (EFSA panels as ANS, CONTAM and NDA), nothing else changed.
+
+### Tests
+- Control cases: a panel by its abbreviation, and the abbreviation of another panel; unit tests for both and for the abbreviation alone.
+
 ## 0.6.34 — 2026-12-08
 
 A title cited in English translation (often in brackets, as Vancouver asks) of a paper whose registry record has the title only in the language of the paper was reported as a discrepancy. The browser copy (refcheck.js) is changed line by line.

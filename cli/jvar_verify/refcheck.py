@@ -732,7 +732,14 @@ def group_at_start(rest: str, group: str | None) -> bool:
     # of the reference; the name without it must still have three words
     core = re.sub(r"\s*\([^()]*\)\s*$", "", group)
     words = [w for w in fold(core).split() if w not in GROUP_STOP]
-    return core != group and len(words) >= 3 and all(w in near for w in words)
+    if core != group and len(words) >= 3 and all(w in near for w in words):
+        return True
+    # or the reference names the panel by that abbreviation and one more word of the name, the rest written out in
+    # another way ("EFSA (CONTAM)", "EFSA NDA Panel", "European Food Safety Authority Panel on … (ANS)"); the
+    # abbreviation tells the panels of one body apart
+    m = re.search(r"\(([A-Za-z][A-Za-z-]{2,11})\)\s*$", group)
+    acr = fold(m.group(1)).replace(" ", "") if m else ""
+    return len(acr) >= 3 and acr in near and any(w in near for w in words)
 
 
 def compare_author(author: dict, meta: dict, rest: str = "") -> dict:

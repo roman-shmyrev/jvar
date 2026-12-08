@@ -349,6 +349,18 @@ def test_a_year_of_online_publication_ahead_of_the_issue(parsed, created, status
 @pytest.mark.parametrize("rest, group, ok", [
     ("EFSA PPR Panel (EFSA Panel on Plant Protection Products and their Residues), 2013. Guidance on tiered risk.",
      "EFSA Panel on Plant Protection Products and their Residues (PPR)", True),
+    # the panel by its abbreviation, the rest of the name written another way
+    ("EFSA (CONTAM). Scientific opinion on arsenic in food. EFSA J. (2009) 7:1351.",
+     "EFSA Panel on Contaminants in the Food Chain (CONTAM)", True),
+    ("EFSA NDA Panel. Scientific opinion on health benefits of seafood. EFSA J. (2014) 12:3761.",
+     "EFSA Dietetic Products, Nutrition, and Allergies (NDA)", True),
+    ("European Food Safety Authority Panel on Food Additives and Nutrient Sources Added to Food (ANS) . 2010. Opinion.",
+     "EFSA Panel on Food Additives and Nutrient Sources added to Food (ANS)", True),
+    # another panel of the same body: the abbreviation differs
+    ("EFSA (CONTAM). Scientific opinion on dietary reference values for molybdenum. EFSA J. (2013) 11:3333.",
+     "EFSA Panel on Dietetic Products, Nutrition, and Allergies (NDA)", False),
+    # the abbreviation alone, with no other word of the name, is not enough
+    ("NDA 2013. Scientific opinion on dietary reference values.", "EFSA Panel on Dietetic Products, Nutrition, and Allergies (NDA)", False),
     ("EFSA (European Food Safety Authority), 2007. Opinion of the Scientific Panel.", "European Food Safety Authority (EFSA)", True),
     ("American Diabetes Association, Bantle JP, Wylie-Rosett J. Nutrition recommendations.", "American Diabetes Association", True),
     ("OECD 219 . Sediment-Water Chironomid Toxicity Using Spiked Water. 2004.", "OECD", True),
