@@ -631,6 +631,19 @@ RX_RETRACTED_LABEL = re.compile(r"^(?:RETRACTED|WITHDRAWN)(?:\s+ARTICLE)?\s*:\s*
 RX_CHAPTER_LABEL = re.compile(r"^(?:Chapter|CHAPTER)\s+(?:\d{1,3}|[IVXLC]{1,6})\b\s*[.:\u2013\u2014-]?\s*")
 
 
+# function words: a title in English has some; a title in Portuguese, Spanish, French, German, Italian, Turkish,
+# Indonesian or a Nordic language has its own and none of these (folded, so "üzerine" is "uzerine")
+FW_EN = set("the of and in on for with to from by an at as is are its into under during between among".split())
+FW_OTHER = set("de da do dos das em para por com ao aos del la el los las en con le les des du et pour sur dans und der die das von mit fur zur zum im ein eine di della delle dei il per nel nella ve ile bir uzerine icin dan yang terhadap dengan pada untuk dari dalam och av og het een voor met".split())
+
+
+def _translated(seg: str | None, rt: str) -> bool:
+    # the reference gives the title in English, the registry only in the language of the paper
+    t, r = fold(seg).split(), fold(rt).split()
+    return (len(r) >= 3 and not FW_EN.intersection(r) and bool(FW_OTHER.intersection(r))
+            and len(FW_EN.intersection(t)) >= 2 and not FW_OTHER.intersection(t))
+
+
 def compare_title(rest: str, seg: str | None, meta: dict) -> dict:
     rt = meta.get("title") or ""
     if meta.get("updates") and RX_RETRACTED_LABEL.match(rt):
@@ -652,6 +665,9 @@ def compare_title(rest: str, seg: str | None, meta: dict) -> dict:
         if r["status"] == "match":
             r["explanation"] = {"code": "t_match_alt", "params": {"title": meta.get("title") or ""}}
             return r
+    # the title cited in English translation (often in brackets): no words to compare, which is not a difference
+    if res["status"] == "differs" and seg and _translated(seg, rt):
+        return _f("title", "unrecognized", res["source"], res["parsed"], rt, "t_translated", {}, res["score"])
     return res
 
 

@@ -445,6 +445,19 @@
   var RX_RETRACTED_LABEL = /^(?:RETRACTED|WITHDRAWN)(?:\s+ARTICLE)?\s*:\s*/i;
   // the number of a chapter in a book series before its title ("Chapter 1 Fish-Induced Keriorrhea")
   var RX_CHAPTER_LABEL = /^(?:Chapter|CHAPTER)\s+(?:\d{1,3}|[IVXLC]{1,6})\b\s*[.:\u2013\u2014-]?\s*/;
+  // function words: a title in English has some; a title in Portuguese, Spanish, French, German, Italian, Turkish,
+  // Indonesian or a Nordic language has its own and none of these (folded, so "üzerine" is "uzerine")
+  var FW_EN = toSet("the of and in on for with to from by an at as is are its into under during between among");
+  var FW_OTHER = toSet("de da do dos das em para por com ao aos del la el los las en con le les des du et pour sur dans und der die das von mit fur zur zum im ein eine di della delle dei il per nel nella ve ile bir uzerine icin dan yang terhadap dengan pada untuk dari dalam och av og het een voor met");
+  function translated(seg, rt) {
+    // the reference gives the title in English, the registry only in the language of the paper
+    var t = fold(seg).split(" ").filter(Boolean), r = fold(rt).split(" ").filter(Boolean);
+    var en = function (ws) { return ws.filter(function (w) { return FW_EN[w]; }).length; };
+    var ot = function (ws) { return ws.filter(function (w) { return FW_OTHER[w]; }).length; };
+    var tEn = {};
+    t.forEach(function (w) { if (FW_EN[w]) tEn[w] = 1; });
+    return r.length >= 3 && !en(r) && ot(r) > 0 && Object.keys(tEn).length >= 2 && !ot(t);
+  }
   function compareTitle(rest, seg, meta) {
     var rt = meta.title || "";
     if (meta.updates && meta.updates.length && RX_RETRACTED_LABEL.test(rt)) {
@@ -465,6 +478,9 @@
       var r = compareTitleOne(rest, seg, Object.assign({}, meta, { title: alts[i] }));
       if (r.status === "match") { r.explanation = { code: "t_match_alt", params: { title: meta.title || "" } }; return r; }
     }
+    // the title cited in English translation (often in brackets): no words to compare, which is not a difference
+    if (res.status === "differs" && seg && translated(seg, rt))
+      return F("title", "unrecognized", res.source, res.parsed, rt, "t_translated", {}, res.score);
     return res;
   }
   function compareTitleOne(rest, seg, meta) {

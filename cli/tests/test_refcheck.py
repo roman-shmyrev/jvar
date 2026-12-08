@@ -293,6 +293,27 @@ def test_the_position_of_a_later_author_is_named():
     assert dc["families"] == ["Hupperts", "Smolders"]
 
 
+@pytest.mark.parametrize("seg, registry, code", [
+    # the registry has the title only in the language of the paper
+    ("The Effect of the Use of Fresh Fruits on Sourdough in Bread Production",
+     "EKMEK ÜRETİMİNDE EKŞİ MAYA ÜZERİNE TAZE MEYVELERİN KULLANIMI", "t_translated"),
+    ("Variables associated with the consumption of unhealthy foods by children aged from 6 to 23 months",
+     "VARIÁVEIS ASSOCIADAS AO CONSUMO DE ALIMENTOS NÃO SAUDÁVEIS POR CRIANÇAS DE 6 A 23 MESES", "t_translated"),
+    ("Effect of marination using andaliman fruit extract on total plate count and acceptability of pork",
+     "Pengaruh Marinasi Ekstrak Buah Andaliman terhadap Jumlah Total Bakteri dan Daya Terima Daging Babi", "t_translated"),
+    # another English work (a DOI of the wrong paper) stays a difference
+    ("Food, nutrition, and the prevention of cancer: a global perspective",
+     "ABC of Parenteral Nutrition by Pharmacia and Upjohn", "t_differs"),
+    # an English registry title without function words is not taken for another language ("Vitamin E")
+    ("The role of vitamin D in the immune response of the elderly", "Vitamin E Supplementation Trials Revisited", "t_differs"),
+])
+def test_a_title_cited_in_english_translation(seg, registry, code):
+    rest = "Smith J. " + seg + ". J Food Sci. 2021;10:1-9."
+    f = refcheck.compare_title(rest, seg, refcheck.meta_crossref({"title": [registry]}))
+    assert f["explanation"]["code"] == code
+    assert f["status"] == ("unrecognized" if code == "t_translated" else "differs")
+
+
 def test_the_reference_may_give_the_translated_title_of_the_record():
     m = {"title": ["Antalya Ekolojik Koşullarında Bazı Avokado Çeşitlerinin Meyve Özellikleri",
                    "Fruit characteristics of some avocado cultivars in Antalya ecological conditions"]}

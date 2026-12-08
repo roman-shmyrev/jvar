@@ -2,6 +2,17 @@
 
 All notable changes to jvar-verify. Dates are UTC.
 
+## 0.6.34 — 2026-12-08
+
+A title cited in English translation (often in brackets, as Vancouver asks) of a paper whose registry record has the title only in the language of the paper was reported as a discrepancy. The browser copy (refcheck.js) is changed line by line.
+
+### Changed
+- When the registry title has function words of another language written in Latin letters (Portuguese, Spanish, French, German, Italian, Turkish, Indonesian, Nordic: "de", "ao", "ve", "üzerine", "dan", "terhadap" …) and none of English, and the title of the reference has English ones and none of the other language, the title is a manual check (`t_translated`): there is nothing to compare, which is not a difference. As with Cyrillic against Latin letters (`t_script`). Another English title stays a difference.
+- Field samples (`refdiff.py`, all 7,786 printed references): 3 discrepancies became manual checks (titles in Turkish, Portuguese and Indonesian in the registry, cited in English), nothing else changed.
+
+### Tests
+- A control case (a bracketed English title, the registry in Portuguese) and unit tests, including an English registry title without function words ("Vitamin E …") and the DOI of another English work.
+
 ## 0.6.33 — 2026-12-08
 
 Some registry records list the authors in another order than the paper: the corresponding author or an organisation first. A reference whose first author is listed second or third there was reported as a discrepancy. The browser copy (refcheck.js) is changed line by line.
