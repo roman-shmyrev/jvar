@@ -2,6 +2,23 @@
 
 All notable changes to jvar-verify. Dates are UTC.
 
+## 0.6.31 — 2026-12-08
+
+A reference without a DOI could only be sent to manual check. It can now be searched for in Crossref by its text, on request. The browser copy (refcheck.js) is changed line by line.
+
+### Added
+- DOI search for references without a DOI: off by default; a checkbox in the browser ("Search for a DOI where a reference has none") and `--find-doi` on the command line. The text of each such reference (up to 300 characters) is sent to Crossref's bibliographic search, one request per reference; nothing else changes in what is sent. Only references whose first author, year and title were read are searched.
+- A DOI is suggested (`search_found`) only when exactly one of the first three records found has the title, first author and year of the reference, compared by the same rules as a DOI lookup, and the title of the reference is also in the record's title (so a shorter record title inside a longer reference title is not enough). Several such records are listed without a choice (`search_many`, e.g. an article and a book chapter with the same text); none gives `search_none`, which says that this does not mean the source has no DOI. The reference stays a manual check in every case: the suggestion is a hint, never a positive result.
+- The data-processing page and the note under the form say what the search sends and where.
+
+### Fixed
+- A word of the title after an author with a single initial was read as one more co-author ("Antimicrobial R" + "esistance" in "McEwen S. A. and Collignon P. J., Antimicrobial Resistance: …"), so the title was read from the middle of a word. An initial is never followed directly by a letter now. No result of the DOI lookup changed on any sample (its title comparison looks in the whole reference), but the title that is read is now right.
+- A registry family name made of signs only ("-", 10.36948/ijfmr.2023.v05i04.4595) stopped the Python run with an error when compared with a reference. The browser copy was not affected.
+
+### Field result
+- `docs/field-test/searchfield.py` on 450 printed references from all samples whose DOI is known from the publisher's markup, with the DOI removed: 437 searched, 406 suggestions, and every one is the right work. 402 are the DOI of the markup; 2 are the same DOI where the markup lost its hyphens; in 2 the DOI printed in the paper belongs to another work (checked in the registry) and the search found the right one. 14 references had several matching records and 17 none; they get no suggestion.
+- `refdiff.py` on all samples (7,786 references with a DOI): no result changed.
+
 ## 0.6.30 — 2026-12-08
 
 A fifth field sample: 48 open-access papers from food-safety, veterinary, Brazilian, Italian, Japanese and Korean nutrition journals; in 5 of them the printed references carry DOIs (73 references). The browser copy (refcheck.js) is changed line by line.

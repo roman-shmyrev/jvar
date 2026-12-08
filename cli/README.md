@@ -26,7 +26,7 @@ Optional extras: `pdf` (PDF manuscripts), `calc` (recalculate spreadsheets), `ai
 jvar-verify manuscript.docx --out report.html --json report.json
 ```
 
-Accepted formats: `.docx`, `.md`, `.txt`, and `.pdf` with the `pdf` extra. `--extra title_page.docx` adds a separate file with declarations. `--offline` skips the registry lookups.
+Accepted formats: `.docx`, `.md`, `.txt`, and `.pdf` with the `pdf` extra. `--extra title_page.docx` adds a separate file with declarations. `--offline` skips the registry lookups. `--find-doi` searches Crossref by the text of each reference that has no DOI (that text is sent to Crossref) and suggests a DOI only when exactly one work found has the same title, first author and year; the reference stays a manual check.
 
 `--calc results.xlsx` (with the `calc` extra) recalculates every formula and compares it with the value saved in the file. "Calculation reproduced automatically" is reported only when every formula cell was recalculated and matched; functions the engine does not know, macros, cells without a saved value and error values are sent to manual check. `--calc script.py` runs a script only with `--allow-code`.
 

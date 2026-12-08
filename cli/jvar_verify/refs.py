@@ -76,7 +76,7 @@ def parse(ref_paras: list[str]) -> list[Ref]:
 STATUS = {"match": PASS, "mismatch": FAIL, "manual": WARN, "incomplete": WARN, "lookup": INFO}
 
 
-def verify(refs: list[Ref], online: bool = True, fetch=None) -> tuple[Check, dict | None]:
+def verify(refs: list[Ref], online: bool = True, fetch=None, search: bool = False) -> tuple[Check, dict | None]:
     """Returns the check for the report and the full evidence run (same JSON shape as the browser report)."""
     chk = Check("references", "References: DOI lookup and checked fields")
     if not refs:
@@ -89,7 +89,7 @@ def verify(refs: list[Ref], online: bool = True, fetch=None) -> tuple[Check, dic
         chk.summary, chk.summary_ru = "not checked (offline)", "не проверялось (офлайн)"
         return chk.settle(), None
     i18n = refcheck.load_i18n()
-    run = refcheck.check_text(text, fetch or refcheck.http_fetch, delay=0.2)
+    run = refcheck.check_text(text, fetch or refcheck.http_fetch, delay=0.2, search=search)
     for rec in run["records"]:
         en = _sentences(refcheck.render_message(m, "en", i18n) for m in [rec["headline"]] + rec["messages"])
         ru = _sentences(refcheck.render_message(m, "ru", i18n) for m in [rec["headline"]] + rec["messages"])

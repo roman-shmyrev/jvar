@@ -20,8 +20,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta property="og:description" content="What leaves your browser in the JVAR bibliography check and what happens to manuscripts sent to the editorial office.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/jvar.css?v=0.5.17">
-<script src="assets/jvar.js?v=0.5.17" defer></script>
+<link rel="stylesheet" href="assets/jvar.css?v=0.5.18">
+<script src="assets/jvar.js?v=0.5.18" defer></script>
 </head>
 <body>
 <a class="skip" href="#content"><span lang="en">Skip to content</span><span lang="ru">Перейти к содержанию</span></a>
@@ -46,9 +46,10 @@
 <p class="lede"><span lang="en">What leaves your browser when you check a bibliography, where it goes and what is stored. Verified against the network requests of the page on 27 November 2026.</span><span lang="ru">Что уходит из браузера при проверке библиографии, куда и что хранится. Сверено с сетевыми запросами страницы 27 ноября 2026 года.</span></p>
 
 <h2 id="browser"><span lang="en">The bibliography check</span><span lang="ru">Проверка библиографии</span></h2>
-<p><span lang="en">The reference list is processed in your browser. Only DOIs are sent to external services to look up metadata; the full text of the list is not sent to them.</span><span lang="ru">Список литературы обрабатывается в браузере. Для поиска метаданных внешним сервисам передаются DOI. Полный текст списка не передаётся этим сервисам.</span></p>
+<p><span lang="en">The reference list is processed in your browser. Only DOIs are sent to external services to look up metadata; the full text of the list is not sent to them. The one exception is the DOI search, which is off until you turn it on: then the text of each reference without a DOI is sent to Crossref search.</span><span lang="ru">Список литературы обрабатывается в браузере. Для поиска метаданных внешним сервисам передаются DOI. Полный текст списка не передаётся этим сервисам. Единственное исключение — поиск DOI, выключенный, пока вы его не включите: тогда текст каждой записи без DOI уходит в поиск Crossref.</span></p>
 <div class="req">
 <div>Crossref</div><div><span lang="en">api.crossref.org — every DOI in the list, one request per unique DOI.</span><span lang="ru">api.crossref.org — каждый DOI списка, один запрос на уникальный DOI.</span></div>
+<div><span lang="en">Crossref search</span><span lang="ru">Поиск Crossref</span></div><div><span lang="en">api.crossref.org/works?query.bibliographic — only if you turn on the DOI search: the text of a reference without a DOI (up to 300 characters), one request per such reference.</span><span lang="ru">api.crossref.org/works?query.bibliographic — только если вы включили поиск DOI: текст записи без DOI (до 300 знаков), один запрос на такую запись.</span></div>
 <div><span lang="en">DOI system</span><span lang="ru">Система DOI</span></div><div><span lang="en">doi.org/doiRA — only DOIs that Crossref does not have, to find the registration agency.</span><span lang="ru">doi.org/doiRA — только DOI, которых нет в Crossref, чтобы узнать регистрационное агентство.</span></div>
 <div>DataCite</div><div><span lang="en">api.datacite.org — only DOIs registered with DataCite.</span><span lang="ru">api.datacite.org — только DOI, зарегистрированные в DataCite.</span></div>
 <div><span lang="en">Links you open</span><span lang="ru">Ссылки, которые вы открываете</span></div><div><span lang="en">“Open DOI” leads to doi.org and then to the publisher, like any link.</span><span lang="ru">«Открыть DOI» ведёт на doi.org и далее к издателю, как любая ссылка.</span></div>

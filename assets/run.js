@@ -179,14 +179,14 @@
     if (!prep.records.length) { $("run-status").textContent = t("empty"); input.focus(); return; }
     var my = ++token;
     S = { mode: "run", records: prep.records, split: prep.split, startedAt: C.nowIso(), finishedAt: null, inputAtRun: text,
-          cache: {}, running: true, filter: "all" };
+          cache: {}, running: true, filter: "all", search: !!$("find-doi").checked };
     $("stale").hidden = true;
     setRunning(true);
     renderAll();
     var done = 0;
     $("run-status").textContent = t("checking")(1, prep.records.length);
     C.checkRecords(S.records, {
-      cache: S.cache, delay: fetchFn ? 0 : 80, fetch: fetchFn,
+      cache: S.cache, delay: fetchFn ? 0 : 80, fetch: fetchFn, search: S.search,
       isCancelled: function () { return my !== token; },
       onRecord: function (r) {
         if (my !== token) return;
@@ -211,7 +211,7 @@
     var my = token;
     recs.forEach(function (r) { r.category = null; updateRecord(r); });
     setRunning(true);
-    C.checkRecords(recs, { cache: S.cache, isCancelled: function () { return my !== token; }, onRecord: updateRecord }).then(function () {
+    C.checkRecords(recs, { cache: S.cache, search: S.search, isCancelled: function () { return my !== token; }, onRecord: updateRecord }).then(function () {
       if (my !== token) return;
       S.finishedAt = C.nowIso(); setRunning(false);
       var inc = S.records.filter(function (r) { return r.category === "incomplete"; }).length;

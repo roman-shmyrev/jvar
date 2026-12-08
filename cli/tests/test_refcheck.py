@@ -19,8 +19,8 @@ LABELED = json.loads(_LABELED_PATH.read_text(encoding="utf-8"))["cases"] if _LAB
 I18N = refcheck.load_i18n()
 
 
-def run(text: str, replay: Replay | None = None) -> dict:
-    return refcheck.check_text(text, replay or Replay(), fixed_now)
+def run(text: str, replay: Replay | None = None, search: bool = False) -> dict:
+    return refcheck.check_text(text, replay or Replay(), fixed_now, search=search)
 
 
 def assert_record(rec: dict, exp: dict, text: str) -> None:
@@ -47,7 +47,7 @@ def assert_record(rec: dict, exp: dict, text: str) -> None:
 @pytest.mark.parametrize("case", CONTROL_SET["cases"], ids=[c["id"] for c in CONTROL_SET["cases"]])
 def test_control_case(case):
     rp = Replay()
-    res = run(case["input"], rp)
+    res = run(case["input"], rp, search=case.get("search", False))
     recs = res["records"]
     assert len(recs) == len(case["expect"])
     for rec, exp in zip(recs, case["expect"]):
@@ -455,3 +455,26 @@ def test_chapter_number_in_the_registry_title(registry, ok):
     assert (f["status"] == "match") is ok
     if ok:
         assert f["registry"] == registry
+
+
+def test_a_word_of_the_title_is_not_a_co_author_with_an_initial():
+    """"Antimicrobial R" + "esistance" is not a co-author "Antimicrobial R." (an initial is never followed by a letter)."""
+    s = "McEwen S. A. and Collignon P. J., Antimicrobial Resistance: A One Health Perspective, Microbiology Spectrum. (2018) 6, 521–547."
+    assert refcheck.title_segment(s, refcheck.parse_author(s)).startswith("Antimicrobial Resistance")
+
+
+def test_a_registry_surname_of_signs_only():
+    """A registry family name "-" (10.36948/ijfmr.2023.v05i04.4595) once stopped the Python run."""
+    a = refcheck.parse_author("Kumar R, Singh P. Host preference of rice weevil. 2023.")
+    f = refcheck.compare_author(a, {"firstAuthor": "-", "firstNames": ["Ravi -"]})
+    assert f["status"] != "match"
+
+
+@pytest.mark.parametrize("seg, title, ok", [
+    ("Production of Instant Soymilk Powders by Ultrafiltration, Spray Drying and Fluidized Bed Agglomeration, Journal of Food Engineering",
+     "Production of instant soymilk powders by ultrafiltration, spray drying and fluidized bed agglomeration", True),
+    ("Formulation development and evaluation of medicated chewing gum of anti-emetic drug",
+     "Medicated chewing gum: a review of formulation", False),
+])
+def test_search_needs_the_title_of_the_reference_in_the_record(seg, title, ok):
+    assert refcheck.covers(seg, {"title": title, "container": ["Journal of Food Engineering"]}) is ok

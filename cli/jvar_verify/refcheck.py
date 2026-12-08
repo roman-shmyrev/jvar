@@ -72,7 +72,7 @@ RX_E = re.compile(rf"^\s*()([{UP}][{LO}]{{2,}})(?=,\s+{PART}{SUR},?\s+{INIT}{END
 RX_F = re.compile(rf"^\s*({SUR})\s+((?:de|da|do|dos|das|del|della|di|du|van|von)\s+)({INIT}){END}")
 RX_C = re.compile(rf"^\s*({PART})({SUR}),\s+([{UP}][{LO}]+)(?=\s*(?:[,;.(&]|[{UP}]\.|and\s|$))")
 # the second part of a compound surname is not initials in capitals ("Mebane IL, Muldoon MF" is not "Mebane IL" + "M")
-RX_TAIL = re.compile(rf"(?:\s*(?:,\s*(?:&|and)|,|;|&|and|и)\s*(?:{PART}{SUR}(?:\s+(?:[eyi]\s+)?{PART}(?![{UP}]+(?![{LET}])){SUR}){{0,2}}(?:\s*\([^)]*\))?,?\s+{INIT}|{INITD}\s*{PART}{SUR}))*"
+RX_TAIL = re.compile(rf"(?:\s*(?:,\s*(?:&|and)|,|;|&|and|и)\s*(?:{PART}{SUR}(?:\s+(?:[eyi]\s+)?{PART}(?![{UP}]+(?![{LET}])){SUR}){{0,2}}(?:\s*\([^)]*\))?,?\s+{INIT}(?![{LET}])|{INITD}\s*{PART}{SUR}))*"
                      rf"(?:,?\s*(?:et\s+al|и\s+др)\.?)?"
                      r"[\s.,:]*(?:\(\s*(?:[0-9]{4}[a-z]?|n\.d\.)\s*\)|[0-9]{4}[a-z]?)?[\s.,:]*")
 DOI_RX = re.compile(r"10\.[0-9]{4,9}(?:\.[0-9]+)*/[^\s\"]+", re.I)  # SICI DOIs contain < and >
@@ -731,7 +731,8 @@ def compare_author(author: dict, meta: dict, rest: str = "") -> dict:
     if a == b or a in b.split() or b in a.split() or a.replace(" ", "") == b.replace(" ", ""):
         return _f("firstAuthor", "match", author["source"], author["parsed"], reg, "a_match")
     # compound surnames written in part ("de González" / "Nuñez De González")
-    if len(a.split()[-1]) >= 3 and a.split()[-1] == b.split()[-1]:
+    # (a registry surname of signs only folds to nothing: "".split() is empty, as "".split(" ").pop() is "" in the browser)
+    if len(a.split()[-1]) >= 3 and a.split()[-1] == (b.split() or [""])[-1]:
         return _f("firstAuthor", "match", author["source"], author["parsed"], reg, "a_match")
     # the surname in the full name of an author marked first: given and family names swapped in the registry
     # ("Saad" / given "Saad", family "M.S."), or two authors marked first
@@ -832,6 +833,17 @@ def classify(rec: dict) -> None:
     rec["partial"] = False
     if rec["doiFormat"] == "none":
         cat, head = "manual", _m("no_doi")
+        s = rec.get("search")
+        if s:
+            found = s["found"]
+            if s["status"] != 200:
+                msgs.append(_m("search_failed", code=s["status"]))
+            elif len(found) == 1:
+                msgs.append(_m("search_found", "warn", doi=found[0]))
+            elif found:
+                msgs.append(_m("search_many", count=len(found), dois=", ".join(found)))
+            else:
+                msgs.append(_m("search_none"))
     elif rec["doiFormat"] == "invalid":
         cat, head = "manual", _m("bad_format")
     elif out == "technical":
@@ -920,8 +932,46 @@ def summarize(recs: list[dict]) -> dict:
             "partialMatches": sum(1 for r in recs if r.get("category") == "match" and r.get("partial"))}
 
 
+def search_url(rec: dict) -> str:
+    q = " ".join(URL_RX.sub(" ", rec["_rest"]).split())[:300]
+    return "https://api.crossref.org/works?query.bibliographic=" + enc(q) + "&rows=3"
+
+
+def search_doi(rec: dict, fetch: Callable[[str], dict], now: Callable[[], str] = _now) -> dict:
+    """A reference without a DOI, on request: Crossref's search by the text of the reference. A DOI is suggested only
+    when exactly one of the first three records has the title, first author and year of the reference. A hint for the
+    reader, never a positive result: the reference stays a manual check."""
+    url = search_url(rec)
+    r = fetch(url)
+    ev = {"url": url, "status": r["status"], "at": now(), "found": []}
+    if r["status"] != 200 or not isinstance(r.get("body"), dict):
+        return ev
+    for h in ((r["body"].get("message") or {}).get("items") or [])[:3]:
+        meta = meta_crossref(h)
+        if (compare_title(rec["_rest"], rec["_seg"], meta)["status"] == "match" and covers(rec["_seg"], meta)
+                and compare_author(rec["_author"], meta, rec["_rest"])["status"] == "match"
+                and compare_year(rec["_year"], meta)["status"] == "match" and h.get("DOI")):
+            ev["found"].append(h["DOI"])
+    return ev
+
+
+def covers(seg: str, meta: dict) -> bool:
+    # the other way round too: the title of the reference is in the record ("Medicated chewing gum: a review of formulation"
+    # is in "Formulation development and evaluation of medicated chewing gum…", but not the reverse)
+    reg = set(significant((meta.get("title") or "") + " " + (meta.get("subtitle") or "")))
+    # the journal after the title ("…, Journal of Food Engineering") is not counted against it
+    journal = set(significant(" ".join(meta.get("container") or [])))
+    words = [w for w in significant(seg) if w in reg or w not in journal]
+    return bool(words) and sum(1 for w in words if w in reg) / len(words) >= TH["title_match"]
+
+
+def searchable(rec: dict) -> bool:
+    # all three checked fields must be read, or no record can agree with the reference
+    return rec["doiFormat"] == "none" and rec["_author"]["state"] == "ok" and rec["_year"]["state"] == "ok" and bool(rec["_seg"])
+
+
 def check_text(text: str, fetch: Callable[[str], dict] = http_fetch, now: Callable[[], str] = _now,
-               delay: float = 0.0) -> dict:
+               delay: float = 0.0, search: bool = False) -> dict:
     started = now()
     sp = split_records(text)
     recs = [analyse(r) for r in sp["records"]]
@@ -946,6 +996,13 @@ def check_text(text: str, fetch: Callable[[str], dict] = http_fetch, now: Callab
                 if delay:
                     time.sleep(delay)
             ev = cache[k]
+        elif search and searchable(r):
+            try:
+                r["search"] = search_doi(r, fetch, now)
+            except Exception:  # one bad record never stops the run
+                r["search"] = {"url": search_url(r), "status": 0, "at": now(), "found": []}
+            if delay:
+                time.sleep(delay)
         compare(r, ev)
     return {
         "tool": TOOL, "version": VERSION, "startedAt": started, "finishedAt": now(),

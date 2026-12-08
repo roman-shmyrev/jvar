@@ -8,7 +8,7 @@ from pathlib import Path
 from . import checks, citations, extract, kinetics, pvalues, refs, repro, sections, totals
 from .model import Check
 
-__version__ = "0.6.30"
+__version__ = "0.6.31"
 
 
 def _sha256(path: str | Path) -> str:
@@ -25,7 +25,7 @@ def review_text(manuscript: str | Path) -> str:
 def run(manuscript: str | Path, extra: list[str | Path] | None = None, online: bool = True,
         abstract_limit: int = 250, word_limit: int = 8000, calc: list[str | Path] | None = None,
         allow_code: bool = False, ai_review: bool = False, review_model: str | None = None, fetch=None,
-        ai_review_file: str | None = None) -> dict:
+        ai_review_file: str | None = None, find_doi: bool = False) -> dict:
     ms = extract.load(manuscript)
     extra_ms = [extract.load(p) for p in (extra or [])]
     sec = sections.split(ms.paragraphs)
@@ -40,7 +40,7 @@ def run(manuscript: str | Path, extra: list[str | Path] | None = None, online: b
         running = "\n".join(p for k, ps in csec.items() if k not in skip for p in ps)
     body = running + "\n" + "\n".join(" ".join(row) for t in (ms.cite_tables or ms.tables) for row in t)
     body += "\n" + citations.table_citations(ms.tables + ms.md_tables)
-    ref_check, ref_run = refs.verify(ref_list, online=online, fetch=fetch)
+    ref_check, ref_run = refs.verify(ref_list, online=online, fetch=fetch, search=find_doi)
     results: list[Check] = [
         ref_check,
         citations.check(body, ref_list, order_text=running),

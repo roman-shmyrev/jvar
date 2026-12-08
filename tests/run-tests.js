@@ -50,7 +50,7 @@
     control.cases.forEach(function (c) {
       chain = chain.then(function () {
         var log = [];
-        return C.checkText(c.input, { fetch: makeReplay(responses, null, log), now: now }).then(function (res) {
+        return C.checkText(c.input, { fetch: makeReplay(responses, null, log), now: now, search: !!c.search }).then(function (res) {
           var errs = [];
           if (res.records.length !== c.expect.length) errs.push("records " + res.records.length + " ≠ " + c.expect.length);
           else c.expect.forEach(function (e, i) { errs = errs.concat(check(res.records[i], e, c.input).map(function (x) { return "#" + (i + 1) + " " + x; })); });

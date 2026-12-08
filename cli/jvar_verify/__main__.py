@@ -16,6 +16,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", help="write HTML report to this path")
     ap.add_argument("--json", help="write JSON result to this path")
     ap.add_argument("--offline", action="store_true", help="skip Crossref lookups")
+    ap.add_argument("--find-doi", action="store_true",
+                    help="for references without a DOI, search Crossref by the text of the reference (the text is sent to "
+                         "Crossref); a DOI is suggested when exactly one record has the same title, first author and year")
     ap.add_argument("--abstract-limit", type=int, default=250)
     ap.add_argument("--word-limit", type=int, default=8000)
     ap.add_argument("--calc", action="append", default=None,
@@ -33,7 +36,7 @@ def main(argv: list[str] | None = None) -> int:
 
     res = run(a.manuscript, a.extra, online=not a.offline, abstract_limit=a.abstract_limit, word_limit=a.word_limit,
               calc=a.calc, allow_code=a.allow_code, ai_review=a.ai_review and not a.ai_review_file,
-              review_model=a.review_model, ai_review_file=a.ai_review_file)
+              review_model=a.review_model, ai_review_file=a.ai_review_file, find_doi=a.find_doi)
     if a.print_review_prompt:
         from . import ai_review as air
         sys.stdout.reconfigure(encoding="utf-8")

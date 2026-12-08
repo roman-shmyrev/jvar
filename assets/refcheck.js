@@ -32,7 +32,7 @@
   var RX_C = new RegExp("^\\s*(" + PART + ")(" + SUR + "),\\s+([" + UP + "][" + LO + "]+)(?=\\s*(?:[,;.(&]|[" + UP + "]\\.|and\\s|$))");
   // the second part of a compound surname is not initials in capitals ("Mebane IL, Muldoon MF" is not "Mebane IL" + "M")
   var TAIL = "(?:\\s*(?:,\\s*(?:&|and)|,|;|&|and|и)\\s*(?:" + PART + SUR + "(?:\\s+(?:[eyi]\\s+)?" + PART + "(?![" + UP + "]+(?![" + LET + "]))" + SUR + "){0,2}" +
-             "(?:\\s*\\([^)]*\\))?,?\\s+" + INIT + "|" + INITD + "\\s*" + PART + SUR + "))*" +
+             "(?:\\s*\\([^)]*\\))?,?\\s+" + INIT + "(?![" + LET + "])|" + INITD + "\\s*" + PART + SUR + "))*" +
              "(?:,?\\s*(?:et\\s+al|и\\s+др)\\.?)?" +
              "[\\s.,:]*(?:\\(\\s*(?:[0-9]{4}[a-z]?|n\\.d\\.)\\s*\\)|[0-9]{4}[a-z]?)?[\\s.,:]*";
   var DOI_SRC = "10\\.[0-9]{4,9}(?:\\.[0-9]+)*\\/[^\\s\"]+";  // SICI DOIs contain < and >
@@ -605,7 +605,17 @@
     var msgs = [], ev = rec.registry || {}, out = ev.outcome, st = {}, cat, head;
     CHECKED.forEach(function (k) { st[k] = rec.fields[k].status; });
     rec.partial = false;
-    if (rec.doiFormat === "none") { cat = "manual"; head = M("no_doi"); }
+    if (rec.doiFormat === "none") {
+      cat = "manual"; head = M("no_doi");
+      var s = rec.search;
+      if (s) {
+        var found = s.found;
+        if (s.status !== 200) msgs.push(M("search_failed", "", { code: s.status }));
+        else if (found.length === 1) msgs.push(M("search_found", "warn", { doi: found[0] }));
+        else if (found.length) msgs.push(M("search_many", "", { count: found.length, dois: found.join(", ") }));
+        else msgs.push(M("search_none"));
+      }
+    }
     else if (rec.doiFormat === "invalid") { cat = "manual"; head = M("bad_format"); }
     else if (out === "technical") {
       cat = "incomplete"; head = M("technical");
@@ -671,6 +681,40 @@
     return { split: sp, records: recs };
   }
   // Checks records one after another; onRecord(rec) after each. A failing record never stops the run.
+  function searchUrl(rec) {
+    var q = rec._rest.replace(URL_RX, " ").split(/\s+/).filter(Boolean).join(" ").slice(0, 300);
+    return "https://api.crossref.org/works?query.bibliographic=" + encodeURIComponent(q) + "&rows=3";
+  }
+  // A reference without a DOI, on request: Crossref's search by the text of the reference. A DOI is suggested only
+  // when exactly one of the first three records has the title, first author and year of the reference. A hint for the
+  // reader, never a positive result: the reference stays a manual check.
+  function searchDoi(rec, fetchFn, now) {
+    var url = searchUrl(rec);
+    return Promise.resolve(fetchFn(url)).then(function (r) {
+      var ev = { url: url, status: r.status, at: now(), found: [] };
+      if (r.status !== 200 || !r.body || typeof r.body !== "object") return ev;
+      (((r.body.message || {}).items) || []).slice(0, 3).forEach(function (h) {
+        var meta = metaCrossref(h);
+        if (compareTitle(rec._rest, rec._seg, meta).status === "match" && covers(rec._seg, meta)
+            && compareAuthor(rec._author, meta, rec._rest).status === "match"
+            && compareYear(rec._year, meta).status === "match" && h.DOI) ev.found.push(h.DOI);
+      });
+      return ev;
+    });
+  }
+  function covers(seg, meta) {
+    // the other way round too: the title of the reference is in the record ("Medicated chewing gum: a review of formulation"
+    // is in "Formulation development and evaluation of medicated chewing gum…", but not the reverse)
+    var reg = toSet(significant((meta.title || "") + " " + (meta.subtitle || "")).join(" "));
+    // the journal after the title ("…, Journal of Food Engineering") is not counted against it
+    var journal = toSet(significant((meta.container || []).join(" ")).join(" "));
+    var words = significant(seg).filter(function (w) { return reg[w] || !journal[w]; });
+    return words.length > 0 && words.filter(function (w) { return reg[w]; }).length / words.length >= TH.title_match;
+  }
+  function searchable(rec) {
+    // all three checked fields must be read, or no record can agree with the reference
+    return rec.doiFormat === "none" && rec._author.state === "ok" && rec._year.state === "ok" && !!rec._seg;
+  }
   function checkRecords(recs, opts) {
     opts = opts || {};
     var fetchFn = opts.fetch || browserFetch, now = opts.now || nowIso, cache = opts.cache || {}, i = 0;
@@ -684,6 +728,10 @@
           return { queries: [], outcome: "technical", detail: { code: "tech_network", params: { service: "Crossref" } } };
         });
         p = cache[k];
+      } else if (opts.search && searchable(r)) {
+        p = searchDoi(r, fetchFn, now).catch(function () {  // one bad record never stops the run
+          return { url: searchUrl(r), status: 0, at: now(), found: [] };
+        }).then(function (s) { r.search = s; return null; });
       } else p = Promise.resolve(null);
       return p.then(function (ev) {
         if (cancelled()) return recs;
@@ -725,7 +773,7 @@
     VERSION: VERSION, TOOL: TOOL, CHECKED: CHECKED, NOT_CHECKED: NOT_CHECKED, TH: TH, SOURCES: SOURCES,
     fold: fold, significant: significant, splitRecords: splitRecords, findDoi: findDoi, cleanDoi: cleanDoi,
     parseYear: parseYear, parseAuthor: parseAuthor, prepare: prepare, analyse: analyse, compare: compare,
-    lookup: lookup, checkRecords: checkRecords, checkText: checkText, buildRun: buildRun, summarize: summarize,
+    lookup: lookup, searchUrl: searchUrl, checkRecords: checkRecords, checkText: checkText, buildRun: buildRun, summarize: summarize,
     crossrefUrl: crossrefUrl, raUrl: raUrl, dataciteUrl: dataciteUrl, doiLink: doiLink, browserFetch: browserFetch,
     renderMessage: renderMessage, nowIso: nowIso
   };
