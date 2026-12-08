@@ -597,3 +597,46 @@ def test_csl_accept_header_only_for_csl_agencies(monkeypatch):
 ])
 def test_arabic_surname_with_a_lower_case_part(text, surname):
     assert refcheck.parse_author(text)["parsed"] == surname
+
+
+@pytest.mark.parametrize("text, surname", [
+    ("Klein G L. Aluminum toxicity to bone.", "Klein"),
+    ("Ramezani A T, Rabiei R. A new probe.", "Ramezani"),
+    ("Silva CN da, Carmo JR do, Nunes BV. Thermosonication.", "Silva"),
+    ("Smith A Study of things. X.", None),
+])
+def test_initials_apart_and_a_particle_after_them(text, surname):
+    assert refcheck.parse_author(text)["parsed"] == surname
+
+
+def test_title_after_coauthors_with_a_particle():
+    t = "Silva CN da, Carmo JR do, Nunes BV, Souza VR de, Bastos SC. Thermosonication of blackberry juice. Foods (2025) 14:901."
+    assert refcheck.title_segment(t, refcheck.parse_author(t)) == "Thermosonication of blackberry juice"
+
+
+@pytest.mark.parametrize("registry, title", [
+    ("Editorial: Immune Modulation by Flavonoids", "Immune Modulation by Flavonoids"),
+    ("Review Article: Sarcopenia: Causes and Preventions", "Sarcopenia: Causes and Preventions"),
+    ("Microwave-Assisted Extraction of Bioactive Compounds (Review)", "Microwave-Assisted Extraction of Bioactive Compounds"),
+    ("Editorial: Flavonoids", "Editorial: Flavonoids"),  # too little left: kept
+    ("Opinion leaders in food choice", "Opinion leaders in food choice"),
+])
+def test_genre_label_of_a_registry_title(registry, title):
+    assert refcheck.registry_title(registry) == title
+
+
+@pytest.mark.parametrize("s, folded", [
+    ("Abelbaevi\u0441h", "abelbaevich"), ("\u0418\u0432a\u043d\u043e\u0432", "\u0438\u0432\u0430\u043d\u043e\u0432"),
+    ("CO2 \u0438 \u0441\u0430\u0445\u0430\u0440", "co2 \u0438 \u0441\u0430\u0445\u0430\u0440"), ("pH 7", "ph 7"),
+])
+def test_letters_of_the_other_script_in_one_word(s, folded):
+    assert refcheck.fold(s) == folded
+
+
+def test_next_authors():
+    t = "Pan A, Sun Q, Bernstein AM (2012). Red meat."
+    assert refcheck.next_authors(t, refcheck.parse_author(t)) == ["Sun", "Bernstein"]
+
+
+def test_pubmed_number_after_a_six_digit_article_number():
+    assert refcheck.trimmed_dois("10.1016/j.still.2023.10595940829224") == ["10.1016/j.still.2023.105959"]

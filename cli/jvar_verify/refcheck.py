@@ -62,8 +62,8 @@ LO = "a-zß-öø-ÿĀ-ſƀ-ɏḀ-ỿа-яёα-ως"
 LET = UP + LO + "'’"
 PART = r"(?:(?:[Vv]an|[Vv]on|[Dd]er|[Dd]en|[Dd]ella|[Dd]el|[Dd]e|[Dd]i|[Dd]a|[Dd]u|[Dd]os|[Dd]as|[Dd]o|[Ll]e|[Ll]a|[Tt]er|[Tt]en|['’]t)\s+)*"
 SUR = rf"[{UP}][{LET}]+(?:-[{LET}]{{2,}}){{0,3}}"  # "Romero-del-Castillo"
-INIT = rf"(?:(?:(?:[{UP}]\.\s?-?){{1,4}}|[{UP}](?:-?[{UP}]|-[a-z]|d){{0,4}}(?:\s+d[aeo]s?\s+[{UP}])?)(?:,?\s+(?:Jr|Sr|2nd|3rd|[4-9]th|III|II|IV)\b\.?)?)"
-# "LTGF", "EdS", "S-M", "G-JE", "H-y" (PubMed); a suffix after the initials: "Adcock EW 3rd", "Jacobs DR Jr"
+INIT = rf"(?:(?:(?:[{UP}]\.\s?-?){{1,4}}|[{UP}](?:-?[{UP}]|-[a-z]|d){{0,4}}(?:\s+d[aeo]s?\s+[{UP}])?|[{UP}](?:\s[{UP}]){{1,3}})(?:,?\s+(?:Jr|Sr|2nd|3rd|[4-9]th|III|II|IV)\b\.?)?)"
+# "LTGF", "EdS", "S-M", "G-JE", "H-y" (PubMed), "G L" (initials apart); a suffix after the initials: "Adcock EW 3rd", "Jacobs DR Jr"
 INITD = rf"(?:[{UP}]\.\s?-?){{1,4}}"
 END = r"(?=\s*(?:[,;.(&]|and\s|и\s|et\s+al|$))"
 RX_A = re.compile(rf"^\s*({PART})({SUR}),?\s+({INIT}){END}")
@@ -77,9 +77,11 @@ RX_E = re.compile(rf"^\s*()([{UP}][{LO}]{{2,}})(?=,\s+{PART}{SUR},?\s+{INIT}{END
 RX_F = re.compile(rf"^\s*({SUR})\s+((?:de|da|do|dos|das|del|della|di|du|van|von)\s+)({INIT}){END}")
 # an Arabic surname whose second part is printed in lower case ("Al haj OA", "El harfi S"); with a capital it is RX_A2
 RX_G = re.compile(rf"^\s*()((?:Al|El|al|el)\s+[{LO}]{{2,}}(?:-[{LET}]{{2,}})?),?\s+({INIT}){END}")
+# a Portuguese particle put after the initials, as PubMed prints it ("Silva CN da", "Souza VR de")
+RX_H = re.compile(rf"^\s*()({SUR})\s+({INIT})\s+(?:da|de|do|dos|das){END}")
 RX_C = re.compile(rf"^\s*({PART})({SUR}),\s+([{UP}][{LO}]+)(?=\s*(?:[,;.(&]|[{UP}]\.|and\s|$))")
 # the second part of a compound surname is not initials in capitals ("Mebane IL, Muldoon MF" is not "Mebane IL" + "M")
-RX_TAIL = re.compile(rf"(?:\s*(?:,\s*(?:&|and)|,|;|&|and|и)\s*(?:{PART}{SUR}(?:\s+(?:[eyi]\s+)?{PART}(?![{UP}]+(?![{LET}])){SUR}){{0,2}}(?:\s*\([^)]*\))?,?\s+{INIT}(?![{LET}])|{INITD}\s*{PART}{SUR}))*"
+RX_TAIL = re.compile(rf"(?:\s*(?:,\s*(?:&|and)|,|;|&|and|и)\s*(?:{PART}{SUR}(?:\s+(?:[eyi]\s+)?{PART}(?![{UP}]+(?![{LET}])){SUR}){{0,2}}(?:\s*\([^)]*\))?,?\s+{INIT}(?![{LET}])(?:\s+(?:da|de|do|dos|das)(?![{LET}]))?|{INITD}\s*{PART}{SUR}))*"
                      rf"(?:,?\s*(?:et\s+al|и\s+др)\.?)?"
                      r"[\s.,:]*(?:\(\s*(?:[0-9]{4}[a-z]?|n\.d\.)\s*\)|[0-9]{4}[a-z]?)?[\s.,:]*")
 DOI_RX = re.compile(r"10\.[0-9]{4,9}(?:\.[0-9]+)*/[^\s\"]+", re.I)  # SICI DOIs contain < and >
@@ -102,10 +104,24 @@ FOLD_EXTRA = str.maketrans({"ł": "l", "Ł": "L", "ø": "o", "Ø": "O", "đ": "d
                             "œ": "oe", "Œ": "OE", "þ": "th", "Þ": "Th"})
 
 
+# Cyrillic and Latin letters that look the same; a word typed in one script with a few letters of the other
+# ("Abelbaeviсh" with a Cyrillic "с" in a registry record) is read in the script of most of its letters
+HOMO_C, HOMO_L = "авекмнорстухіјѕ", "abekmhopctyxijs"
+C2L, L2C = str.maketrans(HOMO_C, HOMO_L), str.maketrans(HOMO_L[:12], HOMO_C[:12])
+
+
+def _one_script(w: str) -> str:
+    lat, cyr = len(re.findall("[a-z]", w)), len(re.findall("[а-яёіјѕ]", w))
+    if not (lat and cyr):
+        return w
+    v = w.translate(C2L) if lat >= cyr else w.translate(L2C)
+    return v if not (re.search("[а-яёіјѕ]", v) and re.search("[a-z]", v)) else w
+
+
 def fold(s: str | None) -> str:
     s = unicodedata.normalize("NFKD", (s or "").translate(FOLD_EXTRA))
     s = re.sub("[̀-ͯ]", "", s).lower()
-    return " ".join("".join(c if c.isalnum() else " " for c in s).split())
+    return " ".join(_one_script(w) for w in "".join(c if c.isalnum() else " " for c in s).split())
 
 
 def significant(s: str | None) -> list[str]:
@@ -125,13 +141,21 @@ RX_TYPE_LABEL = re.compile(r"^(?:(?:REVIEW|ORIGINAL|RESEARCH|SHORT|BRIEF|RAPID|M
                            r"(?:ARTICLE|PAPER|COMMUNICATION|REPORT|REVIEW)S?:\s+")
 
 
+# the genre of a piece written before or after its title in the registry, in ordinary case ("Editorial: Immune Modulation
+# by Flavonoids", "Review Article: Sarcopenia: …", "Microwave-Assisted Extraction of Bioactive Compounds (Review)")
+RX_GENRE = re.compile(r"^(?:Editorial|Commentary|Perspective|Opinion|Correspondence|Mini[- ]?[Rr]eview|Review(?: [Aa]rticle)?"
+                      r"|Letter(?: to the [Ee]ditor)?)\s*:\s+|\s*\((?:Review|Mini[- ]?[Rr]eview|Editorial)\)\s*$")
+
+
 def registry_title(s: str | None) -> str:
     # markup escaped twice ("Experimental immunology&lt;br&gt;The influence of vitamin B&lt;sub&gt;12&lt;/sub&gt;")
     s = re.sub(r"&lt;(/?(?:br|sub|sup|i|b|em|strong|scp|span)\b[^&<>]*)&gt;", r"<\1>", s or "", flags=re.I)
     parts = re.split(r"<br\s*/?>", s, flags=re.I)
     if len(parts) > 1 and len(significant(clean_registry(parts[-1]))) >= 3:
         s = parts[-1]
-    return RX_TYPE_LABEL.sub("", clean_registry(s))
+    s = RX_TYPE_LABEL.sub("", clean_registry(s))
+    t = RX_GENRE.sub("", s)
+    return t if len(significant(t)) >= 2 else s
 
 
 def enc(s: str) -> str:
@@ -355,7 +379,7 @@ def parse_year(rest: str) -> dict:
 def parse_author(rest: str) -> dict:
     if not significant(rest) and not re.search(f"[{UP}{LO}]{{2,}}", rest):
         return {"state": "missing", "parsed": None, "source": None, "end": 0}
-    for rx, part_i, sur_i in ((RX_A, 1, 2), (RX_A2, 1, 2), (RX_B, 2, 3), (RX_D, 1, 2), (RX_C, 1, 2), (RX_E, 1, 2), (RX_F, 2, 1), (RX_G, 1, 2)):
+    for rx, part_i, sur_i in ((RX_A, 1, 2), (RX_A2, 1, 2), (RX_B, 2, 3), (RX_D, 1, 2), (RX_C, 1, 2), (RX_E, 1, 2), (RX_F, 2, 1), (RX_G, 1, 2), (RX_H, 1, 2)):
         m = rx.match(rest)
         if m and re.search(f"[{LO}]", m.group(sur_i)):
             surname = (m.group(part_i) + m.group(sur_i)).strip()
@@ -428,9 +452,10 @@ def trimmed_dois(doi: str) -> list[str]:
     if m:
         return [m.group(1)]
     # a PubMed number or the year of the reference glued to the end ("10.18637/jss.v050.i12" + "25317082",
-    # "10.1016/j.foodchem.2019.125260" + "2019"); each is tried in turn
+    # "10.1016/j.foodchem.2019.125260" + "2019"); each is tried in turn. A five- or six-digit article number only after a
+    # dot ("…2023.105959" + "40829224"): a DOI printed without its hyphens ("s41598018290322") is not cut
     out = []
-    for rx in (r"^(10\.[0-9]{4,9}/.*\D\d{2,4})(\d{8})$", r"^(10\.[0-9]{4,9}/.*\D\d{3,8})((?:19|20)\d{2})$"):
+    for rx in (r"^(10\.[0-9]{4,9}/.*(?:\D\d{2,4}|\.\d{5,6}))(\d{8})$", r"^(10\.[0-9]{4,9}/.*\D\d{3,8})((?:19|20)\d{2})$"):
         m = re.match(rx, doi)
         if m and m.group(1) not in out:
             out.append(m.group(1))
@@ -892,7 +917,27 @@ def compare_author(author: dict, meta: dict, rest: str = "") -> dict:
         fn = fold(n)
         if fn and (fn == a or fn.replace(" ", "") == a.replace(" ", "")):
             return _f("firstAuthor", "unrecognized", author["source"], author["parsed"], reg, "a_later", {"position": i, "first": reg})
+    # the other way round: the first author of the record is the second or third author of the reference (a record
+    # that lost the first authors, "Pan A, Sun Q" with Sun alone in the registry)
+    for i, s in enumerate(next_authors(rest, author), start=2):
+        if (fold(s).split() or [""])[-1] == (b.split() or [""])[-1] and len(b.split()[-1]) >= 2:
+            return _f("firstAuthor", "unrecognized", author["source"], author["parsed"], reg, "a_cited_later", {"position": i, "first": reg})
     return _f("firstAuthor", "differs", author["source"], author["parsed"], reg, "a_differs")
+
+
+def next_authors(rest: str, author: dict, n: int = 2) -> list[str]:
+    """The surnames of the authors after the first one, as far as they can be read (at most n)."""
+    out, pos = [], author.get("end") or 0
+    while author.get("state") == "ok" and len(out) < n:
+        m = re.match(r"\s*(?:[,;&]\s*(?:(?:and|и|&)\s+)?|(?:and|и)\s+)", rest[pos:])
+        if not m:
+            break
+        nxt = parse_author(rest[pos + m.end():])
+        if nxt["state"] != "ok":
+            break
+        out.append(nxt["parsed"])
+        pos += m.end() + nxt["end"]
+    return out
 
 
 def compare_year(year: dict, meta: dict) -> dict:
@@ -944,6 +989,11 @@ def compare(rec: dict, ev: dict | None) -> dict:
             "firstAuthor": compare_author(rec["_author"], meta, rec["_rest"]),
             "year": compare_year(rec["_year"], meta),
         }
+        # another author order is forgiven only for the same work: with another title the DOI may be a co-author's
+        # other paper, and the surname stays a discrepancy
+        fa = rec["fields"]["firstAuthor"]
+        if fa["explanation"]["code"] == "a_cited_later" and rec["fields"]["title"]["status"] != "match":
+            fa.update(status="differs", explanation={"code": "a_differs", "params": {}})
     else:
         a, y = rec["_author"], rec["_year"]
         rec["fields"] = {

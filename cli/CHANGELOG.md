@@ -2,7 +2,24 @@
 
 All notable changes to jvar-verify. Dates are UTC.
 
-## 0.6.38 — 2026-12-08
+## 0.6.39 — 2026-12-08
+
+A sixth field sample, 28 papers from journals not seen before (Applied Food Research, Future Foods, Frontiers in Nutrition, Beverages, Gels and others; 1,689 printed references with a DOI), was checked with version 0.6.38 and read by hand. Two of its 5 discrepancies were false, and several manual checks had a reading gap; all are fixed here. The browser copy (refcheck.js) is changed line by line.
+
+### Fixed
+- A word typed in one script with a few look-alike letters of the other ("Abelbaeviсh" with a Cyrillic "с" in a mEDRA record) is read in the script of most of its letters, in names and titles alike. It was a discrepancy of the first author.
+- When the first author of the registry record is the second or third author of the reference ("Pan A, Sun Q" with Sun alone in the registry: a record that lost the first authors), the author is a manual check (`a_cited_later`), as the reverse case already was. Only for the same work: with another title the DOI may be a co-author's other paper, and the surname stays a discrepancy.
+
+### Changed
+- Initials separated by spaces are read ("Klein G L", "Ramezani A T").
+- A Portuguese particle printed after the initials is read ("Silva CN da", "Souza VR de"), also among the co-authors, so the title is found after them.
+- A genre written before or after the registry title in ordinary case ("Editorial: …", "Review Article: …", "… (Review)") is left out of the comparison, as the capitalised labels already were, if at least two significant words remain.
+- A PubMed number glued to a DOI that ends in a five- or six-digit article number after a dot ("…2023.105959" + "40829224") is tried without it when the DOI does not exist; a DOI printed without its hyphens ("s41598018290322") is not cut.
+- Field samples (`refdiff.py`, all 9,475 printed references): in the new sample 8 manual checks and 1 discrepancy became matches; in the older ones nothing changed except 2 discrepancies that became manual checks by the author-order rule (Kim/Choi, a garbled "Garcı H, Sa E"), together with Pan/Sun in the new sample. Nothing else changed.
+
+### Tests
+- Four control cases (Cyrillic letters in a registry surname, a record that lost the first author, the same order with another title, an editorial label) and unit tests for each reading rule.
+
 
 An Arabic surname whose second part is printed in lower case ("Al haj OA", "El harfi S") was not recognised as the first author, and the reference stayed a manual check. The browser copy (refcheck.js) is changed line by line.
 

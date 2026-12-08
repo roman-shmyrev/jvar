@@ -21,8 +21,8 @@
   var UP = "A-ZÀ-ÖØ-ÞĀ-ſƀ-ɏḀ-ỿА-ЯЁΑ-Ω", LO = "a-zß-öø-ÿĀ-ſƀ-ɏḀ-ỿа-яёα-ως", LET = UP + LO + "'’";
   var PART = "(?:(?:[Vv]an|[Vv]on|[Dd]er|[Dd]en|[Dd]ella|[Dd]el|[Dd]e|[Dd]i|[Dd]a|[Dd]u|[Dd]os|[Dd]as|[Dd]o|[Ll]e|[Ll]a|[Tt]er|[Tt]en|['’]t)\\s+)*";
   var SUR = "[" + UP + "][" + LET + "]+(?:-[" + LET + "]{2,}){0,3}";  // "Romero-del-Castillo"
-  var INIT = "(?:(?:(?:[" + UP + "]\\.\\s?-?){1,4}|[" + UP + "](?:-?[" + UP + "]|-[a-z]|d){0,4}(?:\\s+d[aeo]s?\\s+[" + UP + "])?)(?:,?\\s+(?:Jr|Sr|2nd|3rd|[4-9]th|III|II|IV)\\b\\.?)?)";
-  // "LTGF", "EdS", "S-M", "G-JE", "H-y" (PubMed); a suffix after the initials: "Adcock EW 3rd", "Jacobs DR Jr"
+  var INIT = "(?:(?:(?:[" + UP + "]\\.\\s?-?){1,4}|[" + UP + "](?:-?[" + UP + "]|-[a-z]|d){0,4}(?:\\s+d[aeo]s?\\s+[" + UP + "])?|[" + UP + "](?:\\s[" + UP + "]){1,3})(?:,?\\s+(?:Jr|Sr|2nd|3rd|[4-9]th|III|II|IV)\\b\\.?)?)";
+  // "LTGF", "EdS", "S-M", "G-JE", "H-y" (PubMed), "G L" (initials apart); a suffix after the initials: "Adcock EW 3rd", "Jacobs DR Jr"
   var INITD = "(?:[" + UP + "]\\.\\s?-?){1,4}";
   var END = "(?=\\s*(?:[,;.(&]|and\\s|и\\s|et\\s+al|$))";
   var RX_A = new RegExp("^\\s*(" + PART + ")(" + SUR + "),?\\s+(" + INIT + ")" + END);
@@ -36,10 +36,12 @@
   var RX_F = new RegExp("^\\s*(" + SUR + ")\\s+((?:de|da|do|dos|das|del|della|di|du|van|von)\\s+)(" + INIT + ")" + END);
   // an Arabic surname whose second part is printed in lower case ("Al haj OA", "El harfi S"); with a capital it is RX_A2
   var RX_G = new RegExp("^\\s*()((?:Al|El|al|el)\\s+[" + LO + "]{2,}(?:-[" + LET + "]{2,})?),?\\s+(" + INIT + ")" + END);
+  // a Portuguese particle put after the initials, as PubMed prints it ("Silva CN da", "Souza VR de")
+  var RX_H = new RegExp("^\\s*()(" + SUR + ")\\s+(" + INIT + ")\\s+(?:da|de|do|dos|das)" + END);
   var RX_C = new RegExp("^\\s*(" + PART + ")(" + SUR + "),\\s+([" + UP + "][" + LO + "]+)(?=\\s*(?:[,;.(&]|[" + UP + "]\\.|and\\s|$))");
   // the second part of a compound surname is not initials in capitals ("Mebane IL, Muldoon MF" is not "Mebane IL" + "M")
   var TAIL = "(?:\\s*(?:,\\s*(?:&|and)|,|;|&|and|и)\\s*(?:" + PART + SUR + "(?:\\s+(?:[eyi]\\s+)?" + PART + "(?![" + UP + "]+(?![" + LET + "]))" + SUR + "){0,2}" +
-             "(?:\\s*\\([^)]*\\))?,?\\s+" + INIT + "(?![" + LET + "])|" + INITD + "\\s*" + PART + SUR + "))*" +
+             "(?:\\s*\\([^)]*\\))?,?\\s+" + INIT + "(?![" + LET + "])(?:\\s+(?:da|de|do|dos|das)(?![" + LET + "]))?|" + INITD + "\\s*" + PART + SUR + "))*" +
              "(?:,?\\s*(?:et\\s+al|и\\s+др)\\.?)?" +
              "[\\s.,:]*(?:\\(\\s*(?:[0-9]{4}[a-z]?|n\\.d\\.)\\s*\\)|[0-9]{4}[a-z]?)?[\\s.,:]*";
   var DOI_SRC = "10\\.[0-9]{4,9}(?:\\.[0-9]+)*\\/[^\\s\"]+";  // SICI DOIs contain < and >
@@ -58,9 +60,22 @@
 
   var FOLD_EXTRA = { "ł": "l", "Ł": "L", "ø": "o", "Ø": "O", "đ": "d", "Đ": "D", "ı": "i", "æ": "ae", "Æ": "AE",
                      "œ": "oe", "Œ": "OE", "þ": "th", "Þ": "Th" };
+  // Cyrillic and Latin letters that look the same; a word typed in one script with a few letters of the other
+  // ("Abelbaeviсh" with a Cyrillic "с" in a registry record) is read in the script of most of its letters
+  var HOMO_C = "авекмнорстухіјѕ", HOMO_L = "abekmhopctyxijs";
+  function oneScript(w) {
+    var lat = (w.match(/[a-z]/g) || []).length, cyr = (w.match(/[а-яёіјѕ]/g) || []).length;
+    if (!(lat && cyr)) return w;
+    var v = w.split("").map(function (c) {
+      var i = lat >= cyr ? HOMO_C.indexOf(c) : HOMO_L.slice(0, 12).indexOf(c);
+      return i < 0 ? c : (lat >= cyr ? HOMO_L : HOMO_C)[i];
+    }).join("");
+    return /[а-яёіјѕ]/.test(v) && /[a-z]/.test(v) ? w : v;
+  }
   function fold(s) {
     s = String(s || "").replace(/[łŁøØđĐıæÆœŒþÞ]/g, function (c) { return FOLD_EXTRA[c]; }).normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase();
-    return s.replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+    s = s.replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+    return s ? s.split(" ").map(oneScript).join(" ") : s;
   }
   function significant(s) {
     var f = fold(s); if (!f) return [];
@@ -74,12 +89,17 @@
   // a section heading before the title ("Experimental immunology<br>The influence of ...") and an article-type label
   // ("REVIEW ARTICLE: The Immune System ...") are not part of the title; "RETRACTED ARTICLE:" stays, it matters to the reader
   var RX_TYPE_LABEL = /^(?:(?:REVIEW|ORIGINAL|RESEARCH|SHORT|BRIEF|RAPID|MINI|INVITED|FULL[- ]LENGTH)\s+)?(?:ARTICLE|PAPER|COMMUNICATION|REPORT|REVIEW)S?:\s+/;
+  // the genre of a piece written before or after its title in the registry, in ordinary case ("Editorial: Immune Modulation
+  // by Flavonoids", "Review Article: Sarcopenia: …", "Microwave-Assisted Extraction of Bioactive Compounds (Review)")
+  var RX_GENRE = /^(?:Editorial|Commentary|Perspective|Opinion|Correspondence|Mini[- ]?[Rr]eview|Review(?: [Aa]rticle)?|Letter(?: to the [Ee]ditor)?)\s*:\s+|\s*\((?:Review|Mini[- ]?[Rr]eview|Editorial)\)\s*$/g;
   function registryTitle(s) {
     // markup escaped twice ("Experimental immunology&lt;br&gt;The influence of vitamin B&lt;sub&gt;12&lt;/sub&gt;")
     s = String(s || "").replace(/&lt;(\/?(?:br|sub|sup|i|b|em|strong|scp|span)\b[^&<>]*)&gt;/gi, "<$1>");
     var parts = s.split(/<br\s*\/?>/i);
     if (parts.length > 1 && significant(cleanRegistry(parts[parts.length - 1])).length >= 3) s = parts[parts.length - 1];
-    return cleanRegistry(s).replace(RX_TYPE_LABEL, "");
+    s = cleanRegistry(s).replace(RX_TYPE_LABEL, "");
+    var t = s.replace(RX_GENRE, "");
+    return significant(t).length >= 2 ? t : s;
   }
   function crossrefUrl(doi) { return "https://api.crossref.org/works/" + encodeURIComponent(doi); }
   function raUrl(doi) { return "https://doi.org/doiRA/" + doi.split("/").map(encodeURIComponent).join("/"); }
@@ -230,7 +250,7 @@
   }
   function parseAuthor(rest) {
     if (!significant(rest).length && !new RegExp("[" + UP + LO + "]{2,}").test(rest)) return { state: "missing", parsed: null, source: null, end: 0 };
-    var pats = [[RX_A, 1, 2], [RX_A2, 1, 2], [RX_B, 2, 3], [RX_D, 1, 2], [RX_C, 1, 2], [RX_E, 1, 2], [RX_F, 2, 1], [RX_G, 1, 2]];
+    var pats = [[RX_A, 1, 2], [RX_A2, 1, 2], [RX_B, 2, 3], [RX_D, 1, 2], [RX_C, 1, 2], [RX_E, 1, 2], [RX_F, 2, 1], [RX_G, 1, 2], [RX_H, 1, 2]];
     for (var i = 0; i < pats.length; i++) {
       var m = pats[i][0].exec(rest);
       if (m && new RegExp("[" + LO + "]").test(m[pats[i][2]])) {
@@ -282,9 +302,10 @@
     var m = RX_DOI_PAGE_TAIL.exec(doi);
     if (m) return [m[1]];
     // a PubMed number or the year of the reference glued to the end ("10.18637/jss.v050.i12" + "25317082",
-    // "10.1016/j.foodchem.2019.125260" + "2019"); each is tried in turn
+    // "10.1016/j.foodchem.2019.125260" + "2019"); each is tried in turn. A five- or six-digit article number only after a
+    // dot ("…2023.105959" + "40829224"): a DOI printed without its hyphens ("s41598018290322") is not cut
     var out = [];
-    [/^(10\.[0-9]{4,9}\/.*\D\d{2,4})(\d{8})$/, /^(10\.[0-9]{4,9}\/.*\D\d{3,8})((?:19|20)\d{2})$/].forEach(function (rx) {
+    [/^(10\.[0-9]{4,9}\/.*(?:\D\d{2,4}|\.\d{5,6}))(\d{8})$/, /^(10\.[0-9]{4,9}\/.*\D\d{3,8})((?:19|20)\d{2})$/].forEach(function (rx) {
       var mm = rx.exec(doi);
       if (mm && out.indexOf(mm[1]) < 0) out.push(mm[1]);
     });
@@ -623,6 +644,19 @@
     var acr = m ? fold(m[1]).replace(/ /g, "") : "";
     return acr.length >= 3 && !!near[acr] && words.some(function (w) { return near[w]; });
   }
+  // the surnames of the authors after the first one, as far as they can be read (at most n)
+  function nextAuthors(rest, author, n) {
+    var out = [], pos = author.end || 0;
+    while (author.state === "ok" && out.length < n) {
+      var m = /^\s*(?:[,;&]\s*(?:(?:and|и|&)\s+)?|(?:and|и)\s+)/.exec(rest.slice(pos));
+      if (!m) break;
+      var nx = parseAuthor(rest.slice(pos + m[0].length));
+      if (nx.state !== "ok") break;
+      out.push(nx.parsed);
+      pos += m[0].length + nx.end;
+    }
+    return out;
+  }
   function compareAuthor(author, meta, rest) {
     var reg = meta.firstAuthor;
     if (!reg) return F("firstAuthor", "unavailable", author.source, author.parsed, null, "a_unavailable");
@@ -668,6 +702,13 @@
       if (fn && (fn === a || fn.replace(/ /g, "") === a.replace(/ /g, "")))
         return F("firstAuthor", "unrecognized", author.source, author.parsed, reg, "a_later", { position: i + 2, first: reg });
     }
+    // the other way round: the first author of the record is the second or third author of the reference (a record
+    // that lost the first authors, "Pan A, Sun Q" with Sun alone in the registry)
+    var bl = b.split(" ").pop(), na = nextAuthors(rest || "", author, 2);
+    for (var j = 0; j < na.length; j++) {
+      if (fold(na[j]).split(" ").pop() === bl && bl.length >= 2)
+        return F("firstAuthor", "unrecognized", author.source, author.parsed, reg, "a_cited_later", { position: j + 2, first: reg });
+    }
     return F("firstAuthor", "differs", author.source, author.parsed, reg, "a_differs");
   }
   function compareYear(year, meta) {
@@ -705,6 +746,12 @@
     rec.registryRecord = meta || null;
     if (meta) {
       rec.fields = { title: compareTitle(rec._rest, rec._seg, meta), firstAuthor: compareAuthor(rec._author, meta, rec._rest), year: compareYear(rec._year, meta) };
+      // another author order is forgiven only for the same work: with another title the DOI may be a co-author's
+      // other paper, and the surname stays a discrepancy
+      var fa = rec.fields.firstAuthor;
+      if (fa.explanation.code === "a_cited_later" && rec.fields.title.status !== "match") {
+        fa.status = "differs"; fa.explanation = { code: "a_differs", params: {} };
+      }
     } else {
       var a = rec._author, y = rec._year;
       rec.fields = {
