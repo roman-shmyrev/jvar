@@ -2,7 +2,21 @@
 
 All notable changes to jvar-verify. Dates are UTC.
 
-## 0.6.36 — 2026-12-08
+## 0.6.37 — 2026-12-08
+
+A DOI registered with mEDRA, KISTI or the EU Publications Office was always a manual check ("another registration agency"). These three agencies give their records in CSL JSON to anyone who asks, browsers included, so the record is now fetched and compared like a Crossref or DataCite record. The browser copy (refcheck.js) is changed line by line.
+
+### Added
+- When the DOI system names mEDRA, KISTI or OP, the record is requested from data.medra.org, doi.or.kr/data or ra.publications.europa.eu/data with `Accept: application/vnd.citationstyles.csl+json` (asked only of these three addresses), and title, first author and year are compared as usual (`found_csl`). An author given as one string (`literal`: "Alberici Noemi", "European Environment Agency.") is read as written. If the agency does not answer with a record, the check is incomplete (a technical error), not a discrepancy.
+- DOIs of other agencies (CNKI, ISTIC, Airiti, JaLC and others) still go to manual check: in the field samples CNKI and ISTIC give no machine-readable record, Airiti none that a browser may read.
+- The data page lists the three new addresses; only the DOI is sent to them.
+
+### Changed
+- Field samples (`refdiff.py`, all 7,786 printed references): 15 manual checks became matches (all 15 references with a mEDRA, KISTI or OP DOI; each record compared by hand with the reference), nothing else changed.
+
+### Tests
+- Four control cases (a mEDRA record that matches, one with another title, an organisation as author, an agency that answers 500) and unit tests for reading CSL JSON and for the Accept header.
+
 
 A title that differs from the registry only in the form of its words (the plural, British or American spelling, one letter mistyped in a long word) was a manual check. The browser copy (refcheck.js) is changed line by line.
 

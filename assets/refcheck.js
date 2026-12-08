@@ -9,8 +9,13 @@
   var SOURCES = [
     { name: "Crossref REST API", url: "https://api.crossref.org/works/{doi}", when: "every DOI" },
     { name: "DOI registration agency lookup (doi.org)", url: "https://doi.org/doiRA/{doi}", when: "DOI not found in Crossref" },
-    { name: "DataCite REST API", url: "https://api.datacite.org/dois/{doi}", when: "DOI registered with DataCite" }
+    { name: "DataCite REST API", url: "https://api.datacite.org/dois/{doi}", when: "DOI registered with DataCite" },
+    { name: "Agency metadata in CSL JSON (mEDRA, KISTI, EU Publications Office)", url: "https://data.medra.org/{doi}",
+      when: "DOI registered with mEDRA, KISTI or the EU Publications Office" }
   ];
+  // agencies that give their records in CSL JSON to anyone who asks (content negotiation), browsers included
+  var CSL_RA = { mEDRA: "https://data.medra.org/", KISTI: "https://doi.or.kr/data/", OP: "https://ra.publications.europa.eu/data/" };
+  var CSL_ACCEPT = "application/vnd.citationstyles.csl+json";
 
   // ---------- character classes (identical in Python) ----------
   var UP = "A-ZÀ-ÖØ-ÞĀ-ſƀ-ɏḀ-ỿА-ЯЁΑ-Ω", LO = "a-zß-öø-ÿĀ-ſƀ-ɏḀ-ỿа-яёα-ως", LET = UP + LO + "'’";
@@ -76,6 +81,7 @@
   }
   function crossrefUrl(doi) { return "https://api.crossref.org/works/" + encodeURIComponent(doi); }
   function raUrl(doi) { return "https://doi.org/doiRA/" + doi.split("/").map(encodeURIComponent).join("/"); }
+  function cslUrl(ra, doi) { return CSL_RA[ra] + encodeURIComponent(doi); }
   function dataciteUrl(doi) { return "https://api.datacite.org/dois/" + encodeURIComponent(doi); }
   function doiLink(doi) { return "https://doi.org/" + doi.split("/").map(encodeURIComponent).join("/"); }
 
@@ -251,7 +257,8 @@
   function browserFetch(url) {
     var t0 = Date.now(), ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
     var timer = ctl ? setTimeout(function () { ctl.abort(); }, TH.timeout_s * 1000) : null;
-    return fetch(url, { headers: { Accept: "application/json" }, referrerPolicy: "no-referrer", credentials: "omit", signal: ctl ? ctl.signal : undefined })
+    var csl = Object.keys(CSL_RA).some(function (k) { return url.indexOf(CSL_RA[k]) === 0; });
+    return fetch(url, { headers: { Accept: csl ? CSL_ACCEPT : "application/json" }, referrerPolicy: "no-referrer", credentials: "omit", signal: ctl ? ctl.signal : undefined })
       .then(function (r) {
         if (!r.ok) return { status: r.status, body: null, ms: Date.now() - t0 };
         return r.json().then(function (j) { return { status: r.status, body: j, ms: Date.now() - t0 }; },
@@ -330,6 +337,16 @@
             return ev;
           });
         }
+        if (CSL_RA[agency]) {
+          var cu = cslUrl(agency, doi);
+          return q(agency, cu).then(function (r) {
+            if (r.status === 200 && r.body && typeof r.body === "object" && !Array.isArray(r.body)) {
+              ev.outcome = "csl"; ev.source = agency; ev.fetchedAt = ev.queries[ev.queries.length - 1].at;
+              ev.recordUrl = cu; ev.meta = metaCsl(r.body);
+            } else { ev.outcome = "technical"; ev.detail = tech(agency, r); }
+            return ev;
+          });
+        }
         ev.outcome = agency === "Crossref" ? "ra_inconsistent" : "other_ra";
         return ev;
       });
@@ -393,6 +410,32 @@
       // this DOI is itself the notice about another work (some publishers file the notice under the work's own DOI)
       noticeFor: (m["update-to"] || []).filter(function (u) { return UPDATES.indexOf(u.type) >= 0 && String(u.DOI || "").toLowerCase() !== String(m.DOI || "").toLowerCase(); })
         .map(function (u) { return u.DOI || ""; })
+    };
+  }
+  function metaCsl(m) {
+    // a record in CSL JSON; an author may be one string ("literal"): a person ("Alberici Noemi") or an organisation
+    var authors = (m.author || []).filter(function (a) { return a && typeof a === "object"; }), first = authors[0] || null;
+    var fam = function (a) { return a.family || a.literal || a.name || ""; };
+    var one = function (v) { return Array.isArray(v) ? (v[0] || "") : (v || ""); };
+    var ys = [];
+    ["issued", "published-print", "published-online"].forEach(function (k) {
+      var y = yearOf((m[k] || {})["date-parts"]);
+      if (y && ys.indexOf(y) < 0) ys.push(y);
+    });
+    return {
+      title: one(m.title) ? registryTitle(one(m.title)) : "",
+      subtitle: cleanRegistry(one(m.subtitle)),
+      altTitles: [],
+      firstAuthor: first ? (fam(first) || null) : null,
+      firstNames: first ? [[first.given, fam(first)].filter(Boolean).join(" ")] : [],
+      authors: authors.map(function (a) { return [a.given, fam(a)].filter(Boolean).join(" "); }),
+      families: authors.slice(0, 3).map(fam),
+      firstPerson: null,
+      firstGroup: first && !first.family && first.literal ? first.literal : null,
+      years: ys, hasPrint: null, created: null,
+      container: one(m["container-title"]) ? [cleanRegistry(one(m["container-title"]))] : [],
+      publisher: m.publisher || "", volume: m.volume || null, pages: m.page || null, type: m.type || null,
+      updates: [], noticeFor: []
     };
   }
   function metaDatacite(body) {
@@ -710,7 +753,7 @@
     else if (out === "invalid_ra") { cat = "manual"; head = M("bad_format"); msgs.push(M("cr_not_found")); }
     else {
       var src = ev.source;
-      msgs.push(M("found_" + String(src || "").toLowerCase()));
+      msgs.push(out === "csl" ? M("found_csl", "", { ra: src }) : M("found_" + String(src || "").toLowerCase()));
       var differ = CHECKED.filter(function (k) { return st[k] === "differs"; });
       var matched = CHECKED.filter(function (k) { return st[k] === "match"; });
       var unrec = CHECKED.filter(function (k) { return st[k] === "unrecognized"; });

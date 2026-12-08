@@ -444,7 +444,7 @@ def test_the_trimmed_doi_is_tried_only_when_the_doi_does_not_exist():
     def fetch(url):
         calls.append(url)
         if "doiRA" in url:
-            return {"status": 200, "body": [{"DOI": "x", "RA": "mEDRA"}]}
+            return {"status": 200, "body": [{"DOI": "x", "RA": "CNKI"}]}
         return {"status": 404, "body": None}
     ev = refcheck.lookup("10.3389/FNUT.2023.1121717/FULL", fetch)
     assert ev["outcome"] == "other_ra" and len(calls) == 2 and "trimmed" not in ev
@@ -556,3 +556,32 @@ def test_a_registry_surname_of_signs_only():
 ])
 def test_search_needs_the_title_of_the_reference_in_the_record(seg, title, ok):
     assert refcheck.covers(seg, {"title": title, "container": ["Journal of Food Engineering"]}) is ok
+
+
+def test_meta_csl_shapes():
+    # CSL JSON from mEDRA, KISTI and the EU Publications Office: strings or lists, authors as parts or one string
+    m = refcheck.meta_csl({"title": ["A title"], "author": [{"given": "N.", "family": "Alberici"}, {"literal": "Spigno Giorgia"}],
+                    "issued": {"date-parts": [[2020, 5]]}, "published-online": {"date-parts": [[2019]]},
+                    "container-title": ["Chem Eng Trans"], "volume": "79", "page": "1-5", "type": "article-journal"})
+    assert m["title"] == "A title" and m["firstAuthor"] == "Alberici" and m["firstGroup"] is None
+    assert m["families"] == ["Alberici", "Spigno Giorgia"] and m["years"] == [2020, 2019]
+    assert m["container"] == ["Chem Eng Trans"] and m["volume"] == "79"
+    o = refcheck.meta_csl({"title": "Report", "author": [{"literal": "European Environment Agency."}]})
+    assert o["firstAuthor"] == o["firstGroup"] == "European Environment Agency." and o["years"] == []
+    e = refcheck.meta_csl({})
+    assert e["title"] == "" and e["firstAuthor"] is None and e["authors"] == [] and e["container"] == []
+
+
+def test_csl_accept_header_only_for_csl_agencies(monkeypatch):
+    seen = []
+
+    class Resp:
+        status = 200
+        def read(self): return b"{}"
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+
+    monkeypatch.setattr(refcheck.urllib.request, "urlopen", lambda req, timeout: seen.append(req.get_header("Accept")) or Resp())
+    refcheck.http_fetch(refcheck.csl_url("mEDRA", "10.3303/CET2079030"))
+    refcheck.http_fetch(refcheck.crossref_url("10.1122/1.548848"))
+    assert seen == [refcheck.CSL_ACCEPT, "application/json"]

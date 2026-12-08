@@ -35,7 +35,12 @@ SOURCES = [
     {"name": "Crossref REST API", "url": "https://api.crossref.org/works/{doi}", "when": "every DOI"},
     {"name": "DOI registration agency lookup (doi.org)", "url": "https://doi.org/doiRA/{doi}", "when": "DOI not found in Crossref"},
     {"name": "DataCite REST API", "url": "https://api.datacite.org/dois/{doi}", "when": "DOI registered with DataCite"},
+    {"name": "Agency metadata in CSL JSON (mEDRA, KISTI, EU Publications Office)", "url": "https://data.medra.org/{doi}",
+     "when": "DOI registered with mEDRA, KISTI or the EU Publications Office"},
 ]
+# agencies that give their records in CSL JSON to anyone who asks (content negotiation), browsers included
+CSL_RA = {"mEDRA": "https://data.medra.org/", "KISTI": "https://doi.or.kr/data/", "OP": "https://ra.publications.europa.eu/data/"}
+CSL_ACCEPT = "application/vnd.citationstyles.csl+json"
 
 def asset_path(name: str) -> Path:
     """Shared asset: the site copy (single source) inside the repository, otherwise the copy bundled with the package."""
@@ -134,6 +139,10 @@ def enc(s: str) -> str:
 
 def crossref_url(doi: str) -> str:
     return "https://api.crossref.org/works/" + enc(doi)
+
+
+def csl_url(ra: str, doi: str) -> str:
+    return CSL_RA[ra] + enc(doi)
 
 
 def ra_url(doi: str) -> str:
@@ -375,7 +384,8 @@ def title_segment(rest: str, author: dict) -> str | None:
 # ------------------------------------------------------------------ registry
 def http_fetch(url: str, timeout: float = TH["timeout_s"]) -> dict:
     t0 = time.monotonic()
-    req = urllib.request.Request(url, headers={"Accept": "application/json", "User-Agent": f"jvar-refcheck/{VERSION}"})
+    accept = CSL_ACCEPT if any(url.startswith(p) for p in CSL_RA.values()) else "application/json"
+    req = urllib.request.Request(url, headers={"Accept": accept, "User-Agent": f"jvar-refcheck/{VERSION}"})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
             body = json.loads(r.read().decode("utf-8"))
@@ -478,6 +488,14 @@ def lookup(doi: str, fetch: Callable[[str], dict], now: Callable[[], str] = _now
     if agency == "Crossref":
         ev["outcome"] = "ra_inconsistent"
         return ev
+    if agency in CSL_RA:
+        url = csl_url(agency, doi)
+        r = q(agency, url)
+        if r["status"] == 200 and isinstance(r.get("body"), dict):
+            ev.update(outcome="csl", source=agency, fetchedAt=ev["queries"][-1]["at"], recordUrl=url, meta=meta_csl(r["body"]))
+        else:
+            ev.update(outcome="technical", detail=_tech(agency, r))
+        return ev
     ev["outcome"] = "other_ra"
     return ev
 
@@ -558,6 +576,42 @@ def meta_crossref(m: dict) -> dict:
         # this DOI is itself the notice about another work (some publishers file the notice under the work's own DOI)
         "noticeFor": [u.get("DOI") or "" for u in m.get("update-to") or []
                       if u.get("type") in UPDATES and (u.get("DOI") or "").lower() != (m.get("DOI") or "").lower()],
+    }
+
+
+def meta_csl(m: dict) -> dict:
+    """A record in CSL JSON. An author may be one string ("literal"): a person ("Alberici Noemi") or an organisation."""
+    authors = [a for a in m.get("author") or [] if isinstance(a, dict)]
+    first = authors[0] if authors else None
+
+    def fam(a):
+        return a.get("family") or a.get("literal") or a.get("name") or ""
+
+    def one(v):
+        return (v[0] if v else "") if isinstance(v, list) else (v or "")
+
+    ys = []
+    for k in ("issued", "published-print", "published-online"):
+        y = _year_of((m.get(k) or {}).get("date-parts"))
+        if y and y not in ys:
+            ys.append(y)
+    return {
+        "title": registry_title(one(m.get("title"))) if one(m.get("title")) else "",
+        "subtitle": clean_registry(one(m.get("subtitle"))),
+        "altTitles": [],
+        "firstAuthor": fam(first) or None if first else None,
+        "firstNames": [" ".join(x for x in (first.get("given"), fam(first)) if x)] if first else [],
+        "authors": [" ".join(x for x in (a.get("given"), fam(a)) if x) for a in authors],
+        "families": [fam(a) for a in authors[:3]],
+        "firstPerson": None,
+        "firstGroup": first.get("literal") if first and not first.get("family") and first.get("literal") else None,
+        "years": ys,
+        "hasPrint": None,
+        "created": None,
+        "container": [clean_registry(one(m.get("container-title")))] if one(m.get("container-title")) else [],
+        "publisher": m.get("publisher") or "",
+        "volume": m.get("volume"), "pages": m.get("page"), "type": m.get("type"),
+        "updates": [], "noticeFor": [],
     }
 
 
@@ -954,7 +1008,7 @@ def classify(rec: dict) -> None:
         msgs.append(_m("cr_not_found"))
     else:
         src = ev.get("source")
-        msgs.append(_m("found_" + (src or "").lower()))
+        msgs.append(_m("found_csl", ra=src) if out == "csl" else _m("found_" + (src or "").lower()))
         differ = [k for k in CHECKED if st[k] == "differs"]
         matched = [k for k in CHECKED if st[k] == "match"]
         unrec = [k for k in CHECKED if st[k] == "unrecognized"]

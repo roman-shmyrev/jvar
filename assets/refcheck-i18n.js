@@ -15,6 +15,7 @@ window.JVAR_I18N = {
   "msg": {
    "found_crossref": "DOI найден в Crossref",
    "found_datacite": "DOI найден в DataCite",
+   "found_csl": "DOI найден у регистрационного агентства {ra} (запись в формате CSL JSON)",
    "cr_not_found": "В Crossref запись не найдена. Это не означает, что DOI не существует.",
    "doi_trimmed": "Без хвоста в конце DOI в Crossref есть запись: {doi}. Такой хвост («/full», «/S1», номер PubMed) обычно прилипает при копировании ссылки с сайта издателя или из PubMed.",
    "doi_trimmed_agree": "Название, первый автор и год этой записи совпадают со ссылкой: вероятно, в ссылке нужно исправить DOI на {doi}.",
@@ -113,6 +114,7 @@ window.JVAR_I18N = {
   "msg": {
    "found_crossref": "DOI found in Crossref",
    "found_datacite": "DOI found in DataCite",
+   "found_csl": "DOI found with the registration agency {ra} (record in CSL JSON)",
    "cr_not_found": "No record found in Crossref. This does not mean the DOI does not exist.",
    "doi_trimmed": "Without the tail at its end, the DOI has a Crossref record: {doi}. Such a tail (“/full”, “/S1”, a PubMed number) usually comes along when the link is copied from a publisher's page or from PubMed.",
    "doi_trimmed_agree": "The title, first author and year of that record match the reference: the DOI in the reference probably needs correcting to {doi}.",
