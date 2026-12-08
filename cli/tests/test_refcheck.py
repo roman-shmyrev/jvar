@@ -585,3 +585,15 @@ def test_csl_accept_header_only_for_csl_agencies(monkeypatch):
     refcheck.http_fetch(refcheck.csl_url("mEDRA", "10.3303/CET2079030"))
     refcheck.http_fetch(refcheck.crossref_url("10.1122/1.548848"))
     assert seen == [refcheck.CSL_ACCEPT, "application/json"]
+
+
+@pytest.mark.parametrize("text, surname", [
+    ("Al haj OA, Al Kanhal HA. X.", "Al haj"),
+    ("El harfi S, Y. Z.", "El harfi"),
+    ("Al haj, O. A., & Al Kanhal, H. A. (2010). X.", "Al haj"),
+    ("Al Kanhal HA. X.", "Al Kanhal"),
+    ("Al and colleagues reported. X.", None),
+    ("El niño events in 2015. X.", None),
+])
+def test_arabic_surname_with_a_lower_case_part(text, surname):
+    assert refcheck.parse_author(text)["parsed"] == surname

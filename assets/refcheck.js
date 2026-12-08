@@ -34,6 +34,8 @@
   var RX_E = new RegExp("^\\s*()([" + UP + "][" + LO + "]{2,})(?=,\\s+" + PART + SUR + ",?\\s+" + INIT + END + ")");
   // the particle after the surname, before the initials ("Campos de ACLP" for "de Campos"): read as "de Campos"
   var RX_F = new RegExp("^\\s*(" + SUR + ")\\s+((?:de|da|do|dos|das|del|della|di|du|van|von)\\s+)(" + INIT + ")" + END);
+  // an Arabic surname whose second part is printed in lower case ("Al haj OA", "El harfi S"); with a capital it is RX_A2
+  var RX_G = new RegExp("^\\s*()((?:Al|El|al|el)\\s+[" + LO + "]{2,}(?:-[" + LET + "]{2,})?),?\\s+(" + INIT + ")" + END);
   var RX_C = new RegExp("^\\s*(" + PART + ")(" + SUR + "),\\s+([" + UP + "][" + LO + "]+)(?=\\s*(?:[,;.(&]|[" + UP + "]\\.|and\\s|$))");
   // the second part of a compound surname is not initials in capitals ("Mebane IL, Muldoon MF" is not "Mebane IL" + "M")
   var TAIL = "(?:\\s*(?:,\\s*(?:&|and)|,|;|&|and|и)\\s*(?:" + PART + SUR + "(?:\\s+(?:[eyi]\\s+)?" + PART + "(?![" + UP + "]+(?![" + LET + "]))" + SUR + "){0,2}" +
@@ -228,7 +230,7 @@
   }
   function parseAuthor(rest) {
     if (!significant(rest).length && !new RegExp("[" + UP + LO + "]{2,}").test(rest)) return { state: "missing", parsed: null, source: null, end: 0 };
-    var pats = [[RX_A, 1, 2], [RX_A2, 1, 2], [RX_B, 2, 3], [RX_D, 1, 2], [RX_C, 1, 2], [RX_E, 1, 2], [RX_F, 2, 1]];
+    var pats = [[RX_A, 1, 2], [RX_A2, 1, 2], [RX_B, 2, 3], [RX_D, 1, 2], [RX_C, 1, 2], [RX_E, 1, 2], [RX_F, 2, 1], [RX_G, 1, 2]];
     for (var i = 0; i < pats.length; i++) {
       var m = pats[i][0].exec(rest);
       if (m && new RegExp("[" + LO + "]").test(m[pats[i][2]])) {

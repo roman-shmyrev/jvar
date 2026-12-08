@@ -75,6 +75,8 @@ RX_A2 = re.compile(rf"^(?![^,.;]*\b{ORG}\b)\s*({PART})({SUR}(?:\s+(?:[eyi]\s+)?{
 RX_E = re.compile(rf"^\s*()([{UP}][{LO}]{{2,}})(?=,\s+{PART}{SUR},?\s+{INIT}{END})")
 # the particle after the surname, before the initials ("Campos de ACLP" for "de Campos"): read as "de Campos"
 RX_F = re.compile(rf"^\s*({SUR})\s+((?:de|da|do|dos|das|del|della|di|du|van|von)\s+)({INIT}){END}")
+# an Arabic surname whose second part is printed in lower case ("Al haj OA", "El harfi S"); with a capital it is RX_A2
+RX_G = re.compile(rf"^\s*()((?:Al|El|al|el)\s+[{LO}]{{2,}}(?:-[{LET}]{{2,}})?),?\s+({INIT}){END}")
 RX_C = re.compile(rf"^\s*({PART})({SUR}),\s+([{UP}][{LO}]+)(?=\s*(?:[,;.(&]|[{UP}]\.|and\s|$))")
 # the second part of a compound surname is not initials in capitals ("Mebane IL, Muldoon MF" is not "Mebane IL" + "M")
 RX_TAIL = re.compile(rf"(?:\s*(?:,\s*(?:&|and)|,|;|&|and|и)\s*(?:{PART}{SUR}(?:\s+(?:[eyi]\s+)?{PART}(?![{UP}]+(?![{LET}])){SUR}){{0,2}}(?:\s*\([^)]*\))?,?\s+{INIT}(?![{LET}])|{INITD}\s*{PART}{SUR}))*"
@@ -353,7 +355,7 @@ def parse_year(rest: str) -> dict:
 def parse_author(rest: str) -> dict:
     if not significant(rest) and not re.search(f"[{UP}{LO}]{{2,}}", rest):
         return {"state": "missing", "parsed": None, "source": None, "end": 0}
-    for rx, part_i, sur_i in ((RX_A, 1, 2), (RX_A2, 1, 2), (RX_B, 2, 3), (RX_D, 1, 2), (RX_C, 1, 2), (RX_E, 1, 2), (RX_F, 2, 1)):
+    for rx, part_i, sur_i in ((RX_A, 1, 2), (RX_A2, 1, 2), (RX_B, 2, 3), (RX_D, 1, 2), (RX_C, 1, 2), (RX_E, 1, 2), (RX_F, 2, 1), (RX_G, 1, 2)):
         m = rx.match(rest)
         if m and re.search(f"[{LO}]", m.group(sur_i)):
             surname = (m.group(part_i) + m.group(sur_i)).strip()

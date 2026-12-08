@@ -2,7 +2,17 @@
 
 All notable changes to jvar-verify. Dates are UTC.
 
-## 0.6.37 — 2026-12-08
+## 0.6.38 — 2026-12-08
+
+An Arabic surname whose second part is printed in lower case ("Al haj OA", "El harfi S") was not recognised as the first author, and the reference stayed a manual check. The browser copy (refcheck.js) is changed line by line.
+
+### Changed
+- "Al" or "El" followed by a lower-case word and the initials is read as one surname ("Al haj"), in both "Al haj OA" and "Al haj, O. A.". With a capital ("Al Kanhal HA") it was read before. Other words that begin a reference ("Al and colleagues", "El niño events") are not taken for a surname.
+- Field samples (`refdiff.py`, all 7,786 printed references): 1 manual check became a match ("Al haj OA" / "Al haj"), nothing else changed. A review of the rest found no false report caused by reading the reference: of the 74 DOIs that do not exist, 71 are printed so in the paper and 3 are glued to other text in the publisher's markup; the 90 discrepancies are misspelt surnames, DOIs of other works and garbled markup.
+
+### Tests
+- A control case and unit tests, including the words that must not be read as a surname.
+
 
 A DOI registered with mEDRA, KISTI or the EU Publications Office was always a manual check ("another registration agency"). These three agencies give their records in CSL JSON to anyone who asks, browsers included, so the record is now fetched and compared like a Crossref or DataCite record. The browser copy (refcheck.js) is changed line by line.
 
