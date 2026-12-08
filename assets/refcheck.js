@@ -14,9 +14,9 @@
 
   // ---------- character classes (identical in Python) ----------
   var UP = "A-ZÀ-ÖØ-ÞĀ-ſƀ-ɏḀ-ỿА-ЯЁΑ-Ω", LO = "a-zß-öø-ÿĀ-ſƀ-ɏḀ-ỿа-яёα-ως", LET = UP + LO + "'’";
-  var PART = "(?:(?:[Vv]an|[Vv]on|[Dd]er|[Dd]en|[Dd]ella|[Dd]el|[Dd]e|[Dd]i|[Dd]a|[Dd]u|[Dd]os|[Dd]as|[Ll]e|[Ll]a|[Tt]er|[Tt]en)\\s+)*";
+  var PART = "(?:(?:[Vv]an|[Vv]on|[Dd]er|[Dd]en|[Dd]ella|[Dd]el|[Dd]e|[Dd]i|[Dd]a|[Dd]u|[Dd]os|[Dd]as|[Dd]o|[Ll]e|[Ll]a|[Tt]er|[Tt]en|['’]t)\\s+)*";
   var SUR = "[" + UP + "][" + LET + "]+(?:-[" + LET + "]{2,}){0,3}";  // "Romero-del-Castillo"
-  var INIT = "(?:(?:(?:[" + UP + "]\\.\\s?-?){1,4}|[" + UP + "](?:-?[" + UP + "]|-[a-z]|d){0,4})(?:,?\\s+(?:Jr|Sr|2nd|3rd|[4-9]th|III|II|IV)\\b\\.?)?)";
+  var INIT = "(?:(?:(?:[" + UP + "]\\.\\s?-?){1,4}|[" + UP + "](?:-?[" + UP + "]|-[a-z]|d){0,4}(?:\\s+d[aeo]s?\\s+[" + UP + "])?)(?:,?\\s+(?:Jr|Sr|2nd|3rd|[4-9]th|III|II|IV)\\b\\.?)?)";
   // "LTGF", "EdS", "S-M", "G-JE", "H-y" (PubMed); a suffix after the initials: "Adcock EW 3rd", "Jacobs DR Jr"
   var INITD = "(?:[" + UP + "]\\.\\s?-?){1,4}";
   var END = "(?=\\s*(?:[,;.(&]|and\\s|и\\s|et\\s+al|$))";
@@ -147,12 +147,21 @@
     }
     return d;
   }
+  // Two DOIs written together without a space, as text copied from a PDF or a web page can have them
+  // ("10.21769/BioProtoc.191310.21769/BioProtoc.4752"): the DOI's own prefix does not come again inside a DOI.
+  function splitGlued(d) {
+    var m = /^10\.[0-9]{4,9}\//.exec(d);
+    if (!m) return [d];
+    var i = d.indexOf(m[0], m[0].length);
+    return i > m[0].length ? [d.slice(0, i)].concat(splitGlued(d.slice(i))) : [d];
+  }
   function findDoi(raw) {
     raw = raw.replace(/(10\.[0-9]{4,9})%2F/gi, "$1/");
     var found = [], seen = {}, rx = new RegExp(DOI_SRC, "gi"), m;
     while ((m = rx.exec(raw))) {
-      var d = cleanDoi(m[0]);
-      if (/^10\.[0-9]{4,9}(?:\.[0-9]+)*\/\S+$/.test(d) && !seen[d.toLowerCase()]) { seen[d.toLowerCase()] = 1; found.push(d); }
+      splitGlued(cleanDoi(m[0])).forEach(function (d) {
+        if (/^10\.[0-9]{4,9}(?:\.[0-9]+)*\/\S+$/.test(d) && !seen[d.toLowerCase()]) { seen[d.toLowerCase()] = 1; found.push(d); }
+      });
     }
     if (found.length) return { doi: found[0], doiKey: found[0].toLowerCase(), doiFormat: "ok", doiCount: found.length };
     if (/\bdoi\b|doi\.org|\b10\.[0-9]/i.test(raw)) return { doi: null, doiKey: null, doiFormat: "invalid", doiCount: 0 };

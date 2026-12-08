@@ -370,3 +370,29 @@ def test_the_trimmed_doi_is_tried_only_when_the_doi_does_not_exist():
         return {"status": 404, "body": None}
     ev = refcheck.lookup("10.3389/FNUT.2023.1121717/FULL", fetch)
     assert ev["outcome"] == "other_ra" and len(calls) == 2 and "trimmed" not in ev
+
+
+@pytest.mark.parametrize("raw, surname", [
+    ("do Valle Calomeni A, de Souza VB, Tulini FL. Characterization of extracts. Food Bioprod Process. 2017;105:215.", "do Valle Calomeni"),
+    ("van 't Erve, T. J., Kadiiska, M. B., & Mason, R. P. (2017). Classifying oxidative stress. Redox Biology, 12, 582.", "van 't Erve"),
+    ("Gouvêa F de J, de Oliveira VS, Mariano BJ. Natural antioxidants. Food Chem. 2023;1:1.", "Gouvêa"),
+    ("Do T, Nguyen V. A title about rice. Foods. 2020;9:2.", "Do"),             # a surname, not a particle
+    ("Doe J, Smith A. A title about rice. Foods. 2020;9:2.", "Doe"),
+])
+def test_particles_in_surnames_and_initials(raw, surname):
+    assert refcheck.parse_author(raw)["parsed"] == surname
+
+
+@pytest.mark.parametrize("doi, parts", [
+    ("10.21769/BioProtoc.191310.21769/BioProtoc.4752", ["10.21769/BioProtoc.1913", "10.21769/BioProtoc.4752"]),
+    ("10.5187/jast.2020.62.2.11110.5187/jast.2020.62.2.111", ["10.5187/jast.2020.62.2.111", "10.5187/jast.2020.62.2.111"]),
+    ("10.1002/(SICI)1097-0010(199808)77:4<1::AID>3.0.CO;2-1", ["10.1002/(SICI)1097-0010(199808)77:4<1::AID>3.0.CO;2-1"]),
+    ("10.1016/j.foodchem.2010.10.1016", ["10.1016/j.foodchem.2010.10.1016"]),   # "10.1016" without the slash is not a prefix
+])
+def test_two_dois_glued_together(doi, parts):
+    assert refcheck.split_glued(doi) == parts
+
+
+def test_a_doi_glued_to_its_own_copy_counts_once():
+    f = refcheck.find_doi("Ismail I. Meat analog. J Anim Sci Technol. 2020;62:111. 10.5187/jast.2020.62.2.11110.5187/jast.2020.62.2.111")
+    assert (f["doi"], f["doiCount"]) == ("10.5187/jast.2020.62.2.111", 1)

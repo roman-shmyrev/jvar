@@ -2,6 +2,19 @@
 
 All notable changes to jvar-verify. Dates are UTC.
 
+## 0.6.28 — 2026-12-07
+
+A new field sample: 16 open-access papers (704 printed references) from journals not used before (Microbial Cell Factories, BMC Nutrition, PLoS One and Scientific Reports on shelf life, Journal of Food Science and Technology and others). Most of what was left are real errors in the papers. Three reading errors are fixed. The browser copy (refcheck.js) is changed line by line.
+
+### Fixed
+- Surnames starting with the particles "do" and "'t" ("do Valle Calomeni A", "van 't Erve, T. J.") were left unrecognised. "Do" with a capital is still read as a surname ("Do T").
+- Portuguese and Spanish initials with a particle ("Gouvêa F de J") ended the surname too early.
+- Two DOIs glued without a space ("10.21769/BioProtoc.191310.21769/BioProtoc.4752") were read as one DOI that does not exist. They are split where the DOI's own prefix appears again; the first is checked and the reference says it has more than one DOI. A DOI glued to its own copy counts once.
+
+### Field result
+- `refdiff.py` on the 6,058 printed references of the earlier samples: no result changed. On the new sample: 3 manual checks are now matches; no result is worse (688 match, 10 manual check, 6 discrepancy). The rest are wrong DOIs in the papers, a registry record listing another first author, and two references the program cannot read.
+- The field tool printed the DOI the PubMed Central archive adds after a printed one glued to it; it is no longer printed (this was not in the program).
+
 ## 0.6.27 — 2026-12-07
 
 The references whose DOI the DOI system does not know were read one by one. Most are real errors in the papers (wrong digits, lost hyphens, another publisher's prefix). Nine had a tail copied with the DOI from a web page. The browser copy (refcheck.js) is changed line by line.
