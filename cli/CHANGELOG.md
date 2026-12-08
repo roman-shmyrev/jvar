@@ -2,6 +2,22 @@
 
 All notable changes to jvar-verify. Dates are UTC.
 
+## 0.6.32 — 2026-12-08
+
+The DOI search for references without a DOI (0.6.31) gives fewer "several works" answers and names preprints. The browser copy (refcheck.js) is changed line by line.
+
+### Changed
+- A record found by the search that is a notice about a work (a correction, corrigendum, erratum, retraction note, expression of concern, reply, comment or peer review report) is not taken for the work itself, unless the reference cites such a notice.
+- When the work and its preprint (Crossref type `posted-content`) are both found, the published work is suggested and the preprint is named (`search_preprint`).
+- A record whose year is one off (online and print years) is accepted when title and first author agree, but a record with the cited year wins; the reader is told (`search_year_near`).
+- Field run (450 references with a known DOI, DOI removed): 420 suggestions instead of 406, all the right work; 2 with several works instead of 14. On 300 further references not looked at while the rules were set: 284 suggestions, all the right work, none wrong.
+
+### Fixed
+- A failed search request (Crossref not answering) stopped the Python run with an error instead of reporting `search_failed`. The browser copy was not affected. The message parameter is now `status`.
+
+### Tests
+- Control cases: a correction notice is skipped, the article wins over its preprint, a year one off, a failed search request.
+
 ## 0.6.31 — 2026-12-08
 
 A reference without a DOI could only be sent to manual check. It can now be searched for in Crossref by its text, on request. The browser copy (refcheck.js) is changed line by line.

@@ -837,9 +837,13 @@ def classify(rec: dict) -> None:
         if s:
             found = s["found"]
             if s["status"] != 200:
-                msgs.append(_m("search_failed", code=s["status"]))
+                msgs.append(_m("search_failed", status=s["status"]))
             elif len(found) == 1:
                 msgs.append(_m("search_found", "warn", doi=found[0]))
+                if s.get("nearYear"):
+                    msgs.append(_m("search_year_near"))
+                if s.get("preprints"):
+                    msgs.append(_m("search_preprint", dois=", ".join(s["preprints"])))
             elif found:
                 msgs.append(_m("search_many", count=len(found), dois=", ".join(found)))
             else:
@@ -932,6 +936,11 @@ def summarize(recs: list[dict]) -> dict:
             "partialMatches": sum(1 for r in recs if r.get("category") == "match" and r.get("partial"))}
 
 
+# the title of a notice about another work: a found record with it is not the work cited
+RX_NOTICE_TITLE = re.compile(r"^\s*(?:correction|corrigendum|erratum|retraction(?:\s+note)?|retracted|expression\s+of\s+concern|"
+                             r"reply\s+to|response\s+to|comment\s+on|peer\s+review)\b", re.I)
+
+
 def search_url(rec: dict) -> str:
     q = " ".join(URL_RX.sub(" ", rec["_rest"]).split())[:300]
     return "https://api.crossref.org/works?query.bibliographic=" + enc(q) + "&rows=3"
@@ -943,15 +952,29 @@ def search_doi(rec: dict, fetch: Callable[[str], dict], now: Callable[[], str] =
     reader, never a positive result: the reference stays a manual check."""
     url = search_url(rec)
     r = fetch(url)
-    ev = {"url": url, "status": r["status"], "at": now(), "found": []}
+    ev = {"url": url, "status": r["status"], "at": now(), "found": [], "preprints": [], "nearYear": False}
     if r["status"] != 200 or not isinstance(r.get("body"), dict):
         return ev
+    cands = []
     for h in ((r["body"].get("message") or {}).get("items") or [])[:3]:
         meta = meta_crossref(h)
+        # a notice about the work (correction, reply, peer review report) is not the work, unless the reference cites one
+        if h.get("type") == "peer-review" or (RX_NOTICE_TITLE.match(meta["title"]) and not RX_NOTICE_TITLE.match(rec["_seg"])):
+            continue
+        y = compare_year(rec["_year"], meta)
+        # a year one off (online and print) is accepted when title and first author agree; the reader is told
         if (compare_title(rec["_rest"], rec["_seg"], meta)["status"] == "match" and covers(rec["_seg"], meta)
                 and compare_author(rec["_author"], meta, rec["_rest"])["status"] == "match"
-                and compare_year(rec["_year"], meta)["status"] == "match" and h.get("DOI")):
-            ev["found"].append(h["DOI"])
+                and (y["status"] == "match" or y["explanation"]["code"] == "y_near") and h.get("DOI")):
+            cands.append((h["DOI"], h.get("type") == "posted-content", y["status"] == "match"))
+    # a year that agrees wins over a year one off; the published work wins over its preprint, which is named
+    exact = [c for c in cands if c[2]]
+    cands = exact or cands
+    pub = [c for c in cands if not c[1]]
+    main = pub or cands
+    ev["found"] = [c[0] for c in main]
+    ev["preprints"] = [c[0] for c in cands if c[1]] if pub else []
+    ev["nearYear"] = bool(main) and not exact
     return ev
 
 

@@ -610,8 +610,12 @@
       var s = rec.search;
       if (s) {
         var found = s.found;
-        if (s.status !== 200) msgs.push(M("search_failed", "", { code: s.status }));
-        else if (found.length === 1) msgs.push(M("search_found", "warn", { doi: found[0] }));
+        if (s.status !== 200) msgs.push(M("search_failed", "", { status: s.status }));
+        else if (found.length === 1) {
+          msgs.push(M("search_found", "warn", { doi: found[0] }));
+          if (s.nearYear) msgs.push(M("search_year_near"));
+          if (s.preprints && s.preprints.length) msgs.push(M("search_preprint", "", { dois: s.preprints.join(", ") }));
+        }
         else if (found.length) msgs.push(M("search_many", "", { count: found.length, dois: found.join(", ") }));
         else msgs.push(M("search_none"));
       }
@@ -681,6 +685,8 @@
     return { split: sp, records: recs };
   }
   // Checks records one after another; onRecord(rec) after each. A failing record never stops the run.
+  // the title of a notice about another work: a found record with it is not the work cited
+  var RX_NOTICE_TITLE = /^\s*(?:correction|corrigendum|erratum|retraction(?:\s+note)?|retracted|expression\s+of\s+concern|reply\s+to|response\s+to|comment\s+on|peer\s+review)\b/i;
   function searchUrl(rec) {
     var q = rec._rest.replace(URL_RX, " ").split(/\s+/).filter(Boolean).join(" ").slice(0, 300);
     return "https://api.crossref.org/works?query.bibliographic=" + encodeURIComponent(q) + "&rows=3";
@@ -691,14 +697,28 @@
   function searchDoi(rec, fetchFn, now) {
     var url = searchUrl(rec);
     return Promise.resolve(fetchFn(url)).then(function (r) {
-      var ev = { url: url, status: r.status, at: now(), found: [] };
+      var ev = { url: url, status: r.status, at: now(), found: [], preprints: [], nearYear: false };
       if (r.status !== 200 || !r.body || typeof r.body !== "object") return ev;
+      var cands = [];
       (((r.body.message || {}).items) || []).slice(0, 3).forEach(function (h) {
         var meta = metaCrossref(h);
+        // a notice about the work (correction, reply, peer review report) is not the work, unless the reference cites one
+        if (h.type === "peer-review" || (RX_NOTICE_TITLE.test(meta.title) && !RX_NOTICE_TITLE.test(rec._seg))) return;
+        var y = compareYear(rec._year, meta);
+        // a year one off (online and print) is accepted when title and first author agree; the reader is told
         if (compareTitle(rec._rest, rec._seg, meta).status === "match" && covers(rec._seg, meta)
             && compareAuthor(rec._author, meta, rec._rest).status === "match"
-            && compareYear(rec._year, meta).status === "match" && h.DOI) ev.found.push(h.DOI);
+            && (y.status === "match" || y.explanation.code === "y_near") && h.DOI)
+          cands.push([h.DOI, h.type === "posted-content", y.status === "match"]);
       });
+      // a year that agrees wins over a year one off; the published work wins over its preprint, which is named
+      var exact = cands.filter(function (c) { return c[2]; });
+      if (exact.length) cands = exact;
+      var pub = cands.filter(function (c) { return !c[1]; });
+      var main = pub.length ? pub : cands;
+      ev.found = main.map(function (c) { return c[0]; });
+      ev.preprints = pub.length ? cands.filter(function (c) { return c[1]; }).map(function (c) { return c[0]; }) : [];
+      ev.nearYear = main.length > 0 && !exact.length;
       return ev;
     });
   }
