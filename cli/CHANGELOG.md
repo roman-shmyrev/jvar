@@ -2,6 +2,16 @@
 
 All notable changes to jvar-verify. Dates are UTC.
 
+## 0.6.27 — 2026-12-07
+
+The references whose DOI the DOI system does not know were read one by one. Most are real errors in the papers (wrong digits, lost hyphens, another publisher's prefix). Nine had a tail copied with the DOI from a web page. The browser copy (refcheck.js) is changed line by line.
+
+### Added
+- When the DOI system does not know a DOI, the same DOI without a tail copied from a publisher's page or from PubMed is looked up in Crossref: "/full", "/abstract", "/pdf", "/S1", "/figures/6", or a PubMed number glued to the end ("10.18637/jss.v050.i12" + "25317082"). When that record exists, the reference says so (`doi_trimmed`) and tells whether its title, first author and year match the reference (`doi_trimmed_agree`, `doi_trimmed_differ`). The reference stays a manual check: the DOI as written does not exist. At most one more request, and only for a DOI that does not exist.
+
+### Field result
+- `refdiff.py` on the 6,058 printed references of all samples: no category changed; 9 references whose DOI does not exist now name the DOI without the tail, and in all 9 its record matches the reference in every checked field.
+
 ## 0.6.26 — 2026-12-07
 
 The manual checks of the field run were read by kind. The largest kind that came from reading, not from the reference: an organisation as the first author. The browser copy (refcheck.js) is changed line by line.

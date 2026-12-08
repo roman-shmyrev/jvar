@@ -394,6 +394,21 @@ def _tech(service: str, q: dict) -> dict:
     return {"code": "tech_http", "params": {"service": service, "code": st}}
 
 
+# a tail copied with the DOI from a publisher's page or from PubMed: "/full", "/S1", "/figures/6", a PubMed number
+# glued to the end ("10.18637/jss.v050.i12" + "25317082"). Only tried when the DOI as written does not exist.
+RX_DOI_PAGE_TAIL = re.compile(r"^(10\.[0-9]{4,9}/.+?)/(?:full|abstract|pdf|epdf|meta|html?|fulltext|s\d{1,2}|figures?/\d+|tables?/\d+)$", re.I)
+
+
+def trimmed_dois(doi: str) -> list[str]:
+    m = RX_DOI_PAGE_TAIL.match(doi)
+    if m:
+        return [m.group(1)]
+    m = re.match(r"^(10\.[0-9]{4,9}/.*\D\d{2,4})(\d{8})$", doi)
+    if m:
+        return [m.group(1)]
+    return []
+
+
 def lookup(doi: str, fetch: Callable[[str], dict], now: Callable[[], str] = _now) -> dict:
     ev: dict = {"queries": [], "outcome": None, "source": None, "ra": None, "fetchedAt": None, "recordUrl": None,
                 "crossref": None, "detail": None, "meta": None}
@@ -422,6 +437,12 @@ def lookup(doi: str, fetch: Callable[[str], dict], now: Callable[[], str] = _now
     if not agency:
         if "does not exist" in status:
             ev["outcome"] = "not_found"
+            # the same DOI without a tail copied from a web page: a hint for the reader, never a positive result
+            for cand in trimmed_dois(doi):
+                r = q("Crossref", crossref_url(cand))
+                if r["status"] == 200 and r.get("body"):
+                    ev.update(trimmed=cand, recordUrl=crossref_url(cand), meta=meta_crossref(r["body"].get("message") or {}))
+                    break
         elif "invalid" in status:
             ev["outcome"] = "invalid_ra"
         else:
@@ -791,6 +812,10 @@ def classify(rec: dict) -> None:
     elif out == "not_found":
         cat, head = "manual", _m("not_in_doi_system", "err")
         msgs.append(_m("cr_not_found"))
+        if ev.get("trimmed"):
+            msgs.append(_m("doi_trimmed", "warn", doi=ev["trimmed"]))
+            other = [k for k in CHECKED if st[k] != "match"]
+            msgs.append(_m("doi_trimmed_differ", fields=other) if other else _m("doi_trimmed_agree", doi=ev["trimmed"]))
     elif out == "ra_inconsistent":
         cat, head = "manual", _m("ra_inconsistent", ra=ev.get("ra"))
         msgs.append(_m("cr_not_found"))

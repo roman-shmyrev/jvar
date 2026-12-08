@@ -342,3 +342,31 @@ def test_the_retracted_label_is_not_part_of_the_title_when_the_registry_has_the_
     assert f["status"] == "match" and f["registry"].startswith("RETRACTED ARTICLE:")
     # without a notice in the registry the label stays part of the title, and the reader sees it
     assert refcheck.compare_title(rest, None, refcheck.meta_crossref(m))["status"] != "match"
+
+
+@pytest.mark.parametrize("doi, trimmed", [
+    ("10.3389/FNUT.2023.1121717/FULL", ["10.3389/FNUT.2023.1121717"]),
+    ("10.3390/NU15112456/S1", ["10.3390/NU15112456"]),
+    ("10.1186/1476-511X-10-181/FIGURES/6", ["10.1186/1476-511X-10-181"]),
+    ("10.1000/xyz.123/abstract", ["10.1000/xyz.123"]),
+    ("10.18637/jss.v050.i1225317082", ["10.18637/jss.v050.i12"]),       # a PubMed number glued to the end
+    ("10.1016/j.cofs.2019.10.00336764652", ["10.1016/j.cofs.2019.10.003"]),
+    ("10.1038/s41598018290322", []),        # hyphens lost: no tail to cut
+    ("10.1007/s1116501494386", []),
+    ("10.1016/j.foodres.2006.11.01", []),
+    ("10.1002/(sici)1097-019319964:13.0.Co;2-o", []),
+])
+def test_a_tail_copied_with_the_doi(doi, trimmed):
+    assert refcheck.trimmed_dois(doi) == trimmed
+
+
+def test_the_trimmed_doi_is_tried_only_when_the_doi_does_not_exist():
+    calls = []
+
+    def fetch(url):
+        calls.append(url)
+        if "doiRA" in url:
+            return {"status": 200, "body": [{"DOI": "x", "RA": "mEDRA"}]}
+        return {"status": 404, "body": None}
+    ev = refcheck.lookup("10.3389/FNUT.2023.1121717/FULL", fetch)
+    assert ev["outcome"] == "other_ra" and len(calls) == 2 and "trimmed" not in ev

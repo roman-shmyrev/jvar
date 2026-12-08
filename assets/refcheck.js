@@ -255,6 +255,16 @@
     if (st === 429) return { code: "tech_429", params: { service: service } };
     return { code: "tech_http", params: { service: service, code: st } };
   }
+  // a tail copied with the DOI from a publisher's page or from PubMed: "/full", "/S1", "/figures/6", a PubMed number
+  // glued to the end ("10.18637/jss.v050.i12" + "25317082"). Only tried when the DOI as written does not exist.
+  var RX_DOI_PAGE_TAIL = /^(10\.[0-9]{4,9}\/.+?)\/(?:full|abstract|pdf|epdf|meta|html?|fulltext|s\d{1,2}|figures?\/\d+|tables?\/\d+)$/i;
+  function trimmedDois(doi) {
+    var m = RX_DOI_PAGE_TAIL.exec(doi);
+    if (m) return [m[1]];
+    m = /^(10\.[0-9]{4,9}\/.*\D\d{2,4})(\d{8})$/.exec(doi);
+    if (m) return [m[1]];
+    return [];
+  }
   function lookup(doi, fetchFn, now) {
     now = now || nowIso;
     var ev = { queries: [], outcome: null, source: null, ra: null, fetchedAt: null, recordUrl: null, crossref: null, detail: null, meta: null };
@@ -276,7 +286,19 @@
         if (ra.status !== 200 || !Array.isArray(ra.body) || !ra.body.length) { ev.outcome = "technical"; ev.detail = tech("doi.org", ra); return ev; }
         var info = ra.body[0], agency = info.RA, status = String(info.status || "").toLowerCase();
         if (!agency) {
-          if (status.indexOf("does not exist") >= 0) ev.outcome = "not_found";
+          if (status.indexOf("does not exist") >= 0) {
+            ev.outcome = "not_found";
+            // the same DOI without a tail copied from a web page: a hint for the reader, never a positive result
+            var cands = trimmedDois(doi);
+            var tryNext = function (i) {
+              if (i >= cands.length) return ev;
+              return q("Crossref", crossrefUrl(cands[i])).then(function (r) {
+                if (r.status === 200 && r.body) { ev.trimmed = cands[i]; ev.recordUrl = crossrefUrl(cands[i]); ev.meta = metaCrossref(r.body.message || {}); return ev; }
+                return tryNext(i + 1);
+              });
+            };
+            return tryNext(0);
+          }
           else if (status.indexOf("invalid") >= 0) ev.outcome = "invalid_ra";
           else { ev.outcome = "technical"; ev.detail = { code: "tech_http", params: { service: "doi.org", code: ra.status } }; }
           return ev;
@@ -558,7 +580,14 @@
       if (ev.crossref === "not_found") msgs.push(M("cr_not_found"));
       if (ev.detail) msgs.push({ code: ev.detail.code, params: ev.detail.params, tone: "" });
     } else if (out === "other_ra") { cat = "manual"; head = M("other_ra", "", { ra: ev.ra }); msgs.push(M("cr_not_found")); }
-    else if (out === "not_found") { cat = "manual"; head = M("not_in_doi_system", "err"); msgs.push(M("cr_not_found")); }
+    else if (out === "not_found") {
+      cat = "manual"; head = M("not_in_doi_system", "err"); msgs.push(M("cr_not_found"));
+      if (ev.trimmed) {
+        msgs.push(M("doi_trimmed", "warn", { doi: ev.trimmed }));
+        var other = CHECKED.filter(function (k) { return st[k] !== "match"; });
+        msgs.push(other.length ? M("doi_trimmed_differ", "", { fields: other }) : M("doi_trimmed_agree", "", { doi: ev.trimmed }));
+      }
+    }
     else if (out === "ra_inconsistent") { cat = "manual"; head = M("ra_inconsistent", "", { ra: ev.ra }); msgs.push(M("cr_not_found")); }
     else if (out === "invalid_ra") { cat = "manual"; head = M("bad_format"); msgs.push(M("cr_not_found")); }
     else {
