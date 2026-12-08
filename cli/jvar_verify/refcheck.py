@@ -62,7 +62,7 @@ LO = "a-zß-öø-ÿĀ-ſƀ-ɏḀ-ỿа-яёα-ως"
 LET = UP + LO + "'’"
 PART = r"(?:(?:[Vv]an|[Vv]on|[Dd]er|[Dd]en|[Dd]ella|[Dd]el|[Dd]e|[Dd]i|[Dd]a|[Dd]u|[Dd]os|[Dd]as|[Dd]o|[Ll]e|[Ll]a|[Tt]er|[Tt]en|['’]t)\s+)*"
 SUR = rf"[{UP}][{LET}]+(?:-[{LET}]{{2,}}){{0,3}}"  # "Romero-del-Castillo"
-INIT = rf"(?:(?:(?:[{UP}]\.\s?-?){{1,4}}|[{UP}](?:-?[{UP}]|-[a-z]|d){{0,4}}(?:\s+d[aeo]s?\s+[{UP}])?|[{UP}](?:\s[{UP}]){{1,3}})(?:,?\s+(?:Jr|Sr|2nd|3rd|[4-9]th|III|II|IV)\b\.?)?)"
+INIT = rf"(?:(?:(?:[{UP}]\.\s?-?){{1,4}}|[{UP}](?:-?[{UP}]|-[a-z]|d(?:[aeo]s?(?=[{UP}]))?){{0,4}}(?:\s+d[aeo]s?\s+[{UP}])?|[{UP}](?:\s[{UP}]){{1,3}})(?:,?\s+(?:Jr|Sr|2nd|3rd|[4-9]th|III|II|IV)\b\.?)?)"
 # "LTGF", "EdS", "S-M", "G-JE", "H-y" (PubMed), "G L" (initials apart); a suffix after the initials: "Adcock EW 3rd", "Jacobs DR Jr"
 INITD = rf"(?:[{UP}]\.\s?-?){{1,4}}"
 END = r"(?=\s*(?:[,;.(&]|and\s|и\s|et\s+al|$))"
@@ -86,10 +86,13 @@ RX_TAIL = re.compile(rf"(?:\s*(?:,\s*(?:&|and)|,|;|&|and|и)\s*(?:{PART}{SUR}(?:
                      r"[\s.,:]*(?:\(\s*(?:[0-9]{4}[a-z]?(?:,\s*[A-Z][a-z]+\.?(?:\s+\d{1,2})?)?|n\.d\.)\s*\)|[0-9]{4}[a-z]?)?[\s.,:]*")
 DOI_RX = re.compile(r"10\.[0-9]{4,9}(?:\.[0-9]+)*/[^\s\"]+", re.I)  # SICI DOIs contain < and >
 URL_RX = re.compile(r"(?:https?://|www\.)\S+", re.I)
-NUM_RX = re.compile(r"^\s*(?:\[[0-9]{1,3}\]|[0-9]{1,3}[.)])\s+")
+NUM_RX = re.compile(r"^\s*(?:\[[0-9]{1,3}\]|[0-9]{1,3}[.)])(?:\s+|(?=[^\W\d_]))")  # "10.Shui LM": glued to the author
 HEADING_RX = re.compile(r"^\s*(references|bibliography|literature cited|список литературы|литература|список источников|библиография)\s*:?\s*$", re.I)
 CYR = re.compile("[а-яё]")
 LAT = re.compile("[a-z]")
+# letters of the other scripts a title or a name can come in: Greek, Hebrew, Arabic and Persian, Thai, Japanese, Chinese,
+# Korean
+OTH = re.compile("[\u0370-\u03ff\u0590-\u06ff\u0750-\u077f\u0e00-\u0e7f\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\ufb50-\ufdff\ufe70-\ufeff]")
 
 STOP = set("""the and for with from into onto its their are was were has have had this that these those via using use used
 based between during under over after before upon about than then also not but our your can may new among within without
@@ -714,6 +717,9 @@ def _explained(w: str, E: set[str]) -> bool:
 def _script(words: list[str]) -> str:
     c = sum(1 for w in words if CYR.search(w))
     l_ = sum(1 for w in words if LAT.search(w))
+    o = sum(1 for w in words if OTH.search(w))
+    if o > max(c, l_):
+        return "oth"
     return "cyr" if c > l_ else ("lat" if l_ else "")
 
 
@@ -938,11 +944,27 @@ def compare_author(author: dict, meta: dict, rest: str = "") -> dict:
     src = (author.get("parsed") or "").split()
     if b and src and ord(src[-1][0]) > 127 and a.split()[-1][1:] == b.split()[-1] and len(b.split()[-1]) >= 4:
         return _f("firstAuthor", "unrecognized", author["source"], author["parsed"], reg, "a_garbled")
+    # ... or Latin letters with Chinese signs among them, UTF-8 read in a Chinese code page ("R\u8e8eTLER" for "R\u00dcTTLER")
+    if re.search("[\u3400-\u9fff]", reg) and re.search("[A-Za-z]", reg):
+        return _f("firstAuthor", "unrecognized", author["source"], author["parsed"], reg, "a_garbled")
     # a surname cut short at ten signs in the registry ("Hajimahmoo" for "Hajimahmoodi", "M. El-Mess"): some publishers
     # deposit names cut to that length
     rl = (b.split() or [""])[-1]
     if len(reg.strip()) == 10 and len(rl) >= 4 and a.split()[-1].startswith(rl) and a.split()[-1] != rl:
         return _f("firstAuthor", "unrecognized", author["source"], author["parsed"], reg, "a_cut", {"first": reg})
+    # the last letter of the surname missing in the registry ("Noguch" for "Noguchi"): which one is right is for a person
+    if len(rl) >= 5 and a.split()[-1] == rl + a.split()[-1][-1:] and len(a.split()[-1]) == len(rl) + 1:
+        return _f("firstAuthor", "unrecognized", author["source"], author["parsed"], reg, "a_short", {"first": reg})
+    # the given name and the surname written as one word in the registry ("Shipradeep" for "Deep, S."): the registry
+    # word ends with the cited surname and begins with the cited initial
+    al = (a.split() or [""])[-1]
+    ini = re.findall(f"[{UP}]", (author.get("source") or "")[len(author.get("parsed") or ""):])
+    if ini and len(al) >= 4 and rl.endswith(al) and len(rl) - len(al) >= 3 and rl[0] == fold(ini[0]):
+        return _f("firstAuthor", "unrecognized", author["source"], author["parsed"], reg, "a_joined", {"first": reg})
+    # an address deposited as the first author ("Central Research Laboratory, ..., Chennai-600 078, India"): not a person
+    # to compare with
+    if reg.count(",") >= 2 and re.search(r"\b(?:University|Laboratory|Department|Faculty|College|Institute|Hospital|School)\b", reg):
+        return _f("firstAuthor", "unrecognized", author["source"], author["parsed"], reg, "a_affiliation")
     sa, sb = _script([a]), _script([b])
     if sa and sb and sa != sb:
         return _f("firstAuthor", "unrecognized", author["source"], author["parsed"], reg, "a_script")

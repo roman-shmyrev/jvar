@@ -687,3 +687,27 @@ def test_eighth_sample_rules():
     # numeric references and the modifier apostrophe in registry text
     assert refcheck.clean_registry("&#x201C;Metabolic Reprogramming&#x201D; in &#8220;cells&#8221;") == "“Metabolic Reprogramming” in “cells”"
     assert refcheck.fold("Crohnʼs") == refcheck.fold("crohn’s")
+
+
+def test_ninth_sample_rules():
+    # scripts other than Latin and Cyrillic
+    assert refcheck._script(["سنتز", "نانوالیاف"]) == "oth"
+    assert refcheck._script(["chitosan", "nanofibers"]) == "lat"
+    # the number of a reference glued to the author; a DOI at the start is not a number
+    assert refcheck.NUM_RX.sub("", "10.Shui LM,Chen K") == "Shui LM,Chen K"
+    assert refcheck.NUM_RX.sub("", "10.1016/j.x.2020.1") == "10.1016/j.x.2020.1"
+    # a particle inside PubMed initials; "EdS" still read
+    assert refcheck.parse_author("Sampaio AdaG, Chiappim W (2022) Effect")["parsed"] == "Sampaio"
+    assert refcheck.parse_author("Smith EdS, Jones A. Title")["parsed"] == "Smith"
+    # a joined registry name needs the cited initial at its start
+    meta = refcheck.meta_crossref({"author": [{"family": "Shipradeep", "sequence": "first"}]})
+    f = refcheck.compare_author({"state": "ok", "parsed": "Deep", "source": "Deep S"}, meta)
+    assert f["explanation"]["code"] == "a_joined"
+    f = refcheck.compare_author({"state": "ok", "parsed": "Deep", "source": "Deep K"}, meta)
+    assert f["status"] == "differs"
+    # the last letter missing in the registry ("Noguch"): a manual check; two letters missing is still a difference
+    meta = refcheck.meta_crossref({"author": [{"family": "Noguch", "sequence": "first"}]})
+    f = refcheck.compare_author({"state": "ok", "parsed": "Noguchi", "source": "Noguchi T"}, meta)
+    assert f["explanation"]["code"] == "a_short"
+    meta = refcheck.meta_crossref({"author": [{"family": "Nogu", "sequence": "first"}]})
+    assert refcheck.compare_author({"state": "ok", "parsed": "Noguchi", "source": "Noguchi T"}, meta)["status"] == "differs"

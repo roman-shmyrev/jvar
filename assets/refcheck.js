@@ -21,7 +21,7 @@
   var UP = "A-ZÀ-ÖØ-ÞĀ-ſƀ-ɏḀ-ỿА-ЯЁΑ-Ω", LO = "a-zß-öø-ÿĀ-ſƀ-ɏḀ-ỿа-яёα-ως", LET = UP + LO + "'’";
   var PART = "(?:(?:[Vv]an|[Vv]on|[Dd]er|[Dd]en|[Dd]ella|[Dd]el|[Dd]e|[Dd]i|[Dd]a|[Dd]u|[Dd]os|[Dd]as|[Dd]o|[Ll]e|[Ll]a|[Tt]er|[Tt]en|['’]t)\\s+)*";
   var SUR = "[" + UP + "][" + LET + "]+(?:-[" + LET + "]{2,}){0,3}";  // "Romero-del-Castillo"
-  var INIT = "(?:(?:(?:[" + UP + "]\\.\\s?-?){1,4}|[" + UP + "](?:-?[" + UP + "]|-[a-z]|d){0,4}(?:\\s+d[aeo]s?\\s+[" + UP + "])?|[" + UP + "](?:\\s[" + UP + "]){1,3})(?:,?\\s+(?:Jr|Sr|2nd|3rd|[4-9]th|III|II|IV)\\b\\.?)?)";
+  var INIT = "(?:(?:(?:[" + UP + "]\\.\\s?-?){1,4}|[" + UP + "](?:-?[" + UP + "]|-[a-z]|d(?:[aeo]s?(?=[" + UP + "]))?){0,4}(?:\\s+d[aeo]s?\\s+[" + UP + "])?|[" + UP + "](?:\\s[" + UP + "]){1,3})(?:,?\\s+(?:Jr|Sr|2nd|3rd|[4-9]th|III|II|IV)\\b\\.?)?)";
   // "LTGF", "EdS", "S-M", "G-JE", "H-y" (PubMed), "G L" (initials apart); a suffix after the initials: "Adcock EW 3rd", "Jacobs DR Jr"
   var INITD = "(?:[" + UP + "]\\.\\s?-?){1,4}";
   var END = "(?=\\s*(?:[,;.(&]|and\\s|и\\s|et\\s+al|$))";
@@ -46,7 +46,7 @@
              "[\\s.,:]*(?:\\(\\s*(?:[0-9]{4}[a-z]?(?:,\\s*[A-Z][a-z]+\\.?(?:\\s+\\d{1,2})?)?|n\\.d\\.)\\s*\\)|[0-9]{4}[a-z]?)?[\\s.,:]*";
   var DOI_SRC = "10\\.[0-9]{4,9}(?:\\.[0-9]+)*\\/[^\\s\"]+";  // SICI DOIs contain < and >
   var URL_RX = /(?:https?:\/\/|www\.)\S+/gi;
-  var NUM_RX = /^\s*(?:\[[0-9]{1,3}\]|[0-9]{1,3}[.)])\s+/;
+  var NUM_RX = /^\s*(?:\[[0-9]{1,3}\]|[0-9]{1,3}[.)])(?:\s+|(?=\p{L}))/u;  // "10.Shui LM": glued to the author
   var HEADING_RX = /^\s*(references|bibliography|literature cited|список литературы|литература|список источников|библиография)\s*:?\s*$/i;
 
   var STOP = toSet("the and for with from into onto its their are was were has have had this that these those via using use used " +
@@ -508,9 +508,13 @@
     }
     return false;
   }
+  // letters of the other scripts a title or a name can come in: Greek, Hebrew, Arabic and Persian, Thai, Japanese, Chinese,
+  // Korean
+  var OTH = /[\u0370-\u03ff\u0590-\u06ff\u0750-\u077f\u0e00-\u0e7f\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\ufb50-\ufdff\ufe70-\ufeff]/;
   function script(words) {
-    var c = 0, l = 0;
-    words.forEach(function (w) { if (/[а-яё]/.test(w)) c++; if (/[a-z]/.test(w)) l++; });
+    var c = 0, l = 0, o = 0;
+    words.forEach(function (w) { if (/[а-яё]/.test(w)) c++; if (/[a-z]/.test(w)) l++; if (OTH.test(w)) o++; });
+    if (o > Math.max(c, l)) return "oth";
     return c > l ? "cyr" : (l ? "lat" : "");
   }
   var RULE = { title: "rule_title", firstAuthor: "rule_author", year: "rule_year" };
@@ -717,10 +721,25 @@
     var src = String(author.parsed || "").split(/\s+/).filter(Boolean), al = a.split(" ").pop(), blw = b.split(" ").pop();
     if (b && src.length && src[src.length - 1].charCodeAt(0) > 127 && al.slice(1) === blw && blw.length >= 4)
       return F("firstAuthor", "unrecognized", author.source, author.parsed, reg, "a_garbled");
+    // ... or Latin letters with Chinese signs among them, UTF-8 read in a Chinese code page ("R\u8e8eTLER" for "R\u00dcTTLER")
+    if (/[\u3400-\u9fff]/.test(reg) && /[A-Za-z]/.test(reg))
+      return F("firstAuthor", "unrecognized", author.source, author.parsed, reg, "a_garbled");
     // a surname cut short at ten signs in the registry ("Hajimahmoo" for "Hajimahmoodi", "M. El-Mess"): some publishers
     // deposit names cut to that length
     if (reg.trim().length === 10 && blw.length >= 4 && al.indexOf(blw) === 0 && al !== blw)
       return F("firstAuthor", "unrecognized", author.source, author.parsed, reg, "a_cut", { first: reg });
+    // the last letter of the surname missing in the registry ("Noguch" for "Noguchi"): which one is right is for a person
+    if (blw.length >= 5 && al.length === blw.length + 1 && al.indexOf(blw) === 0)
+      return F("firstAuthor", "unrecognized", author.source, author.parsed, reg, "a_short", { first: reg });
+    // the given name and the surname written as one word in the registry ("Shipradeep" for "Deep, S."): the registry
+    // word ends with the cited surname and begins with the cited initial
+    var ini = String(author.source || "").slice(String(author.parsed || "").length).match(new RegExp("[" + UP + "]", "g"));
+    if (ini && al.length >= 4 && blw.length - al.length >= 3 && blw.slice(-al.length) === al && blw[0] === fold(ini[0]))
+      return F("firstAuthor", "unrecognized", author.source, author.parsed, reg, "a_joined", { first: reg });
+    // an address deposited as the first author ("Central Research Laboratory, ..., Chennai-600 078, India"): not a person
+    // to compare with
+    if ((reg.match(/,/g) || []).length >= 2 && /\b(?:University|Laboratory|Department|Faculty|College|Institute|Hospital|School)\b/.test(reg))
+      return F("firstAuthor", "unrecognized", author.source, author.parsed, reg, "a_affiliation");
     var sa = script([a]), sb = script([b]);
     if (sa && sb && sa !== sb) return F("firstAuthor", "unrecognized", author.source, author.parsed, reg, "a_script");
     // the surname of the second or third author of the record: some records put the corresponding author or an

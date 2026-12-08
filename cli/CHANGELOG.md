@@ -2,7 +2,25 @@
 
 All notable changes to jvar-verify. Dates are UTC.
 
-## 0.6.41 — 2026-12-08
+## 0.6.42 — 2026-12-08
+
+A ninth field sample, 60 papers from Wiley and PeerJ open-access, Japanese, African and biotechnology journals (Food Science & Nutrition, PeerJ, Heliyon, Bioscience of Microbiota, Food and Health, Pan African Medical Journal, 3 Biotech, Bioengineered and others), was checked with version 0.6.41 and read by hand; 38 of them carry printed references with a DOI (1,768). Before: 1,657 matches, 30 discrepancies, 81 manual checks. 19 discrepancies are errors of the reference (a DOI of another work, another year, a misspelt surname); 11 were not.
+
+### Fixed
+- A title the registry gives in a script other than Latin and Cyrillic (Persian, Arabic, Greek, Hebrew, Thai, Chinese, Japanese, Korean) while the reference gives it in English is a manual check (`t_script`), as Cyrillic already was; the same for a surname (`a_script`).
+- A registry surname in Latin letters with Chinese signs among them, UTF-8 read in a Chinese code page ("R躎TLER" for "RÜTTLER"), is a manual check (`a_garbled`).
+- A registry surname that is the given name and the surname written as one word ("Shipradeep" for "Deep, S.") is a manual check (`a_joined`): the registry word ends with the cited surname and begins with the cited initial.
+- An address deposited as the first author ("Central Research Laboratory, ..., Chennai-600 078, India") is a manual check (`a_affiliation`).
+- A registry surname one last letter shorter than the cited one ("Noguch" for "Noguchi") is a manual check (`a_short`): the registry may have lost the letter, or the reference added it (an affiliation mark glued to the name, "Kamal-Eldina", "Immohra").
+- The number of a reference glued to the first author ("10.Shui LM,Chen K") is taken off; a DOI at the start of a line is not touched.
+- A particle inside PubMed initials ("Sampaio AdaG") is read.
+
+### Changed
+- Field samples: in the new sample 25 manual checks and discrepancies became matches (1,657 → 1,682) and 11 discrepancies became manual checks (30 → 19); in the older samples (12,666 references) 2 discrepancies with an affiliation mark glued to the surname became manual checks; nothing else changed.
+
+### Tests
+- Six control cases (a Persian title, a surname spoilt in a Chinese code page, a joined name, an address as the author, a number glued to the author, a particle in the initials) and unit tests.
+
 
 An eighth field sample, papers from Elsevier open-access, clinical nutrition, wine chemistry and Middle-East journals (Food Chemistry: X, Ultrasonics Sonochemistry, Asia Pacific Journal of Clinical Nutrition, Lipids in Health and Disease, Molecules, Saudi Journal of Biological Sciences and others), was checked with version 0.6.40 and read by hand. 37 new papers were downloaded; 16 carry printed references with a DOI (956). Springer's plain printed text (the DOI only in the archive's structured copy) is now taken by `reffield.py --add-doi`, with the DOI added as an author would write it. Before: 922 matches, 3 discrepancies, 31 manual checks. Of the 3 discrepancies, 2 are errors of the reference (a DOI of another paper, "Jannas-Vekam" for Jannas-Vela); the third was a title cited in English translation of a Spanish one.
 

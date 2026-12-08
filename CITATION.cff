@@ -6,7 +6,7 @@ authors:
   - family-names: Shmyrev
     given-names: Roman
     affiliation: "Saint Petersburg State Institute of Technology (Technical University)"
-version: 0.6.41
+version: 0.6.42
 date-released: 2026-11-28
 license: MIT
 doi: 10.5281/zenodo.24665310
