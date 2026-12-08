@@ -458,6 +458,39 @@
     t.forEach(function (w) { if (FW_EN[w]) tEn[w] = 1; });
     return r.length >= 3 && !en(r) && ot(r) > 0 && Object.keys(tEn).length >= 2 && !ot(t);
   }
+  // forms of one word: British and American spelling ("standardised" / "standardized", "colour" / "color") and the plural
+  var FORMS = [["isation", "ization"], ["ised", "ized"], ["ises", "izes"], ["ising", "izing"], ["ise", "ize"], ["our", "or"]];
+  function wordForm(w) {
+    for (var i = 0; i < FORMS.length; i++) {
+      var a = FORMS[i][0];
+      if (w.length >= a.length && w.slice(-a.length) === a) { w = w.slice(0, -a.length) + FORMS[i][1]; break; }
+    }
+    if (w.slice(-3) === "ies" && w.length > 4) return w.slice(0, -3) + "y";
+    if (w.slice(-1) === "s" && w.slice(-2) !== "ss" && w.length > 3) return w.slice(0, -1);
+    return w;
+  }
+  function near1(a, b) {
+    // one letter added, dropped, changed, or two neighbours swapped ("Peformance", "reptlies"); long words only
+    if (a === b) return true;
+    if (Math.min(a.length, b.length) < 6 || Math.abs(a.length - b.length) > 1) return false;
+    if (a.length === b.length) {
+      var d = [];
+      for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) d.push(i);
+      return d.length === 1 || (d.length === 2 && d[1] === d[0] + 1 && a[d[0]] === b[d[1]] && a[d[1]] === b[d[0]]);
+    }
+    if (a.length > b.length) { var t = a; a = b; b = t; }
+    var j = 0;
+    while (j < a.length && a[j] === b[j]) j++;
+    return a.slice(j) === b.slice(j + 1);
+  }
+  function formsHits(rt, rest) {
+    var words = significant(rt); if (!words.length) words = fold(rt).split(" ").filter(Boolean);
+    var rs = significant(rest), have = toSet(rs.join(" ")), forms = toSet(rs.map(wordForm).join(" "));
+    var hits = words.filter(function (w) {
+      return have[w] || forms[wordForm(w)] || rs.some(function (x) { return near1(w, x) || near1(wordForm(w), wordForm(x)); });
+    }).length;
+    return [hits, words.length];
+  }
   function compareTitle(rest, seg, meta) {
     var rt = meta.title || "";
     if (meta.updates && meta.updates.length && RX_RETRACTED_LABEL.test(rt)) {
@@ -477,6 +510,12 @@
     for (var i = 0; i < alts.length; i++) {
       var r = compareTitleOne(rest, seg, Object.assign({}, meta, { title: alts[i] }));
       if (r.status === "match") { r.explanation = { code: "t_match_alt", params: { title: meta.title || "" } }; return r; }
+    }
+    // the same words in another form: the plural, British spelling, one letter mistyped in a long word
+    if (res.explanation.code === "t_uncertain" || res.explanation.code === "t_differs") {
+      var fh = formsHits(rt, rest);
+      if (fh[1] && fh[0] / fh[1] >= TH.title_match)
+        return F("title", "match", res.source, res.parsed, rt, "t_match_forms", { hits: fh[0], of: fh[1], pct: Math.round(fh[0] / fh[1] * 100) }, res.score);
     }
     // the title cited in English translation (often in brackets): no words to compare, which is not a difference
     if (res.status === "differs" && seg && translated(seg, rt))

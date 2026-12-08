@@ -2,6 +2,17 @@
 
 All notable changes to jvar-verify. Dates are UTC.
 
+## 0.6.36 — 2026-12-08
+
+A title that differs from the registry only in the form of its words (the plural, British or American spelling, one letter mistyped in a long word) was a manual check. The browser copy (refcheck.js) is changed line by line.
+
+### Changed
+- When the words of the title do not cover the registry title, they are compared once more by their form: "-ise/-isation/-our" as "-ize/-ization/-or", the plural as the singular, and in words of six letters or more one letter added, dropped, changed or two neighbours swapped ("Peformance", "reptlies"). If at least 85% of the significant words of the registry title are then found, as for any title, the title matches (`t_match_forms`) and the report says so. Short words are not forgiven a letter ("diet" / "dirt").
+- Field samples (`refdiff.py`, all 7,786 printed references): 6 manual checks became matches ("Considerations" / "Consideration", "standardized" / "standardised", "Peformance", "reptlies", "effects", "assessments"), nothing else changed. DOI search on the 300 held-out references: 285 suggestions instead of 284, all of them the right work.
+
+### Tests
+- A control case (a title in American spelling, the registry in British) and unit tests for the forms, the one-letter rule and the words it must not join.
+
 ## 0.6.35 — 2026-12-08
 
 An organisation listed first in the registry ("EFSA Panel on Contaminants in the Food Chain (CONTAM)") and named in the reference by the abbreviation of the panel ("EFSA (CONTAM)", "EFSA NDA Panel") was a manual check. The browser copy (refcheck.js) is changed line by line.

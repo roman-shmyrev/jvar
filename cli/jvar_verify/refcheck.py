@@ -644,6 +644,48 @@ def _translated(seg: str | None, rt: str) -> bool:
             and len(FW_EN.intersection(t)) >= 2 and not FW_OTHER.intersection(t))
 
 
+# forms of one word: British and American spelling ("standardised" / "standardized", "colour" / "color") and the plural
+FORMS = (("isation", "ization"), ("ised", "ized"), ("ises", "izes"), ("ising", "izing"), ("ise", "ize"), ("our", "or"))
+
+
+def _form(w: str) -> str:
+    for a, b in FORMS:
+        if w.endswith(a):
+            w = w[:-len(a)] + b
+            break
+    if w.endswith("ies") and len(w) > 4:
+        return w[:-3] + "y"
+    if w.endswith("s") and not w.endswith("ss") and len(w) > 3:
+        return w[:-1]
+    return w
+
+
+def _near1(a: str, b: str) -> bool:
+    # one letter added, dropped, changed, or two neighbours swapped ("Peformance", "reptlies"); long words only
+    if a == b:
+        return True
+    if min(len(a), len(b)) < 6 or abs(len(a) - len(b)) > 1:
+        return False
+    if len(a) == len(b):
+        d = [i for i in range(len(a)) if a[i] != b[i]]
+        return len(d) == 1 or (len(d) == 2 and d[1] == d[0] + 1 and a[d[0]] == b[d[1]] and a[d[1]] == b[d[0]])
+    if len(a) > len(b):
+        a, b = b, a
+    i = 0
+    while i < len(a) and a[i] == b[i]:
+        i += 1
+    return a[i:] == b[i + 1:]
+
+
+def _forms_hits(rt: str, rest: str) -> tuple[int, int]:
+    words = significant(rt) or fold(rt).split()
+    rs = significant(rest)
+    have, forms = set(rs), {_form(x) for x in rs}
+    hits = sum(1 for w in words if w in have or _form(w) in forms
+               or any(_near1(w, x) or _near1(_form(w), _form(x)) for x in rs))
+    return hits, len(words)
+
+
 def compare_title(rest: str, seg: str | None, meta: dict) -> dict:
     rt = meta.get("title") or ""
     if meta.get("updates") and RX_RETRACTED_LABEL.match(rt):
@@ -665,6 +707,12 @@ def compare_title(rest: str, seg: str | None, meta: dict) -> dict:
         if r["status"] == "match":
             r["explanation"] = {"code": "t_match_alt", "params": {"title": meta.get("title") or ""}}
             return r
+    # the same words in another form: the plural, British spelling, one letter mistyped in a long word
+    if res["explanation"]["code"] in ("t_uncertain", "t_differs"):
+        h, n = _forms_hits(rt, rest)
+        if n and h / n >= TH["title_match"]:
+            return _f("title", "match", res["source"], res["parsed"], rt, "t_match_forms",
+                      {"hits": h, "of": n, "pct": round(h / n * 100)}, res["score"])
     # the title cited in English translation (often in brackets): no words to compare, which is not a difference
     if res["status"] == "differs" and seg and _translated(seg, rt):
         return _f("title", "unrecognized", res["source"], res["parsed"], rt, "t_translated", {}, res["score"])

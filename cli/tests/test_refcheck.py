@@ -314,6 +314,33 @@ def test_a_title_cited_in_english_translation(seg, registry, code):
     assert f["status"] == ("unrecognized" if code == "t_translated" else "differs")
 
 
+@pytest.mark.parametrize("seg, registry, code", [
+    ("Formulation Considerations of Medicated Chewing Gum: A Review",
+     "Formulation Consideration of Medicated Chewing Gum: A Review", "t_match_forms"),          # the plural
+    ("Recommendations for the use of standardized abbreviations for the former Lactobacillus genera, reclassified in 2020",
+     "Recommendations for the use of standardised abbreviations for the former Lactobacillus genera, reclassified in the year 2020",
+     "t_match_forms"),                                                                          # British spelling
+    ("Antioxidants and Physical Peformance", "Antioxidants and physical performance", "t_match_forms"),  # a letter dropped
+    ("Ecosystem services provided by amphibian and reptlies in Neotropical ecosystems",
+     "Ecosystem services provided by amphibians and reptiles in Neotropical ecosystems", "t_match_forms"),  # swapped letters
+    # short words are not forgiven a letter ("diet" / "dirt"), and other words stay other words
+    ("Effects of dirt on growth of rats", "Effects of diet on growth of rats", "t_uncertain"),
+    ("Physical activity questionnaire", "Development and Validation of a Pregnancy Physical Activity Questionnaire", "t_differs"),
+])
+def test_the_same_words_in_another_form(seg, registry, code):
+    rest = "Smith J. " + seg + ". J Food Sci. 2021;10:1-9."
+    f = refcheck.compare_title(rest, seg, refcheck.meta_crossref({"title": [registry]}))
+    assert f["explanation"]["code"] == code
+
+
+@pytest.mark.parametrize("a, b, near", [
+    ("performance", "peformance", True), ("reptiles", "reptlies", True), ("standardised", "standardized", True),
+    ("hydrolysis", "hydrolysate", False), ("diet", "dirt", False), ("protein", "proteins", True),
+])
+def test_one_letter_in_a_long_word(a, b, near):
+    assert refcheck._near1(a, b) is near
+
+
 def test_the_reference_may_give_the_translated_title_of_the_record():
     m = {"title": ["Antalya Ekolojik Koşullarında Bazı Avokado Çeşitlerinin Meyve Özellikleri",
                    "Fruit characteristics of some avocado cultivars in Antalya ecological conditions"]}
