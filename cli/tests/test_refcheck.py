@@ -396,3 +396,38 @@ def test_two_dois_glued_together(doi, parts):
 def test_a_doi_glued_to_its_own_copy_counts_once():
     f = refcheck.find_doi("Ismail I. Meat analog. J Anim Sci Technol. 2020;62:111. 10.5187/jast.2020.62.2.11110.5187/jast.2020.62.2.111")
     assert (f["doi"], f["doiCount"]) == ("10.5187/jast.2020.62.2.111", 1)
+
+
+@pytest.mark.parametrize("rest, group, ok", [
+    ("EFSA Panel on Biological Hazards (2011). Scientific opinion.", "EFSA Panel on Biological Hazards (BIOHAZ)", True),
+    ("EFSA Panel on Additives and Products or Substances used in Animal Feed Rychen G., Aquilina G.",
+     "EFSA Panel on Additives and Products or Substances used in Animal Feed (FEEDAP)", True),
+    ("Health Organization (2011). Something.", "World Health Organization (WHO)", False),    # a word of the name is missing
+    ("Panel Hazards (2011). Something.", "EFSA Panel (BIOHAZ)", False),                     # fewer than three words left
+    ("Smith J. A study of the panel on hazards.", "EFSA Panel on Biological Hazards (BIOHAZ)", False),
+])
+def test_organisation_without_its_abbreviation(rest, group, ok):
+    assert refcheck.group_at_start(rest, group) is ok
+
+
+@pytest.mark.parametrize("doi, cands", [
+    ("10.1016/j.foodchem.2019.1252602019", ["10.1016/j.foodchem.2019.12", "10.1016/j.foodchem.2019.125260"]),
+    ("10.18637/jss.v050.i1225317082", ["10.18637/jss.v050.i12"]),
+    ("10.3390/foods13030379", []),
+    ("10.1016/j.lwt.2020", []),
+])
+def test_year_glued_to_a_doi(doi, cands):
+    assert refcheck.trimmed_dois(doi) == cands
+
+
+@pytest.mark.parametrize("cited, meta, code", [
+    ("2018", {"years": [2016], "hasPrint": False, "volume": None}, "y_no_issue"),
+    ("2019", {"years": [2016], "hasPrint": False, "volume": None}, "y_no_issue"),
+    ("2020", {"years": [2016], "hasPrint": False, "volume": None}, "y_differs"),   # too far
+    ("2018", {"years": [2016], "hasPrint": False, "volume": "58"}, "y_differs"),   # the record has its issue
+    ("2018", {"years": [2016], "hasPrint": True, "volume": None}, "y_differs"),
+    ("2024", {"years": [2013], "hasPrint": False, "volume": "9"}, "y_differs"),
+])
+def test_online_record_never_given_its_issue(cited, meta, code):
+    f = refcheck.compare_year({"state": "ok", "parsed": cited, "source": cited}, meta)
+    assert f["explanation"]["code"] == code

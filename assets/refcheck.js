@@ -270,9 +270,14 @@
   function trimmedDois(doi) {
     var m = RX_DOI_PAGE_TAIL.exec(doi);
     if (m) return [m[1]];
-    m = /^(10\.[0-9]{4,9}\/.*\D\d{2,4})(\d{8})$/.exec(doi);
-    if (m) return [m[1]];
-    return [];
+    // a PubMed number or the year of the reference glued to the end ("10.18637/jss.v050.i12" + "25317082",
+    // "10.1016/j.foodchem.2019.125260" + "2019"); each is tried in turn
+    var out = [];
+    [/^(10\.[0-9]{4,9}\/.*\D\d{2,4})(\d{8})$/, /^(10\.[0-9]{4,9}\/.*\D\d{3,8})((?:19|20)\d{2})$/].forEach(function (rx) {
+      var mm = rx.exec(doi);
+      if (mm && out.indexOf(mm[1]) < 0) out.push(mm[1]);
+    });
+    return out;
   }
   function lookup(doi, fetchFn, now) {
     now = now || nowIso;
@@ -493,7 +498,12 @@
     if (!words.length || !head.length) return false;
     if (words.length === 1) return words[0].length >= 3 && head[0] === words[0];
     var near = toSet(head.slice(0, 2 * words.length + 3).join(" "));
-    return words.every(function (w) { return near[w]; });
+    if (words.every(function (w) { return near[w]; })) return true;
+    // the abbreviation the registry adds in brackets ("EFSA Panel on Biological Hazards (BIOHAZ)") is often left out
+    // of the reference; the name without it must still have three words
+    var core = group.replace(/\s*\([^()]*\)\s*$/, "");
+    words = fold(core).split(" ").filter(function (w) { return w && !GROUP_STOP[w]; });
+    return core !== group && words.length >= 3 && words.every(function (w) { return near[w]; });
   }
   function compareAuthor(author, meta, rest) {
     var reg = meta.firstAuthor;
@@ -548,6 +558,10 @@
     // the year the DOI was registered, before the issue: the article was online ahead of print
     if (meta.created === +year.parsed && meta.created < Math.min.apply(null, ys))
       return F("year", "unrecognized", year.source, year.parsed, regs, "y_created", { years: regs, created: meta.created });
+    // the record has only the date it went online and no volume: it was not updated when the article got its issue,
+    // which is often a year or more later
+    if (meta.hasPrint === false && !meta.volume && +year.parsed - Math.max.apply(null, ys) > 1 && +year.parsed - Math.max.apply(null, ys) <= 3)
+      return F("year", "unrecognized", year.source, year.parsed, regs, "y_no_issue", { years: regs });
     return F("year", "differs", year.source, year.parsed, regs, "y_differs", { years: regs });
   }
 

@@ -2,6 +2,21 @@
 
 All notable changes to jvar-verify. Dates are UTC.
 
+## 0.6.29 — 2026-12-08
+
+A fourth field sample: 19 open-access papers (951 printed references) from journals not used before (Korean food and animal science journals, dairy, poultry and fermentation journals). Most of what was left are real errors in the papers. The browser copy (refcheck.js) is changed line by line.
+
+### Fixed
+- The registry names an organisation first with its abbreviation in brackets ("EFSA Panel on Biological Hazards (BIOHAZ)") and the reference leaves the abbreviation out. The first author was left unrecognised. It is now a match (`a_group`) when every other word of the name is at the start of the reference and at least three words are left.
+- A record with only the date the article went online and no volume was not updated when the article got its issue: a reference citing the issue year two or three years later was reported as another year. The year now goes to manual check with an explanation (`y_no_issue`). A record with a volume, or a year further off, is still a discrepancy.
+
+### Added
+- When the DOI system does not know a DOI, the same DOI without the year of the reference glued to its end ("10.1016/j.foodchem.2019.125260" + "2019") is looked up in Crossref too, as for a PubMed number (0.6.27). Both candidates are tried in turn; at most two more requests, and only for a DOI that does not exist.
+
+### Field result
+- New sample: 5 manual checks are now matches and 1 discrepancy is a manual check; no result is worse (from 895 match, 44 manual check, 8 discrepancy). One DOI that does not exist now names the DOI without the year, and its record agrees with the reference.
+- `refdiff.py` on the 6,058 printed references of the first samples: 2 discrepancies are manual checks (both records without a volume); nothing else changed. The third sample (0.6.28): unchanged.
+
 ## 0.6.28 — 2026-12-07
 
 A new field sample: 16 open-access papers (704 printed references) from journals not used before (Microbial Cell Factories, BMC Nutrition, PLoS One and Scientific Reports on shelf life, Journal of Food Science and Technology and others). Most of what was left are real errors in the papers. Three reading errors are fixed. The browser copy (refcheck.js) is changed line by line.

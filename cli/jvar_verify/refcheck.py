@@ -413,10 +413,14 @@ def trimmed_dois(doi: str) -> list[str]:
     m = RX_DOI_PAGE_TAIL.match(doi)
     if m:
         return [m.group(1)]
-    m = re.match(r"^(10\.[0-9]{4,9}/.*\D\d{2,4})(\d{8})$", doi)
-    if m:
-        return [m.group(1)]
-    return []
+    # a PubMed number or the year of the reference glued to the end ("10.18637/jss.v050.i12" + "25317082",
+    # "10.1016/j.foodchem.2019.125260" + "2019"); each is tried in turn
+    out = []
+    for rx in (r"^(10\.[0-9]{4,9}/.*\D\d{2,4})(\d{8})$", r"^(10\.[0-9]{4,9}/.*\D\d{3,8})((?:19|20)\d{2})$"):
+        m = re.match(rx, doi)
+        if m and m.group(1) not in out:
+            out.append(m.group(1))
+    return out
 
 
 def lookup(doi: str, fetch: Callable[[str], dict], now: Callable[[], str] = _now) -> dict:
@@ -693,7 +697,13 @@ def group_at_start(rest: str, group: str | None) -> bool:
     if len(words) == 1:
         return len(words[0]) >= 3 and head[0] == words[0]
     near = set(head[:2 * len(words) + 3])
-    return all(w in near for w in words)
+    if all(w in near for w in words):
+        return True
+    # the abbreviation the registry adds in brackets ("EFSA Panel on Biological Hazards (BIOHAZ)") is often left out
+    # of the reference; the name without it must still have three words
+    core = re.sub(r"\s*\([^()]*\)\s*$", "", group)
+    words = [w for w in fold(core).split() if w not in GROUP_STOP]
+    return core != group and len(words) >= 3 and all(w in near for w in words)
 
 
 def compare_author(author: dict, meta: dict, rest: str = "") -> dict:
@@ -757,6 +767,10 @@ def compare_year(year: dict, meta: dict) -> dict:
     # the year the DOI was registered, before the issue: the article was online ahead of print
     if meta.get("created") == int(year["parsed"]) and meta["created"] < min(ys):
         return _f("year", "unrecognized", year["source"], year["parsed"], regs, "y_created", {"years": regs, "created": meta["created"]})
+    # the record has only the date it went online and no volume: it was not updated when the article got its issue,
+    # which is often a year or more later
+    if meta.get("hasPrint") is False and not meta.get("volume") and 1 < int(year["parsed"]) - max(ys) <= 3:
+        return _f("year", "unrecognized", year["source"], year["parsed"], regs, "y_no_issue", {"years": regs})
     return _f("year", "differs", year["source"], year["parsed"], regs, "y_differs", {"years": regs})
 
 
