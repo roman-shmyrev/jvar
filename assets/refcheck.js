@@ -19,7 +19,7 @@
 
   // ---------- character classes (identical in Python) ----------
   var UP = "A-ZÀ-ÖØ-ÞĀ-ſƀ-ɏḀ-ỿА-ЯЁΑ-Ω", LO = "a-zß-öø-ÿĀ-ſƀ-ɏḀ-ỿа-яёα-ως", LET = UP + LO + "'’";
-  var PART = "(?:(?:[Vv]an|[Vv]on|[Dd]er|[Dd]en|[Dd]ella|[Dd]el|[Dd]e|[Dd]i|[Dd]a|[Dd]u|[Dd]os|[Dd]as|[Dd]o|[Ll]e|[Ll]a|[Tt]er|[Tt]en|['’]t)\\s+)*";
+  var PART = "(?:(?:[Vv]an|[Vv]on|[Dd]er|[Dd]en|[Dd]ella|[Dd]el|[Dd]e|[Dd]i|[Dd]a|[Dd]u|[Dd]os|[Dd]as|[Dd]o|[Ll]e|[Ll]a|[Tt]er|[Tt]en|['’]t|al|el)\\s+)*";
   var SUR = "[" + UP + "][" + LET + "]+(?:-[" + LET + "]{2,}){0,3}";  // "Romero-del-Castillo"
   var INIT = "(?:(?:(?:[" + UP + "]\\.\\s?-?){1,4}|[" + UP + "](?:-?[" + UP + "]|-[a-z]|d(?:[aeo]s?(?=[" + UP + "]))?){0,4}(?:\\s+d[aeo]s?\\s+[" + UP + "])?|[" + UP + "](?:\\s[" + UP + "]){1,3})(?:,?\\s+(?:Jr|Sr|2nd|3rd|[4-9]th|III|II|IV)\\b\\.?)?)";
   // "LTGF", "EdS", "S-M", "G-JE", "H-y" (PubMed), "G L" (initials apart); a suffix after the initials: "Adcock EW 3rd", "Jacobs DR Jr"
@@ -237,6 +237,8 @@
       var vol = /^[a-z]?\s*[,;]\s*(?!(?:19|20)\d\d\b)\d/.test(rest.slice(m.index + 4));
       // a page or issue number after its label ("Vol. 12. No. 7. P. 1985" in GOST) is not a year
       var page = /[.;]\s+(?:P|pp?|Pp|С|с|No|Art|№)\.?\s*$/.test(rest.slice(0, m.index));
+      // a volume that looks like a year right after the year (ACS: "Methods Mol. Biol. 2019, 1965, 139-153")
+      page = page || (/\b(?:1[89]|20)\d\d,\s$/.test(rest.slice(0, m.index)) && /^\s*(?:,\s*\d|\(\d)/.test(rest.slice(m.index + 4)));
       // a year inside a title in quotation marks ("“… in Southwest Ethiopia, 2022.” BMC Nutrition") belongs to the title
       var pre = rest.slice(0, m.index), post = rest.slice(m.index + 4);
       var quoted = [["“", "”"], ["«", "»"]].some(function (q) { return pre.lastIndexOf(q[0]) > pre.lastIndexOf(q[1]) && post.indexOf(q[1]) >= 0; }) ||
@@ -532,9 +534,15 @@
   // Indonesian or a Nordic language has its own and none of these (folded, so "üzerine" is "uzerine")
   var FW_EN = toSet("the of and in on for with to from by an at as is are its into under during between among");
   var FW_OTHER = toSet("de da do dos das em para por com ao aos del la el los las en con le les des du et pour sur dans und der die das von mit fur zur zum im ein eine di della delle dei il per nel nella y ve ile bir uzerine icin dan yang terhadap dengan pada untuk dari dalam och av og het een voor met");
+  var RX_IN_LANGUAGE = new RegExp("[(\\[]\\s*in\\s+(?:Spanish|Portuguese|French|German|Italian|Russian|Ukrainian|Chinese|Japanese|Korean|" +
+    "Turkish|Persian|Farsi|Arabic|Polish|Czech|Slovak|Hungarian|Romanian|Serbian|Croatian|Slovenian|" +
+    "Bulgarian|Greek|Dutch|Swedish|Norwegian|Danish|Finnish|Indonesian|Malay|Thai|Vietnamese|Hebrew|" +
+    "Lithuanian|Latvian|Estonian)\\b[^)\\]]*[)\\]]", "i");
   function translated(seg, rt) {
     // the reference gives the title in English, the registry only in the language of the paper
     var t = fold(seg).split(" ").filter(Boolean), r = fold(rt).split(" ").filter(Boolean);
+    // the reference says so ("... (in Spanish)", "[in Portuguese]") and the registry title is not English
+    if (RX_IN_LANGUAGE.test(seg || "") && r.length >= 3 && !r.some(function (w) { return FW_EN[w]; })) return true;
     var en = function (ws) { return ws.filter(function (w) { return FW_EN[w]; }).length; };
     var ot = function (ws) { return ws.filter(function (w) { return FW_OTHER[w]; }).length; };
     var tEn = {};
@@ -731,6 +739,9 @@
     // the last letter of the surname missing in the registry ("Noguch" for "Noguchi"): which one is right is for a person
     if (blw.length >= 5 && al.length === blw.length + 1 && al.indexOf(blw) === 0)
       return F("firstAuthor", "unrecognized", author.source, author.parsed, reg, "a_short", { first: reg });
+    // ... or one or two letters more in the registry ("Amadoubr" for "Amadou", markup left in a deposited name)
+    if (al.length >= 5 && blw.indexOf(al) === 0 && blw.length - al.length >= 1 && blw.length - al.length <= 2)
+      return F("firstAuthor", "unrecognized", author.source, author.parsed, reg, "a_long", { first: reg });
     // the given name and the surname written as one word in the registry ("Shipradeep" for "Deep, S."): the registry
     // word ends with the cited surname and begins with the cited initial
     var ini = String(author.source || "").slice(String(author.parsed || "").length).match(new RegExp("[" + UP + "]", "g"));

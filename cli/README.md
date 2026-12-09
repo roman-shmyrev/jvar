@@ -64,7 +64,7 @@ The tests run without network access on public data: recorded registry responses
 
 ## Citing
 
-Every release is archived on Zenodo. To cite jvar-verify (any version): Shmyrev R. *jvar-verify: open verification of manuscripts for JVAR*. Zenodo. https://doi.org/10.5281/zenodo.24665310. Each version also has its own DOI, listed on the Zenodo record (0.3.5: https://doi.org/10.5281/zenodo.24665311).
+Every release is archived on Zenodo. To cite jvar-verify (any version): Shmyrev R. *jvar-verify: open verification of manuscripts for JVAR*. Zenodo. https://doi.org/10.5281/zenodo.24665310. Each version also has its own DOI, listed on the Zenodo record (0.6.42: https://doi.org/10.5281/zenodo.24989490; 0.3.5: https://doi.org/10.5281/zenodo.24665311).
 
 ## Licence
 

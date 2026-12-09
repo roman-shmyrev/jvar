@@ -711,3 +711,20 @@ def test_ninth_sample_rules():
     assert f["explanation"]["code"] == "a_short"
     meta = refcheck.meta_crossref({"author": [{"family": "Nogu", "sequence": "first"}]})
     assert refcheck.compare_author({"state": "ok", "parsed": "Noguchi", "source": "Noguchi T"}, meta)["status"] == "differs"
+
+
+def test_tenth_sample_rules():
+    # ACS: a volume that looks like a year right after the year
+    assert refcheck.parse_year("Methods Mol. Biol. 2019, 1965, 139–153.")["parsed"] == "2019"
+    assert refcheck.parse_year("Biochim. Biophys. Acta 2020, 1865 (3), 158678")["parsed"] == "2020"
+    # a lower-case Arabic article; "et al" untouched
+    assert refcheck.parse_author("al Theyab A.; Almutairi T. Epigenetic")["parsed"] == "al Theyab"
+    assert refcheck.parse_author("Smith J, et al. Title")["parsed"] == "Smith"
+    # a title marked "(in Spanish)" with a registry title that is not English
+    assert refcheck._translated("Food consumption frequency methods (in Spanish)", "Métodos de frecuencia de consumo alimentario")
+    assert not refcheck._translated("Food consumption frequency methods (in Spanish)", "Food frequency methods in the elderly")
+    # one or two letters more in the registry surname; three is a difference
+    meta = refcheck.meta_crossref({"author": [{"family": "Amadoubr", "sequence": "first"}]})
+    assert refcheck.compare_author({"state": "ok", "parsed": "Amadou", "source": "Amadou I."}, meta)["explanation"]["code"] == "a_long"
+    meta = refcheck.meta_crossref({"author": [{"family": "Amadouxyz", "sequence": "first"}]})
+    assert refcheck.compare_author({"state": "ok", "parsed": "Amadou", "source": "Amadou I."}, meta)["status"] == "differs"

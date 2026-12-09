@@ -2,7 +2,22 @@
 
 All notable changes to jvar-verify. Dates are UTC.
 
-## 0.6.42 — 2026-12-08
+## 0.6.43 — 2026-12-09
+
+A tenth field sample, papers from ACS, RSC, Springer food journals, US clinical nutrition and MDPI (ACS Omega, ACS Food Science & Technology, Journal of Agricultural and Food Chemistry, RSC Advances, Food Analytical Methods, Advances in Nutrition, Foods, Nutrients and others), was checked with version 0.6.42 and read by hand. Most MDPI, Springer and Advances in Nutrition papers deposit only structured references, with no printed text to check; 54 papers carry printed references with a DOI (3,364), most of them ACS. Before: 3,289 matches, 15 discrepancies, 58 manual checks, 2 incomplete. 12 discrepancies are errors of the reference (a DOI of another work, made-up or garbled author lists); 3 were not.
+
+### Fixed
+- A volume number that looks like a year right after the year (ACS: "Methods Mol. Biol. 2019, 1965, 139–153") is no longer read as the year.
+- A title marked as translated ("Food consumption frequency methods (in Spanish)", "[in Portuguese]") while the registry title is not English is a manual check (`t_translated`).
+- One or two letters more at the end of the registry surname ("Amadoubr" for "Amadou", markup left in a deposited name) is a manual check (`a_long`), the counterpart of `a_short`.
+- A lower-case Arabic article before the surname ("al Theyab A.") is read.
+
+### Changed
+- Field samples: in the new sample matches 3,289 → 3,296 and discrepancies 15 → 12 (2 became manual checks, 1, "2019, 1965", a match; the 2 incomplete, network failures, were checked on the second run); in the older samples (14,434 references) 2 discrepancies became manual checks, a surname that lost its last letter in the reference ("Abdulla" for Abdullah), nothing else changed.
+
+### Tests
+- Four control cases (an ACS volume like a year, a title marked "in Spanish", a longer registry surname, "al" before the surname) and unit tests.
+
 
 A ninth field sample, 60 papers from Wiley and PeerJ open-access, Japanese, African and biotechnology journals (Food Science & Nutrition, PeerJ, Heliyon, Bioscience of Microbiota, Food and Health, Pan African Medical Journal, 3 Biotech, Bioengineered and others), was checked with version 0.6.41 and read by hand; 38 of them carry printed references with a DOI (1,768). Before: 1,657 matches, 30 discrepancies, 81 manual checks. 19 discrepancies are errors of the reference (a DOI of another work, another year, a misspelt surname); 11 were not.
 

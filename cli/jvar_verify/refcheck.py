@@ -60,7 +60,7 @@ def load_i18n() -> dict:
 UP = "A-ZÀ-ÖØ-ÞĀ-ſƀ-ɏḀ-ỿА-ЯЁΑ-Ω"
 LO = "a-zß-öø-ÿĀ-ſƀ-ɏḀ-ỿа-яёα-ως"
 LET = UP + LO + "'’"
-PART = r"(?:(?:[Vv]an|[Vv]on|[Dd]er|[Dd]en|[Dd]ella|[Dd]el|[Dd]e|[Dd]i|[Dd]a|[Dd]u|[Dd]os|[Dd]as|[Dd]o|[Ll]e|[Ll]a|[Tt]er|[Tt]en|['’]t)\s+)*"
+PART = r"(?:(?:[Vv]an|[Vv]on|[Dd]er|[Dd]en|[Dd]ella|[Dd]el|[Dd]e|[Dd]i|[Dd]a|[Dd]u|[Dd]os|[Dd]as|[Dd]o|[Ll]e|[Ll]a|[Tt]er|[Tt]en|['’]t|al|el)\s+)*"
 SUR = rf"[{UP}][{LET}]+(?:-[{LET}]{{2,}}){{0,3}}"  # "Romero-del-Castillo"
 INIT = rf"(?:(?:(?:[{UP}]\.\s?-?){{1,4}}|[{UP}](?:-?[{UP}]|-[a-z]|d(?:[aeo]s?(?=[{UP}]))?){{0,4}}(?:\s+d[aeo]s?\s+[{UP}])?|[{UP}](?:\s[{UP}]){{1,3}})(?:,?\s+(?:Jr|Sr|2nd|3rd|[4-9]th|III|II|IV)\b\.?)?)"
 # "LTGF", "EdS", "S-M", "G-JE", "H-y" (PubMed), "G L" (initials apart); a suffix after the initials: "Adcock EW 3rd", "Jacobs DR Jr"
@@ -367,6 +367,9 @@ def parse_year(rest: str) -> dict:
         vol = bool(re.match(r"[a-z]?\s*[,;]\s*(?!(?:19|20)\d\d\b)\d", rest[m.end():]))
         # a page or issue number after its label ("Vol. 12. No. 7. P. 1985" in GOST) is not a year
         page = bool(re.search(r"[.;]\s+(?:P|pp?|Pp|С|с|No|Art|№)\.?\s*$", rest[:m.start()]))
+        # a volume that looks like a year right after the year (ACS: "Methods Mol. Biol. 2019, 1965, 139-153")
+        page = page or bool(re.search(r"\b(?:1[89]|20)\d\d,\s$", rest[:m.start()])
+                            and re.match(r"\s*(?:,\s*\d|\(\d)", rest[m.end():]))
         # a year inside a title in quotation marks ("“… in Southwest Ethiopia, 2022.” BMC Nutrition") belongs to the title
         pre, post = rest[:m.start()], rest[m.end():]
         quoted = any(pre.rfind(o) > pre.rfind(c) and c in post for o, c in (("“", "”"), ("«", "»"))) or \
@@ -743,9 +746,18 @@ FW_EN = set("the of and in on for with to from by an at as is are its into under
 FW_OTHER = set("de da do dos das em para por com ao aos del la el los las en con le les des du et pour sur dans und der die das von mit fur zur zum im ein eine di della delle dei il per nel nella y ve ile bir uzerine icin dan yang terhadap dengan pada untuk dari dalam och av og het een voor met".split())
 
 
+RX_IN_LANGUAGE = re.compile(r"[(\[]\s*in\s+(?:Spanish|Portuguese|French|German|Italian|Russian|Ukrainian|Chinese|Japanese|Korean|"
+                            r"Turkish|Persian|Farsi|Arabic|Polish|Czech|Slovak|Hungarian|Romanian|Serbian|Croatian|Slovenian|"
+                            r"Bulgarian|Greek|Dutch|Swedish|Norwegian|Danish|Finnish|Indonesian|Malay|Thai|Vietnamese|Hebrew|"
+                            r"Lithuanian|Latvian|Estonian)\b[^)\]]*[)\]]", re.I)
+
+
 def _translated(seg: str | None, rt: str) -> bool:
     # the reference gives the title in English, the registry only in the language of the paper
     t, r = fold(seg).split(), fold(rt).split()
+    # the reference says so ("... (in Spanish)", "[in Portuguese]") and the registry title is not English
+    if RX_IN_LANGUAGE.search(seg or "") and len(r) >= 3 and not FW_EN.intersection(r):
+        return True
     # one English function word is enough when two words share their first five letters with the registry's
     # ("absorptimetry" / "absorciometria", "clinical" / "clinicas"): the same title translated
     stems = {w[:5] for w in r if len(w) >= 6}
@@ -955,6 +967,10 @@ def compare_author(author: dict, meta: dict, rest: str = "") -> dict:
     # the last letter of the surname missing in the registry ("Noguch" for "Noguchi"): which one is right is for a person
     if len(rl) >= 5 and a.split()[-1] == rl + a.split()[-1][-1:] and len(a.split()[-1]) == len(rl) + 1:
         return _f("firstAuthor", "unrecognized", author["source"], author["parsed"], reg, "a_short", {"first": reg})
+    # ... or one or two letters more in the registry ("Amadoubr" for "Amadou", markup left in a deposited name)
+    al_ = a.split()[-1] if a.split() else ""
+    if len(al_) >= 5 and rl.startswith(al_) and 1 <= len(rl) - len(al_) <= 2:
+        return _f("firstAuthor", "unrecognized", author["source"], author["parsed"], reg, "a_long", {"first": reg})
     # the given name and the surname written as one word in the registry ("Shipradeep" for "Deep, S."): the registry
     # word ends with the cited surname and begins with the cited initial
     al = (a.split() or [""])[-1]
