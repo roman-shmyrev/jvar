@@ -2,6 +2,13 @@
 
 All notable changes to jvar-verify. Dates are UTC.
 
+## 0.6.48 — 2026-12-13
+
+The style estimate tried on a chatbot it had not seen, then retrained with it.
+
+### Changed
+- `aistyle`: 19 texts of YandexGPT (Alice, free web version; abstracts, abstracts with figures, coursework introductions, abstracts asked to "not sound like a neural network"; titles of Vestnik VSUET articles not used in training) were first scored by the 0.6.47 model: 9 of 19 caught (47 %), against 79 % for Claude texts — a chatbot the model has not seen is found less often. The texts were then added to training (`detector/data/other/`). Out-of-fold, at the threshold of 1 % false alarms on abstracts: 16 of 19 YandexGPT texts caught (84 %), 83 % of Claude texts; 2.5 % false alarms on a journal left out of training and 1 of 227 pieces of introductions, as before; AI-written guides of this site (another genre) 65 of 111 (about 60 %), as before. `ERRORS` and the page text say this. Still not tested: ChatGPT, GigaChat, student writing, AI text rewritten by hand.
+
 ## 0.6.47 — 2026-12-12
 
 Two estimates on the teachers' page, at the request of the editor: how much of a work reads like AI, and how much of it matches other works. Both are labelled as estimates that can be wrong, with what they rest on.
