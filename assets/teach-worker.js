@@ -50,7 +50,8 @@ def compare(keys, source_keys, common_keys):
     works = [WORKS[k] for k in keys if k in WORKS]
     srcs = [SOURCES[k] for k in source_keys if k in SOURCES]
     com = [SOURCES[k][1] for k in common_keys if k in SOURCES]
-    return json.dumps(teach.compare(works, srcs, com), ensure_ascii=False)
+    pairs = teach.compare(works, srcs, com)
+    return json.dumps({"pairs": pairs, "shares": teach.shares(pairs)}, ensure_ascii=False)
 
 def forget(key):
     WORKS.pop(key, None); SOURCES.pop(key, None)

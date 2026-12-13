@@ -9,19 +9,22 @@ Per work:
   citations     in-text citations against the reference list
   ai_use        whether the work has a statement on the use of AI, and what it names
   ai_signs      traces a chat assistant leaves (aisigns.py) and references whose DOI is not registered or belongs
-                to another work: each sign with its quote, never a score
+                to another work: each sign with its quote
+  ai_style      a statistical estimate (aistyle.py): the share of the running text whose style resembles AI
+                output, with the pieces behind it and the measured error rates; an estimate, not evidence
   numbers       p-values and table totals, where the work has them
-Across works:   similarity.py (matching passages between works and against the texts the teacher adds)
+Across works:   similarity.py (matching passages between works and against the texts the teacher adds) and
+                shares(): the part of each work found in any other work or comparison text
 
 Nothing here says that a text was written by AI, or that a work is plagiarised: it shows what was found and where,
-and the teacher decides.
+with estimates marked as estimates, and the teacher decides.
 """
 from __future__ import annotations
 
 import re
 from pathlib import Path
 
-from . import aisigns, checks, citations, extract, pvalues, refs, sections, similarity, totals
+from . import aisigns, aistyle, checks, citations, extract, pvalues, refs, sections, similarity, totals
 
 _CAPTION_TAB = re.compile(r"^\s*(?:таблица|табл\.|table)\s+[\dA-ZА-Я][\d.\-–]*", re.I)
 _CAPTION_FIG = re.compile(r"^\s*(?:рисунок|рис\.|figure|fig\.)\s+[\dA-ZА-Я][\d.\-–]*", re.I)
@@ -88,6 +91,17 @@ def _ref_signs(run: dict | None) -> list[dict]:
     return out
 
 
+# service markers that name the chat service they come from; a reply phrase names none
+_BOTS = (("ChatGPT", re.compile(r"chatgpt|openai|oaicite|contentReference|citeturn|turn\d+(?:search|news|view)|【\d", re.I)),
+         ("Copilot", re.compile(r"copilot", re.I)),
+         ("Perplexity", re.compile(r"perplexity", re.I)))
+
+
+def bot(quote: str) -> str | None:
+    """The chat service a marker belongs to, when the marker itself says so."""
+    return next((name for name, rx in _BOTS if rx.search(quote)), None)
+
+
 def analyse(path: str | Path, name: str | None = None, online: bool = True, fetch=None) -> dict:
     """The conclusion for one work, as plain data (JSON-ready)."""
     ms = extract.load(path)
@@ -101,7 +115,8 @@ def analyse(path: str | Path, name: str | None = None, online: bool = True, fetc
     ai_item = next((i for i in disc.items if i.label == "AI-use statement"), None)
     numbers = [c for c in (pvalues.check(ms.text + "\n" + "\n".join(" ".join(r) for t in ms.tables for r in t)),
                            totals.check(ms.tables + ms.md_tables)) if c is not None]
-    signs = [{"kind": s.kind, "quote": s.quote, "paragraph": s.paragraph} for s in aisigns.find(ms.paragraphs)]
+    signs = [{"kind": s.kind, "quote": s.quote, "paragraph": s.paragraph, **({"bot": b} if (b := bot(s.quote)) else {})}
+             for s in aisigns.find(ms.paragraphs)]
     from dataclasses import asdict
     return {
         "name": name or Path(path).name,
@@ -113,6 +128,7 @@ def analyse(path: str | Path, name: str | None = None, online: bool = True, fetc
         "ai_use": {"section": bool(sec.get("ai_use")), "found": bool(ai_item and ai_item.status == "pass"),
                    "item": asdict(ai_item) if ai_item else None},
         "ai_signs": signs + _ref_signs(ref_run),
+        "ai_style": aistyle.estimate(similarity.body(ms.paragraphs)),
         "numbers": [asdict(c) for c in numbers],
         "_paragraphs": ms.paragraphs,
     }
@@ -130,9 +146,26 @@ def compare(works: list[dict], sources: list[tuple[str, list[str]]] | None = Non
         a, b = by[m.a], by[m.b]
         out.append({"a": m.a, "b": m.b, "b_is_source": any(m.b == s.name for s in src),
                     "share_a": round(m.share_a, 4), "share_b": round(m.share_b, 4),
+                    "a_words": a.size, "b_words": b.size,
+                    "a_spans": [[p.a_start, p.a_end] for p in m.passages],
+                    "b_spans": [[p.b_start, p.b_end] for p in m.passages],
                     "passages": [{"words": p.words, "a": similarity.passage_text(a, p.a_start, p.a_end),
                                   "b": similarity.passage_text(b, p.b_start, p.b_end)} for p in m.passages]})
     return out
+
+
+def shares(pairs: list[dict]) -> dict[str, float]:
+    """Per work: the share of its words that match any other work or comparison text (overlaps counted once)."""
+    cover: dict[str, set[int]] = {}
+    size: dict[str, int] = {}
+    for m in pairs:
+        for side in ("a", "b"):
+            name = m[side]
+            size[name] = m[side + "_words"]
+            got = cover.setdefault(name, set())
+            for s, e in m[side + "_spans"]:
+                got.update(range(s, e))
+    return {n: round(len(c) / size[n], 4) if size[n] else 0.0 for n, c in cover.items()}
 
 
 def public(work: dict) -> dict:

@@ -60,8 +60,8 @@
   "en": "Checking student works (for teachers)",
   "ru": "Проверка студенческих работ (для преподавателей)",
   "status": "development",
-  "note_en": "<a href=\"teachers.html\">In the browser</a>, .docx or PDF with text; the check starts when a file is added: composition, references, citations, the AI-use statement, traces a chat assistant leaves and doubtful DOIs (each with its quote, never a score), matching passages between the works of a group and against texts the teacher adds. Not a check against the internet. Being tried on real student works.",
-  "note_ru": "<a href=\"teachers.html\">В браузере</a>, .docx или PDF с текстом; проверка начинается, как только добавлен файл: состав, источники, ссылки, заявление об ИИ, следы чат-ассистента и сомнительные DOI (каждый с цитатой, без процентов), совпадающие фрагменты между работами группы и с текстами, которые добавил преподаватель. Не проверка по интернету. Проходит пробу на настоящих студенческих работах."
+  "note_en": "<a href=\"teachers.html\">In the browser</a>, .docx or PDF with text; the check starts when a file is added: composition, references, citations, the AI-use statement, traces a chat assistant leaves and doubtful DOIs (each with its quote), an estimate of how much of the text reads like AI (Russian, can be wrong), matching passages between the works of a group and against texts the teacher adds, with the share of each work. Not a check against the internet. Being tried on real student works.",
+  "note_ru": "<a href=\"teachers.html\">В браузере</a>, .docx или PDF с текстом; проверка начинается, как только добавлен файл: состав, источники, ссылки, заявление об ИИ, следы чат-ассистента и сомнительные DOI (каждый с цитатой), оценка того, сколько текста похоже на ИИ по стилю (русский текст, может ошибаться), совпадающие фрагменты между работами группы и с текстами, которые добавил преподаватель, с долей по каждой работе. Не проверка по интернету. Проходит пробу на настоящих студенческих работах."
  },
  {
   "id": "code",

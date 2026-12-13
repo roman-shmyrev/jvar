@@ -2,6 +2,18 @@
 
 All notable changes to jvar-verify. Dates are UTC.
 
+## 0.6.47 — 2026-12-12
+
+Two estimates on the teachers' page, at the request of the editor: how much of a work reads like AI, and how much of it matches other works. Both are labelled as estimates that can be wrong, with what they rest on.
+
+### Added
+- `aistyle`: a style estimate for Russian text. A logistic model on style features (sentence length and its spread, word length, punctuation, stock connectives, type-token ratio, digits; hashed character 3–5-grams of short words and endings; "ё" read as "е") scores each piece of about 200 words of the running text; the figure is the share of the text in pieces above a threshold set at 1 % of human pieces. Trained in `detector/` (not published with the site): 2,743 abstracts of two Russian food-science journals published up to 2021, and 360 texts written for this purpose by Claude Opus, Sonnet and Haiku (abstracts, abstracts with figures, coursework introductions, and abstracts asked to "not sound like AI"). Out-of-fold, at that threshold: 79 % of the AI texts caught; 2.5 % false alarms on a journal left out of training; 1 of 227 pieces of article introductions (another genre) marked; 1 of 79 introductions as a work. AI-written Russian guides of this site (another genre): about 60 % caught. Not tested: ChatGPT, GigaChat, YandexGPT, student writing, AI text rewritten by hand. The page says all this next to the figure.
+- `teach.shares`: per work, the share of its words found in any other work or comparison text (overlaps counted once); `teach.compare` pairs carry the word spans.
+- `teach.bot`: a chat-service marker is named when the marker itself says which service it comes from (ChatGPT, Copilot, Perplexity); reply phrases name none.
+
+### Tests
+- `test_aistyle.py`; the browser test `site/tests/teach/` checks the shares, the style estimate and the named marker (14 checks).
+
 ## 0.6.46 — 2026-12-12
 
 Checks for teachers (the site's page "For teachers", `teachers.html`): a group of student papers is checked in the browser, each paper gets a conclusion, and the group gets the passages that match between papers. Never a score: every finding comes with its quote, and the page says what is not checked (no "percentage of AI", no search of the internet or plagiarism databases).

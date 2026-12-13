@@ -10,6 +10,7 @@
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const L = (en, ru, tag) => `<${tag || "span"} lang="en">${en}</${tag || "span"}><${tag || "span"} lang="ru">${ru}</${tag || "span"}>`;
   const lang = () => document.documentElement.getAttribute("data-lang") === "ru" ? "ru" : "en";
+  const approx = (x) => "≈ " + Math.round(x * 100) + " %";
   const pct = (x) => (Math.round(x * 1000) / 10).toLocaleString(lang() === "ru" ? "ru-RU" : "en-GB") + " %";
   const plural = (n, one, few, many) => { const a = n % 10, b = n % 100; return a === 1 && b !== 11 ? one : a >= 2 && a <= 4 && (b < 12 || b > 14) ? few : many; };
 
@@ -38,7 +39,7 @@
   let worker = null, ready = null, pumping = false, compareDue = false, seq = 0;
   // every file the teacher added, with its state: queued, running, done, failed
   const items = { works: [], sources: [], common: [] };
-  const state = { results: [], matches: [], failed: [], checkedAt: "", sources: items.sources };
+  const state = { results: [], matches: [], shares: {}, failed: [], checkedAt: "", sources: items.sources };
   const PDFJS = "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/build/";
 
   // ------------------------------------------------------------------ files
@@ -252,9 +253,9 @@
       const keys = done("works"), src = done("sources"), com = done("common");
       if (keys.length > 1 || (keys.length && src.length)) {
         status("Comparing the papers…", "Сравниваю работы…");
-        try { state.matches = (await ask({ type: "compare", keys, sources: src, common: com })).matches; }
-        catch (e) { state.matches = []; }
-      } else state.matches = [];
+        try { const r = (await ask({ type: "compare", keys, sources: src, common: com })).matches; state.matches = r.pairs; state.shares = r.shares; }
+        catch (e) { state.matches = []; state.shares = {}; }
+      } else { state.matches = []; state.shares = {}; }
       sync(); render();
     }
     pumping = false;
@@ -290,15 +291,20 @@
         + (rc ? `<span class="t-sub">${L(`match ${rc.match}`, `совпали ${rc.match}`)}${rc.mismatch ? ` · <b>${L(`differ ${rc.mismatch}`, `расходятся ${rc.mismatch}`)}</b>` : ""}${rc.manual ? ` · ${L(`by hand ${rc.manual}`, `вручную ${rc.manual}`)}` : ""}</span>` : "");
       const use = w.ai_use.found ? L("Yes", "Есть") : `<span class="t-no">${L("No", "Нет")}</span>`;
       const sg = signs ? `<a class="t-flag" href="#t-${w.key}-signs">${signs}</a>` : `<span class="t-zero">0</span>`;
-      const sim = top ? `<a class="t-flag${top.share >= 0.1 ? "" : " soft"}" href="#t-${w.key}-sim">${pct(top.share)}</a><span class="t-sub">${top.isSource ? L("with a comparison text", "с текстом для сравнения") : L("with", "с")} ${esc(top.other)}</span>` : `<span class="t-zero">—</span>`;
+      const all = state.shares[w.name] || 0;
+      const sim = top ? `<a class="t-flag${all >= 0.1 ? "" : " soft"}" href="#t-${w.key}-sim">${approx(all)}</a><span class="t-sub">${L("most with", "больше всего с")} ${esc(top.other)}</span>` : `<span class="t-zero">—</span>`;
+      const st = w.ai_style || {};
+      const sty = st.applies ? (st.share >= 0.15 ? `<a class="t-flag${st.share >= 0.5 ? "" : " soft"}" href="#t-${w.key}-est">${approx(st.share)}</a>` : `<span class="t-zero">${approx(st.share)}</span>`)
+        : `<span class="t-zero">—</span><span class="t-sub">${st.reason === "language" ? L("Russian only", "только русский") : L("too short", "мало текста")}</span>`;
       return `<tr><td class="t-work"><a href="#t-${w.key}">${esc(w.title)}</a><span class="t-sub t-file">${esc(w.name)}</span></td>`
         + `<td class="t-n" data-en="Words" data-ru="Слов"><div>${c.words.toLocaleString(lang() === "ru" ? "ru-RU" : "en-GB")}</div></td>`
         + `<td class="t-n" data-en="References" data-ru="Источники"><div>${refs}</div></td><td data-en="AI-use statement" data-ru="Заявление об ИИ"><div>${use}</div></td>`
-        + `<td class="t-n" data-en="AI traces" data-ru="Следы ИИ"><div>${sg}</div></td><td class="t-n" data-en="Matches" data-ru="Совпадения"><div>${sim}</div></td></tr>`;
+        + `<td class="t-n" data-en="AI traces" data-ru="Следы ИИ"><div>${sg}</div></td><td class="t-n" data-en="AI-like style, estimate" data-ru="Похоже на ИИ, оценка"><div>${sty}</div></td><td class="t-n" data-en="Matches, estimate" data-ru="Совпадения, оценка"><div>${sim}</div></td></tr>`;
     }).join("");
     return `<div class="t-scroll"><table class="int t-group"><thead><tr><th>${L("Work", "Работа")}</th><th>${L("Words", "Слов")}</th>`
       + `<th>${L("References", "Источники")}</th><th>${L("AI-use statement", "Заявление об ИИ")}</th><th>${L("AI traces", "Следы ИИ")}</th>`
-      + `<th>${L("Matches", "Совпадения")}</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+      + `<th>${L("AI-like style*", "Похоже на ИИ*")}</th><th>${L("Matches*", "Совпадения*")}</th></tr></thead><tbody>${rows}</tbody></table></div>`
+      + `<p class="t-star">${L("* Estimates, they can be wrong. What each rests on is in the conclusion for the work below.", "* Оценки, могут ошибаться. На чём каждая основана — в заключении по работе ниже.")}</p>`;
   }
 
   function itemList(check, keep) {
@@ -329,7 +335,33 @@
       extra = `<p class="t-note">DOI <code>${esc(s.doi)}</code></p>`;
     }
     const where = s.n ? L(`reference ${s.n}`, `источник ${s.n}`) : L(`paragraph ${s.paragraph + 1}`, `абзац ${s.paragraph + 1}`);
-    return `<li><span class="t-where">${where}</span><blockquote>${esc(s.quote)}</blockquote>${extra}</li>`;
+    const bot = s.bot ? ` · <strong>${L(`${esc(s.bot)} marker`, `метка ${esc(s.bot)}`)}</strong>` : "";
+    return `<li><span class="t-where">${where}${bot}</span><blockquote>${esc(s.quote)}</blockquote>${extra}</li>`;
+  }
+
+  // the two figures teachers ask for, each marked as an estimate with what it rests on
+  function estimates(w) {
+    const all = state.shares[w.name] || 0, others = state.results.length > 1 || state.sources.length;
+    const sim = others
+      ? `<p><strong>${L(`Matches: ${approx(all)}`, `Совпадения: ${approx(all)}`)}</strong> ${L("of the text is found in other works of the group or in the comparison texts (passages of eight or more words; quotations, the title page and the reference list are not counted).", "текста найдено в других работах группы или в текстах для сравнения (фрагменты от восьми слов подряд; цитаты, титульный лист и список источников не считаются).")} ${L("The internet and plagiarism databases are not searched: only the files added here.", "Интернет и базы Антиплагиата не проверяются — только добавленные сюда файлы.")}</p>`
+      : `<p><strong>${L("Matches:", "Совпадения:")}</strong> ${L("nothing to compare with yet. Add the other works of the group or comparison texts.", "сравнивать пока не с чем. Добавьте другие работы группы или тексты для сравнения.")}</p>`;
+    const st = w.ai_style || {};
+    let sty;
+    if (!st.applies) {
+      sty = `<p><strong>${L("AI-like style:", "Похоже на ИИ по стилю:")}</strong> ${st.reason === "language" ? L("not estimated: the estimate works for Russian text only.", "не оценивается: оценка работает только для русского текста.") : L("not estimated: too little running text (under 120 words).", "не оценивается: слишком мало текста (меньше 120 слов).")}</p>`;
+    } else {
+      const lvl = st.share < 0.15
+        ? L("Within the error: human texts get such figures too.", "В пределах ошибки: такие значения получают и тексты, написанные людьми.")
+        : st.share < 0.5
+          ? L("Part of the text reads like chatbot output. The pieces are below: read them yourself.", "Часть текста по стилю похожа на ответы чат-ботов. Фрагменты ниже — прочитайте их сами.")
+          : L("Most of the text reads like chatbot output. That is not proof: talk to the student about how the work was done.", "Бóльшая часть текста по стилю похожа на ответы чат-ботов. Это не доказательство: поговорите со студентом о том, как шла работа.");
+      const fl = st.flagged || [];
+      sty = `<p><strong>${L(`AI-like style: ${approx(st.share)}`, `Похоже на ИИ по стилю: ${approx(st.share)}`)}</strong> ${L(`of the text (${st.flagged_pieces} of ${st.pieces} pieces of about 200 words).`, `текста (${st.flagged_pieces} из ${st.pieces} ${plural(st.pieces, "фрагмента", "фрагментов", "фрагментов")} примерно по 200 слов).`)} ${lvl}</p>`
+        + (fl.length ? `<details class="t-more" id="t-${w.key}-sty"><summary>${L(`Pieces that read like AI (${fl.length})`, `Фрагменты, похожие на текст ИИ (${fl.length})`)}</summary>${fl.map((f) => `<blockquote>${esc(f.text)}</blockquote>`).join("")}</details>` : "");
+    }
+    const how = L("How the style estimate is made: a small model compares the style of each piece of about 200 words with human texts (abstracts and introductions of Russian articles published before 2022) and with texts written by AI (Claude models). On held-out texts it wrongly marked 1–2.5 % of human pieces and found about 80 % of AI texts of the same genre and about 60 % of another genre. Not tested: ChatGPT, GigaChat and YandexGPT, student writing, AI text rewritten in one's own words. Do not decide on this figure alone.",
+      "Как получена оценка по стилю: небольшая модель сравнивает стиль каждого фрагмента примерно в 200 слов с текстами людей (аннотации и введения русских статей, опубликованных до 2022 года) и с текстами, написанными ИИ (модели Claude). На проверочных текстах она ошибочно отмечала 1–2,5 % фрагментов, написанных людьми, и находила около 80 % текстов ИИ того же жанра и около 60 % — другого жанра. Не проверялись: ChatGPT, GigaChat и YandexGPT, студенческий стиль, текст ИИ, переписанный своими словами. Не принимайте решение только по этой цифре.");
+    return `<div class="t-est" id="t-${w.key}-est"><h4>${L("Estimates — they can be wrong", "Оценки — могут ошибаться")}</h4>${sty}${sim}<p class="t-how">${how}</p></div>`;
   }
 
   function workBlock(w, i) {
@@ -346,6 +378,7 @@
     return `<section class="t-work-card" id="t-${w.key}" tabindex="-1">
 <h3>${esc(w.title)}</h3><p class="t-file">${esc(w.name)}</p>
 ${w.from_pdf ? `<p class="t-pdf">${L("Read from a PDF: tables, superscript citations and headings are recognised less reliably than in a Word file.", "Прочитано из PDF: таблицы, надстрочные ссылки и заголовки распознаются хуже, чем в файле Word.")}</p>` : ""}
+${estimates(w)}
 <div class="t-grid">
 <div><h4>${L("Composition", "Состав")}</h4>
 <p>${L(`${c.words} words in the text, ${c.tables} ${c.tables === 1 ? "table" : "tables"}, ${c.figures} ${c.figures === 1 ? "figure" : "figures"} by caption.`, `${c.words} ${plural(c.words, "слово", "слова", "слов")} в тексте, таблиц ${c.tables}, рисунков по подписям ${c.figures}.`)}</p>
@@ -389,7 +422,7 @@ ${ms.length || minor.length ? ms.concat(minor).map((m, k) => (k === ms.length &&
   }
 
   function download() {
-    const data = { tool: $("t-version").textContent, checked_at: new Date().toISOString(), works: state.results, matches: state.matches, not_read: state.failed };
+    const data = { tool: $("t-version").textContent, checked_at: new Date().toISOString(), works: state.results, matches: state.matches, match_shares: state.shares, not_read: state.failed };
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: "application/json" }));
     a.download = "jvar-teachers-" + new Date().toISOString().slice(0, 10) + ".json";
