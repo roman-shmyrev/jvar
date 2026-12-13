@@ -62,6 +62,7 @@ JVAR does not ask whether authors used AI; it asks them to disclose exactly how 
 - [Swapped letters and hidden characters: how students get past plagiarism checks and how to spot it](https://jvar.hornadamx.com/guides/swapped-letters-plagiarism-check.html)
 - [How to find copying between students' papers in one group](https://jvar.hornadamx.com/guides/find-copying-between-student-papers.html)
 - [Traces ChatGPT leaves in a text: what can be shown with a quote](https://jvar.hornadamx.com/guides/chatgpt-traces-in-text.html)
+- [How to check a student paper for AI use and copying for free: what each method finds](https://jvar.hornadamx.com/guides/check-student-paper-ai-free.html)
 
 ## Optional
 - [Topics for authors](https://jvar.hornadamx.com/topics.html): 120 research topics in scope
