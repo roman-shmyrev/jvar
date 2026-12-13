@@ -213,12 +213,13 @@
   async function pump() {
     if (pumping) return;
     pumping = true;
+    $("t-status").classList.add("busy");
     try {
       await startWorker();
     } catch (e) {
       status(`Could not load the checker: ${esc(e.message)}. Check the connection and reload the page.`,
              `Не удалось загрузить проверку: ${esc(e.message)}. Проверьте подключение и обновите страницу.`, true);
-      pumping = false; ready = null; return;
+      pumping = false; ready = null; $("t-status").classList.remove("busy"); return;
     }
     for (;;) {
       const kind = ["works", "sources", "common"].find((k) => items[k].some((x) => x.status === "queued"));
@@ -259,6 +260,7 @@
       sync(); render();
     }
     pumping = false;
+    $("t-status").classList.remove("busy");
     const n = state.results.length, f = state.failed.length;
     if (n || f) status(`Done: ${n} ${n === 1 ? "paper" : "papers"} checked${f ? `, ${f} not read` : ""}. Add more files at any time.`,
                        `Готово: ${plural(n, "проверена", "проверены", "проверено")} ${n} ${plural(n, "работа", "работы", "работ")}${f ? `, не прочитано: ${f}` : ""}. Файлы можно добавлять в любой момент.`);
@@ -296,7 +298,7 @@
       const st = w.ai_style || {};
       const sty = st.applies ? (st.share >= 0.15 ? `<a class="t-flag${st.share >= 0.5 ? "" : " soft"}" href="#t-${w.key}-est">${approx(st.share)}</a>` : `<span class="t-zero">${approx(st.share)}</span>`)
         : `<span class="t-zero">—</span><span class="t-sub">${st.reason === "language" ? L("Russian only", "только русский") : L("too short", "мало текста")}</span>`;
-      return `<tr><td class="t-work"><a href="#t-${w.key}">${esc(w.title)}</a><span class="t-sub t-file">${esc(w.name)}</span>${w.lookalike && w.lookalike.notable ? `<a class="t-sub t-look" href="#t-${w.key}-look">${L("swapped letters", "подменённые буквы")}</a>` : ""}</td>`
+      return `<tr><td class="t-work"><a href="#t-${w.key}" title="${esc(w.title)}">${esc(calm(w.title))}</a><span class="t-sub t-file">${esc(w.name)}</span>${w.lookalike && w.lookalike.notable ? `<a class="t-sub t-look" href="#t-${w.key}-look">${L("swapped letters", "подменённые буквы")}</a>` : ""}</td>`
         + `<td class="t-n" data-en="Words" data-ru="Слов"><div>${c.words.toLocaleString(lang() === "ru" ? "ru-RU" : "en-GB")}</div></td>`
         + `<td class="t-n" data-en="References" data-ru="Источники"><div>${refs}</div></td><td data-en="AI-use statement" data-ru="Заявление об ИИ"><div>${use}</div></td>`
         + `<td class="t-n" data-en="AI traces" data-ru="Следы ИИ"><div>${sg}</div></td><td class="t-n" data-en="AI-like style, estimate" data-ru="Похоже на ИИ, оценка"><div>${sty}</div></td><td class="t-n" data-en="Matches, estimate" data-ru="Совпадения, оценка"><div>${sim}</div></td></tr>`;
@@ -316,6 +318,15 @@
 
   // signs of one kind together: the explanation once, then every quote with where it stands
   // letters swapped for look-alikes from another alphabet, invisible characters: shown only when there are enough
+  // a title typed in capitals is shown in ordinary case (the full title stays in the tooltip)
+  function calm(t) {
+    const letters = (t || "").match(/\p{L}/gu) || [];
+    const caps = letters.filter((c) => c !== c.toLowerCase()).length;
+    if (letters.length < 12 || caps / letters.length < 0.7) return t;
+    const low = t.toLowerCase();
+    return low.charAt(0).toUpperCase() + low.slice(1);
+  }
+
   function lookalike(w) {
     const k = w.lookalike;
     if (!k || !k.notable) return "";
@@ -388,7 +399,7 @@
     const aiText = aiItem ? L(esc(aiItem.note), esc(aiItem.note_ru || aiItem.note)) : "";
     const signs = w.ai_signs;
     return `<section class="t-work-card" id="t-${w.key}" tabindex="-1">
-<h3>${esc(w.title)}</h3><p class="t-file">${esc(w.name)}</p>
+<h3>${esc(calm(w.title))}</h3><p class="t-file">${esc(w.name)}</p>
 ${w.from_pdf ? `<p class="t-pdf">${L("Read from a PDF: tables, superscript citations and headings are recognised less reliably than in a Word file.", "Прочитано из PDF: таблицы, надстрочные ссылки и заголовки распознаются хуже, чем в файле Word.")}</p>` : ""}
 ${estimates(w)}
 <div class="t-grid">

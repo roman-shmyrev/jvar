@@ -20,9 +20,9 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta property="og:description" content="Check student papers in your browser: composition, references, AI-use statement, chatbot traces with quotes and matching passages between works. Files are not uploaded.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/jvar.css?v=0.6.4">
-<script src="assets/jvar.js?v=0.6.4" defer></script>
-<script src="assets/teach.js?v=0.6.4" defer></script>
+<link rel="stylesheet" href="assets/jvar.css?v=0.6.5">
+<script src="assets/jvar.js?v=0.6.5" defer></script>
+<script src="assets/teach.js?v=0.6.5" defer></script>
 <script>window.goatcounter={path:function(){return location.pathname}}</script>
 <script data-goatcounter="https://jvar.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
@@ -46,18 +46,21 @@
   <article class="doc-body">
 
 <h1><span lang="en">Checking student papers</span><span lang="ru">Проверка студенческих работ</span></h1>
-<p class="lede"><span lang="en">Drop the papers of a group here, as Word or PDF files; the check starts by itself. For each one you get a conclusion: what it consists of, whether its references exist, whether it says how AI was used, and the traces a chat assistant leaves, each with its quote; and two estimates that can be wrong: how much of the text reads like AI and how much matches other papers of the group.</span><span lang="ru">Перетащите сюда работы группы, файлами Word или PDF, — проверка начнётся сама. По каждой — заключение: из чего она состоит, существуют ли её источники, сказано ли, как использовался ИИ, и какие следы оставил чат-ассистент, каждый с цитатой. И две оценки, которые могут ошибаться: сколько текста похоже на ИИ по стилю и сколько совпадает с другими работами группы.</span></p>
-<div class="state-note t-dev" role="note"><p><strong><span lang="en">In development.</span><span lang="ru">В разработке.</span></strong> <span lang="en">The checks are covered by tests and are being tried on real student papers. Write to <a href="mailto:jvar@hornadamx.com">jvar@hornadamx.com</a> if something is read wrongly.</span><span lang="ru">Проверки покрыты тестами и проходят пробу на настоящих студенческих работах. Если что-то прочитано неверно, напишите на <a href="mailto:jvar@hornadamx.com">jvar@hornadamx.com</a>.</span></p></div>
+<p class="lede t-lede"><span lang="en">Add the papers of a group (Word or PDF). For each one you get a conclusion with quotes: references, the AI-use statement, chatbot traces and matches with other papers.</span><span lang="ru">Добавьте работы группы (Word или PDF). По каждой — заключение с цитатами: источники, заявление об ИИ, следы чат-бота и совпадения с другими работами.</span></p>
+
+<div class="state-note t-dev" role="note"><p><strong><span lang="en">In development.</span><span lang="ru">В разработке.</span></strong> <span lang="en">Being tried on real student papers; if something is read wrongly, write to <a href="mailto:jvar@hornadamx.com">jvar@hornadamx.com</a>.</span><span lang="ru">Проходит пробу на настоящих студенческих работах; если что-то прочитано неверно, напишите на <a href="mailto:jvar@hornadamx.com">jvar@hornadamx.com</a>.</span></p></div>
 
 <section class="t-tool" id="check" aria-labelledby="t-tool-h">
 <h2 class="t-tool-h" id="t-tool-h"><span lang="en">Papers to check</span><span lang="ru">Работы для проверки</span></h2>
 <div class="t-in">
   <div class="t-drop" id="t-drop">
     <label for="t-works" class="t-drop-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z"/><path d="M12 11v6M9.5 13.5 12 11l2.5 2.5"/></svg>
-      <span class="t-drop-main"><span lang="en">Drop papers here or choose them — the check starts by itself</span><span lang="ru">Перетащите работы сюда или выберите их — проверка начнётся сама</span></span>
-      <span class="t-drop-sub"><span lang="en">.docx or PDF with text, several at once; more can be added later. Save .doc files in Word as .docx.</span><span lang="ru">.docx или PDF с текстом, сразу несколько; добавлять можно и потом. Файлы .doc сохраните в Word как .docx.</span></span></label>
+      <span class="t-drop-main"><span lang="en">Drop papers here</span><span lang="ru">Перетащите работы сюда</span></span>
+      <span class="t-drop-sub"><span lang="en">.docx or PDF with text, several at once; more can be added later. Save .doc files in Word as .docx.</span><span lang="ru">.docx или PDF с текстом, сразу несколько; добавлять можно и потом. Файлы .doc сохраните в Word как .docx.</span></span>
+      <span class="btn t-pick" aria-hidden="true"><span lang="en">Choose papers and check</span><span lang="ru">Выбрать работы и проверить</span></span></label>
     <input type="file" id="t-works" class="t-file-input" accept=".docx,.pdf,.md,.txt" multiple>
   </div>
+  <p class="t-status" id="t-status" role="status" aria-live="polite"></p>
   <p class="count" id="t-works-count" aria-live="polite"></p>
   <ul class="t-files" id="t-works-list"></ul>
   <p class="hint" id="t-files-note" aria-live="polite"></p>
@@ -82,9 +85,7 @@
     <label class="opt"><input type="checkbox" id="t-online" checked aria-describedby="t-online-note"> <span lang="en">Look up references in DOI registries</span><span lang="ru">Проверять источники в реестрах DOI</span></label>
     <p class="hint" id="t-online-note"><span lang="en">Only the DOIs from the reference lists are sent (to Crossref, the DOI system and DataCite), never the text of a paper.</span><span lang="ru">Отправляются только DOI из списков литературы (в Crossref, систему DOI и DataCite), но не текст работ.</span></p>
   </div>
-  <div class="t-go">
-    <p class="status" id="t-status" role="status" aria-live="polite"></p>
-  </div>
+
   <p class="fine"><span lang="en">The papers are read in your browser by jvar-verify; they are not sent to the journal or anyone else and are forgotten when you close the page. The first run loads Python for the browser (Pyodide, about 15 MB) from cdn.jsdelivr.net and the Word reader from PyPI; a PDF is read with pdf.js from cdn.jsdelivr.net.</span><span lang="ru">Работы читает в вашем браузере программа jvar-verify; журналу и третьим лицам они не отправляются и забываются, когда вы закрываете страницу. Первый запуск загружает Python для браузера (Pyodide, около 15 МБ) с cdn.jsdelivr.net и чтение файлов Word с PyPI; PDF читается библиотекой pdf.js с cdn.jsdelivr.net.</span> <span id="t-version" class="t-version"></span></p>
 </div>
 <div class="t-out" id="t-out" tabindex="-1" aria-live="off"></div>
