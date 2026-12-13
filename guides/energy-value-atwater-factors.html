@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en" data-lang="en" data-content-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculating the energy value of a food: conversion factors and how to check a label — JVAR</title>
+<meta name="title-en" content="Calculating the energy value of a food: conversion factors and how to check a label — JVAR">
+<meta name="title-ru" content="Calculating the energy value of a food: conversion factors and how to check a label — JVAR">
+<meta name="description" content="How the energy value per 100 g is calculated from protein, fat and carbohydrate with the standard conversion factors, why kcal × 4.184 does not reproduce the kJ figure, what is often left out and how to check a published value in a minute.">
+<link rel="canonical" href="https://jvar.hornadamx.com/guides/energy-value-atwater-factors.html">
+<meta property="og:site_name" content="JVAR — Journal of Verified AI Research">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jvar.hornadamx.com/guides/energy-value-atwater-factors.html">
+<meta property="og:title" content="Calculating the energy value of a food: conversion factors and how to check a label — JVAR">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://jvar.hornadamx.com/assets/og-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="JVAR, Journal of Verified AI Research: a verification report with each reference and calculation marked">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="How the energy value per 100 g is calculated from protein, fat and carbohydrate with the standard conversion factors, why kcal × 4.184 does not reproduce the kJ figure, what is often left out and how to check a published value in a minute.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/jvar.css?v=0.6.5">
+<script src="../assets/jvar.js?v=0.6.5" defer></script>
+<link rel="alternate" hreflang="en" href="https://jvar.hornadamx.com/guides/energy-value-atwater-factors.html">
+<link rel="alternate" hreflang="ru" href="https://jvar.hornadamx.com/guides/energeticheskaya-tsennost-raschet.html">
+<link rel="alternate" hreflang="x-default" href="https://jvar.hornadamx.com/guides/energy-value-atwater-factors.html">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Calculating the energy value of a food: conversion factors and how to check a label", "description": "How the energy value per 100 g is calculated from protein, fat and carbohydrate with the standard conversion factors, why kcal × 4.184 does not reproduce the kJ figure, what is often left out and how to check a published value in a minute.", "inLanguage": "en", "datePublished": "2026-12-13", "dateModified": "2026-12-13", "url": "https://jvar.hornadamx.com/guides/energy-value-atwater-factors.html", "isAccessibleForFree": true, "license": "https://creativecommons.org/licenses/by/4.0/", "publisher": {"@type": "Organization", "name": "JVAR — Journal of Verified AI Research", "url": "https://jvar.hornadamx.com/"}}</script>
+<script>window.goatcounter={path:function(){return location.pathname}}</script>
+<script data-goatcounter="https://jvar.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<a class="skip" href="#content"><span lang="en">Skip to content</span><span lang="ru">Перейти к содержанию</span></a>
+<header class="chart-head">
+  <a class="brand" href="../index.html"><span class="brand-mark">JVAR</span><span class="brand-name"><span lang="en">Journal of Verified AI Research</span><span lang="ru">Журнал проверенных ИИ-исследований</span></span></a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-aria-en="Open menu" data-aria-ru="Открыть меню" data-aria-en-open="Close menu" data-aria-ru-open="Закрыть меню"><svg viewBox="0 0 20 14" aria-hidden="true"><path d="M1 2 H19 M1 7 H19 M1 12 H19"/></svg><span lang="en">Journal sections</span><span lang="ru">Разделы журнала</span></button>
+  <nav class="channels" id="site-nav" data-aria-en="Journal sections" data-aria-ru="Разделы журнала" aria-label="Journal sections">
+    <a href="../policy.html"><span class="ch">CH01</span><span lang="en">AI policy</span><span lang="ru">Политика ИИ</span></a>
+    <a href="../authors.html"><span class="ch">CH02</span><span lang="en">For authors</span><span lang="ru">Авторам</span></a>
+    <a href="../verification.html"><span class="ch">CH03</span><span lang="en">Verification</span><span lang="ru">Проверка</span></a>
+    <a href="../editors.html"><span class="ch">CH04</span><span lang="en">Editors</span><span lang="ru">Редакция</span></a>
+    <a href="../submit.html"><span class="ch">CH05</span><span lang="en">Submit</span><span lang="ru">Подача</span></a>
+    <a href="../data.html"><span class="ch">CH06</span><span lang="en">Data processing</span><span lang="ru">Обработка данных</span></a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language / Язык"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="ru" aria-pressed="false">RU</button></div>
+</header>
+<main class="doc" id="content">
+  <aside class="doc-rail"><div class="ch-big">CH02</div><details class="toc" open><summary>On this page</summary><ul><li><a href="#factors"><span lang="en">The factors</span><span lang="ru">The factors</span></a></li><li><a href="#example"><span lang="en">Worked example</span><span lang="ru">Worked example</span></a></li><li><a href="#kj"><span lang="en">kcal and kJ</span><span lang="ru">kcal and kJ</span></a></li><li><a href="#errors"><span lang="en">Common errors</span><span lang="ru">Common errors</span></a></li><li><a href="#check"><span lang="en">A one-minute check</span><span lang="ru">A one-minute check</span></a></li><li><a href="#more"><span lang="en">Related guides</span><span lang="ru">Related guides</span></a></li></ul></details></aside>
+  <article class="doc-body">
+<nav class="crumbs" aria-label="Breadcrumbs"><a href="../index.html">JVAR</a><span aria-hidden="true">/</span><a href="index.html">Guides</a></nav>
+<h1>Calculating the energy value of a food: conversion factors and how to check a label</h1>
+<p class="hint"><a href="energeticheskaya-tsennost-raschet.html" hreflang="ru" lang="ru">Читать по-русски</a></p>
+
+<p class="lede">The energy value on a label or in a paper is not measured; it is calculated from the composition with fixed factors. That makes it one of the easiest numbers in nutrition to check, and a surprising number of published values do not survive the check.</p>
+<p class="readmeta"><span>2 min read</span><span>Published <time datetime="2026-12-13">13 December 2026</time></span><span><a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></span></p>
+
+<h2 id="factors">The factors</h2>
+<p>EU Regulation 1169/2011 and the Customs Union technical regulation TR CU 022/2011 use the same set, in both kcal and kJ per gram:</p>
+<div class="req">
+<div>Protein</div><div>4 kcal/g, 17 kJ/g</div>
+<div>Fat</div><div>9 kcal/g, 37 kJ/g</div>
+<div>Carbohydrate (available)</div><div>4 kcal/g, 17 kJ/g</div>
+<div>Dietary fibre</div><div>2 kcal/g, 8 kJ/g</div>
+<div>Polyols</div><div>2.4 kcal/g, 10 kJ/g</div>
+<div>Organic acids</div><div>3 kcal/g, 13 kJ/g</div>
+<div>Ethanol</div><div>7 kcal/g, 29 kJ/g</div>
+</div>
+<p>These are general factors. Specific factors for individual foods exist and give slightly different values; a paper should say which it used.</p>
+
+<h2 id="example">Worked example</h2>
+<p>Per 100 g: protein 12 g, fat 8 g, available carbohydrate 60 g, fibre 5 g.</p>
+<div class="req">
+<div>kcal</div><div>4 × 12 + 9 × 8 + 4 × 60 + 2 × 5 = 48 + 72 + 240 + 10 = <strong>370 kcal</strong></div>
+<div>kJ</div><div>17 × 12 + 37 × 8 + 17 × 60 + 8 × 5 = 204 + 296 + 1020 + 40 = <strong>1560 kJ</strong></div>
+<div>Without fibre</div><div>360 kcal, 1520 kJ</div>
+</div>
+
+<h2 id="kj">Why kcal × 4.184 does not give the kJ figure</h2>
+<p>360 kcal × 4.184 = 1506 kJ, not 1520. The kJ factors are rounded separately (17 instead of 4 × 4.184 = 16.7, 37 instead of 37.7), so the two columns are each correct by the regulation and are not exact conversions of each other. Converting one into the other with 4.184 creates a small discrepancy that looks like an error but is not; computing kJ with the kcal factors and calling the result “by the regulation” is.</p>
+
+<h2 id="errors">Common errors</h2>
+<ul>
+<li><strong>Total carbohydrate by difference including fibre</strong>, multiplied by 4. The fibre is then counted at 4 kcal/g instead of 2.</li>
+<li><strong>Composition on dry matter, energy per 100 g of product</strong>, or the other way round. A product with 85 % moisture differs by a factor of almost seven; see <a href="dry-basis-wet-basis.html">dry basis and wet basis</a>.</li>
+<li><strong>Components that do not add up.</strong> Protein + fat + carbohydrate + fibre + moisture + ash should come close to 100 g. If they reach 112 g, one of the numbers is wrong, and so is the energy.</li>
+<li><strong>Too many digits.</strong> An energy value of 367.84 kcal from components measured to one decimal claims a precision it does not have; see <a href="significant-figures-mean-sd.html">significant figures</a>.</li>
+</ul>
+
+<h2 id="check">A one-minute check</h2>
+<ol>
+<li>Multiply the components by the factors and add them up.</li>
+<li>Compare with the reported value. A difference of a few kcal is rounding; a difference of 10 % or more needs an explanation.</li>
+<li>Check that the composition adds up to about 100 g.</li>
+<li>If the paper gives kJ and kcal, check each with its own factors, not one from the other.</li>
+</ol>
+
+<h2 id="more">Related guides</h2>
+<ul><li><a href="significant-figures-mean-sd.html">How many decimals to report: significant figures for mean ± SD and fitted parameters</a></li><li><a href="dry-basis-wet-basis.html">Dry basis and wet basis: converting results and moisture without errors</a></li><li><a href="check-spreadsheet-calculations.html">How to check the spreadsheet calculations behind a paper</a></li></ul>
+<p><a href="index.html">All guides</a></p>
+
+  </article>
+</main>
+<footer class="foot">
+  <span><span lang="en">JVAR is preparing its first issue. Founding organisation, ISSN and editorial board are in preparation.</span><span lang="ru">JVAR готовится к первому выпуску. Учредитель, ISSN и редколлегия в подготовке.</span></span>
+  <span><a href="../publishing.html"><span lang="en">Publishing policy</span><span lang="ru">Издательская политика</span></a> · <a href="../teachers.html"><span lang="en">For teachers</span><span lang="ru">Преподавателям</span></a> · <a href="../guides/"><span lang="en">Guides</span><span lang="ru">Руководства</span></a> · <span lang="en"><a href="../faq.html">Questions</a></span><span lang="ru"><a href="../voprosy.html">Вопросы</a></span> · <a href="https://github.com/roman-shmyrev/jvar/issues"><span lang="en">Report a problem</span><span lang="ru">Сообщить об ошибке</span></a> · <span lang="en">Content CC BY 4.0</span><span lang="ru">Материалы CC BY 4.0</span></span>
+</footer>
+</body>
+</html>

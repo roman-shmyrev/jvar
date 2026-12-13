@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ru" data-lang="ru" data-content-lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сравнение нескольких образцов: дисперсионный анализ, апостериорные критерии и буквы a, b, ab — JVAR</title>
+<meta name="title-en" content="Сравнение нескольких образцов: дисперсионный анализ, апостериорные критерии и буквы a, b, ab — JVAR">
+<meta name="title-ru" content="Сравнение нескольких образцов: дисперсионный анализ, апостериорные критерии и буквы a, b, ab — JVAR">
+<meta name="description" content="Почему серия t-тестов между четырьмя образцами даёт шанс один к четырём найти ложное различие, какой апостериорный критерий на какой вопрос отвечает, как читать и проверять буквы в таблице средних и что добавляет дегустационная панель.">
+<link rel="canonical" href="https://jvar.hornadamx.com/guides/anova-mnozhestvennye-sravneniya.html">
+<meta property="og:site_name" content="JVAR — Journal of Verified AI Research">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jvar.hornadamx.com/guides/anova-mnozhestvennye-sravneniya.html">
+<meta property="og:title" content="Сравнение нескольких образцов: дисперсионный анализ, апостериорные критерии и буквы a, b, ab — JVAR">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:image" content="https://jvar.hornadamx.com/assets/og-ru.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="JVAR, Journal of Verified AI Research: a verification report with each reference and calculation marked">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Почему серия t-тестов между четырьмя образцами даёт шанс один к четырём найти ложное различие, какой апостериорный критерий на какой вопрос отвечает, как читать и проверять буквы в таблице средних и что добавляет дегустационная панель.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/jvar.css?v=0.6.5">
+<script src="../assets/jvar.js?v=0.6.5" defer></script>
+<link rel="alternate" hreflang="en" href="https://jvar.hornadamx.com/guides/anova-multiple-comparisons.html">
+<link rel="alternate" hreflang="ru" href="https://jvar.hornadamx.com/guides/anova-mnozhestvennye-sravneniya.html">
+<link rel="alternate" hreflang="x-default" href="https://jvar.hornadamx.com/guides/anova-multiple-comparisons.html">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Сравнение нескольких образцов: дисперсионный анализ, апостериорные критерии и буквы a, b, ab", "description": "Почему серия t-тестов между четырьмя образцами даёт шанс один к четырём найти ложное различие, какой апостериорный критерий на какой вопрос отвечает, как читать и проверять буквы в таблице средних и что добавляет дегустационная панель.", "inLanguage": "ru", "datePublished": "2026-12-13", "dateModified": "2026-12-13", "url": "https://jvar.hornadamx.com/guides/anova-mnozhestvennye-sravneniya.html", "isAccessibleForFree": true, "license": "https://creativecommons.org/licenses/by/4.0/", "publisher": {"@type": "Organization", "name": "JVAR — Journal of Verified AI Research", "url": "https://jvar.hornadamx.com/"}}</script>
+<script>window.goatcounter={path:function(){return location.pathname}}</script>
+<script data-goatcounter="https://jvar.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<a class="skip" href="#content"><span lang="en">Skip to content</span><span lang="ru">Перейти к содержанию</span></a>
+<header class="chart-head">
+  <a class="brand" href="../index.html"><span class="brand-mark">JVAR</span><span class="brand-name"><span lang="en">Journal of Verified AI Research</span><span lang="ru">Журнал проверенных ИИ-исследований</span></span></a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-aria-en="Open menu" data-aria-ru="Открыть меню" data-aria-en-open="Close menu" data-aria-ru-open="Закрыть меню"><svg viewBox="0 0 20 14" aria-hidden="true"><path d="M1 2 H19 M1 7 H19 M1 12 H19"/></svg><span lang="en">Journal sections</span><span lang="ru">Разделы журнала</span></button>
+  <nav class="channels" id="site-nav" data-aria-en="Journal sections" data-aria-ru="Разделы журнала" aria-label="Journal sections">
+    <a href="../policy.html"><span class="ch">CH01</span><span lang="en">AI policy</span><span lang="ru">Политика ИИ</span></a>
+    <a href="../authors.html"><span class="ch">CH02</span><span lang="en">For authors</span><span lang="ru">Авторам</span></a>
+    <a href="../verification.html"><span class="ch">CH03</span><span lang="en">Verification</span><span lang="ru">Проверка</span></a>
+    <a href="../editors.html"><span class="ch">CH04</span><span lang="en">Editors</span><span lang="ru">Редакция</span></a>
+    <a href="../submit.html"><span class="ch">CH05</span><span lang="en">Submit</span><span lang="ru">Подача</span></a>
+    <a href="../data.html"><span class="ch">CH06</span><span lang="en">Data processing</span><span lang="ru">Обработка данных</span></a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language / Язык"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="ru" aria-pressed="false">RU</button></div>
+</header>
+<main class="doc" id="content">
+  <aside class="doc-rail"><div class="ch-big">CH02</div><details class="toc" open><summary>На этой странице</summary><ul><li><a href="#problem"><span lang="en">Проблема</span><span lang="ru">Проблема</span></a></li><li><a href="#anova"><span lang="en">Сначала ANOVA</span><span lang="ru">Сначала ANOVA</span></a></li><li><a href="#posthoc"><span lang="en">Апостериорные критерии</span><span lang="ru">Апостериорные критерии</span></a></li><li><a href="#letters"><span lang="en">Буквы</span><span lang="ru">Буквы</span></a></li><li><a href="#panel"><span lang="en">Дегустационные панели</span><span lang="ru">Дегустационные панели</span></a></li><li><a href="#report"><span lang="en">Как указать</span><span lang="ru">Как указать</span></a></li><li><a href="#more"><span lang="en">Похожие руководства</span><span lang="ru">Похожие руководства</span></a></li></ul></details></aside>
+  <article class="doc-body">
+<nav class="crumbs" aria-label="Навигационная цепочка"><a href="../index.html">JVAR</a><span aria-hidden="true">/</span><a href="index.html">Руководства</a></nav>
+<h1>Сравнение нескольких образцов: дисперсионный анализ, апостериорные критерии и буквы a, b, ab</h1>
+<p class="hint"><a href="anova-multiple-comparisons.html" hreflang="en" lang="en">Read in English</a></p>
+
+<p class="lede">Типичная таблица в статье по пищевой науке сравнивает четыре рецептуры и отмечает средние буквами. За этими буквами стоит выбор критерия, от которого зависит, сколько «значимых различий» настоящие. Часто в статье не сказано, какой критерий использован, а иногда буквы не сходятся со средними.</p>
+<p class="readmeta"><span>Чтение — 3 мин</span><span>Опубликовано <time datetime="2026-12-13">13 декабря 2026</time></span><span><a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></span></p>
+
+<h2 id="problem">Чем плохи многочисленные t-тесты</h2>
+<p>Четыре образца дают шесть пар. Если каждую пару проверить t-тестом при α = 0,05, вероятность хотя бы одного ложного различия при отсутствии настоящих — около 1 − 0,95⁶ = 0,26. При пяти образцах (десять пар) — 0,40, при шести (пятнадцать пар) — 0,54. Тесты не полностью независимы, поэтому цифры приблизительные, но суть верна: сделайте достаточно сравнений, и что-нибудь окажется «значимым».</p>
+
+<h2 id="anova">Сначала дисперсионный анализ</h2>
+<p>Однофакторный дисперсионный анализ задаёт один вопрос: различаются ли средние вообще? Указывайте его с обеими степенями свободы: <var>F</var>(3, 20) = 5,12, <var>p</var> = 0,009 для четырёх образцов по шесть повторностей. Попарные сравнения имеют смысл, только если он значим. ANOVA предполагает примерно нормальные остатки и близкие дисперсии в группах; проверьте это, а если условия явно нарушены, используйте критерий Краскела — Уоллиса со сравнениями по Данну.</p>
+
+<h2 id="posthoc">Какой апостериорный критерий на какой вопрос отвечает</h2>
+<div class="req">
+<div>Тьюки (HSD)</div><div>Все пары сравниваются между собой, общая ошибка остаётся 5 %. Обычный выбор для таблицы рецептур.</div>
+<div>Даннетт</div><div>Каждый образец только с одним контролем. Мощнее Тьюки, если вопрос именно такой.</div>
+<div>Бонферрони</div><div>Каждый тест при α, делённом на число сравнений: 0,05/6 = 0,0083 для шести пар. Просто и строго.</div>
+<div>НСР Фишера (LSD)</div><div>Обычные t-тесты после значимого ANOVA. Защищает общую ошибку только при трёх группах; при большем числе даёт лишние ложные различия.</div>
+<div>Дункан</div><div>До сих пор распространён в пищевых журналах; мягче Тьюки, и большинство статистиков его не рекомендуют.</div>
+</div>
+<p>Называйте критерий. «Средние с разными буквами значимо различаются (p &lt; 0,05)» без названия критерия проверить нельзя.</p>
+
+<h2 id="letters">Как читать и проверять буквы</h2>
+<ul>
+<li>Средние с общей буквой значимо не различаются; без общих букв — различаются. «ab» значит: не отличается ни от «a», ни от «b».</li>
+<li>Буквы должны согласовываться с порядком средних. При одинаковом числе повторностей и одном критерии среднее, отличающееся от соседнего, должно отличаться и от всех средних, лежащих дальше в ту же сторону. Если 4,2 — «a», 4,5 — «b», а 4,8 — «a», таблица противоречива: 4,8 не может совпадать с 4,2, когда более близкое 4,5 от него отличается.</li>
+<li>Оцените размер различия. При SD 0,6 и трёх повторностях разница 0,1, отмеченная как значимая, требует второго взгляда; см. <a href="sd-ili-sem-oshibka-srednego.html">SD или SEM</a>.</li>
+<li>Если средние посчитаны по целым баллам, <a href="grim-test-proverka-srednih.html">тест GRIM</a> проверит, возможно ли каждое среднее вообще.</li>
+</ul>
+
+<h2 id="panel">Дегустационная панель: дегустатор — тоже фактор</h2>
+<p>Если одни и те же дегустаторы оценивают все образцы, оценки одного человека связаны: кто-то ставит всем баллы выше. Однофакторный анализ, который этого не учитывает, считает строгого и щедрого дегустатора шумом и теряет мощность, а при несбалансированных данных может показать различия, которые объясняются тем, кто что пробовал. Обычная модель включает образец и дегустатора как факторы (двухфакторная или смешанная модель). Укажите, какая модель использована и сколько дегустаторов оценило каждый образец.</p>
+
+<h2 id="report">Как это указать в статье</h2>
+<p>Приведите ANOVA с <var>F</var>, обеими степенями свободы и <var>p</var>, название апостериорного критерия, повторности (партии, а не повторные отсчёты), модель для данных панели и программу. Приложите исходные данные, чтобы читатель мог повторить сравнения; см. <a href="statistika-p-znacheniya.html">как оформить статистику, чтобы её можно было проверить</a>.</p>
+
+<h2 id="more">Похожие руководства</h2>
+<ul><li><a href="statistika-p-znacheniya.html">Как оформить статистику, чтобы её можно было проверить: критерии, p-значения и итоги</a></li><li><a href="sd-ili-sem-oshibka-srednego.html">SD или SEM: что на самом деле показывают ± и планки погрешностей</a></li><li><a href="grim-test-proverka-srednih.html">Тест GRIM: как проверить, возможно ли опубликованное среднее</a></li></ul>
+<p><a href="index.html">Все руководства</a></p>
+
+  </article>
+</main>
+<footer class="foot">
+  <span><span lang="en">JVAR is preparing its first issue. Founding organisation, ISSN and editorial board are in preparation.</span><span lang="ru">JVAR готовится к первому выпуску. Учредитель, ISSN и редколлегия в подготовке.</span></span>
+  <span><a href="../publishing.html"><span lang="en">Publishing policy</span><span lang="ru">Издательская политика</span></a> · <a href="../teachers.html"><span lang="en">For teachers</span><span lang="ru">Преподавателям</span></a> · <a href="../guides/"><span lang="en">Guides</span><span lang="ru">Руководства</span></a> · <span lang="en"><a href="../faq.html">Questions</a></span><span lang="ru"><a href="../voprosy.html">Вопросы</a></span> · <a href="https://github.com/roman-shmyrev/jvar/issues"><span lang="en">Report a problem</span><span lang="ru">Сообщить об ошибке</span></a> · <span lang="en">Content CC BY 4.0</span><span lang="ru">Материалы CC BY 4.0</span></span>
+</footer>
+</body>
+</html>

@@ -69,6 +69,9 @@ JVAR does not ask whether authors used AI; it asks them to disclose exactly how 
 - [D, z and F0: checking a thermal process calculation](https://jvar.hornadamx.com/guides/d-value-z-value-f0.html)
 - [SD or SEM: what the ± and the error bars actually show](https://jvar.hornadamx.com/guides/sd-or-sem-error-bars.html)
 - [Limit of detection and quantification from a calibration curve](https://jvar.hornadamx.com/guides/lod-loq-calibration.html)
+- [Comparing several samples: ANOVA, post-hoc tests and the letters a, b, ab](https://jvar.hornadamx.com/guides/anova-multiple-comparisons.html)
+- [Calculating the energy value of a food: conversion factors and how to check a label](https://jvar.hornadamx.com/guides/energy-value-atwater-factors.html)
+- [Dry basis and wet basis: converting results and moisture without errors](https://jvar.hornadamx.com/guides/dry-basis-wet-basis.html)
 
 ## Optional
 - [Topics for authors](https://jvar.hornadamx.com/topics.html): 120 research topics in scope

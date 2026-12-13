@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ru" data-lang="ru" data-content-lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Расчёт энергетической ценности продукта: коэффициенты и как проверить этикетку — JVAR</title>
+<meta name="title-en" content="Расчёт энергетической ценности продукта: коэффициенты и как проверить этикетку — JVAR">
+<meta name="title-ru" content="Расчёт энергетической ценности продукта: коэффициенты и как проверить этикетку — JVAR">
+<meta name="description" content="Как рассчитывают энергетическую ценность на 100 г по белкам, жирам и углеводам со стандартными коэффициентами, почему ккал × 4,184 не даёт значение в кДж, что часто забывают и как проверить опубликованное значение за минуту.">
+<link rel="canonical" href="https://jvar.hornadamx.com/guides/energeticheskaya-tsennost-raschet.html">
+<meta property="og:site_name" content="JVAR — Journal of Verified AI Research">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jvar.hornadamx.com/guides/energeticheskaya-tsennost-raschet.html">
+<meta property="og:title" content="Расчёт энергетической ценности продукта: коэффициенты и как проверить этикетку — JVAR">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:image" content="https://jvar.hornadamx.com/assets/og-ru.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="JVAR, Journal of Verified AI Research: a verification report with each reference and calculation marked">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Как рассчитывают энергетическую ценность на 100 г по белкам, жирам и углеводам со стандартными коэффициентами, почему ккал × 4,184 не даёт значение в кДж, что часто забывают и как проверить опубликованное значение за минуту.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/jvar.css?v=0.6.5">
+<script src="../assets/jvar.js?v=0.6.5" defer></script>
+<link rel="alternate" hreflang="en" href="https://jvar.hornadamx.com/guides/energy-value-atwater-factors.html">
+<link rel="alternate" hreflang="ru" href="https://jvar.hornadamx.com/guides/energeticheskaya-tsennost-raschet.html">
+<link rel="alternate" hreflang="x-default" href="https://jvar.hornadamx.com/guides/energy-value-atwater-factors.html">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Расчёт энергетической ценности продукта: коэффициенты и как проверить этикетку", "description": "Как рассчитывают энергетическую ценность на 100 г по белкам, жирам и углеводам со стандартными коэффициентами, почему ккал × 4,184 не даёт значение в кДж, что часто забывают и как проверить опубликованное значение за минуту.", "inLanguage": "ru", "datePublished": "2026-12-13", "dateModified": "2026-12-13", "url": "https://jvar.hornadamx.com/guides/energeticheskaya-tsennost-raschet.html", "isAccessibleForFree": true, "license": "https://creativecommons.org/licenses/by/4.0/", "publisher": {"@type": "Organization", "name": "JVAR — Journal of Verified AI Research", "url": "https://jvar.hornadamx.com/"}}</script>
+<script>window.goatcounter={path:function(){return location.pathname}}</script>
+<script data-goatcounter="https://jvar.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<a class="skip" href="#content"><span lang="en">Skip to content</span><span lang="ru">Перейти к содержанию</span></a>
+<header class="chart-head">
+  <a class="brand" href="../index.html"><span class="brand-mark">JVAR</span><span class="brand-name"><span lang="en">Journal of Verified AI Research</span><span lang="ru">Журнал проверенных ИИ-исследований</span></span></a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-aria-en="Open menu" data-aria-ru="Открыть меню" data-aria-en-open="Close menu" data-aria-ru-open="Закрыть меню"><svg viewBox="0 0 20 14" aria-hidden="true"><path d="M1 2 H19 M1 7 H19 M1 12 H19"/></svg><span lang="en">Journal sections</span><span lang="ru">Разделы журнала</span></button>
+  <nav class="channels" id="site-nav" data-aria-en="Journal sections" data-aria-ru="Разделы журнала" aria-label="Journal sections">
+    <a href="../policy.html"><span class="ch">CH01</span><span lang="en">AI policy</span><span lang="ru">Политика ИИ</span></a>
+    <a href="../authors.html"><span class="ch">CH02</span><span lang="en">For authors</span><span lang="ru">Авторам</span></a>
+    <a href="../verification.html"><span class="ch">CH03</span><span lang="en">Verification</span><span lang="ru">Проверка</span></a>
+    <a href="../editors.html"><span class="ch">CH04</span><span lang="en">Editors</span><span lang="ru">Редакция</span></a>
+    <a href="../submit.html"><span class="ch">CH05</span><span lang="en">Submit</span><span lang="ru">Подача</span></a>
+    <a href="../data.html"><span class="ch">CH06</span><span lang="en">Data processing</span><span lang="ru">Обработка данных</span></a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language / Язык"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="ru" aria-pressed="false">RU</button></div>
+</header>
+<main class="doc" id="content">
+  <aside class="doc-rail"><div class="ch-big">CH02</div><details class="toc" open><summary>На этой странице</summary><ul><li><a href="#factors"><span lang="en">Коэффициенты</span><span lang="ru">Коэффициенты</span></a></li><li><a href="#example"><span lang="en">Пример</span><span lang="ru">Пример</span></a></li><li><a href="#kj"><span lang="en">ккал и кДж</span><span lang="ru">ккал и кДж</span></a></li><li><a href="#errors"><span lang="en">Типичные ошибки</span><span lang="ru">Типичные ошибки</span></a></li><li><a href="#check"><span lang="en">Проверка за минуту</span><span lang="ru">Проверка за минуту</span></a></li><li><a href="#more"><span lang="en">Похожие руководства</span><span lang="ru">Похожие руководства</span></a></li></ul></details></aside>
+  <article class="doc-body">
+<nav class="crumbs" aria-label="Навигационная цепочка"><a href="../index.html">JVAR</a><span aria-hidden="true">/</span><a href="index.html">Руководства</a></nav>
+<h1>Расчёт энергетической ценности продукта: коэффициенты и как проверить этикетку</h1>
+<p class="hint"><a href="energy-value-atwater-factors.html" hreflang="en" lang="en">Read in English</a></p>
+
+<p class="lede">Энергетическую ценность на этикетке или в статье не измеряют, а рассчитывают по составу с постоянными коэффициентами. Поэтому это одно из самых простых для проверки чисел в нутрициологии, и удивительно многие опубликованные значения проверку не проходят.</p>
+<p class="readmeta"><span>Чтение — 3 мин</span><span>Опубликовано <time datetime="2026-12-13">13 декабря 2026</time></span><span><a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></span></p>
+
+<h2 id="factors">Коэффициенты</h2>
+<p>ТР ТС 022/2011 «Пищевая продукция в части её маркировки» и Регламент ЕС 1169/2011 используют один и тот же набор, в ккал и в кДж на грамм:</p>
+<div class="req">
+<div>Белки</div><div>4 ккал/г, 17 кДж/г</div>
+<div>Жиры</div><div>9 ккал/г, 37 кДж/г</div>
+<div>Углеводы (усвояемые)</div><div>4 ккал/г, 17 кДж/г</div>
+<div>Пищевые волокна</div><div>2 ккал/г, 8 кДж/г</div>
+<div>Многоатомные спирты</div><div>2,4 ккал/г, 10 кДж/г</div>
+<div>Органические кислоты</div><div>3 ккал/г, 13 кДж/г</div>
+<div>Этиловый спирт</div><div>7 ккал/г, 29 кДж/г</div>
+</div>
+<p>Это общие коэффициенты. Для отдельных продуктов есть свои, они дают немного другие значения; в статье стоит указать, какими пользовались.</p>
+
+<h2 id="example">Разобранный пример</h2>
+<p>На 100 г: белки 12 г, жиры 8 г, усвояемые углеводы 60 г, пищевые волокна 5 г.</p>
+<div class="req">
+<div>ккал</div><div>4 × 12 + 9 × 8 + 4 × 60 + 2 × 5 = 48 + 72 + 240 + 10 = <strong>370 ккал</strong></div>
+<div>кДж</div><div>17 × 12 + 37 × 8 + 17 × 60 + 8 × 5 = 204 + 296 + 1020 + 40 = <strong>1560 кДж</strong></div>
+<div>Без волокон</div><div>360 ккал, 1520 кДж</div>
+</div>
+
+<h2 id="kj">Почему ккал × 4,184 не даёт значение в кДж</h2>
+<p>360 ккал × 4,184 = 1506 кДж, а не 1520. Коэффициенты в кДж округлены отдельно (17 вместо 4 × 4,184 = 16,7, 37 вместо 37,7), поэтому оба столбца верны по регламенту, но не являются точным пересчётом друг друга. Пересчёт одного в другое через 4,184 даёт небольшое расхождение, похожее на ошибку, но ошибкой не являющееся; а вот расчёт кДж по коэффициентам для ккал с пометкой «по регламенту» — ошибка.</p>
+
+<h2 id="errors">Типичные ошибки</h2>
+<ul>
+<li><strong>Углеводы «по разности» вместе с волокнами</strong>, умноженные на 4. Тогда волокна засчитаны по 4 ккал/г вместо 2.</li>
+<li><strong>Состав на сухое вещество, энергия на 100 г продукта</strong> — или наоборот. Для продукта с влажностью 85 % разница почти в семь раз; см. <a href="sukhoe-veshchestvo-pereschet.html">пересчёт на сухое вещество</a>.</li>
+<li><strong>Компоненты не сходятся.</strong> Белки + жиры + углеводы + волокна + влага + зола должны дать около 100 г. Если получается 112 г, одно из чисел неверно, а с ним и энергия.</li>
+<li><strong>Лишние знаки.</strong> Энергетическая ценность 367,84 ккал по компонентам, измеренным до десятых, заявляет точность, которой нет; см. <a href="znachaschie-tsifry-okruglenie.html">значащие цифры</a>.</li>
+</ul>
+
+<h2 id="check">Проверка за минуту</h2>
+<ol>
+<li>Умножьте компоненты на коэффициенты и сложите.</li>
+<li>Сравните с указанным значением. Разница в несколько ккал — округление; 10 % и больше требуют объяснения.</li>
+<li>Проверьте, что состав в сумме даёт около 100 г.</li>
+<li>Если указаны и кДж, и ккал, проверьте каждое своими коэффициентами, а не одно через другое.</li>
+</ol>
+
+<h2 id="more">Похожие руководства</h2>
+<ul><li><a href="znachaschie-tsifry-okruglenie.html">Сколько знаков после запятой: значащие цифры для «среднее ± SD» и параметров модели</a></li><li><a href="sukhoe-veshchestvo-pereschet.html">Пересчёт на сухое вещество: результаты и влажность без ошибок</a></li><li><a href="proverka-raschetov-v-excel.html">Как проверить расчёты в Excel перед подачей статьи</a></li></ul>
+<p><a href="index.html">Все руководства</a></p>
+
+  </article>
+</main>
+<footer class="foot">
+  <span><span lang="en">JVAR is preparing its first issue. Founding organisation, ISSN and editorial board are in preparation.</span><span lang="ru">JVAR готовится к первому выпуску. Учредитель, ISSN и редколлегия в подготовке.</span></span>
+  <span><a href="../publishing.html"><span lang="en">Publishing policy</span><span lang="ru">Издательская политика</span></a> · <a href="../teachers.html"><span lang="en">For teachers</span><span lang="ru">Преподавателям</span></a> · <a href="../guides/"><span lang="en">Guides</span><span lang="ru">Руководства</span></a> · <span lang="en"><a href="../faq.html">Questions</a></span><span lang="ru"><a href="../voprosy.html">Вопросы</a></span> · <a href="https://github.com/roman-shmyrev/jvar/issues"><span lang="en">Report a problem</span><span lang="ru">Сообщить об ошибке</span></a> · <span lang="en">Content CC BY 4.0</span><span lang="ru">Материалы CC BY 4.0</span></span>
+</footer>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ru" data-lang="ru" data-content-lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Пересчёт на сухое вещество: результаты и влажность без ошибок — JVAR</title>
+<meta name="title-en" content="Пересчёт на сухое вещество: результаты и влажность без ошибок — JVAR">
+<meta name="title-ru" content="Пересчёт на сухое вещество: результаты и влажность без ошибок — JVAR">
+<meta name="description" content="Как пересчитывать содержание между сырой массой и сухим веществом, почему после пересчёта сравнение двух образцов может перевернуться, два способа выразить влажность и как указать основу, чтобы читатель не ошибся.">
+<link rel="canonical" href="https://jvar.hornadamx.com/guides/sukhoe-veshchestvo-pereschet.html">
+<meta property="og:site_name" content="JVAR — Journal of Verified AI Research">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jvar.hornadamx.com/guides/sukhoe-veshchestvo-pereschet.html">
+<meta property="og:title" content="Пересчёт на сухое вещество: результаты и влажность без ошибок — JVAR">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:image" content="https://jvar.hornadamx.com/assets/og-ru.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="JVAR, Journal of Verified AI Research: a verification report with each reference and calculation marked">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Как пересчитывать содержание между сырой массой и сухим веществом, почему после пересчёта сравнение двух образцов может перевернуться, два способа выразить влажность и как указать основу, чтобы читатель не ошибся.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/jvar.css?v=0.6.5">
+<script src="../assets/jvar.js?v=0.6.5" defer></script>
+<link rel="alternate" hreflang="en" href="https://jvar.hornadamx.com/guides/dry-basis-wet-basis.html">
+<link rel="alternate" hreflang="ru" href="https://jvar.hornadamx.com/guides/sukhoe-veshchestvo-pereschet.html">
+<link rel="alternate" hreflang="x-default" href="https://jvar.hornadamx.com/guides/dry-basis-wet-basis.html">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Пересчёт на сухое вещество: результаты и влажность без ошибок", "description": "Как пересчитывать содержание между сырой массой и сухим веществом, почему после пересчёта сравнение двух образцов может перевернуться, два способа выразить влажность и как указать основу, чтобы читатель не ошибся.", "inLanguage": "ru", "datePublished": "2026-12-13", "dateModified": "2026-12-13", "url": "https://jvar.hornadamx.com/guides/sukhoe-veshchestvo-pereschet.html", "isAccessibleForFree": true, "license": "https://creativecommons.org/licenses/by/4.0/", "publisher": {"@type": "Organization", "name": "JVAR — Journal of Verified AI Research", "url": "https://jvar.hornadamx.com/"}}</script>
+<script>window.goatcounter={path:function(){return location.pathname}}</script>
+<script data-goatcounter="https://jvar.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<a class="skip" href="#content"><span lang="en">Skip to content</span><span lang="ru">Перейти к содержанию</span></a>
+<header class="chart-head">
+  <a class="brand" href="../index.html"><span class="brand-mark">JVAR</span><span class="brand-name"><span lang="en">Journal of Verified AI Research</span><span lang="ru">Журнал проверенных ИИ-исследований</span></span></a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-aria-en="Open menu" data-aria-ru="Открыть меню" data-aria-en-open="Close menu" data-aria-ru-open="Закрыть меню"><svg viewBox="0 0 20 14" aria-hidden="true"><path d="M1 2 H19 M1 7 H19 M1 12 H19"/></svg><span lang="en">Journal sections</span><span lang="ru">Разделы журнала</span></button>
+  <nav class="channels" id="site-nav" data-aria-en="Journal sections" data-aria-ru="Разделы журнала" aria-label="Journal sections">
+    <a href="../policy.html"><span class="ch">CH01</span><span lang="en">AI policy</span><span lang="ru">Политика ИИ</span></a>
+    <a href="../authors.html"><span class="ch">CH02</span><span lang="en">For authors</span><span lang="ru">Авторам</span></a>
+    <a href="../verification.html"><span class="ch">CH03</span><span lang="en">Verification</span><span lang="ru">Проверка</span></a>
+    <a href="../editors.html"><span class="ch">CH04</span><span lang="en">Editors</span><span lang="ru">Редакция</span></a>
+    <a href="../submit.html"><span class="ch">CH05</span><span lang="en">Submit</span><span lang="ru">Подача</span></a>
+    <a href="../data.html"><span class="ch">CH06</span><span lang="en">Data processing</span><span lang="ru">Обработка данных</span></a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language / Язык"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="ru" aria-pressed="false">RU</button></div>
+</header>
+<main class="doc" id="content">
+  <aside class="doc-rail"><div class="ch-big">CH02</div><details class="toc" open><summary>На этой странице</summary><ul><li><a href="#formulas"><span lang="en">Формулы</span><span lang="ru">Формулы</span></a></li><li><a href="#example"><span lang="en">Пример</span><span lang="ru">Пример</span></a></li><li><a href="#reverse"><span lang="en">Когда порядок меняется</span><span lang="ru">Когда порядок меняется</span></a></li><li><a href="#moisture"><span lang="en">Влажность: две основы</span><span lang="ru">Влажность: две основы</span></a></li><li><a href="#report"><span lang="en">Как указать</span><span lang="ru">Как указать</span></a></li><li><a href="#more"><span lang="en">Похожие руководства</span><span lang="ru">Похожие руководства</span></a></li></ul></details></aside>
+  <article class="doc-body">
+<nav class="crumbs" aria-label="Навигационная цепочка"><a href="../index.html">JVAR</a><span aria-hidden="true">/</span><a href="index.html">Руководства</a></nav>
+<h1>Пересчёт на сухое вещество: результаты и влажность без ошибок</h1>
+<p class="hint"><a href="dry-basis-wet-basis.html" hreflang="en" lang="en">Read in English</a></p>
+
+<p class="lede">«50 мг/100 г» мало что говорит, пока неизвестно, на 100 г свежего продукта это или на 100 г его сухого вещества. Для сочного плода разница почти в семь раз, и сравнение образцов разной влажности может получиться перевёрнутым.</p>
+<p class="readmeta"><span>Чтение — 2 мин</span><span>Опубликовано <time datetime="2026-12-13">13 декабря 2026</time></span><span><a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></span></p>
+
+<h2 id="formulas">Формулы</h2>
+<p>При влажности <var>w</var> в долях от сырой массы (0,85 для 85 %):</p>
+<pre class="cmd"><code>C(сух) = C(сыр) / (1 − w)          C(сыр) = C(сух) · (1 − w)</code></pre>
+
+<h2 id="example">Разобранный пример</h2>
+<p>Витамин C — 50 мг на 100 г свежего продукта, влажность 85 %:</p>
+<div class="req">
+<div>Сухого вещества в 100 г</div><div>100 × (1 − 0,85) = 15 г</div>
+<div>На сухое вещество</div><div>50 / 0,15 = <strong>333 мг/100 г СВ</strong></div>
+</div>
+
+<h2 id="reverse">Когда сравнение переворачивается</h2>
+<p>Образец A содержит 50 мг/100 г при влажности 85 %, образец B — 40 мг/100 г при влажности 90 %. На сырую массу богаче A. На сухое вещество у A 333 мг/100 г, у B 400 мг/100 г: богаче B. Какое сравнение верно, зависит от вопроса. Потребитель ест сырую массу; исследованию сушки или сортов, выращенных при разном поливе, обычно нужно сухое вещество, потому что содержание воды меняется по причинам, не связанным с изучаемым веществом. В статье нужно указать, на что ведётся расчёт, и сравнивать одно с одним.</p>
+
+<h2 id="moisture">У самой влажности две основы</h2>
+<div class="req">
+<div>На общую массу</div><div>Вода на массу продукта: 85 % или 0,85 кг/кг. Так в таблицах состава и на этикетках.</div>
+<div>На сухое вещество</div><div>Вода на массу сухого вещества (влагосодержание): <var>X</var> = <var>w</var>/(1 − <var>w</var>) = 0,85/0,15 = 5,67 кг/кг. Так в кинетике сушки и изотермах сорбции, потому что масса сухого вещества при удалении воды не меняется.</div>
+</div>
+<p>Кривую сушки, начинающуюся с «85 %», и модель, подобранную по кг воды на кг сухого вещества, нельзя объединять без пересчёта. Больше 100 % на сухое вещество — возможно, на общую массу — нет; одно это показывает, какая основа в таблице.</p>
+
+<h2 id="report">Как это указать в статье</h2>
+<ul>
+<li>Пишите основу рядом с каждой единицей: мг/100 г сырой массы, мг/100 г сухого вещества (СВ), г воды/г СВ.</li>
+<li>Приводите влажность каждого образца, чтобы читатель мог пересчитать.</li>
+<li>Цитируя значения из других работ, пересчитайте их на свою основу или укажите, что они на другой.</li>
+<li>Та же аккуратность нужна для энергетической ценности, пределов обнаружения и степени извлечения; см. <a href="energeticheskaya-tsennost-raschet.html">энергетическую ценность</a> и <a href="predel-obnaruzheniya-lod-loq.html">LOD и LOQ</a>.</li>
+</ul>
+
+<h2 id="more">Похожие руководства</h2>
+<ul><li><a href="energeticheskaya-tsennost-raschet.html">Расчёт энергетической ценности продукта: коэффициенты и как проверить этикетку</a></li><li><a href="predel-obnaruzheniya-lod-loq.html">Предел обнаружения и предел количественного определения по градуировочному графику</a></li><li><a href="proverka-raschetov-v-excel.html">Как проверить расчёты в Excel перед подачей статьи</a></li></ul>
+<p><a href="index.html">Все руководства</a></p>
+
+  </article>
+</main>
+<footer class="foot">
+  <span><span lang="en">JVAR is preparing its first issue. Founding organisation, ISSN and editorial board are in preparation.</span><span lang="ru">JVAR готовится к первому выпуску. Учредитель, ISSN и редколлегия в подготовке.</span></span>
+  <span><a href="../publishing.html"><span lang="en">Publishing policy</span><span lang="ru">Издательская политика</span></a> · <a href="../teachers.html"><span lang="en">For teachers</span><span lang="ru">Преподавателям</span></a> · <a href="../guides/"><span lang="en">Guides</span><span lang="ru">Руководства</span></a> · <span lang="en"><a href="../faq.html">Questions</a></span><span lang="ru"><a href="../voprosy.html">Вопросы</a></span> · <a href="https://github.com/roman-shmyrev/jvar/issues"><span lang="en">Report a problem</span><span lang="ru">Сообщить об ошибке</span></a> · <span lang="en">Content CC BY 4.0</span><span lang="ru">Материалы CC BY 4.0</span></span>
+</footer>
+</body>
+</html>

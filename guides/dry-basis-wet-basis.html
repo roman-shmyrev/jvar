@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en" data-lang="en" data-content-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dry basis and wet basis: converting results and moisture without errors — JVAR</title>
+<meta name="title-en" content="Dry basis and wet basis: converting results and moisture without errors — JVAR">
+<meta name="title-ru" content="Dry basis and wet basis: converting results and moisture without errors — JVAR">
+<meta name="description" content="How to convert a content between fresh weight and dry matter, why the comparison of two samples can reverse after conversion, the two ways to express moisture, and how to state the basis so that a reader cannot misread it.">
+<link rel="canonical" href="https://jvar.hornadamx.com/guides/dry-basis-wet-basis.html">
+<meta property="og:site_name" content="JVAR — Journal of Verified AI Research">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jvar.hornadamx.com/guides/dry-basis-wet-basis.html">
+<meta property="og:title" content="Dry basis and wet basis: converting results and moisture without errors — JVAR">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://jvar.hornadamx.com/assets/og-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="JVAR, Journal of Verified AI Research: a verification report with each reference and calculation marked">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="How to convert a content between fresh weight and dry matter, why the comparison of two samples can reverse after conversion, the two ways to express moisture, and how to state the basis so that a reader cannot misread it.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/jvar.css?v=0.6.5">
+<script src="../assets/jvar.js?v=0.6.5" defer></script>
+<link rel="alternate" hreflang="en" href="https://jvar.hornadamx.com/guides/dry-basis-wet-basis.html">
+<link rel="alternate" hreflang="ru" href="https://jvar.hornadamx.com/guides/sukhoe-veshchestvo-pereschet.html">
+<link rel="alternate" hreflang="x-default" href="https://jvar.hornadamx.com/guides/dry-basis-wet-basis.html">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Dry basis and wet basis: converting results and moisture without errors", "description": "How to convert a content between fresh weight and dry matter, why the comparison of two samples can reverse after conversion, the two ways to express moisture, and how to state the basis so that a reader cannot misread it.", "inLanguage": "en", "datePublished": "2026-12-13", "dateModified": "2026-12-13", "url": "https://jvar.hornadamx.com/guides/dry-basis-wet-basis.html", "isAccessibleForFree": true, "license": "https://creativecommons.org/licenses/by/4.0/", "publisher": {"@type": "Organization", "name": "JVAR — Journal of Verified AI Research", "url": "https://jvar.hornadamx.com/"}}</script>
+<script>window.goatcounter={path:function(){return location.pathname}}</script>
+<script data-goatcounter="https://jvar.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<a class="skip" href="#content"><span lang="en">Skip to content</span><span lang="ru">Перейти к содержанию</span></a>
+<header class="chart-head">
+  <a class="brand" href="../index.html"><span class="brand-mark">JVAR</span><span class="brand-name"><span lang="en">Journal of Verified AI Research</span><span lang="ru">Журнал проверенных ИИ-исследований</span></span></a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-aria-en="Open menu" data-aria-ru="Открыть меню" data-aria-en-open="Close menu" data-aria-ru-open="Закрыть меню"><svg viewBox="0 0 20 14" aria-hidden="true"><path d="M1 2 H19 M1 7 H19 M1 12 H19"/></svg><span lang="en">Journal sections</span><span lang="ru">Разделы журнала</span></button>
+  <nav class="channels" id="site-nav" data-aria-en="Journal sections" data-aria-ru="Разделы журнала" aria-label="Journal sections">
+    <a href="../policy.html"><span class="ch">CH01</span><span lang="en">AI policy</span><span lang="ru">Политика ИИ</span></a>
+    <a href="../authors.html"><span class="ch">CH02</span><span lang="en">For authors</span><span lang="ru">Авторам</span></a>
+    <a href="../verification.html"><span class="ch">CH03</span><span lang="en">Verification</span><span lang="ru">Проверка</span></a>
+    <a href="../editors.html"><span class="ch">CH04</span><span lang="en">Editors</span><span lang="ru">Редакция</span></a>
+    <a href="../submit.html"><span class="ch">CH05</span><span lang="en">Submit</span><span lang="ru">Подача</span></a>
+    <a href="../data.html"><span class="ch">CH06</span><span lang="en">Data processing</span><span lang="ru">Обработка данных</span></a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language / Язык"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="ru" aria-pressed="false">RU</button></div>
+</header>
+<main class="doc" id="content">
+  <aside class="doc-rail"><div class="ch-big">CH02</div><details class="toc" open><summary>On this page</summary><ul><li><a href="#formulas"><span lang="en">The formulas</span><span lang="ru">The formulas</span></a></li><li><a href="#example"><span lang="en">Worked example</span><span lang="ru">Worked example</span></a></li><li><a href="#reverse"><span lang="en">When the order reverses</span><span lang="ru">When the order reverses</span></a></li><li><a href="#moisture"><span lang="en">Moisture: two bases</span><span lang="ru">Moisture: two bases</span></a></li><li><a href="#report"><span lang="en">Reporting</span><span lang="ru">Reporting</span></a></li><li><a href="#more"><span lang="en">Related guides</span><span lang="ru">Related guides</span></a></li></ul></details></aside>
+  <article class="doc-body">
+<nav class="crumbs" aria-label="Breadcrumbs"><a href="../index.html">JVAR</a><span aria-hidden="true">/</span><a href="index.html">Guides</a></nav>
+<h1>Dry basis and wet basis: converting results and moisture without errors</h1>
+<p class="hint"><a href="sukhoe-veshchestvo-pereschet.html" hreflang="ru" lang="ru">Читать по-русски</a></p>
+
+<p class="lede">“50 mg/100 g” says little until you know whether it is per 100 g of the fresh product or of its dry matter. For a juicy fruit the two differ almost sevenfold, and comparisons between samples of different moisture can come out the wrong way round.</p>
+<p class="readmeta"><span>2 min read</span><span>Published <time datetime="2026-12-13">13 December 2026</time></span><span><a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></span></p>
+
+<h2 id="formulas">The formulas</h2>
+<p>With moisture <var>w</var> as a fraction of the fresh weight (0.85 for 85 %):</p>
+<pre class="cmd"><code>C(dry) = C(fresh) / (1 − w)          C(fresh) = C(dry) · (1 − w)</code></pre>
+
+<h2 id="example">Worked example</h2>
+<p>Vitamin C 50 mg per 100 g of fresh product, moisture 85 %:</p>
+<div class="req">
+<div>Dry matter in 100 g</div><div>100 × (1 − 0.85) = 15 g</div>
+<div>On dry basis</div><div>50 / 0.15 = <strong>333 mg/100 g DM</strong></div>
+</div>
+
+<h2 id="reverse">When the comparison reverses</h2>
+<p>Sample A contains 50 mg/100 g at 85 % moisture, sample B 40 mg/100 g at 90 % moisture. Per fresh weight, A is richer. Per dry matter, A has 333 mg/100 g and B 400 mg/100 g: B is richer. Which comparison is right depends on the question. A consumer eats fresh weight; a study of a drying process or of varieties grown under different irrigation usually needs dry matter, because water content varies for reasons that have nothing to do with the substance studied. A paper must say which it uses, and compare like with like.</p>
+
+<h2 id="moisture">Moisture itself has two bases</h2>
+<div class="req">
+<div>Wet basis</div><div>Water per mass of the product: 85 % or 0.85 kg/kg. Used in composition tables and labels.</div>
+<div>Dry basis</div><div>Water per mass of dry matter: <var>X</var> = <var>w</var>/(1 − <var>w</var>) = 0.85/0.15 = 5.67 kg/kg. Used in drying kinetics and sorption isotherms, because the dry matter stays constant while water is removed.</div>
+</div>
+<p>A drying curve that starts at “85 %” and a model fitted to kg water per kg dry matter cannot be combined without conversion. Over 100 % moisture is possible on dry basis and impossible on wet basis; that alone tells you which one a table uses.</p>
+
+<h2 id="report">How to report it</h2>
+<ul>
+<li>Write the basis next to every unit: mg/100 g fresh weight (FW), mg/100 g dry matter (DM), g water/g DM.</li>
+<li>Give the moisture of each sample, so that a reader can convert.</li>
+<li>When citing values from other papers, convert them to your basis or state that they are on a different one.</li>
+<li>Energy values, limits of detection and recoveries need the same care; see <a href="energy-value-atwater-factors.html">energy value</a> and <a href="lod-loq-calibration.html">LOD and LOQ</a>.</li>
+</ul>
+
+<h2 id="more">Related guides</h2>
+<ul><li><a href="energy-value-atwater-factors.html">Calculating the energy value of a food: conversion factors and how to check a label</a></li><li><a href="lod-loq-calibration.html">Limit of detection and quantification from a calibration curve</a></li><li><a href="check-spreadsheet-calculations.html">How to check the spreadsheet calculations behind a paper</a></li></ul>
+<p><a href="index.html">All guides</a></p>
+
+  </article>
+</main>
+<footer class="foot">
+  <span><span lang="en">JVAR is preparing its first issue. Founding organisation, ISSN and editorial board are in preparation.</span><span lang="ru">JVAR готовится к первому выпуску. Учредитель, ISSN и редколлегия в подготовке.</span></span>
+  <span><a href="../publishing.html"><span lang="en">Publishing policy</span><span lang="ru">Издательская политика</span></a> · <a href="../teachers.html"><span lang="en">For teachers</span><span lang="ru">Преподавателям</span></a> · <a href="../guides/"><span lang="en">Guides</span><span lang="ru">Руководства</span></a> · <span lang="en"><a href="../faq.html">Questions</a></span><span lang="ru"><a href="../voprosy.html">Вопросы</a></span> · <a href="https://github.com/roman-shmyrev/jvar/issues"><span lang="en">Report a problem</span><span lang="ru">Сообщить об ошибке</span></a> · <span lang="en">Content CC BY 4.0</span><span lang="ru">Материалы CC BY 4.0</span></span>
+</footer>
+</body>
+</html>
