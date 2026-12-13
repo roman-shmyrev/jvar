@@ -4,9 +4,9 @@ This is a statistical estimate, not evidence. A small logistic model on style fe
 about 200 words of the running text; the work's figure is the share of its words in pieces scored above a
 threshold chosen so that about 1 % of pieces of human text pass it. Trained and measured in detector/ (README
 there): human text is abstracts and introductions of Russian food-science articles published up to 2021, AI
-text was written by Claude models (Opus, Sonnet, Haiku) for this purpose, plus 19 texts of YandexGPT (Alice,
-free web version). Measured error rates are in ERRORS and travel with every result. Not measured: ChatGPT,
-GigaChat, student writing, AI text rewritten by hand; the figure says nothing reliable about those cases and the
+text was written by Claude models (Opus, Sonnet, Haiku) for this purpose, plus 19 texts of YandexGPT (Alice),
+14 of GigaChat (free web versions) and 23 of an OpenAI model (via Codex, not the ChatGPT site). Measured error
+rates are in ERRORS and travel with every result. Not measured: student writing, AI text rewritten by hand; the figure says nothing reliable about those cases and the
 page says so.
 
 Only Russian text of at least 120 words is scored. Features: sentence-length mean and spread, word length,
@@ -108,14 +108,18 @@ _MODEL = None
 PIECE = 200          # words per scored piece
 MIN_WORDS = 120
 
-# measured in detector/report.json (out-of-fold, 2743 human abstracts, 379 AI texts; 227 pieces of introductions)
+# measured in detector/report.json (out-of-fold, 2743 human abstracts, 416 AI texts; 227 pieces of introductions)
 ERRORS = {
     "false_alarm_abstracts": 0.01,       # by construction of the threshold
     "false_alarm_unseen_journal": 0.025,
     "false_alarm_introductions": 0.004,
-    "caught_claude_texts": 0.83,
+    "caught_claude_texts": 0.80,
     "caught_yandexgpt_texts": 0.84,      # 16 of 19, out-of-fold
-    "caught_yandexgpt_unseen_bot": 0.47, # 9 of 19 by the 0.6.47 model, which had seen no YandexGPT text
+    "caught_gigachat_texts": 0.86,       # 12 of 14, out-of-fold
+    "caught_openai_texts": 0.96,         # 22 of 23, out-of-fold (OpenAI model via Codex)
+    "caught_yandexgpt_unseen_bot": 0.47, # 9 of 19 by a model that had seen no YandexGPT text (0.6.47)
+    "caught_gigachat_unseen_bot": 0.93,  # 13 of 14 by a model that had seen no GigaChat text
+    "caught_openai_unseen_bot": 0.93,    # 28 of 30 by a model that had seen no OpenAI text
 }
 
 

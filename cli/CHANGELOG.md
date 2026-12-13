@@ -2,6 +2,14 @@
 
 All notable changes to jvar-verify. Dates are UTC.
 
+## 0.6.49 — 2026-12-13
+
+### Changed
+- `aistyle`: texts of two more chatbots, each first scored by a model that had seen none of them, then added to training. GigaChat (free web version, the same prompts): 13 of 14 caught before. An OpenAI model (30 texts made by the editor through Codex, not through the ChatGPT site; 7 of them keep "[значение]" fields where the model declined to invent figures): 28 of 30 caught before; the 23 without fields were added to training. Out-of-fold, at the threshold of 1 % false alarms on abstracts: Claude texts 80 %, OpenAI 22 of 23, YandexGPT 16 of 19, GigaChat 12 of 14; 2.5 % false alarms on a journal left out of training and 1 of 227 pieces of introductions, as before; AI-written guides of this site (another genre) 65 of 111. The figures for each chatbot rest on 14–23 texts and move by a few per cent between trainings. Not tested: student writing, AI text rewritten by hand.
+
+### Fixed
+- `detector/train.py` read the list of prompts (`prompts-chatgpt.txt`) as one more AI text; files named `prompts*` are skipped.
+
 ## 0.6.48 — 2026-12-13
 
 The style estimate tried on a chatbot it had not seen, then retrained with it.
