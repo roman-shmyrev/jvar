@@ -2,6 +2,23 @@
 
 All notable changes to jvar-verify. Dates are UTC.
 
+## 0.6.50 — 2026-12-13
+
+The style estimate tried on student writing; letters swapped for look-alikes are found and read through.
+
+### Added
+- `lookalike`: words in which Russian letters are replaced by Latin or Greek look-alikes, and zero-width characters inside the text — a known way past plagiarism checkers. `teach.analyse` reports the count and up to five words with the foreign letters in brackets; the teachers' page shows them when there are ten or more, with a note that a few such words are usually keyboard-layout slips. Abbreviations glued to Latin ones ("оС" for °C, "CoA-синтетаза", "НАДН", "рН") are not counted. A soft hyphen, common in PDFs, is removed but not reported. In 113 graduation theses of 2016–2017 (below) it was found in 4: two whole texts written with Greek "ο" or Latin letters throughout, two with a few dozen such words; 31 more had 1–9 such words.
+- `lookalike.fold` puts the letters back: `similarity` and `aistyle` now read the text through it, so swapped letters and invisible characters no longer hide a copied passage or change the estimate.
+
+### Changed
+- `aistyle`, measured on student writing (no student text in training): 113 graduation theses of 2016–2017 from the open repository of Siberian Federal University (OAI-PMH; GRNTI subjects food industry, biotechnology, biology, chemistry, agriculture, environment; the running text from the introduction to the conclusion, read from the PDF; `detector/student.py`). 62 of 3,388 pieces marked (1.8 %); no thesis at 15 % or more; the highest share 11 %; 40 theses with at least one marked piece. 7 theses in English are not scored, as before.
+- `aistyle`, AI text rewritten by another chatbot: 10 texts (5 GigaChat, 5 OpenAI) rewritten by YandexGPT (Alice) "like a student for coursework, simpler, so it does not look like a neural network": 10 of 10 still caught. AI text rewritten by a person by hand is still not tested.
+- The Russian-language check of the estimate reads the text with letters put back, so a work written with look-alike letters is scored instead of being skipped as "not Russian".
+- `ERRORS` gains `false_alarm_student_pieces`, `student_works_over_15` and `caught_rewritten_by_chatbot`; the page text says the same.
+
+### Tests
+- `test_lookalike.py`; the browser test `site/tests/teach/` checks that the field arrives (15 checks).
+
 ## 0.6.49 — 2026-12-13
 
 ### Changed

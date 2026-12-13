@@ -8,12 +8,12 @@
 <p id="sum">Идёт проверка…</p>
 <ul id="res"></ul>
 <pre id="log"></pre>
-<script src="../../assets/teach.js?v=0.6.3"></script>
+<script src="../../assets/teach.js?v=0.6.4"></script>
 <script>
 const log = (...a) => { document.getElementById("log").textContent += a.join(" ") + "\n"; };
 const res = [], t0 = performance.now(), got = {};
 const check = (name, ok, detail) => { res.push(ok); document.getElementById("res").insertAdjacentHTML("beforeend", `<li class="${ok ? "ok" : "no"}">${ok ? "пройден" : "НЕ пройден"}: ${name}${ok ? "" : " — " + detail}</li>`); };
-const w = new Worker("../../assets/teach-worker.js?v=0.6.3", { type: "module" });
+const w = new Worker("../../assets/teach-worker.js?v=0.6.4", { type: "module" });
 const names = ["ivanov", "petrov", "sidorova"];
 w.onmessage = async (e) => {
   const m = e.data, t = ((performance.now() - t0) / 1000).toFixed(1) + " с";
@@ -43,6 +43,7 @@ w.onmessage = async (e) => {
     check("общий абзац Иванова и Петрова найден и показан как в тексте", M.length === 1 && pair.length === 1 && pair[0].passages[0].a.includes("от 0,1 до 0,9 [1]."), JSON.stringify(M.map((x) => [x.a, x.b, x.passages.map((p) => p.a)])));
     check("доля совпадений по работе: Иванов ≈ 21 %, Петров ≈ 22 %, у Сидоровой нет", Math.abs(sh["ivanov.docx"] - 0.2062) < 0.001 && Math.abs(sh["petrov.docx"] - 0.22) < 0.001 && !("sidorova.docx" in sh), JSON.stringify(sh));
     check("оценка по стилю: есть у Иванова, у Сидоровой — «мало текста»", a.ai_style.applies && typeof a.ai_style.share === "number" && !c.ai_style.applies && c.ai_style.reason === "short", JSON.stringify([a.ai_style.share, c.ai_style]));
+    check("подменённых букв и скрытых символов нет", [a, b, c].every((x) => x.lookalike && x.lookalike.mixed_words === 0 && x.lookalike.invisible === 0 && !x.lookalike.notable), JSON.stringify([a, b, c].map((x) => x.lookalike)));
     check("метка в ссылке названа: ChatGPT", b.ai_signs[1].bot === "ChatGPT" && !b.ai_signs[0].bot, JSON.stringify(b.ai_signs.map((s) => s.bot)));
     const bp = got["petrov-pdf"], sp = got["sidorova-pdf"];
     check("PDF: список источников найден, 3 записи", bp.composition.references === 3 && sp.composition.references === 1, `${bp.composition.references} ${sp.composition.references}`);

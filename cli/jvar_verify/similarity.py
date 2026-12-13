@@ -1,5 +1,5 @@
 """Matching passages between student works, and between a work and texts the teacher supplies (earlier years'
-works, published sources). Finds text copied word for word or with small edits of case, punctuation and "ё".
+works, published sources). Finds text copied word for word or with small edits of case, punctuation and "ё", and through letters swapped for look-alikes from another alphabet (lookalike.py).
 
 It does not search the internet or any plagiarism database: a work can only be matched against the texts given
 to it. Text in quotation marks and the reference list are left out, since quoting with a citation and listing the
@@ -15,10 +15,12 @@ import math
 import re
 from dataclasses import dataclass, field
 
+from .lookalike import fold
+
 N = 8           # words in a shingle: shorter runs repeat by chance in technical writing ("the results of the study")
 MIN_WORDS = 12  # a passage shorter than this is not reported
 
-_WORD = re.compile(r"\w+", re.U)
+_WORD = re.compile(r"\w[\w\u200b\u200c\u200d\u2060\ufeff\u00ad]*", re.U)  # invisible characters stay inside the word
 _QUOTED = re.compile(r"«[^»]{0,600}»|“[^”]{0,600}”|„[^“”]{0,600}[“”]|\"[^\"]{0,600}\"")
 
 
@@ -59,7 +61,7 @@ class Match:
 
 
 def _norm(w: str) -> str:
-    return w.lower().replace("ё", "е")
+    return fold(w).lower().replace("ё", "е")
 
 
 def prepare(name: str, paragraphs: list[str]) -> Doc:

@@ -12,6 +12,8 @@ Per work:
                 to another work: each sign with its quote
   ai_style      a statistical estimate (aistyle.py): the share of the running text whose style resembles AI
                 output, with the pieces behind it and the measured error rates; an estimate, not evidence
+  lookalike     words with letters swapped for Latin or Greek look-alikes and invisible characters, a known way
+                past plagiarism checkers (lookalike.py); matching and the estimate read the text with them put back
   numbers       p-values and table totals, where the work has them
 Across works:   similarity.py (matching passages between works and against the texts the teacher adds) and
                 shares(): the part of each work found in any other work or comparison text
@@ -24,7 +26,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from . import aisigns, aistyle, checks, citations, extract, pvalues, refs, sections, similarity, totals
+from . import aisigns, aistyle, checks, citations, extract, lookalike, pvalues, refs, sections, similarity, totals
 
 _CAPTION_TAB = re.compile(r"^\s*(?:таблица|табл\.|table)\s+[\dA-ZА-Я][\d.\-–]*", re.I)
 _CAPTION_FIG = re.compile(r"^\s*(?:рисунок|рис\.|figure|fig\.)\s+[\dA-ZА-Я][\d.\-–]*", re.I)
@@ -129,6 +131,7 @@ def analyse(path: str | Path, name: str | None = None, online: bool = True, fetc
                    "item": asdict(ai_item) if ai_item else None},
         "ai_signs": signs + _ref_signs(ref_run),
         "ai_style": aistyle.estimate(similarity.body(ms.paragraphs)),
+        "lookalike": lookalike.find(ms.paragraphs),
         "numbers": [asdict(c) for c in numbers],
         "_paragraphs": ms.paragraphs,
     }

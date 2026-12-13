@@ -617,6 +617,7 @@ table.t-group b, .t-work-card b { font-weight: 650; color: var(--err); }
 .t-zero { color: var(--ink-faint); }
 a.t-flag { font-weight: 700; color: var(--err); text-underline-offset: 3px; }
 a.t-flag.soft { color: var(--ink); font-weight: 600; }
+a.t-look { color: var(--err); font-weight: 600; }
 .t-est { margin: 14px 0 18px; padding: 14px 18px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--alt); }
 .doc-body .t-est h4 { margin: 0 0 8px; font-size: 0.82rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-soft); }
 .t-est p, .t-est details { margin: 0 0 8px; }

@@ -6,8 +6,10 @@ threshold chosen so that about 1 % of pieces of human text pass it. Trained and 
 there): human text is abstracts and introductions of Russian food-science articles published up to 2021, AI
 text was written by Claude models (Opus, Sonnet, Haiku) for this purpose, plus 19 texts of YandexGPT (Alice),
 14 of GigaChat (free web versions) and 23 of an OpenAI model (via Codex, not the ChatGPT site). Measured error
-rates are in ERRORS and travel with every result. Not measured: student writing, AI text rewritten by hand; the figure says nothing reliable about those cases and the
-page says so.
+rates are in ERRORS and travel with every result. Student writing: 113 graduation theses of 2016-2017 from the
+open repository of Siberian Federal University (detector/student.py). AI text rewritten "like a student" by another
+chatbot: 10 texts. Not measured: theses of other universities and subjects, AI text rewritten by a person by hand;
+the figure says nothing reliable about those cases and the page says so.
 
 Only Russian text of at least 120 words is scored. Features: sentence-length mean and spread, word length,
 punctuation rates, stock connectives, type-token ratio, digits; hashed character 3-5-grams of short words and
@@ -20,6 +22,8 @@ import math
 import re
 import zlib
 from pathlib import Path
+
+from .lookalike import fold
 
 WORD = re.compile(r"[A-Za-zА-Яа-яЁё]+(?:-[A-Za-zА-Яа-яЁё]+)*")
 SENT = re.compile(r"(?<=[.!?…])\s+(?=[A-ZА-ЯЁ0-9«\"(])")
@@ -42,7 +46,8 @@ def sentences(text):
 
 def norm(text):
     # "ё" is spelled by AI models and dropped by journal editors: it must not decide anything.
-    return text.replace("ё", "е").replace("Ё", "Е")
+    # Letters swapped for Latin or Greek look-alikes are put back first (lookalike.py).
+    return fold(text).replace("ё", "е").replace("Ё", "Е")
 
 
 def stylometry(text):
@@ -120,6 +125,9 @@ ERRORS = {
     "caught_yandexgpt_unseen_bot": 0.47, # 9 of 19 by a model that had seen no YandexGPT text (0.6.47)
     "caught_gigachat_unseen_bot": 0.93,  # 13 of 14 by a model that had seen no GigaChat text
     "caught_openai_unseen_bot": 0.93,    # 28 of 30 by a model that had seen no OpenAI text
+    "false_alarm_student_pieces": 0.018, # 62 of 3,388 pieces of 113 theses of 2016-2017 (SFU), none trained on
+    "student_works_over_15": 0.0,        # 0 of 113 theses at 15 % or more; the highest share 11 %
+    "caught_rewritten_by_chatbot": 1.0,  # 10 of 10 GigaChat/OpenAI texts rewritten "like a student" by Alice
 }
 
 
@@ -163,7 +171,7 @@ def estimate(paragraphs: list[str]) -> dict:
     n = len(text.split())
     if n < MIN_WORDS:
         return {"applies": False, "reason": "short", "words": n, "errors": ERRORS}
-    if not _russian(text):
+    if not _russian(fold(text)):
         return {"applies": False, "reason": "language", "words": n, "errors": ERRORS}
     thr = _model()["threshold"]
     ps = pieces(paragraphs)
