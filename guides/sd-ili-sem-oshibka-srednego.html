@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ru" data-lang="ru" data-content-lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SD или SEM: что на самом деле показывают ± и планки погрешностей — JVAR</title>
+<meta name="title-en" content="SD или SEM: что на самом деле показывают ± и планки погрешностей — JVAR">
+<meta name="title-ru" content="SD или SEM: что на самом деле показывают ± и планки погрешностей — JVAR">
+<meta name="description" content="Стандартное отклонение и стандартная ошибка среднего отвечают на разные вопросы, а голое «±» заставляет читателя гадать. Разобранный пример с тремя повторностями, что значат и чего не значат перекрывающиеся планки и как указать разброс.">
+<link rel="canonical" href="https://jvar.hornadamx.com/guides/sd-ili-sem-oshibka-srednego.html">
+<meta property="og:site_name" content="JVAR — Journal of Verified AI Research">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jvar.hornadamx.com/guides/sd-ili-sem-oshibka-srednego.html">
+<meta property="og:title" content="SD или SEM: что на самом деле показывают ± и планки погрешностей — JVAR">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:image" content="https://jvar.hornadamx.com/assets/og-ru.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="JVAR, Journal of Verified AI Research: a verification report with each reference and calculation marked">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Стандартное отклонение и стандартная ошибка среднего отвечают на разные вопросы, а голое «±» заставляет читателя гадать. Разобранный пример с тремя повторностями, что значат и чего не значат перекрывающиеся планки и как указать разброс.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/jvar.css?v=0.6.5">
+<script src="../assets/jvar.js?v=0.6.5" defer></script>
+<link rel="alternate" hreflang="en" href="https://jvar.hornadamx.com/guides/sd-or-sem-error-bars.html">
+<link rel="alternate" hreflang="ru" href="https://jvar.hornadamx.com/guides/sd-ili-sem-oshibka-srednego.html">
+<link rel="alternate" hreflang="x-default" href="https://jvar.hornadamx.com/guides/sd-or-sem-error-bars.html">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "SD или SEM: что на самом деле показывают ± и планки погрешностей", "description": "Стандартное отклонение и стандартная ошибка среднего отвечают на разные вопросы, а голое «±» заставляет читателя гадать. Разобранный пример с тремя повторностями, что значат и чего не значат перекрывающиеся планки и как указать разброс.", "inLanguage": "ru", "datePublished": "2026-12-13", "dateModified": "2026-12-13", "url": "https://jvar.hornadamx.com/guides/sd-ili-sem-oshibka-srednego.html", "isAccessibleForFree": true, "license": "https://creativecommons.org/licenses/by/4.0/", "publisher": {"@type": "Organization", "name": "JVAR — Journal of Verified AI Research", "url": "https://jvar.hornadamx.com/"}}</script>
+<script>window.goatcounter={path:function(){return location.pathname}}</script>
+<script data-goatcounter="https://jvar.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<a class="skip" href="#content"><span lang="en">Skip to content</span><span lang="ru">Перейти к содержанию</span></a>
+<header class="chart-head">
+  <a class="brand" href="../index.html"><span class="brand-mark">JVAR</span><span class="brand-name"><span lang="en">Journal of Verified AI Research</span><span lang="ru">Журнал проверенных ИИ-исследований</span></span></a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-aria-en="Open menu" data-aria-ru="Открыть меню" data-aria-en-open="Close menu" data-aria-ru-open="Закрыть меню"><svg viewBox="0 0 20 14" aria-hidden="true"><path d="M1 2 H19 M1 7 H19 M1 12 H19"/></svg><span lang="en">Journal sections</span><span lang="ru">Разделы журнала</span></button>
+  <nav class="channels" id="site-nav" data-aria-en="Journal sections" data-aria-ru="Разделы журнала" aria-label="Journal sections">
+    <a href="../policy.html"><span class="ch">CH01</span><span lang="en">AI policy</span><span lang="ru">Политика ИИ</span></a>
+    <a href="../authors.html"><span class="ch">CH02</span><span lang="en">For authors</span><span lang="ru">Авторам</span></a>
+    <a href="../verification.html"><span class="ch">CH03</span><span lang="en">Verification</span><span lang="ru">Проверка</span></a>
+    <a href="../editors.html"><span class="ch">CH04</span><span lang="en">Editors</span><span lang="ru">Редакция</span></a>
+    <a href="../submit.html"><span class="ch">CH05</span><span lang="en">Submit</span><span lang="ru">Подача</span></a>
+    <a href="../data.html"><span class="ch">CH06</span><span lang="en">Data processing</span><span lang="ru">Обработка данных</span></a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language / Язык"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="ru" aria-pressed="false">RU</button></div>
+</header>
+<main class="doc" id="content">
+  <aside class="doc-rail"><div class="ch-big">CH02</div><details class="toc" open><summary>На этой странице</summary><ul><li><a href="#two"><span lang="en">Два разных числа</span><span lang="ru">Два разных числа</span></a></li><li><a href="#example"><span lang="en">Пример</span><span lang="ru">Пример</span></a></li><li><a href="#bars"><span lang="en">Планки погрешностей</span><span lang="ru">Планки погрешностей</span></a></li><li><a href="#replicates"><span lang="en">Что такое n</span><span lang="ru">Что такое n</span></a></li><li><a href="#report"><span lang="en">Как указать</span><span lang="ru">Как указать</span></a></li><li><a href="#more"><span lang="en">Похожие руководства</span><span lang="ru">Похожие руководства</span></a></li></ul></details></aside>
+  <article class="doc-body">
+<nav class="crumbs" aria-label="Навигационная цепочка"><a href="../index.html">JVAR</a><span aria-hidden="true">/</span><a href="index.html">Руководства</a></nav>
+<h1>SD или SEM: что на самом деле показывают ± и планки погрешностей</h1>
+<p class="hint"><a href="sd-or-sem-error-bars.html" hreflang="en" lang="en">Read in English</a></p>
+
+<p class="lede">«4,67 ± 0,35» может означать три разные вещи. При трёх повторностях разница между ними — в четыре раза, и читатель не узнает, что имели в виду авторы, если они этого не написали.</p>
+<p class="readmeta"><span>Чтение — 2 мин</span><span>Опубликовано <time datetime="2026-12-13">13 декабря 2026</time></span><span><a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></span></p>
+
+<h2 id="two">Два разных числа</h2>
+<div class="req">
+<div>Стандартное отклонение (SD)</div><div>Насколько отдельные измерения разбросаны вокруг среднего. Не уменьшается при добавлении повторностей: оценивает разброс самих измерений.</div>
+<div>Стандартная ошибка среднего (SEM)</div><div>Насколько точно известно среднее: SEM = SD / √n. Уменьшается с ростом n. Описывает среднее, а не данные.</div>
+<div>Доверительный интервал (ДИ)</div><div>Диапазон для среднего с заданной вероятностью, обычно 95 %: среднее ± t·SEM, где t зависит от n − 1 степеней свободы.</div>
+</div>
+
+<h2 id="example">Разобранный пример</h2>
+<p>Три параллельных определения содержания витамина: 4,1; 4,6 и 5,3 мг/100 г.</p>
+<div class="req">
+<div>Среднее</div><div>4,67</div>
+<div>SD</div><div>0,60</div>
+<div>SEM</div><div>0,60 / √3 = 0,35</div>
+<div>95 % ДИ</div><div>t = 4,30 при 2 степенях свободы: 4,67 ± 1,50, от 3,17 до 6,16</div>
+</div>
+<p>Одни и те же данные можно записать как ± 0,60, ± 0,35 или ± 1,50. SEM выглядит точнее всего, поэтому его любят на графиках, а при n = 3 оно меньше всех говорит о том, как ведут себя измерения.</p>
+
+<h2 id="bars">Что показывают планки и чего не показывают</h2>
+<ul>
+<li><strong>Неперекрывающиеся планки SEM</strong> не означают значимого различия. При малом n два средних могут отстоять на несколько SEM и всё равно не различаться при p &lt; 0,05.</li>
+<li><strong>Перекрывающиеся планки SD</strong> не означают, что различия нет. SD описывает разброс значений, а не неопределённость среднего.</li>
+<li><strong>Планки 95 % ДИ</strong> ближе всего к наглядной проверке, но и они при сравнении двух групп лишь приблизительны. Пользуйтесь самим критерием; см. <a href="statistika-p-znacheniya.html">как оформить статистику, чтобы её можно было проверить</a>.</li>
+<li>При n = 3 покажите сами три точки. Они скажут больше любой планки.</li>
+</ul>
+
+<h2 id="replicates">Что такое n</h2>
+<p>SEM делится на √n, поэтому n должно считать независимые единицы: отдельные партии, животных, производственные выработки. Три отсчёта одного экстракта — аналитические повторности; они показывают точность прибора, а не различия между образцами. Если считать их независимыми, SEM выглядит меньше, чем позволяют данные. Это тот же вопрос, от которого зависит, возможно ли среднее целых чисел в <a href="grim-test-proverka-srednih.html">тесте GRIM</a>: n должно быть настоящим числом значений за средним.</p>
+
+<h2 id="report">Как это указать в статье</h2>
+<ul>
+<li>В каждой таблице и подписи к рисунку пишите, что стоит после ±: «среднее ± SD, n = 3 независимые партии».</li>
+<li>Для описания данных лучше SD, для описания среднего — ДИ; SEM — только если оно нужно читателю для расчёта, и с подписью.</li>
+<li>Укажите, что было повторностями: партии, экстракции, вводы в хроматограф.</li>
+<li>Приложите исходные значения, чтобы читатель мог пересчитать любое из трёх чисел.</li>
+</ul>
+
+<h2 id="more">Похожие руководства</h2>
+<ul><li><a href="statistika-p-znacheniya.html">Как оформить статистику, чтобы её можно было проверить: критерии, p-значения и итоги</a></li><li><a href="grim-test-proverka-srednih.html">Тест GRIM: как проверить, возможно ли опубликованное среднее</a></li><li><a href="predel-obnaruzheniya-lod-loq.html">Предел обнаружения и предел количественного определения по градуировочному графику</a></li></ul>
+<p><a href="index.html">Все руководства</a></p>
+
+  </article>
+</main>
+<footer class="foot">
+  <span><span lang="en">JVAR is preparing its first issue. Founding organisation, ISSN and editorial board are in preparation.</span><span lang="ru">JVAR готовится к первому выпуску. Учредитель, ISSN и редколлегия в подготовке.</span></span>
+  <span><a href="../publishing.html"><span lang="en">Publishing policy</span><span lang="ru">Издательская политика</span></a> · <a href="../teachers.html"><span lang="en">For teachers</span><span lang="ru">Преподавателям</span></a> · <a href="../guides/"><span lang="en">Guides</span><span lang="ru">Руководства</span></a> · <span lang="en"><a href="../faq.html">Questions</a></span><span lang="ru"><a href="../voprosy.html">Вопросы</a></span> · <a href="https://github.com/roman-shmyrev/jvar/issues"><span lang="en">Report a problem</span><span lang="ru">Сообщить об ошибке</span></a> · <span lang="en">Content CC BY 4.0</span><span lang="ru">Материалы CC BY 4.0</span></span>
+</footer>
+</body>
+</html>

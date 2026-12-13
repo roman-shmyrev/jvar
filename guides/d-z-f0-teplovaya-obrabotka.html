@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ru" data-lang="ru" data-content-lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D, z и F0: как проверить расчёт тепловой обработки — JVAR</title>
+<meta name="title-en" content="D, z и F0: как проверить расчёт тепловой обработки — JVAR">
+<meta name="title-ru" content="D, z и F0: как проверить расчёт тепловой обработки — JVAR">
+<meta name="description" content="Как рассчитывают D-значение, z-значение и стерилизующий эффект F0: разобранный пример, связь z с энергией активации и ошибки, из-за которых тепловая обработка выглядит надёжнее или слабее, чем есть.">
+<link rel="canonical" href="https://jvar.hornadamx.com/guides/d-z-f0-teplovaya-obrabotka.html">
+<meta property="og:site_name" content="JVAR — Journal of Verified AI Research">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jvar.hornadamx.com/guides/d-z-f0-teplovaya-obrabotka.html">
+<meta property="og:title" content="D, z и F0: как проверить расчёт тепловой обработки — JVAR">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:image" content="https://jvar.hornadamx.com/assets/og-ru.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="JVAR, Journal of Verified AI Research: a verification report with each reference and calculation marked">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Как рассчитывают D-значение, z-значение и стерилизующий эффект F0: разобранный пример, связь z с энергией активации и ошибки, из-за которых тепловая обработка выглядит надёжнее или слабее, чем есть.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/jvar.css?v=0.6.5">
+<script src="../assets/jvar.js?v=0.6.5" defer></script>
+<link rel="alternate" hreflang="en" href="https://jvar.hornadamx.com/guides/d-value-z-value-f0.html">
+<link rel="alternate" hreflang="ru" href="https://jvar.hornadamx.com/guides/d-z-f0-teplovaya-obrabotka.html">
+<link rel="alternate" hreflang="x-default" href="https://jvar.hornadamx.com/guides/d-value-z-value-f0.html">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "D, z и F0: как проверить расчёт тепловой обработки", "description": "Как рассчитывают D-значение, z-значение и стерилизующий эффект F0: разобранный пример, связь z с энергией активации и ошибки, из-за которых тепловая обработка выглядит надёжнее или слабее, чем есть.", "inLanguage": "ru", "datePublished": "2026-12-13", "dateModified": "2026-12-13", "url": "https://jvar.hornadamx.com/guides/d-z-f0-teplovaya-obrabotka.html", "isAccessibleForFree": true, "license": "https://creativecommons.org/licenses/by/4.0/", "publisher": {"@type": "Organization", "name": "JVAR — Journal of Verified AI Research", "url": "https://jvar.hornadamx.com/"}}</script>
+<script>window.goatcounter={path:function(){return location.pathname}}</script>
+<script data-goatcounter="https://jvar.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<a class="skip" href="#content"><span lang="en">Skip to content</span><span lang="ru">Перейти к содержанию</span></a>
+<header class="chart-head">
+  <a class="brand" href="../index.html"><span class="brand-mark">JVAR</span><span class="brand-name"><span lang="en">Journal of Verified AI Research</span><span lang="ru">Журнал проверенных ИИ-исследований</span></span></a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-aria-en="Open menu" data-aria-ru="Открыть меню" data-aria-en-open="Close menu" data-aria-ru-open="Закрыть меню"><svg viewBox="0 0 20 14" aria-hidden="true"><path d="M1 2 H19 M1 7 H19 M1 12 H19"/></svg><span lang="en">Journal sections</span><span lang="ru">Разделы журнала</span></button>
+  <nav class="channels" id="site-nav" data-aria-en="Journal sections" data-aria-ru="Разделы журнала" aria-label="Journal sections">
+    <a href="../policy.html"><span class="ch">CH01</span><span lang="en">AI policy</span><span lang="ru">Политика ИИ</span></a>
+    <a href="../authors.html"><span class="ch">CH02</span><span lang="en">For authors</span><span lang="ru">Авторам</span></a>
+    <a href="../verification.html"><span class="ch">CH03</span><span lang="en">Verification</span><span lang="ru">Проверка</span></a>
+    <a href="../editors.html"><span class="ch">CH04</span><span lang="en">Editors</span><span lang="ru">Редакция</span></a>
+    <a href="../submit.html"><span class="ch">CH05</span><span lang="en">Submit</span><span lang="ru">Подача</span></a>
+    <a href="../data.html"><span class="ch">CH06</span><span lang="en">Data processing</span><span lang="ru">Обработка данных</span></a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language / Язык"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="ru" aria-pressed="false">RU</button></div>
+</header>
+<main class="doc" id="content">
+  <aside class="doc-rail"><div class="ch-big">CH02</div><details class="toc" open><summary>На этой странице</summary><ul><li><a href="#d"><span lang="en">D-значение</span><span lang="ru">D-значение</span></a></li><li><a href="#z"><span lang="en">z-значение</span><span lang="ru">z-значение</span></a></li><li><a href="#f0"><span lang="en">F0</span><span lang="ru">F0</span></a></li><li><a href="#ea"><span lang="en">z и Ea</span><span lang="ru">z и Ea</span></a></li><li><a href="#errors"><span lang="en">Типичные ошибки</span><span lang="ru">Типичные ошибки</span></a></li><li><a href="#report"><span lang="en">Как указать</span><span lang="ru">Как указать</span></a></li><li><a href="#more"><span lang="en">Похожие руководства</span><span lang="ru">Похожие руководства</span></a></li></ul></details></aside>
+  <article class="doc-body">
+<nav class="crumbs" aria-label="Навигационная цепочка"><a href="../index.html">JVAR</a><span aria-hidden="true">/</span><a href="index.html">Руководства</a></nav>
+<h1>D, z и F0: как проверить расчёт тепловой обработки</h1>
+<p class="hint"><a href="d-value-z-value-f0.html" hreflang="en" lang="en">Read in English</a></p>
+
+<p class="lede">Тепловая инактивация микроорганизмов — это кинетика первого порядка, записанная в своих единицах. Если ясны три величины, опубликованный режим тепловой обработки можно проверить на калькуляторе, и большинство ошибок видно сразу.</p>
+<p class="readmeta"><span>Чтение — 3 мин</span><span>Опубликовано <time datetime="2026-12-13">13 декабря 2026</time></span><span><a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></span></p>
+
+<h2 id="d">D-значение: время десятикратного снижения</h2>
+<p>При постоянной температуре число выживших клеток падает по прямой в логарифмической шкале:</p>
+<pre class="cmd"><code>lg N = lg N₀ − t / D</code></pre>
+<p><var>D</var> — время, за которое погибает 90 %. Если число спор за 8 минут при 110 °C упало с 10⁶ до 10², это четыре порядка за 8 минут, и <var>D</var>₁₁₀ = 2,0 мин. Через константу скорости первого порядка <var>k</var> = ln 10 / <var>D</var> = 2,303 / <var>D</var>.</p>
+
+<h2 id="z">z-значение: как D зависит от температуры</h2>
+<p><var>z</var> — повышение температуры, при котором <var>D</var> уменьшается в десять раз:</p>
+<pre class="cmd"><code>z = (T₂ − T₁) / lg(D₁ / D₂)</code></pre>
+<p>При <var>D</var>₁₁₀ = 2,0 мин и <var>D</var>₁₂₀ = 0,20 мин <var>z</var> = 10 / lg 10 = 10 °C.</p>
+
+<h2 id="f0">F0: летальность всего режима</h2>
+<p>Режим редко держит одну температуру. Каждая минута при температуре <var>T</var> пересчитывается в эквивалентные минуты при опорной температуре — 121,1 °C для <var>F</var>₀ при <var>z</var> = 10 °C:</p>
+<pre class="cmd"><code>L = 10^((T − 121,1)/z)          F0 = Σ L · Δt</code></pre>
+<div class="req">
+<div>110 °C</div><div>L = 0,078: минута засчитывается как 0,08 мин</div>
+<div>115 °C</div><div>L = 0,245: пять минут дают F0 = 1,23 мин</div>
+<div>118 °C</div><div>L = 0,490</div>
+<div>125 °C</div><div>L = 2,45</div>
+</div>
+<p>Классическая точка отсчёта — <i>Clostridium botulinum</i>: при <var>D</var>₁₂₁ = 0,21 мин снижение на двенадцать порядков (принцип «12D») требует 12 × 0,21 = 2,52 мин, поэтому для низкокислотных консервов минимальным называют F0 около 3 мин.</p>
+
+<h2 id="ea">z и энергия активации</h2>
+<p>z-значение и энергия активации описывают одну и ту же температурную зависимость в ограниченном диапазоне:</p>
+<pre class="cmd"><code>Ea ≈ ln 10 · R · T₁ · T₂ / z</code></pre>
+<p>Для <var>z</var> = 10 °C около 111–121 °C это примерно 290 кДж/моль. У инактивации микроорганизмов энергии активации — сотни кДж/моль, у витаминов и цвета обычно десятки. Поэтому высокотемпературная кратковременная обработка убивает споры, сохраняя качество. Если в статье для одних и тех же данных указаны <var>z</var> = 10 °C и Ea = 29 кДж/моль, где-то ошибка в десять раз; см. <a href="energiya-aktivatsii-edinitsy.html">единицы энергии активации</a>.</p>
+
+<h2 id="errors">Типичные ошибки</h2>
+<ul>
+<li><strong>ln вместо lg.</strong> D определено через десятичный логарифм. Если подобрать прямую по ln N и принять наклон за 1/D, D получится в 2,303 раза меньше.</li>
+<li><strong>Одно z для всего.</strong> 10 °C — условность для спор <i>C. botulinum</i>. У других спор, вегетативных клеток, ферментов и витаминов свои z; z = 10 °C для всех искажает влияние температуры.</li>
+<li><strong>Опорная температура.</strong> 121,1 °C (250 °F) и 121 °C дают немного разный F0; укажите, какую брали.</li>
+<li><strong>Не та точка измерения.</strong> F0 считают по наиболее медленно прогреваемой точке продукта, а не по температуре автоклава.</li>
+<li><strong>Нелинейные кривые выживаемости.</strong> «Плечи» и «хвосты» встречаются часто. Одно D по прямому участку переоценивает эффект в начале или в конце; лучше может подойти модель Вейбулла.</li>
+</ul>
+
+<h2 id="report">Как это указать в статье</h2>
+<p>Укажите микроорганизм или показатель качества, среду нагрева, температуры и число точек на кривой выживаемости, D-значения со стандартными ошибками и диапазон температур для z. Для F0 — данные «время — температура» в наиболее медленно прогреваемой точке, принятые z и опорную температуру, шаг интегрирования. Приложите данные, чтобы расчёт можно было повторить; что проверить в файле в первую очередь, сказано в <a href="proverka-raschetov-v-excel.html">руководстве о проверке расчётов в Excel</a>.</p>
+
+<h2 id="more">Похожие руководства</h2>
+<ul><li><a href="energiya-aktivatsii-edinitsy.html">Энергия активации по уравнению Аррениуса: единицы и типичные ошибки</a></li><li><a href="poryadok-reaktsii-nulevoy-ili-pervyy.html">Нулевой или первый порядок: как выбрать кинетическую модель потери качества</a></li><li><a href="proverka-raschetov-v-excel.html">Как проверить расчёты в Excel перед подачей статьи</a></li></ul>
+<p><a href="index.html">Все руководства</a></p>
+
+  </article>
+</main>
+<footer class="foot">
+  <span><span lang="en">JVAR is preparing its first issue. Founding organisation, ISSN and editorial board are in preparation.</span><span lang="ru">JVAR готовится к первому выпуску. Учредитель, ISSN и редколлегия в подготовке.</span></span>
+  <span><a href="../publishing.html"><span lang="en">Publishing policy</span><span lang="ru">Издательская политика</span></a> · <a href="../teachers.html"><span lang="en">For teachers</span><span lang="ru">Преподавателям</span></a> · <a href="../guides/"><span lang="en">Guides</span><span lang="ru">Руководства</span></a> · <span lang="en"><a href="../faq.html">Questions</a></span><span lang="ru"><a href="../voprosy.html">Вопросы</a></span> · <a href="https://github.com/roman-shmyrev/jvar/issues"><span lang="en">Report a problem</span><span lang="ru">Сообщить об ошибке</span></a> · <span lang="en">Content CC BY 4.0</span><span lang="ru">Материалы CC BY 4.0</span></span>
+</footer>
+</body>
+</html>
