@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="es" data-lang="es" data-content-lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D, z y F0: cómo comprobar el cálculo de un tratamiento térmico — JVAR</title>
+<meta name="title-en" content="D, z y F0: cómo comprobar el cálculo de un tratamiento térmico — JVAR">
+<meta name="title-ru" content="D, z y F0: cómo comprobar el cálculo de un tratamiento térmico — JVAR">
+<meta name="description" content="Cómo se calculan el valor D, el valor z y el valor de esterilización F0, con un ejemplo resuelto, la relación entre z y la energía de activación y los errores que hacen que un tratamiento térmico parezca más seguro o más débil de lo que es.">
+<link rel="canonical" href="https://jvar.hornadamx.com/guides/valores-d-z-f0-tratamiento-termico.html">
+<meta property="og:site_name" content="JVAR — Journal of Verified AI Research">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jvar.hornadamx.com/guides/valores-d-z-f0-tratamiento-termico.html">
+<meta property="og:title" content="D, z y F0: cómo comprobar el cálculo de un tratamiento térmico — JVAR">
+<meta property="og:locale" content="es_ES">
+<meta property="og:image" content="https://jvar.hornadamx.com/assets/og-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="JVAR, Journal of Verified AI Research: a verification report with each reference and calculation marked">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Cómo se calculan el valor D, el valor z y el valor de esterilización F0, con un ejemplo resuelto, la relación entre z y la energía de activación y los errores que hacen que un tratamiento térmico parezca más seguro o más débil de lo que es.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/jvar.css?v=0.6.5">
+<script src="../assets/jvar.js?v=0.6.5" defer></script>
+<link rel="alternate" hreflang="en" href="https://jvar.hornadamx.com/guides/d-value-z-value-f0.html">
+<link rel="alternate" hreflang="es" href="https://jvar.hornadamx.com/guides/valores-d-z-f0-tratamiento-termico.html">
+<link rel="alternate" hreflang="x-default" href="https://jvar.hornadamx.com/guides/d-value-z-value-f0.html">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "D, z y F0: cómo comprobar el cálculo de un tratamiento térmico", "description": "Cómo se calculan el valor D, el valor z y el valor de esterilización F0, con un ejemplo resuelto, la relación entre z y la energía de activación y los errores que hacen que un tratamiento térmico parezca más seguro o más débil de lo que es.", "inLanguage": "es", "datePublished": "2026-12-13", "dateModified": "2026-12-13", "url": "https://jvar.hornadamx.com/guides/valores-d-z-f0-tratamiento-termico.html", "isAccessibleForFree": true, "license": "https://creativecommons.org/licenses/by/4.0/", "publisher": {"@type": "Organization", "name": "JVAR — Journal of Verified AI Research", "url": "https://jvar.hornadamx.com/"}}</script>
+<script>window.goatcounter={path:function(){return location.pathname}}</script>
+<script data-goatcounter="https://jvar.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<a class="skip" href="#content"><span lang="en">Skip to content</span><span lang="ru">Перейти к содержанию</span></a>
+<header class="chart-head">
+  <a class="brand" href="../index.html"><span class="brand-mark">JVAR</span><span class="brand-name"><span lang="en">Journal of Verified AI Research</span><span lang="ru">Журнал проверенных ИИ-исследований</span></span></a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-aria-en="Open menu" data-aria-ru="Открыть меню" data-aria-en-open="Close menu" data-aria-ru-open="Закрыть меню"><svg viewBox="0 0 20 14" aria-hidden="true"><path d="M1 2 H19 M1 7 H19 M1 12 H19"/></svg><span lang="en">Journal sections</span><span lang="ru">Разделы журнала</span></button>
+  <nav class="channels" id="site-nav" data-aria-en="Journal sections" data-aria-ru="Разделы журнала" aria-label="Journal sections">
+    <a href="../policy.html"><span class="ch">CH01</span><span lang="en">AI policy</span><span lang="ru">Политика ИИ</span></a>
+    <a href="../authors.html"><span class="ch">CH02</span><span lang="en">For authors</span><span lang="ru">Авторам</span></a>
+    <a href="../verification.html"><span class="ch">CH03</span><span lang="en">Verification</span><span lang="ru">Проверка</span></a>
+    <a href="../editors.html"><span class="ch">CH04</span><span lang="en">Editors</span><span lang="ru">Редакция</span></a>
+    <a href="../submit.html"><span class="ch">CH05</span><span lang="en">Submit</span><span lang="ru">Подача</span></a>
+    <a href="../data.html"><span class="ch">CH06</span><span lang="en">Data processing</span><span lang="ru">Обработка данных</span></a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language / Язык"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="ru" aria-pressed="false">RU</button></div>
+</header>
+<main class="doc" id="content">
+  <aside class="doc-rail"><div class="ch-big">CH02</div><details class="toc" open><summary>En esta página</summary><ul><li><a href="#d"><span lang="en">Valor D</span><span lang="ru">Valor D</span></a></li><li><a href="#z"><span lang="en">Valor z</span><span lang="ru">Valor z</span></a></li><li><a href="#f0"><span lang="en">F0</span><span lang="ru">F0</span></a></li><li><a href="#ea"><span lang="en">z y Ea</span><span lang="ru">z y Ea</span></a></li><li><a href="#errors"><span lang="en">Errores frecuentes</span><span lang="ru">Errores frecuentes</span></a></li><li><a href="#report"><span lang="en">Cómo informarlo</span><span lang="ru">Cómo informarlo</span></a></li><li><a href="#more"><span lang="en">Guías relacionadas</span><span lang="ru">Guías relacionadas</span></a></li></ul></details></aside>
+  <article class="doc-body">
+<nav class="crumbs" aria-label="Ruta de navegación"><a href="../index.html">JVAR</a><span aria-hidden="true">/</span><a href="index.html">Guías</a></nav>
+<h1>D, z y F0: cómo comprobar el cálculo de un tratamiento térmico</h1>
+<p class="hint"><a href="d-value-z-value-f0.html" hreflang="en" lang="en">Read in English</a></p>
+
+<p class="lede">La inactivación térmica de microorganismos es una cinética de primer orden escrita en sus propias unidades. Con las tres magnitudes claras, un tratamiento térmico publicado se puede comprobar con una calculadora, y la mayoría de los errores se ven enseguida.</p>
+<p class="readmeta"><span>Lectura: 4 min</span><span>Publicado el <time datetime="2026-12-13">13 de diciembre de 2026</time></span><span><a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></span></p>
+
+<h2 id="d">Valor D: el tiempo de una reducción de diez veces</h2>
+<p>A temperatura constante, el número de sobrevivientes cae en línea recta en escala log₁₀:</p>
+<pre class="cmd"><code>log N = log N₀ − t / D</code></pre>
+<p><var>D</var> es el tiempo en que muere el 90 %. Si un recuento de esporas baja de 10⁶ a 10² en 8 minutos a 110 °C, son cuatro reducciones logarítmicas en 8 minutos, así que <var>D</var>₁₁₀ = 2.0 min. En términos de la constante de velocidad de primer orden, <var>k</var> = ln 10 / <var>D</var> = 2.303 / <var>D</var>.</p>
+
+<h2 id="z">Valor z: cómo cambia D con la temperatura</h2>
+<p><var>z</var> es el aumento de temperatura que reduce <var>D</var> diez veces:</p>
+<pre class="cmd"><code>z = (T₂ − T₁) / log(D₁ / D₂)</code></pre>
+<p>Con <var>D</var>₁₁₀ = 2.0 min y <var>D</var>₁₂₀ = 0.20 min, <var>z</var> = 10 / log 10 = 10 °C.</p>
+
+<h2 id="f0">F0: la letalidad de todo el proceso</h2>
+<p>Un proceso rara vez se mantiene a una sola temperatura. Cada minuto a la temperatura <var>T</var> se convierte en minutos equivalentes a la temperatura de referencia, 121.1 °C para <var>F</var>₀ con <var>z</var> = 10 °C:</p>
+<pre class="cmd"><code>L = 10^((T − 121.1)/z)          F0 = Σ L · Δt</code></pre>
+<div class="req">
+<div>110 °C</div><div>L = 0.078: un minuto cuenta como 0.08 min</div>
+<div>115 °C</div><div>L = 0.245: cinco minutos dan F0 = 1.23 min</div>
+<div>118 °C</div><div>L = 0.490</div>
+<div>125 °C</div><div>L = 2.45</div>
+</div>
+<p>El punto de referencia clásico es <i>Clostridium botulinum</i>: con <var>D</var>₁₂₁ = 0.21 min, una reducción de doce órdenes (el concepto «12D») requiere 12 × 0.21 = 2.52 min; por eso se cita un F0 de unos 3 min como mínimo para conservas de baja acidez.</p>
+
+<h2 id="ea">z y energía de activación</h2>
+<p>El valor z y la energía de activación describen la misma dependencia de la temperatura en un intervalo limitado:</p>
+<pre class="cmd"><code>Ea ≈ ln 10 · R · T₁ · T₂ / z</code></pre>
+<p>Para <var>z</var> = 10 °C entre unos 111 y 121 °C esto da unos 290 kJ/mol. La inactivación microbiana tiene energías de activación de cientos de kJ/mol; las vitaminas y el color, por lo general, de decenas. Esa diferencia explica por qué los procesos de alta temperatura y corto tiempo eliminan esporas sin dañar tanto la calidad. Si un artículo informa <var>z</var> = 10 °C y Ea = 29 kJ/mol para los mismos datos, hay un error de un factor diez en alguna parte; véase <a href="activation-energy-units.html">unidades de la energía de activación</a> (en inglés).</p>
+
+<h2 id="errors">Errores frecuentes</h2>
+<ul>
+<li><strong>ln en lugar de log₁₀.</strong> D se define con log₁₀. Si se ajusta ln N y la pendiente se toma como 1/D, el valor D sale 2.303 veces menor.</li>
+<li><strong>Un mismo z para todo.</strong> 10 °C es una convención para esporas de <i>C. botulinum</i>. Otras esporas, las células vegetativas, las enzimas y las vitaminas tienen valores z distintos; usar 10 °C para todos distorsiona el efecto de la temperatura.</li>
+<li><strong>Temperatura de referencia.</strong> 121.1 °C (250 °F) y 121 °C dan F0 algo diferentes; indique cuál usó.</li>
+<li><strong>Medir en el punto equivocado.</strong> F0 se calcula en el punto de calentamiento más lento del producto, no con la temperatura del autoclave.</li>
+<li><strong>Curvas de supervivencia no lineales.</strong> Los «hombros» y las «colas» son comunes. Un único valor D tomado del tramo recto sobrestima el efecto al principio o al final; un modelo de Weibull puede ajustar mejor.</li>
+</ul>
+
+<h2 id="report">Cómo informarlo</h2>
+<p>Indique el microorganismo o el factor de calidad, el medio de calentamiento, las temperaturas y el número de puntos por curva de supervivencia, los valores D con su error estándar y el intervalo de temperaturas de z. Para F0, los datos de tiempo y temperatura en el punto frío, el z y la temperatura de referencia usados y el paso de integración. Adjunte los datos para que el cálculo pueda repetirse; qué revisar primero en el archivo se explica en la <a href="check-spreadsheet-calculations.html">guía sobre cálculos en hojas de cálculo</a> (en inglés).</p>
+
+<h2 id="more">Guías relacionadas</h2>
+<ul><li><a href="activation-energy-units.html" hreflang="en">Activation energy from the Arrhenius equation: units and common errors</a> (en inglés)</li><li><a href="reaction-order-zero-or-first.html" hreflang="en">Zero or first order: choosing a kinetic model for quality loss</a> (en inglés)</li><li><a href="check-spreadsheet-calculations.html" hreflang="en">How to check the spreadsheet calculations behind a paper</a> (en inglés)</li></ul>
+<p><a href="index.html">Todas las guías</a></p>
+
+  </article>
+</main>
+<footer class="foot">
+  <span><span lang="en">JVAR is preparing its first issue. Founding organisation, ISSN and editorial board are in preparation.</span><span lang="ru">JVAR готовится к первому выпуску. Учредитель, ISSN и редколлегия в подготовке.</span></span>
+  <span><a href="../publishing.html"><span lang="en">Publishing policy</span><span lang="ru">Издательская политика</span></a> · <a href="../teachers.html"><span lang="en">For teachers</span><span lang="ru">Преподавателям</span></a> · <a href="../guides/"><span lang="en">Guides</span><span lang="ru">Руководства</span></a> · <span lang="en"><a href="../faq.html">Questions</a></span><span lang="ru"><a href="../voprosy.html">Вопросы</a></span> · <a href="https://github.com/roman-shmyrev/jvar/issues"><span lang="en">Report a problem</span><span lang="ru">Сообщить об ошибке</span></a> · <span lang="en">Content CC BY 4.0</span><span lang="ru">Материалы CC BY 4.0</span></span>
+</footer>
+</body>
+</html>

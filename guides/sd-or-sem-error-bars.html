@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en" data-lang="en" data-content-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SD or SEM: what the ± and the error bars actually show — JVAR</title>
+<meta name="title-en" content="SD or SEM: what the ± and the error bars actually show — JVAR">
+<meta name="title-ru" content="SD or SEM: what the ± and the error bars actually show — JVAR">
+<meta name="description" content="Standard deviation and standard error of the mean answer different questions, and a bare ± leaves the reader guessing. A worked example with three replicates, what overlapping error bars do and do not mean, and how to report variability.">
+<link rel="canonical" href="https://jvar.hornadamx.com/guides/sd-or-sem-error-bars.html">
+<meta property="og:site_name" content="JVAR — Journal of Verified AI Research">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jvar.hornadamx.com/guides/sd-or-sem-error-bars.html">
+<meta property="og:title" content="SD or SEM: what the ± and the error bars actually show — JVAR">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://jvar.hornadamx.com/assets/og-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="JVAR, Journal of Verified AI Research: a verification report with each reference and calculation marked">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Standard deviation and standard error of the mean answer different questions, and a bare ± leaves the reader guessing. A worked example with three replicates, what overlapping error bars do and do not mean, and how to report variability.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/jvar.css?v=0.6.5">
+<script src="../assets/jvar.js?v=0.6.5" defer></script>
+<link rel="alternate" hreflang="en" href="https://jvar.hornadamx.com/guides/sd-or-sem-error-bars.html">
+<link rel="alternate" hreflang="es" href="https://jvar.hornadamx.com/guides/desviacion-estandar-o-error-estandar.html">
+<link rel="alternate" hreflang="x-default" href="https://jvar.hornadamx.com/guides/sd-or-sem-error-bars.html">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "SD or SEM: what the ± and the error bars actually show", "description": "Standard deviation and standard error of the mean answer different questions, and a bare ± leaves the reader guessing. A worked example with three replicates, what overlapping error bars do and do not mean, and how to report variability.", "inLanguage": "en", "datePublished": "2026-12-13", "dateModified": "2026-12-13", "url": "https://jvar.hornadamx.com/guides/sd-or-sem-error-bars.html", "isAccessibleForFree": true, "license": "https://creativecommons.org/licenses/by/4.0/", "publisher": {"@type": "Organization", "name": "JVAR — Journal of Verified AI Research", "url": "https://jvar.hornadamx.com/"}}</script>
+<script>window.goatcounter={path:function(){return location.pathname}}</script>
+<script data-goatcounter="https://jvar.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<a class="skip" href="#content"><span lang="en">Skip to content</span><span lang="ru">Перейти к содержанию</span></a>
+<header class="chart-head">
+  <a class="brand" href="../index.html"><span class="brand-mark">JVAR</span><span class="brand-name"><span lang="en">Journal of Verified AI Research</span><span lang="ru">Журнал проверенных ИИ-исследований</span></span></a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-aria-en="Open menu" data-aria-ru="Открыть меню" data-aria-en-open="Close menu" data-aria-ru-open="Закрыть меню"><svg viewBox="0 0 20 14" aria-hidden="true"><path d="M1 2 H19 M1 7 H19 M1 12 H19"/></svg><span lang="en">Journal sections</span><span lang="ru">Разделы журнала</span></button>
+  <nav class="channels" id="site-nav" data-aria-en="Journal sections" data-aria-ru="Разделы журнала" aria-label="Journal sections">
+    <a href="../policy.html"><span class="ch">CH01</span><span lang="en">AI policy</span><span lang="ru">Политика ИИ</span></a>
+    <a href="../authors.html"><span class="ch">CH02</span><span lang="en">For authors</span><span lang="ru">Авторам</span></a>
+    <a href="../verification.html"><span class="ch">CH03</span><span lang="en">Verification</span><span lang="ru">Проверка</span></a>
+    <a href="../editors.html"><span class="ch">CH04</span><span lang="en">Editors</span><span lang="ru">Редакция</span></a>
+    <a href="../submit.html"><span class="ch">CH05</span><span lang="en">Submit</span><span lang="ru">Подача</span></a>
+    <a href="../data.html"><span class="ch">CH06</span><span lang="en">Data processing</span><span lang="ru">Обработка данных</span></a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language / Язык"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="ru" aria-pressed="false">RU</button></div>
+</header>
+<main class="doc" id="content">
+  <aside class="doc-rail"><div class="ch-big">CH02</div><details class="toc" open><summary>On this page</summary><ul><li><a href="#two"><span lang="en">Two different numbers</span><span lang="ru">Two different numbers</span></a></li><li><a href="#example"><span lang="en">Worked example</span><span lang="ru">Worked example</span></a></li><li><a href="#bars"><span lang="en">Error bars</span><span lang="ru">Error bars</span></a></li><li><a href="#replicates"><span lang="en">What n is</span><span lang="ru">What n is</span></a></li><li><a href="#report"><span lang="en">Reporting</span><span lang="ru">Reporting</span></a></li><li><a href="#more"><span lang="en">Related guides</span><span lang="ru">Related guides</span></a></li></ul></details></aside>
+  <article class="doc-body">
+<nav class="crumbs" aria-label="Breadcrumbs"><a href="../index.html">JVAR</a><span aria-hidden="true">/</span><a href="index.html">Guides</a></nav>
+<h1>SD or SEM: what the ± and the error bars actually show</h1>
+<p class="hint"><a href="desviacion-estandar-o-error-estandar.html" hreflang="es" lang="es">Leer en español</a></p>
+
+<p class="lede">“4.67 ± 0.35” can mean three different things. With three replicates the difference between them is a factor of four, and the reader cannot tell which one the authors meant unless they say so.</p>
+<p class="readmeta"><span>2 min read</span><span>Published <time datetime="2026-12-13">13 December 2026</time></span><span><a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></span></p>
+
+<h2 id="two">Two different numbers</h2>
+<div class="req">
+<div>Standard deviation (SD)</div><div>How much individual measurements scatter around the mean. It does not shrink as you add replicates; it estimates the spread of the measurements themselves.</div>
+<div>Standard error of the mean (SEM)</div><div>How precisely the mean is known: SEM = SD / √n. It shrinks as n grows. It describes the mean, not the data.</div>
+<div>Confidence interval (CI)</div><div>A range for the mean at a stated level, usually 95 %: mean ± t·SEM, where t depends on n − 1 degrees of freedom.</div>
+</div>
+
+<h2 id="example">Worked example</h2>
+<p>Three replicate measurements of a vitamin content: 4.1, 4.6 and 5.3 mg/100 g.</p>
+<div class="req">
+<div>Mean</div><div>4.67</div>
+<div>SD</div><div>0.60</div>
+<div>SEM</div><div>0.60 / √3 = 0.35</div>
+<div>95 % CI</div><div>t = 4.30 for 2 degrees of freedom: 4.67 ± 1.50, from 3.17 to 6.16</div>
+</div>
+<p>The same data can be written as ± 0.60, ± 0.35 or ± 1.50. SEM looks the most precise, which is why it is popular in figures, and with n = 3 it is the least informative of the three about how the measurements behave.</p>
+
+<h2 id="bars">What error bars do and do not show</h2>
+<ul>
+<li><strong>SEM bars that do not overlap</strong> do not mean a significant difference. With small n, two means can be several SEM apart and still not differ at p &lt; 0.05.</li>
+<li><strong>SD bars that overlap</strong> do not mean there is no difference. SD describes the scatter of values, not the uncertainty of the mean.</li>
+<li><strong>95 % CI bars</strong> are the closest to a visual test, and even they are only approximate when comparing two groups. Use the test itself; see <a href="report-statistics-p-values.html">reporting statistics so they can be checked</a>.</li>
+<li>With n = 3, show the three points themselves. They say more than any bar.</li>
+</ul>
+
+<h2 id="replicates">What n is</h2>
+<p>SEM divides by √n, so n must count independent units: separate batches, animals, production runs. Three readings of one extract are technical replicates; they show the precision of the instrument, not the variation between samples. Treating them as independent makes the SEM look smaller than the evidence allows. This is the same question that decides whether a mean of whole numbers is possible in the <a href="grim-test-check-means.html">GRIM test</a>: n must be the real number of values behind the mean.</p>
+
+<h2 id="report">How to report it</h2>
+<ul>
+<li>Say in every table and figure legend what follows the ±: “mean ± SD, n = 3 independent batches”.</li>
+<li>Prefer SD to describe data and CI to describe a mean; use SEM only when the reader needs it for a calculation, and label it.</li>
+<li>State what the replicates were: batches, extractions, injections.</li>
+<li>Give the raw values in a supplementary file, so that a reader can recompute any of the three numbers.</li>
+</ul>
+
+<h2 id="more">Related guides</h2>
+<ul><li><a href="report-statistics-p-values.html">Reporting statistics so they can be checked: test statistics, p-values and totals</a></li><li><a href="grim-test-check-means.html">The GRIM test: checking whether a reported mean is possible</a></li><li><a href="lod-loq-calibration.html">Limit of detection and quantification from a calibration curve</a></li></ul>
+<p><a href="index.html">All guides</a></p>
+
+  </article>
+</main>
+<footer class="foot">
+  <span><span lang="en">JVAR is preparing its first issue. Founding organisation, ISSN and editorial board are in preparation.</span><span lang="ru">JVAR готовится к первому выпуску. Учредитель, ISSN и редколлегия в подготовке.</span></span>
+  <span><a href="../publishing.html"><span lang="en">Publishing policy</span><span lang="ru">Издательская политика</span></a> · <a href="../teachers.html"><span lang="en">For teachers</span><span lang="ru">Преподавателям</span></a> · <a href="../guides/"><span lang="en">Guides</span><span lang="ru">Руководства</span></a> · <span lang="en"><a href="../faq.html">Questions</a></span><span lang="ru"><a href="../voprosy.html">Вопросы</a></span> · <a href="https://github.com/roman-shmyrev/jvar/issues"><span lang="en">Report a problem</span><span lang="ru">Сообщить об ошибке</span></a> · <span lang="en">Content CC BY 4.0</span><span lang="ru">Материалы CC BY 4.0</span></span>
+</footer>
+</body>
+</html>

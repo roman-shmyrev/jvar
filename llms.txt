@@ -66,6 +66,9 @@ JVAR does not ask whether authors used AI; it asks them to disclose exactly how 
 - [The GRIM test: checking whether a reported mean is possible](https://jvar.hornadamx.com/guides/grim-test-check-means.html)
 - [Accelerated shelf-life testing: Q10, Arrhenius and how far you can extrapolate](https://jvar.hornadamx.com/guides/accelerated-shelf-life-q10.html)
 - [Zero or first order: choosing a kinetic model for quality loss](https://jvar.hornadamx.com/guides/reaction-order-zero-or-first.html)
+- [D, z and F0: checking a thermal process calculation](https://jvar.hornadamx.com/guides/d-value-z-value-f0.html)
+- [SD or SEM: what the ± and the error bars actually show](https://jvar.hornadamx.com/guides/sd-or-sem-error-bars.html)
+- [Limit of detection and quantification from a calibration curve](https://jvar.hornadamx.com/guides/lod-loq-calibration.html)
 
 ## Optional
 - [Topics for authors](https://jvar.hornadamx.com/topics.html): 120 research topics in scope

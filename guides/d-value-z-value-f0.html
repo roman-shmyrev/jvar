@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en" data-lang="en" data-content-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D, z and F0: checking a thermal process calculation — JVAR</title>
+<meta name="title-en" content="D, z and F0: checking a thermal process calculation — JVAR">
+<meta name="title-ru" content="D, z and F0: checking a thermal process calculation — JVAR">
+<meta name="description" content="How D-values, z-values and the sterilisation value F0 are calculated, with a worked example, the link between z and activation energy, and the errors that make a heat treatment look safer or weaker than it is.">
+<link rel="canonical" href="https://jvar.hornadamx.com/guides/d-value-z-value-f0.html">
+<meta property="og:site_name" content="JVAR — Journal of Verified AI Research">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jvar.hornadamx.com/guides/d-value-z-value-f0.html">
+<meta property="og:title" content="D, z and F0: checking a thermal process calculation — JVAR">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://jvar.hornadamx.com/assets/og-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="JVAR, Journal of Verified AI Research: a verification report with each reference and calculation marked">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="How D-values, z-values and the sterilisation value F0 are calculated, with a worked example, the link between z and activation energy, and the errors that make a heat treatment look safer or weaker than it is.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/jvar.css?v=0.6.5">
+<script src="../assets/jvar.js?v=0.6.5" defer></script>
+<link rel="alternate" hreflang="en" href="https://jvar.hornadamx.com/guides/d-value-z-value-f0.html">
+<link rel="alternate" hreflang="es" href="https://jvar.hornadamx.com/guides/valores-d-z-f0-tratamiento-termico.html">
+<link rel="alternate" hreflang="x-default" href="https://jvar.hornadamx.com/guides/d-value-z-value-f0.html">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "D, z and F0: checking a thermal process calculation", "description": "How D-values, z-values and the sterilisation value F0 are calculated, with a worked example, the link between z and activation energy, and the errors that make a heat treatment look safer or weaker than it is.", "inLanguage": "en", "datePublished": "2026-12-13", "dateModified": "2026-12-13", "url": "https://jvar.hornadamx.com/guides/d-value-z-value-f0.html", "isAccessibleForFree": true, "license": "https://creativecommons.org/licenses/by/4.0/", "publisher": {"@type": "Organization", "name": "JVAR — Journal of Verified AI Research", "url": "https://jvar.hornadamx.com/"}}</script>
+<script>window.goatcounter={path:function(){return location.pathname}}</script>
+<script data-goatcounter="https://jvar.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<a class="skip" href="#content"><span lang="en">Skip to content</span><span lang="ru">Перейти к содержанию</span></a>
+<header class="chart-head">
+  <a class="brand" href="../index.html"><span class="brand-mark">JVAR</span><span class="brand-name"><span lang="en">Journal of Verified AI Research</span><span lang="ru">Журнал проверенных ИИ-исследований</span></span></a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-aria-en="Open menu" data-aria-ru="Открыть меню" data-aria-en-open="Close menu" data-aria-ru-open="Закрыть меню"><svg viewBox="0 0 20 14" aria-hidden="true"><path d="M1 2 H19 M1 7 H19 M1 12 H19"/></svg><span lang="en">Journal sections</span><span lang="ru">Разделы журнала</span></button>
+  <nav class="channels" id="site-nav" data-aria-en="Journal sections" data-aria-ru="Разделы журнала" aria-label="Journal sections">
+    <a href="../policy.html"><span class="ch">CH01</span><span lang="en">AI policy</span><span lang="ru">Политика ИИ</span></a>
+    <a href="../authors.html"><span class="ch">CH02</span><span lang="en">For authors</span><span lang="ru">Авторам</span></a>
+    <a href="../verification.html"><span class="ch">CH03</span><span lang="en">Verification</span><span lang="ru">Проверка</span></a>
+    <a href="../editors.html"><span class="ch">CH04</span><span lang="en">Editors</span><span lang="ru">Редакция</span></a>
+    <a href="../submit.html"><span class="ch">CH05</span><span lang="en">Submit</span><span lang="ru">Подача</span></a>
+    <a href="../data.html"><span class="ch">CH06</span><span lang="en">Data processing</span><span lang="ru">Обработка данных</span></a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language / Язык"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="ru" aria-pressed="false">RU</button></div>
+</header>
+<main class="doc" id="content">
+  <aside class="doc-rail"><div class="ch-big">CH02</div><details class="toc" open><summary>On this page</summary><ul><li><a href="#d"><span lang="en">D-value</span><span lang="ru">D-value</span></a></li><li><a href="#z"><span lang="en">z-value</span><span lang="ru">z-value</span></a></li><li><a href="#f0"><span lang="en">F0</span><span lang="ru">F0</span></a></li><li><a href="#ea"><span lang="en">z and Ea</span><span lang="ru">z and Ea</span></a></li><li><a href="#errors"><span lang="en">Common errors</span><span lang="ru">Common errors</span></a></li><li><a href="#report"><span lang="en">Reporting</span><span lang="ru">Reporting</span></a></li><li><a href="#more"><span lang="en">Related guides</span><span lang="ru">Related guides</span></a></li></ul></details></aside>
+  <article class="doc-body">
+<nav class="crumbs" aria-label="Breadcrumbs"><a href="../index.html">JVAR</a><span aria-hidden="true">/</span><a href="index.html">Guides</a></nav>
+<h1>D, z and F0: checking a thermal process calculation</h1>
+<p class="hint"><a href="valores-d-z-f0-tratamiento-termico.html" hreflang="es" lang="es">Leer en español</a></p>
+
+<p class="lede">Thermal inactivation of microorganisms is first-order kinetics written in its own units. Once the three quantities are clear, a published heat treatment can be checked with a calculator, and most errors are visible at once.</p>
+<p class="readmeta"><span>3 min read</span><span>Published <time datetime="2026-12-13">13 December 2026</time></span><span><a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></span></p>
+
+<h2 id="d">D-value: time for a tenfold reduction</h2>
+<p>At constant temperature the number of survivors falls along a straight line on a log₁₀ scale:</p>
+<pre class="cmd"><code>log N = log N₀ − t / D</code></pre>
+<p><var>D</var> is the time for a 90 % reduction. If a spore count falls from 10⁶ to 10² in 8 minutes at 110 °C, that is four log reductions in 8 minutes, so <var>D</var>₁₁₀ = 2.0 min. In terms of the first-order rate constant, <var>k</var> = ln 10 / <var>D</var> = 2.303 / <var>D</var>.</p>
+
+<h2 id="z">z-value: how D changes with temperature</h2>
+<p><var>z</var> is the temperature rise that cuts <var>D</var> tenfold:</p>
+<pre class="cmd"><code>z = (T₂ − T₁) / log(D₁ / D₂)</code></pre>
+<p>With <var>D</var>₁₁₀ = 2.0 min and <var>D</var>₁₂₀ = 0.20 min, <var>z</var> = 10 / log 10 = 10 °C.</p>
+
+<h2 id="f0">F0: the lethality of a whole process</h2>
+<p>A process rarely holds one temperature. Each minute at temperature <var>T</var> is converted into equivalent minutes at the reference temperature, 121.1 °C for <var>F</var>₀ with <var>z</var> = 10 °C:</p>
+<pre class="cmd"><code>L = 10^((T − 121.1)/z)          F0 = Σ L · Δt</code></pre>
+<div class="req">
+<div>110 °C</div><div>L = 0.078: one minute counts as 0.08 min</div>
+<div>115 °C</div><div>L = 0.245: five minutes give F0 = 1.23 min</div>
+<div>118 °C</div><div>L = 0.490</div>
+<div>125 °C</div><div>L = 2.45</div>
+</div>
+<p>The classic reference point is <i>Clostridium botulinum</i>: with <var>D</var>₁₂₁ = 0.21 min, a twelve-log reduction (the “12D” concept) needs 12 × 0.21 = 2.52 min, which is why F0 of about 3 min is quoted as the minimum for low-acid canned foods.</p>
+
+<h2 id="ea">z and activation energy</h2>
+<p>The z-value and the activation energy describe the same temperature dependence over a limited range:</p>
+<pre class="cmd"><code>Ea ≈ ln 10 · R · T₁ · T₂ / z</code></pre>
+<p>For <var>z</var> = 10 °C around 111–121 °C this gives about 290 kJ/mol. Microbial inactivation has activation energies of hundreds of kJ/mol, vitamins and colour usually tens. This difference is why high-temperature short-time processes kill spores while sparing quality. A paper that reports <var>z</var> = 10 °C and Ea = 29 kJ/mol for the same data has a factor-of-ten error somewhere; see <a href="activation-energy-units.html">activation energy units</a>.</p>
+
+<h2 id="errors">Common errors</h2>
+<ul>
+<li><strong>ln instead of log₁₀.</strong> D is defined on log₁₀. Fitting ln N and reading the slope as 1/D gives a D-value 2.303 times too small.</li>
+<li><strong>One z for everything.</strong> 10 °C is a convention for <i>C. botulinum</i> spores. Other spores, vegetative cells, enzymes and vitamins have different z-values; using 10 °C for all of them misstates the effect of temperature.</li>
+<li><strong>Reference temperature.</strong> 121.1 °C (250 °F) and 121 °C give slightly different F0; say which one you used.</li>
+<li><strong>Measuring the wrong point.</strong> F0 must come from the slowest-heating point of the product, not from the retort temperature.</li>
+<li><strong>Non-linear survivor curves.</strong> Shoulders and tails are common. A single D-value from the straight part overstates the effect at the start or end; a Weibull model may fit better.</li>
+</ul>
+
+<h2 id="report">How to report it</h2>
+<p>Give the organism or quality factor, the heating medium, the temperatures and the number of points per survivor curve, the D-values with standard errors and the temperature range of z. For F0, give the time–temperature data at the cold spot, the z and reference temperature used and the integration step. Attach the data, so that the calculation can be repeated; the <a href="check-spreadsheet-calculations.html">spreadsheet guide</a> lists what to check in the file first.</p>
+
+<h2 id="more">Related guides</h2>
+<ul><li><a href="activation-energy-units.html">Activation energy from the Arrhenius equation: units and common errors</a></li><li><a href="reaction-order-zero-or-first.html">Zero or first order: choosing a kinetic model for quality loss</a></li><li><a href="check-spreadsheet-calculations.html">How to check the spreadsheet calculations behind a paper</a></li></ul>
+<p><a href="index.html">All guides</a></p>
+
+  </article>
+</main>
+<footer class="foot">
+  <span><span lang="en">JVAR is preparing its first issue. Founding organisation, ISSN and editorial board are in preparation.</span><span lang="ru">JVAR готовится к первому выпуску. Учредитель, ISSN и редколлегия в подготовке.</span></span>
+  <span><a href="../publishing.html"><span lang="en">Publishing policy</span><span lang="ru">Издательская политика</span></a> · <a href="../teachers.html"><span lang="en">For teachers</span><span lang="ru">Преподавателям</span></a> · <a href="../guides/"><span lang="en">Guides</span><span lang="ru">Руководства</span></a> · <span lang="en"><a href="../faq.html">Questions</a></span><span lang="ru"><a href="../voprosy.html">Вопросы</a></span> · <a href="https://github.com/roman-shmyrev/jvar/issues"><span lang="en">Report a problem</span><span lang="ru">Сообщить об ошибке</span></a> · <span lang="en">Content CC BY 4.0</span><span lang="ru">Материалы CC BY 4.0</span></span>
+</footer>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en" data-lang="en" data-content-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Limit of detection and quantification from a calibration curve — JVAR</title>
+<meta name="title-en" content="Limit of detection and quantification from a calibration curve — JVAR">
+<meta name="title-ru" content="Limit of detection and quantification from a calibration curve — JVAR">
+<meta name="description" content="How LOD and LOQ are calculated from a calibration line (3.3σ/S and 10σ/S), which σ to use, a worked example, why R² does not prove linearity and how to report results below the limits.">
+<link rel="canonical" href="https://jvar.hornadamx.com/guides/lod-loq-calibration.html">
+<meta property="og:site_name" content="JVAR — Journal of Verified AI Research">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jvar.hornadamx.com/guides/lod-loq-calibration.html">
+<meta property="og:title" content="Limit of detection and quantification from a calibration curve — JVAR">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://jvar.hornadamx.com/assets/og-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="JVAR, Journal of Verified AI Research: a verification report with each reference and calculation marked">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="How LOD and LOQ are calculated from a calibration line (3.3σ/S and 10σ/S), which σ to use, a worked example, why R² does not prove linearity and how to report results below the limits.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/jvar.css?v=0.6.5">
+<script src="../assets/jvar.js?v=0.6.5" defer></script>
+<link rel="alternate" hreflang="en" href="https://jvar.hornadamx.com/guides/lod-loq-calibration.html">
+<link rel="alternate" hreflang="es" href="https://jvar.hornadamx.com/guides/limite-deteccion-cuantificacion-lod-loq.html">
+<link rel="alternate" hreflang="x-default" href="https://jvar.hornadamx.com/guides/lod-loq-calibration.html">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Limit of detection and quantification from a calibration curve", "description": "How LOD and LOQ are calculated from a calibration line (3.3σ/S and 10σ/S), which σ to use, a worked example, why R² does not prove linearity and how to report results below the limits.", "inLanguage": "en", "datePublished": "2026-12-13", "dateModified": "2026-12-13", "url": "https://jvar.hornadamx.com/guides/lod-loq-calibration.html", "isAccessibleForFree": true, "license": "https://creativecommons.org/licenses/by/4.0/", "publisher": {"@type": "Organization", "name": "JVAR — Journal of Verified AI Research", "url": "https://jvar.hornadamx.com/"}}</script>
+<script>window.goatcounter={path:function(){return location.pathname}}</script>
+<script data-goatcounter="https://jvar.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<a class="skip" href="#content"><span lang="en">Skip to content</span><span lang="ru">Перейти к содержанию</span></a>
+<header class="chart-head">
+  <a class="brand" href="../index.html"><span class="brand-mark">JVAR</span><span class="brand-name"><span lang="en">Journal of Verified AI Research</span><span lang="ru">Журнал проверенных ИИ-исследований</span></span></a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-aria-en="Open menu" data-aria-ru="Открыть меню" data-aria-en-open="Close menu" data-aria-ru-open="Закрыть меню"><svg viewBox="0 0 20 14" aria-hidden="true"><path d="M1 2 H19 M1 7 H19 M1 12 H19"/></svg><span lang="en">Journal sections</span><span lang="ru">Разделы журнала</span></button>
+  <nav class="channels" id="site-nav" data-aria-en="Journal sections" data-aria-ru="Разделы журнала" aria-label="Journal sections">
+    <a href="../policy.html"><span class="ch">CH01</span><span lang="en">AI policy</span><span lang="ru">Политика ИИ</span></a>
+    <a href="../authors.html"><span class="ch">CH02</span><span lang="en">For authors</span><span lang="ru">Авторам</span></a>
+    <a href="../verification.html"><span class="ch">CH03</span><span lang="en">Verification</span><span lang="ru">Проверка</span></a>
+    <a href="../editors.html"><span class="ch">CH04</span><span lang="en">Editors</span><span lang="ru">Редакция</span></a>
+    <a href="../submit.html"><span class="ch">CH05</span><span lang="en">Submit</span><span lang="ru">Подача</span></a>
+    <a href="../data.html"><span class="ch">CH06</span><span lang="en">Data processing</span><span lang="ru">Обработка данных</span></a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language / Язык"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="ru" aria-pressed="false">RU</button></div>
+</header>
+<main class="doc" id="content">
+  <aside class="doc-rail"><div class="ch-big">CH02</div><details class="toc" open><summary>On this page</summary><ul><li><a href="#formulas"><span lang="en">The formulas</span><span lang="ru">The formulas</span></a></li><li><a href="#example"><span lang="en">Worked example</span><span lang="ru">Worked example</span></a></li><li><a href="#sigma"><span lang="en">Which σ</span><span lang="ru">Which σ</span></a></li><li><a href="#r2"><span lang="en">R² is not linearity</span><span lang="ru">R² is not linearity</span></a></li><li><a href="#below"><span lang="en">Results below the limits</span><span lang="ru">Results below the limits</span></a></li><li><a href="#report"><span lang="en">Reporting</span><span lang="ru">Reporting</span></a></li><li><a href="#more"><span lang="en">Related guides</span><span lang="ru">Related guides</span></a></li></ul></details></aside>
+  <article class="doc-body">
+<nav class="crumbs" aria-label="Breadcrumbs"><a href="../index.html">JVAR</a><span aria-hidden="true">/</span><a href="index.html">Guides</a></nav>
+<h1>Limit of detection and quantification from a calibration curve</h1>
+<p class="hint"><a href="limite-deteccion-cuantificacion-lod-loq.html" hreflang="es" lang="es">Leer en español</a></p>
+
+<p class="lede">Almost every analytical paper in food science reports a calibration line, an R² and two limits. The limits are easy to calculate from the line itself, and just as easy to calculate in a way that makes the method look more sensitive than it is.</p>
+<p class="readmeta"><span>3 min read</span><span>Published <time datetime="2026-12-13">13 December 2026</time></span><span><a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></span></p>
+
+<h2 id="formulas">The formulas</h2>
+<p>The ICH Q2 guideline on validation of analytical procedures gives one common approach based on the calibration line:</p>
+<pre class="cmd"><code>LOD = 3.3 · σ / S          LOQ = 10 · σ / S</code></pre>
+<p><var>S</var> is the slope of the calibration line, <var>σ</var> a standard deviation of the response. LOD is the lowest amount that can be told apart from zero; LOQ the lowest that can be measured with acceptable precision.</p>
+
+<h2 id="example">Worked example</h2>
+<p>Six standards from 0.5 to 8 mg/L give absorbances 0.0249, 0.0476, 0.0918, 0.1834, 0.2742 and 0.3604.</p>
+<div class="req">
+<div>Slope S</div><div>0.04492 L/mg</div>
+<div>Intercept</div><div>0.0028</div>
+<div>Residual SD, s<sub>y/x</sub></div><div>0.00144 (residual sum of squares divided by n − 2, square root)</div>
+<div>LOD</div><div>3.3 × 0.00144 / 0.04492 = <strong>0.11 mg/L</strong></div>
+<div>LOQ</div><div>10 × 0.00144 / 0.04492 = <strong>0.32 mg/L</strong></div>
+<div>R²</div><div>0.99991</div>
+</div>
+<p>In a spreadsheet, the slope is <code>SLOPE(y, x)</code> and the residual SD is <code>STEYX(y, x)</code>.</p>
+
+<h2 id="sigma">Which σ to use</h2>
+<ul>
+<li><strong>Residual SD of the line</strong> (s<sub>y/x</sub>), as above. Simple, but it reflects the whole range; if the standards go far above the limits, it may not describe the noise near zero.</li>
+<li><strong>SD of the intercept</strong> from the regression. Another option in ICH Q2; depends on how far the standards lie from zero.</li>
+<li><strong>SD of blanks</strong> or of a low-level sample measured repeatedly. The closest to what the limit means, and the only one that includes the matrix if real blank samples are used.</li>
+</ul>
+<p>Each gives a different LOD. Say which one you used; a limit without its σ cannot be compared with any other.</p>
+
+<h2 id="r2">R² is not linearity</h2>
+<p>An R² of 0.999 is easy to reach over a wide range and says little about whether the line is straight near the bottom, where the limits are. Plot the residuals against concentration. A curve in the residuals means the model does not fit, whatever R² says. Check also that the lowest standard is at or near the LOQ: a limit extrapolated far below the lowest standard is a guess.</p>
+
+<h2 id="below">Results below the limits</h2>
+<ul>
+<li>Below LOD: report “not detected (&lt; LOD)” with the value of LOD, not zero and not a number.</li>
+<li>Between LOD and LOQ: “detected, not quantified”, or the value with a clear note that it is below LOQ.</li>
+<li>Do not compute means of samples by setting such results to zero or to LOD/2 without saying so; that choice changes the result.</li>
+</ul>
+
+<h2 id="report">How to report it</h2>
+<p>Give the calibration range and number of levels, the slope and intercept with standard errors, the residual plot or s<sub>y/x</sub>, the σ used for LOD and LOQ and the units (in the sample or in the measured solution, after dilution factors). Attach the calibration data. The <a href="sd-or-sem-error-bars.html">guide on SD and SEM</a> covers how to state the precision of results above the limits.</p>
+
+<h2 id="more">Related guides</h2>
+<ul><li><a href="sd-or-sem-error-bars.html">SD or SEM: what the ± and the error bars actually show</a></li><li><a href="check-spreadsheet-calculations.html">How to check the spreadsheet calculations behind a paper</a></li><li><a href="report-statistics-p-values.html">Reporting statistics so they can be checked: test statistics, p-values and totals</a></li></ul>
+<p><a href="index.html">All guides</a></p>
+
+  </article>
+</main>
+<footer class="foot">
+  <span><span lang="en">JVAR is preparing its first issue. Founding organisation, ISSN and editorial board are in preparation.</span><span lang="ru">JVAR готовится к первому выпуску. Учредитель, ISSN и редколлегия в подготовке.</span></span>
+  <span><a href="../publishing.html"><span lang="en">Publishing policy</span><span lang="ru">Издательская политика</span></a> · <a href="../teachers.html"><span lang="en">For teachers</span><span lang="ru">Преподавателям</span></a> · <a href="../guides/"><span lang="en">Guides</span><span lang="ru">Руководства</span></a> · <span lang="en"><a href="../faq.html">Questions</a></span><span lang="ru"><a href="../voprosy.html">Вопросы</a></span> · <a href="https://github.com/roman-shmyrev/jvar/issues"><span lang="en">Report a problem</span><span lang="ru">Сообщить об ошибке</span></a> · <span lang="en">Content CC BY 4.0</span><span lang="ru">Материалы CC BY 4.0</span></span>
+</footer>
+</body>
+</html>
