@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en" data-lang="en" data-content-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accelerated shelf-life testing: Q10, Arrhenius and how far you can extrapolate — JVAR</title>
+<meta name="title-en" content="Accelerated shelf-life testing: Q10, Arrhenius and how far you can extrapolate — JVAR">
+<meta name="title-ru" content="Accelerated shelf-life testing: Q10, Arrhenius and how far you can extrapolate — JVAR">
+<meta name="description" content="How shelf life at storage temperature is predicted from tests at higher temperatures, why a constant Q10 and the Arrhenius equation give different answers, a worked example and the conditions under which the prediction fails.">
+<link rel="canonical" href="https://jvar.hornadamx.com/guides/accelerated-shelf-life-q10.html">
+<meta property="og:site_name" content="JVAR — Journal of Verified AI Research">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jvar.hornadamx.com/guides/accelerated-shelf-life-q10.html">
+<meta property="og:title" content="Accelerated shelf-life testing: Q10, Arrhenius and how far you can extrapolate — JVAR">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://jvar.hornadamx.com/assets/og-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="JVAR, Journal of Verified AI Research: a verification report with each reference and calculation marked">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="How shelf life at storage temperature is predicted from tests at higher temperatures, why a constant Q10 and the Arrhenius equation give different answers, a worked example and the conditions under which the prediction fails.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/jvar.css?v=0.6.5">
+<script src="../assets/jvar.js?v=0.6.5" defer></script>
+<link rel="alternate" hreflang="en" href="https://jvar.hornadamx.com/guides/accelerated-shelf-life-q10.html">
+<link rel="alternate" hreflang="ru" href="https://jvar.hornadamx.com/guides/uskorennye-ispytaniya-sroka-godnosti-q10.html">
+<link rel="alternate" hreflang="x-default" href="https://jvar.hornadamx.com/guides/accelerated-shelf-life-q10.html">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Accelerated shelf-life testing: Q10, Arrhenius and how far you can extrapolate", "description": "How shelf life at storage temperature is predicted from tests at higher temperatures, why a constant Q10 and the Arrhenius equation give different answers, a worked example and the conditions under which the prediction fails.", "inLanguage": "en", "datePublished": "2026-12-13", "dateModified": "2026-12-13", "url": "https://jvar.hornadamx.com/guides/accelerated-shelf-life-q10.html", "isAccessibleForFree": true, "license": "https://creativecommons.org/licenses/by/4.0/", "publisher": {"@type": "Organization", "name": "JVAR — Journal of Verified AI Research", "url": "https://jvar.hornadamx.com/"}}</script>
+<script>window.goatcounter={path:function(){return location.pathname}}</script>
+<script data-goatcounter="https://jvar.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<a class="skip" href="#content"><span lang="en">Skip to content</span><span lang="ru">Перейти к содержанию</span></a>
+<header class="chart-head">
+  <a class="brand" href="../index.html"><span class="brand-mark">JVAR</span><span class="brand-name"><span lang="en">Journal of Verified AI Research</span><span lang="ru">Журнал проверенных ИИ-исследований</span></span></a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-aria-en="Open menu" data-aria-ru="Открыть меню" data-aria-en-open="Close menu" data-aria-ru-open="Закрыть меню"><svg viewBox="0 0 20 14" aria-hidden="true"><path d="M1 2 H19 M1 7 H19 M1 12 H19"/></svg><span lang="en">Journal sections</span><span lang="ru">Разделы журнала</span></button>
+  <nav class="channels" id="site-nav" data-aria-en="Journal sections" data-aria-ru="Разделы журнала" aria-label="Journal sections">
+    <a href="../policy.html"><span class="ch">CH01</span><span lang="en">AI policy</span><span lang="ru">Политика ИИ</span></a>
+    <a href="../authors.html"><span class="ch">CH02</span><span lang="en">For authors</span><span lang="ru">Авторам</span></a>
+    <a href="../verification.html"><span class="ch">CH03</span><span lang="en">Verification</span><span lang="ru">Проверка</span></a>
+    <a href="../editors.html"><span class="ch">CH04</span><span lang="en">Editors</span><span lang="ru">Редакция</span></a>
+    <a href="../submit.html"><span class="ch">CH05</span><span lang="en">Submit</span><span lang="ru">Подача</span></a>
+    <a href="../data.html"><span class="ch">CH06</span><span lang="en">Data processing</span><span lang="ru">Обработка данных</span></a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language / Язык"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="ru" aria-pressed="false">RU</button></div>
+</header>
+<main class="doc" id="content">
+  <aside class="doc-rail"><div class="ch-big">CH02</div><details class="toc" open><summary>On this page</summary><ul><li><a href="#idea"><span lang="en">The idea</span><span lang="ru">The idea</span></a></li><li><a href="#example"><span lang="en">Worked example</span><span lang="ru">Worked example</span></a></li><li><a href="#two"><span lang="en">Q10 or Arrhenius</span><span lang="ru">Q10 or Arrhenius</span></a></li><li><a href="#uncertainty"><span lang="en">Uncertainty grows</span><span lang="ru">Uncertainty grows</span></a></li><li><a href="#fails"><span lang="en">When it fails</span><span lang="ru">When it fails</span></a></li><li><a href="#report"><span lang="en">Reporting</span><span lang="ru">Reporting</span></a></li><li><a href="#more"><span lang="en">Related guides</span><span lang="ru">Related guides</span></a></li></ul></details></aside>
+  <article class="doc-body">
+<nav class="crumbs" aria-label="Breadcrumbs"><a href="../index.html">JVAR</a><span aria-hidden="true">/</span><a href="index.html">Guides</a></nav>
+<h1>Accelerated shelf-life testing: Q10, Arrhenius and how far you can extrapolate</h1>
+<p class="hint"><a href="uskorennye-ispytaniya-sroka-godnosti-q10.html" hreflang="ru" lang="ru">Читать по-русски</a></p>
+
+<p class="lede">Nobody wants to wait two years to learn that a product keeps for two years. So samples are stored warm, where quality falls faster, and the result is carried back to the storage temperature. The calculation is simple. Whether it is right depends on assumptions that papers often leave unstated.</p>
+<p class="readmeta"><span>3 min read</span><span>Published <time datetime="2026-12-13">13 December 2026</time></span><span><a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></span></p>
+
+<h2 id="idea">The idea</h2>
+<p>For a given quality limit and reaction order, shelf life is inversely proportional to the rate constant: twice the rate, half the shelf life. If the rate rises by a factor Q₁₀ for every 10 °C, shelf life at a lower temperature <var>T</var> follows from shelf life at a test temperature <var>T</var><sub>test</sub>:</p>
+<pre class="cmd"><code>θ(T) = θ(Ttest) · Q10^((Ttest − T)/10)</code></pre>
+<p>The Arrhenius equation gives the same kind of relation through the activation energy, with temperatures in kelvin:</p>
+<pre class="cmd"><code>θ(T) = θ(Ttest) · exp( Ea/R · (1/T − 1/Ttest) )</code></pre>
+<p>How to get <var>Ea</var> from rate constants, and the unit errors to avoid, is covered in <a href="activation-energy-units.html">activation energy from the Arrhenius equation</a>.</p>
+
+<h2 id="example">Worked example</h2>
+<p>A product reaches its quality limit in 30 days at 40 °C. Tests at 30 and 40 °C give Q₁₀ = 2.5. Which corresponds to Ea = 72.3 kJ/mol.</p>
+<div class="req">
+<div>20 °C, constant Q₁₀</div><div>30 × 2.5² = <strong>188 days</strong></div>
+<div>20 °C, Arrhenius</div><div>30 × exp(72 319/8.314 × (1/293.15 − 1/313.15)) = <strong>200 days</strong></div>
+<div>5 °C, constant Q₁₀</div><div>30 × 2.5^3.5 = <strong>741 days</strong></div>
+<div>5 °C, Arrhenius</div><div><strong>989 days</strong></div>
+</div>
+
+<h2 id="two">Q10 or Arrhenius: why they differ</h2>
+<p>A constant activation energy does not mean a constant Q₁₀. With Ea = 72.3 kJ/mol, Q₁₀ is 2.50 between 30 and 40 °C, 2.66 between 20 and 30 °C, 2.85 between 10 and 20 °C and 3.08 between 0 and 10 °C. So the two models agree near the test temperatures and part ways as you move away from them: 6 % apart at 20 °C, a third apart at 5 °C. Neither is a law of nature. Both are fits to the temperatures you measured, and the gap between them is a rough measure of how much the extrapolation rests on the model rather than on data.</p>
+
+<h2 id="uncertainty">Uncertainty grows with distance</h2>
+<p>An activation energy known to ±5 kJ/mol sounds precise. In the example it gives a shelf life at 20 °C between 175 and 228 days, and at 5 °C between 777 and 1259 days. The same error that is small at the test temperature becomes a range of more than a year at the storage temperature. Report the prediction with this range, not as one number.</p>
+
+<h2 id="fails">When the prediction fails</h2>
+<ul>
+<li><strong>The mechanism changes.</strong> At 40 °C a product may fail by oxidation; in the refrigerator, by microbial growth or moisture migration. Accelerating one reaction says nothing about the other.</li>
+<li><strong>A phase changes between the test and storage temperatures.</strong> Fat melting, the glass transition of a dry product, crystallisation of sugars, a change in water activity: the rate jumps, and a straight Arrhenius line through it is wrong.</li>
+<li><strong>Only two temperatures.</strong> Two points always fit a line. Three or more show whether the line is straight; real-time data at the storage temperature show whether it holds there.</li>
+<li><strong>The reaction order is guessed.</strong> If the loss was fitted as zero order when it is first order, the rate constants and the shelf life are off before any temperature is involved; see <a href="reaction-order-zero-or-first.html">zero or first order</a>.</li>
+<li><strong>Q₁₀ is assumed, not measured.</strong> “Q₁₀ = 2” taken from a textbook turns a measurement at one temperature into a guess at another.</li>
+</ul>
+
+<h2 id="report">How to report it</h2>
+<p>Give the test temperatures and the number of time points at each, the quality limit and how it was measured, the reaction order and how it was chosen, Q₁₀ or Ea with uncertainty, the model used for extrapolation and the predicted shelf life as a range. If real-time storage was run, show it next to the prediction. Attach the data, so that a reader can refit it with the other model; the <a href="check-spreadsheet-calculations.html">spreadsheet guide</a> lists what to check in the file first.</p>
+
+<h2 id="more">Related guides</h2>
+<ul><li><a href="activation-energy-units.html">Activation energy from the Arrhenius equation: units and common errors</a></li><li><a href="reaction-order-zero-or-first.html">Zero or first order: choosing a kinetic model for quality loss</a></li><li><a href="check-spreadsheet-calculations.html">How to check the spreadsheet calculations behind a paper</a></li></ul>
+<p><a href="index.html">All guides</a></p>
+
+  </article>
+</main>
+<footer class="foot">
+  <span><span lang="en">JVAR is preparing its first issue. Founding organisation, ISSN and editorial board are in preparation.</span><span lang="ru">JVAR готовится к первому выпуску. Учредитель, ISSN и редколлегия в подготовке.</span></span>
+  <span><a href="../publishing.html"><span lang="en">Publishing policy</span><span lang="ru">Издательская политика</span></a> · <a href="../teachers.html"><span lang="en">For teachers</span><span lang="ru">Преподавателям</span></a> · <a href="../guides/"><span lang="en">Guides</span><span lang="ru">Руководства</span></a> · <span lang="en"><a href="../faq.html">Questions</a></span><span lang="ru"><a href="../voprosy.html">Вопросы</a></span> · <a href="https://github.com/roman-shmyrev/jvar/issues"><span lang="en">Report a problem</span><span lang="ru">Сообщить об ошибке</span></a> · <span lang="en">Content CC BY 4.0</span><span lang="ru">Материалы CC BY 4.0</span></span>
+</footer>
+</body>
+</html>

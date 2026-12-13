@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en" data-lang="en" data-content-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The GRIM test: checking whether a reported mean is possible — JVAR</title>
+<meta name="title-en" content="The GRIM test: checking whether a reported mean is possible — JVAR">
+<meta name="title-ru" content="The GRIM test: checking whether a reported mean is possible — JVAR">
+<meta name="description" content="When data are whole numbers, such as hedonic scores or counts, not every mean can occur for a given sample size. How to check a reported mean in a minute, with examples from sensory panels, an Excel formula and what an inconsistent mean does and does not mean.">
+<link rel="canonical" href="https://jvar.hornadamx.com/guides/grim-test-check-means.html">
+<meta property="og:site_name" content="JVAR — Journal of Verified AI Research">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jvar.hornadamx.com/guides/grim-test-check-means.html">
+<meta property="og:title" content="The GRIM test: checking whether a reported mean is possible — JVAR">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://jvar.hornadamx.com/assets/og-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="JVAR, Journal of Verified AI Research: a verification report with each reference and calculation marked">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="When data are whole numbers, such as hedonic scores or counts, not every mean can occur for a given sample size. How to check a reported mean in a minute, with examples from sensory panels, an Excel formula and what an inconsistent mean does and does not mean.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/jvar.css?v=0.6.5">
+<script src="../assets/jvar.js?v=0.6.5" defer></script>
+<link rel="alternate" hreflang="en" href="https://jvar.hornadamx.com/guides/grim-test-check-means.html">
+<link rel="alternate" hreflang="ru" href="https://jvar.hornadamx.com/guides/grim-test-proverka-srednih.html">
+<link rel="alternate" hreflang="x-default" href="https://jvar.hornadamx.com/guides/grim-test-check-means.html">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "The GRIM test: checking whether a reported mean is possible", "description": "When data are whole numbers, such as hedonic scores or counts, not every mean can occur for a given sample size. How to check a reported mean in a minute, with examples from sensory panels, an Excel formula and what an inconsistent mean does and does not mean.", "inLanguage": "en", "datePublished": "2026-12-13", "dateModified": "2026-12-13", "url": "https://jvar.hornadamx.com/guides/grim-test-check-means.html", "isAccessibleForFree": true, "license": "https://creativecommons.org/licenses/by/4.0/", "publisher": {"@type": "Organization", "name": "JVAR — Journal of Verified AI Research", "url": "https://jvar.hornadamx.com/"}}</script>
+<script>window.goatcounter={path:function(){return location.pathname}}</script>
+<script data-goatcounter="https://jvar.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<a class="skip" href="#content"><span lang="en">Skip to content</span><span lang="ru">Перейти к содержанию</span></a>
+<header class="chart-head">
+  <a class="brand" href="../index.html"><span class="brand-mark">JVAR</span><span class="brand-name"><span lang="en">Journal of Verified AI Research</span><span lang="ru">Журнал проверенных ИИ-исследований</span></span></a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-aria-en="Open menu" data-aria-ru="Открыть меню" data-aria-en-open="Close menu" data-aria-ru-open="Закрыть меню"><svg viewBox="0 0 20 14" aria-hidden="true"><path d="M1 2 H19 M1 7 H19 M1 12 H19"/></svg><span lang="en">Journal sections</span><span lang="ru">Разделы журнала</span></button>
+  <nav class="channels" id="site-nav" data-aria-en="Journal sections" data-aria-ru="Разделы журнала" aria-label="Journal sections">
+    <a href="../policy.html"><span class="ch">CH01</span><span lang="en">AI policy</span><span lang="ru">Политика ИИ</span></a>
+    <a href="../authors.html"><span class="ch">CH02</span><span lang="en">For authors</span><span lang="ru">Авторам</span></a>
+    <a href="../verification.html"><span class="ch">CH03</span><span lang="en">Verification</span><span lang="ru">Проверка</span></a>
+    <a href="../editors.html"><span class="ch">CH04</span><span lang="en">Editors</span><span lang="ru">Редакция</span></a>
+    <a href="../submit.html"><span class="ch">CH05</span><span lang="en">Submit</span><span lang="ru">Подача</span></a>
+    <a href="../data.html"><span class="ch">CH06</span><span lang="en">Data processing</span><span lang="ru">Обработка данных</span></a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language / Язык"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="ru" aria-pressed="false">RU</button></div>
+</header>
+<main class="doc" id="content">
+  <aside class="doc-rail"><div class="ch-big">CH02</div><details class="toc" open><summary>On this page</summary><ul><li><a href="#idea"><span lang="en">The idea</span><span lang="ru">The idea</span></a></li><li><a href="#how"><span lang="en">How to check</span><span lang="ru">How to check</span></a></li><li><a href="#examples"><span lang="en">Examples</span><span lang="ru">Examples</span></a></li><li><a href="#when"><span lang="en">When it applies</span><span lang="ru">When it applies</span></a></li><li><a href="#meaning"><span lang="en">What a failure means</span><span lang="ru">What a failure means</span></a></li><li><a href="#own"><span lang="en">In your own paper</span><span lang="ru">In your own paper</span></a></li><li><a href="#more"><span lang="en">Related guides</span><span lang="ru">Related guides</span></a></li></ul></details></aside>
+  <article class="doc-body">
+<nav class="crumbs" aria-label="Breadcrumbs"><a href="../index.html">JVAR</a><span aria-hidden="true">/</span><a href="index.html">Guides</a></nav>
+<h1>The GRIM test: checking whether a reported mean is possible</h1>
+<p class="hint"><a href="grim-test-proverka-srednih.html" hreflang="ru" lang="ru">Читать по-русски</a></p>
+
+<p class="lede">If twelve assessors score a sample on a nine-point hedonic scale, the mean cannot be 6.45. No arithmetic gives that value. The GRIM test checks this kind of impossibility from two numbers in the paper: the mean and the sample size.</p>
+<p class="readmeta"><span>4 min read</span><span>Published <time datetime="2026-12-13">13 December 2026</time></span><span><a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></span></p>
+
+<h2 id="idea">The idea</h2>
+<p>When every value is a whole number, their sum is a whole number too. A mean is that sum divided by <var>n</var>, so with twelve assessors the only possible means are 0/12, 1/12, 2/12 and so on: steps of 0.083. Rounded to two decimals, 77/12 is 6.42 and 78/12 is 6.50. Nothing in between can be produced by twelve whole-number scores.</p>
+<p>The test was described by Brown and Heathers, who applied it to published psychology papers (<a href="https://doi.org/10.1177/1948550616673876">Social Psychological and Personality Science, 2017, 8(4), 363–369</a>). Its name stands for granularity-related inconsistency of means.</p>
+
+<h2 id="how">How to check</h2>
+<ol>
+<li>Multiply the reported mean by <var>n</var>.</li>
+<li>Round the result to the nearest whole number: this is the only sum that could give such a mean.</li>
+<li>Divide that sum by <var>n</var> and round to as many decimals as the paper reports.</li>
+<li>If you get the reported mean back, it is possible. If not, no set of whole-number values of that size gives it.</li>
+</ol>
+<p>In a spreadsheet, with the mean in B2 and <var>n</var> in C2:</p>
+<pre class="cmd"><code>=ROUND(ROUND(B2*C2,0)/C2,2)=B2</code></pre>
+<p>TRUE means the mean is possible. For three reported decimals, replace the last 2 with 3.</p>
+
+<h2 id="examples">Examples</h2>
+<div class="req">
+<div>Panel of 12, mean 6.45</div><div>6.45 × 12 = 77.4 → 77; 77/12 = 6.4167 → 6.42. <strong>Impossible</strong>: the nearest possible means are 6.42 and 6.50.</div>
+<div>Panel of 12, mean 6.42</div><div>6.42 × 12 = 77.04 → 77; 77/12 → 6.42. Possible.</div>
+<div>Panel of 25, mean 5.38</div><div>With 25 assessors every mean is a multiple of 0.04: 5.36 or 5.40. <strong>Impossible</strong>.</div>
+<div>Panel of 30, mean 7.15</div><div>214/30 = 7.13 and 215/30 = 7.17. <strong>Impossible</strong>.</div>
+</div>
+<p>A sensory table with ten attributes and four samples holds forty such means. Checking them takes a few minutes, and one impossible value is enough to ask a question.</p>
+
+<h2 id="when">When it applies</h2>
+<ul>
+<li><strong>Whole-number data only:</strong> hedonic and just-about-right scales, Likert items, counts of colonies or defects, ranks. It says nothing about masses, pH or concentrations.</li>
+<li><strong>Small samples.</strong> With two decimals the test can detect something only while <var>n</var> is below 100; at <var>n</var> = 100 every two-decimal mean is possible. With one decimal, only below 10.</li>
+<li><strong>Use the real count of values.</strong> If each of 12 assessors scored a sample twice and the mean is over all scores, <var>n</var> is 24. If a score is an average of three items per person, the count is 36. If two assessors missed a session, <var>n</var> is 10, not 12.</li>
+<li><strong>Means of means do not count.</strong> An average of three replicate means is not a mean of whole numbers.</li>
+<li>Values exactly at a rounding boundary (…5 in the third decimal) can be rounded either way; treat them as possible.</li>
+</ul>
+
+<h2 id="meaning">What a failure means</h2>
+<p>An impossible mean shows that the reported numbers do not fit together. The usual reasons are ordinary: a typo, a sample size that changed after exclusions but not in the table, a mean of means, or a transposed digit. It is not by itself evidence of misconduct. The right step is to ask the authors for the data or for the correct <var>n</var>. Several impossible means in one table, which the authors cannot explain, are a different matter, and the journal should hear about them.</p>
+<p>The same idea extends to standard deviations (the GRIMMER test) and to reconstructing possible data sets from a mean and SD (SPRITE). Those checks are more involved; GRIM alone already catches a large share of reporting errors.</p>
+
+<h2 id="own">In your own paper</h2>
+<ul>
+<li>Run the formula over every table of means from scores before you submit. It takes a minute and catches the same errors a careful reviewer will.</li>
+<li>Report <var>n</var> for each cell when it varies, and say whether a mean is over assessors, over all scores, or over replicate means.</li>
+<li>Attach the raw scores. Then nobody has to infer anything from the mean; see <a href="report-statistics-p-values.html">reporting statistics so they can be checked</a> and <a href="check-spreadsheet-calculations.html">checking spreadsheet calculations</a>.</li>
+</ul>
+
+<h2 id="more">Related guides</h2>
+<ul><li><a href="report-statistics-p-values.html">Reporting statistics so they can be checked: test statistics, p-values and totals</a></li><li><a href="check-spreadsheet-calculations.html">How to check the spreadsheet calculations behind a paper</a></li><li><a href="reaction-order-zero-or-first.html">Zero or first order: choosing a kinetic model for quality loss</a></li></ul>
+<p><a href="index.html">All guides</a></p>
+
+  </article>
+</main>
+<footer class="foot">
+  <span><span lang="en">JVAR is preparing its first issue. Founding organisation, ISSN and editorial board are in preparation.</span><span lang="ru">JVAR готовится к первому выпуску. Учредитель, ISSN и редколлегия в подготовке.</span></span>
+  <span><a href="../publishing.html"><span lang="en">Publishing policy</span><span lang="ru">Издательская политика</span></a> · <a href="../teachers.html"><span lang="en">For teachers</span><span lang="ru">Преподавателям</span></a> · <a href="../guides/"><span lang="en">Guides</span><span lang="ru">Руководства</span></a> · <span lang="en"><a href="../faq.html">Questions</a></span><span lang="ru"><a href="../voprosy.html">Вопросы</a></span> · <a href="https://github.com/roman-shmyrev/jvar/issues"><span lang="en">Report a problem</span><span lang="ru">Сообщить об ошибке</span></a> · <span lang="en">Content CC BY 4.0</span><span lang="ru">Материалы CC BY 4.0</span></span>
+</footer>
+</body>
+</html>

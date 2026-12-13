@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ru" data-lang="ru" data-content-lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Нулевой или первый порядок: как выбрать кинетическую модель потери качества — JVAR</title>
+<meta name="title-en" content="Нулевой или первый порядок: как выбрать кинетическую модель потери качества — JVAR">
+<meta name="title-ru" content="Нулевой или первый порядок: как выбрать кинетическую модель потери качества — JVAR">
+<meta name="description" content="Почему R² не отличает нулевой порядок от первого, пока потеряна лишь пятая часть показателя, как выбор меняет период полупревращения и срок годности и какие данные решают вопрос. С разобранным примером.">
+<link rel="canonical" href="https://jvar.hornadamx.com/guides/poryadok-reaktsii-nulevoy-ili-pervyy.html">
+<meta property="og:site_name" content="JVAR — Journal of Verified AI Research">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jvar.hornadamx.com/guides/poryadok-reaktsii-nulevoy-ili-pervyy.html">
+<meta property="og:title" content="Нулевой или первый порядок: как выбрать кинетическую модель потери качества — JVAR">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:image" content="https://jvar.hornadamx.com/assets/og-ru.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="JVAR, Journal of Verified AI Research: a verification report with each reference and calculation marked">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Почему R² не отличает нулевой порядок от первого, пока потеряна лишь пятая часть показателя, как выбор меняет период полупревращения и срок годности и какие данные решают вопрос. С разобранным примером.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/jvar.css?v=0.6.5">
+<script src="../assets/jvar.js?v=0.6.5" defer></script>
+<link rel="alternate" hreflang="en" href="https://jvar.hornadamx.com/guides/reaction-order-zero-or-first.html">
+<link rel="alternate" hreflang="ru" href="https://jvar.hornadamx.com/guides/poryadok-reaktsii-nulevoy-ili-pervyy.html">
+<link rel="alternate" hreflang="x-default" href="https://jvar.hornadamx.com/guides/reaction-order-zero-or-first.html">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Нулевой или первый порядок: как выбрать кинетическую модель потери качества", "description": "Почему R² не отличает нулевой порядок от первого, пока потеряна лишь пятая часть показателя, как выбор меняет период полупревращения и срок годности и какие данные решают вопрос. С разобранным примером.", "inLanguage": "ru", "datePublished": "2026-12-13", "dateModified": "2026-12-13", "url": "https://jvar.hornadamx.com/guides/poryadok-reaktsii-nulevoy-ili-pervyy.html", "isAccessibleForFree": true, "license": "https://creativecommons.org/licenses/by/4.0/", "publisher": {"@type": "Organization", "name": "JVAR — Journal of Verified AI Research", "url": "https://jvar.hornadamx.com/"}}</script>
+<script>window.goatcounter={path:function(){return location.pathname}}</script>
+<script data-goatcounter="https://jvar.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<a class="skip" href="#content"><span lang="en">Skip to content</span><span lang="ru">Перейти к содержанию</span></a>
+<header class="chart-head">
+  <a class="brand" href="../index.html"><span class="brand-mark">JVAR</span><span class="brand-name"><span lang="en">Journal of Verified AI Research</span><span lang="ru">Журнал проверенных ИИ-исследований</span></span></a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-aria-en="Open menu" data-aria-ru="Открыть меню" data-aria-en-open="Close menu" data-aria-ru-open="Закрыть меню"><svg viewBox="0 0 20 14" aria-hidden="true"><path d="M1 2 H19 M1 7 H19 M1 12 H19"/></svg><span lang="en">Journal sections</span><span lang="ru">Разделы журнала</span></button>
+  <nav class="channels" id="site-nav" data-aria-en="Journal sections" data-aria-ru="Разделы журнала" aria-label="Journal sections">
+    <a href="../policy.html"><span class="ch">CH01</span><span lang="en">AI policy</span><span lang="ru">Политика ИИ</span></a>
+    <a href="../authors.html"><span class="ch">CH02</span><span lang="en">For authors</span><span lang="ru">Авторам</span></a>
+    <a href="../verification.html"><span class="ch">CH03</span><span lang="en">Verification</span><span lang="ru">Проверка</span></a>
+    <a href="../editors.html"><span class="ch">CH04</span><span lang="en">Editors</span><span lang="ru">Редакция</span></a>
+    <a href="../submit.html"><span class="ch">CH05</span><span lang="en">Submit</span><span lang="ru">Подача</span></a>
+    <a href="../data.html"><span class="ch">CH06</span><span lang="en">Data processing</span><span lang="ru">Обработка данных</span></a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language / Язык"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="ru" aria-pressed="false">RU</button></div>
+</header>
+<main class="doc" id="content">
+  <aside class="doc-rail"><div class="ch-big">CH02</div><details class="toc" open><summary>На этой странице</summary><ul><li><a href="#models"><span lang="en">Две модели</span><span lang="ru">Две модели</span></a></li><li><a href="#example"><span lang="en">Пример</span><span lang="ru">Пример</span></a></li><li><a href="#r2"><span lang="en">Почему R² не решает</span><span lang="ru">Почему R² не решает</span></a></li><li><a href="#decide"><span lang="en">Что решает</span><span lang="ru">Что решает</span></a></li><li><a href="#report"><span lang="en">Как указать</span><span lang="ru">Как указать</span></a></li><li><a href="#more"><span lang="en">Похожие руководства</span><span lang="ru">Похожие руководства</span></a></li></ul></details></aside>
+  <article class="doc-body">
+<nav class="crumbs" aria-label="Навигационная цепочка"><a href="../index.html">JVAR</a><span aria-hidden="true">/</span><a href="index.html">Руководства</a></nav>
+<h1>Нулевой или первый порядок: как выбрать кинетическую модель потери качества</h1>
+<p class="hint"><a href="reaction-order-zero-or-first.html" hreflang="en" lang="en">Read in English</a></p>
+
+<p class="lede">Потерю витаминов, изменение цвета и потемнение пищевых продуктов обычно описывают кинетикой нулевого или первого порядка. Модель в статьях часто выбирают по большему R². На коротком опыте это сравнение почти ничего не значит, а выбор всё равно меняет прогноз срока годности на четверть и больше.</p>
+<p class="readmeta"><span>Чтение — 3 мин</span><span>Опубликовано <time datetime="2026-12-13">13 декабря 2026</time></span><span><a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></span></p>
+
+<h2 id="models">Две модели</h2>
+<div class="req">
+<div>Нулевой порядок</div><div><var>C</var> = <var>C</var>₀ − <var>k</var>₀·<var>t</var>. Показатель падает на одну и ту же величину в сутки. Период полупревращения <var>C</var>₀/(2<var>k</var>₀); время до границы <var>C</var><sub>гр</sub> — (<var>C</var>₀ − <var>C</var><sub>гр</sub>)/<var>k</var>₀.</div>
+<div>Первый порядок</div><div>ln <var>C</var> = ln <var>C</var>₀ − <var>k</var>·<var>t</var>. Показатель падает на одну и ту же долю в сутки. Период полупревращения ln 2/<var>k</var>; время до границы — ln(<var>C</var>₀/<var>C</var><sub>гр</sub>)/<var>k</var>.</div>
+</div>
+<p>Нулевой порядок даёт прямую в координатах <var>C</var> от времени, первый — в координатах ln <var>C</var>. В начале, пока изменилось мало, обе кривые почти прямые на любом графике.</p>
+
+<h2 id="example">Разобранный пример</h2>
+<p>Аскорбиновая кислота в соке разрушается по первому порядку с <var>k</var> = 0,020 сут⁻¹. Её измеряют каждые двое суток в течение десяти суток, погрешность измерения около ±1 %:</p>
+<div class="req">
+<div>Сутки</div><div>0, 2, 4, 6, 8, 10</div>
+<div>Сохранность, %</div><div>100,6; 95,3; 92,8; 88,3; 86,1; 81,2</div>
+<div>R², нулевой порядок</div><div>0,9886</div>
+<div>R², первый порядок</div><div>0,9888</div>
+</div>
+<p>Подборы неразличимы. Но прямая нулевого порядка, продолженная до 50 % сохранности, даёт период полупревращения около 27 суток, а настоящий — ln 2/0,020 = 35 суток. Если бы опыт шёл до 80-х суток (потеряно 80 %), у нулевого порядка было бы R² = 0,95 против 1,000 у первого, и выбирать было бы нечего.</p>
+
+<h2 id="r2">Почему R² не решает</h2>
+<ul>
+<li><strong>Слишком малое изменение.</strong> Пока потеряно меньше примерно 20–30 %, экспонента так близка к прямой, что шум измерения больше разницы между моделями. Обычная рекомендация — вести опыт хотя бы до потери 50 %, прежде чем выбирать порядок.</li>
+<li><strong>Два R² посчитаны на разных шкалах.</strong> Один — по <var>C</var>, другой — по ln <var>C</var>. Строго сравнивать их нельзя; лучше подобрать обе модели к самому <var>C</var> и сравнить остатки.</li>
+<li><strong>R² около 0,99 получить легко.</strong> Его даёт любой плавный тренд на коротком отрезке. Он показывает, что данные гладкие, а не какая модель верна.</li>
+</ul>
+
+<h2 id="decide">Что решает</h2>
+<ul>
+<li><strong>Достаточно долгий опыт.</strong> До потери 50 % и дальше или до границы качества, по которой определяют срок годности, если она наступает раньше.</li>
+<li><strong>Графики остатков.</strong> Постройте остатки от времени для обоих подборов. Неверная модель оставляет изогнутый узор, например положительные остатки по краям и отрицательные в середине. Верная — разброс.</li>
+<li><strong>Согласие по температурам.</strong> Один и тот же порядок должен подходить при всех температурах опыта; если он меняется, возможно, меняется механизм, а это важно для <a href="uskorennye-ispytaniya-sroka-godnosti-q10.html">ускоренных испытаний срока годности</a>.</li>
+<li><strong>Другие модели, если не подходит ни одна.</strong> Второй порядок, модель дробного превращения с ненулевым конечным значением или модель Вейбулла могут описать данные лучше. Больше параметров требует больше точек.</li>
+</ul>
+
+<h2 id="report">Как это указать в статье</h2>
+<p>Укажите, до какой степени изменения дошёл опыт при каждой температуре, число точек по времени и повторностей, как выбран порядок (по остаткам, а не только по R²), константы скорости со стандартными ошибками и единицы <var>k</var>: сут⁻¹ для первого порядка, единицы концентрации в сутки для нулевого. Их путаница — одна из ошибок, которые переходят в <a href="energiya-aktivatsii-edinitsy.html">энергию активации</a>. Приложите данные, чтобы читатель мог попробовать другую модель.</p>
+
+<h2 id="more">Похожие руководства</h2>
+<ul><li><a href="uskorennye-ispytaniya-sroka-godnosti-q10.html">Ускоренные испытания срока годности: Q10, Аррениус и как далеко можно экстраполировать</a></li><li><a href="energiya-aktivatsii-edinitsy.html">Энергия активации по уравнению Аррениуса: единицы и типичные ошибки</a></li><li><a href="statistika-p-znacheniya.html">Как оформить статистику, чтобы её можно было проверить: критерии, p-значения и итоги</a></li></ul>
+<p><a href="index.html">Все руководства</a></p>
+
+  </article>
+</main>
+<footer class="foot">
+  <span><span lang="en">JVAR is preparing its first issue. Founding organisation, ISSN and editorial board are in preparation.</span><span lang="ru">JVAR готовится к первому выпуску. Учредитель, ISSN и редколлегия в подготовке.</span></span>
+  <span><a href="../publishing.html"><span lang="en">Publishing policy</span><span lang="ru">Издательская политика</span></a> · <a href="../teachers.html"><span lang="en">For teachers</span><span lang="ru">Преподавателям</span></a> · <a href="../guides/"><span lang="en">Guides</span><span lang="ru">Руководства</span></a> · <span lang="en"><a href="../faq.html">Questions</a></span><span lang="ru"><a href="../voprosy.html">Вопросы</a></span> · <a href="https://github.com/roman-shmyrev/jvar/issues"><span lang="en">Report a problem</span><span lang="ru">Сообщить об ошибке</span></a> · <span lang="en">Content CC BY 4.0</span><span lang="ru">Материалы CC BY 4.0</span></span>
+</footer>
+</body>
+</html>

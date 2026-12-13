@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en" data-lang="en" data-content-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zero or first order: choosing a kinetic model for quality loss — JVAR</title>
+<meta name="title-en" content="Zero or first order: choosing a kinetic model for quality loss — JVAR">
+<meta name="title-ru" content="Zero or first order: choosing a kinetic model for quality loss — JVAR">
+<meta name="description" content="Why R² cannot tell zero-order from first-order kinetics when only a fifth of the quality has been lost, how the choice changes the predicted half-life and shelf life, and what data settle it. With a worked example.">
+<link rel="canonical" href="https://jvar.hornadamx.com/guides/reaction-order-zero-or-first.html">
+<meta property="og:site_name" content="JVAR — Journal of Verified AI Research">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jvar.hornadamx.com/guides/reaction-order-zero-or-first.html">
+<meta property="og:title" content="Zero or first order: choosing a kinetic model for quality loss — JVAR">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://jvar.hornadamx.com/assets/og-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="JVAR, Journal of Verified AI Research: a verification report with each reference and calculation marked">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Why R² cannot tell zero-order from first-order kinetics when only a fifth of the quality has been lost, how the choice changes the predicted half-life and shelf life, and what data settle it. With a worked example.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/jvar.css?v=0.6.5">
+<script src="../assets/jvar.js?v=0.6.5" defer></script>
+<link rel="alternate" hreflang="en" href="https://jvar.hornadamx.com/guides/reaction-order-zero-or-first.html">
+<link rel="alternate" hreflang="ru" href="https://jvar.hornadamx.com/guides/poryadok-reaktsii-nulevoy-ili-pervyy.html">
+<link rel="alternate" hreflang="x-default" href="https://jvar.hornadamx.com/guides/reaction-order-zero-or-first.html">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Zero or first order: choosing a kinetic model for quality loss", "description": "Why R² cannot tell zero-order from first-order kinetics when only a fifth of the quality has been lost, how the choice changes the predicted half-life and shelf life, and what data settle it. With a worked example.", "inLanguage": "en", "datePublished": "2026-12-13", "dateModified": "2026-12-13", "url": "https://jvar.hornadamx.com/guides/reaction-order-zero-or-first.html", "isAccessibleForFree": true, "license": "https://creativecommons.org/licenses/by/4.0/", "publisher": {"@type": "Organization", "name": "JVAR — Journal of Verified AI Research", "url": "https://jvar.hornadamx.com/"}}</script>
+<script>window.goatcounter={path:function(){return location.pathname}}</script>
+<script data-goatcounter="https://jvar.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<a class="skip" href="#content"><span lang="en">Skip to content</span><span lang="ru">Перейти к содержанию</span></a>
+<header class="chart-head">
+  <a class="brand" href="../index.html"><span class="brand-mark">JVAR</span><span class="brand-name"><span lang="en">Journal of Verified AI Research</span><span lang="ru">Журнал проверенных ИИ-исследований</span></span></a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-aria-en="Open menu" data-aria-ru="Открыть меню" data-aria-en-open="Close menu" data-aria-ru-open="Закрыть меню"><svg viewBox="0 0 20 14" aria-hidden="true"><path d="M1 2 H19 M1 7 H19 M1 12 H19"/></svg><span lang="en">Journal sections</span><span lang="ru">Разделы журнала</span></button>
+  <nav class="channels" id="site-nav" data-aria-en="Journal sections" data-aria-ru="Разделы журнала" aria-label="Journal sections">
+    <a href="../policy.html"><span class="ch">CH01</span><span lang="en">AI policy</span><span lang="ru">Политика ИИ</span></a>
+    <a href="../authors.html"><span class="ch">CH02</span><span lang="en">For authors</span><span lang="ru">Авторам</span></a>
+    <a href="../verification.html"><span class="ch">CH03</span><span lang="en">Verification</span><span lang="ru">Проверка</span></a>
+    <a href="../editors.html"><span class="ch">CH04</span><span lang="en">Editors</span><span lang="ru">Редакция</span></a>
+    <a href="../submit.html"><span class="ch">CH05</span><span lang="en">Submit</span><span lang="ru">Подача</span></a>
+    <a href="../data.html"><span class="ch">CH06</span><span lang="en">Data processing</span><span lang="ru">Обработка данных</span></a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language / Язык"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="ru" aria-pressed="false">RU</button></div>
+</header>
+<main class="doc" id="content">
+  <aside class="doc-rail"><div class="ch-big">CH02</div><details class="toc" open><summary>On this page</summary><ul><li><a href="#models"><span lang="en">The two models</span><span lang="ru">The two models</span></a></li><li><a href="#example"><span lang="en">Worked example</span><span lang="ru">Worked example</span></a></li><li><a href="#r2"><span lang="en">Why R² does not decide</span><span lang="ru">Why R² does not decide</span></a></li><li><a href="#decide"><span lang="en">What decides</span><span lang="ru">What decides</span></a></li><li><a href="#report"><span lang="en">Reporting</span><span lang="ru">Reporting</span></a></li><li><a href="#more"><span lang="en">Related guides</span><span lang="ru">Related guides</span></a></li></ul></details></aside>
+  <article class="doc-body">
+<nav class="crumbs" aria-label="Breadcrumbs"><a href="../index.html">JVAR</a><span aria-hidden="true">/</span><a href="index.html">Guides</a></nav>
+<h1>Zero or first order: choosing a kinetic model for quality loss</h1>
+<p class="hint"><a href="poryadok-reaktsii-nulevoy-ili-pervyy.html" hreflang="ru" lang="ru">Читать по-русски</a></p>
+
+<p class="lede">Vitamin loss, colour change and browning in foods are usually described by zero-order or first-order kinetics. Papers often choose the model by the higher R². On short experiments that comparison means almost nothing, and the choice still changes the predicted shelf life by a quarter or more.</p>
+<p class="readmeta"><span>3 min read</span><span>Published <time datetime="2026-12-13">13 December 2026</time></span><span><a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></span></p>
+
+<h2 id="models">The two models</h2>
+<div class="req">
+<div>Zero order</div><div><var>C</var> = <var>C</var>₀ − <var>k</var>₀·<var>t</var>. The quality falls by the same amount every day. Half-life <var>C</var>₀/(2<var>k</var>₀); time to a limit <var>C</var><sub>L</sub> is (<var>C</var>₀ − <var>C</var><sub>L</sub>)/<var>k</var>₀.</div>
+<div>First order</div><div>ln <var>C</var> = ln <var>C</var>₀ − <var>k</var>·<var>t</var>. The quality falls by the same fraction every day. Half-life ln 2/<var>k</var>; time to a limit is ln(<var>C</var>₀/<var>C</var><sub>L</sub>)/<var>k</var>.</div>
+</div>
+<p>Zero order plots as a straight line of <var>C</var> against time, first order as a straight line of ln <var>C</var>. Early on, while little has changed, both curves are nearly straight on either plot.</p>
+
+<h2 id="example">Worked example</h2>
+<p>Ascorbic acid in a juice follows first-order kinetics with <var>k</var> = 0.020 d⁻¹. It is measured every two days for ten days, with a measurement error of about ±1 %:</p>
+<div class="req">
+<div>Day</div><div>0, 2, 4, 6, 8, 10</div>
+<div>Retention, %</div><div>100.6, 95.3, 92.8, 88.3, 86.1, 81.2</div>
+<div>R², zero order</div><div>0.9886</div>
+<div>R², first order</div><div>0.9888</div>
+</div>
+<p>The fits are indistinguishable. But the zero-order line, extended to 50 % retention, gives a half-life of about 27 days, while the true half-life is ln 2/0.020 = 35 days. Had the data run to day 80 (80 % lost), the zero-order fit would have R² = 0.95 against 1.000 for first order, and nobody would have hesitated.</p>
+
+<h2 id="r2">Why R² does not decide</h2>
+<ul>
+<li><strong>Too little change.</strong> Below roughly 20–30 % loss, the exponential curve is so close to a straight line that measurement noise is larger than the difference between models. A common recommendation is to follow the reaction to at least 50 % loss before choosing the order.</li>
+<li><strong>The two R² values are on different scales.</strong> One is computed on <var>C</var>, the other on ln <var>C</var>. They are not strictly comparable; a better comparison fits both models to <var>C</var> itself and compares residuals.</li>
+<li><strong>R² near 0.99 is easy.</strong> Any smooth trend over a short time gives it. It shows the data are smooth, not which model is right.</li>
+</ul>
+
+<h2 id="decide">What decides</h2>
+<ul>
+<li><strong>Long enough experiments.</strong> Run to 50 % loss or beyond, or to the quality limit that defines shelf life, if that comes earlier.</li>
+<li><strong>Residual plots.</strong> Plot the residuals against time for both fits. A wrong model leaves a curved pattern, for example positive residuals at the ends and negative in the middle. A right one leaves scatter.</li>
+<li><strong>Consistency across temperatures.</strong> The same order should fit at every temperature of the study; if it switches, the mechanism may be changing, which matters for <a href="accelerated-shelf-life-q10.html">accelerated shelf-life tests</a>.</li>
+<li><strong>Other models when neither fits.</strong> Second-order kinetics, a fractional conversion model with a non-zero end value, or a Weibull model may describe the data better. More parameters need more data points.</li>
+</ul>
+
+<h2 id="report">How to report it</h2>
+<p>Give the extent of change reached at each temperature, the number of time points and replicates, how the order was chosen (residuals, not R² alone), the rate constants with standard errors and the units of <var>k</var>: d⁻¹ for first order, concentration per day for zero order. Mixing them up is one of the errors that carry over into the <a href="activation-energy-units.html">activation energy</a>. Attach the data, so that a reader can try the other model.</p>
+
+<h2 id="more">Related guides</h2>
+<ul><li><a href="accelerated-shelf-life-q10.html">Accelerated shelf-life testing: Q10, Arrhenius and how far you can extrapolate</a></li><li><a href="activation-energy-units.html">Activation energy from the Arrhenius equation: units and common errors</a></li><li><a href="report-statistics-p-values.html">Reporting statistics so they can be checked: test statistics, p-values and totals</a></li></ul>
+<p><a href="index.html">All guides</a></p>
+
+  </article>
+</main>
+<footer class="foot">
+  <span><span lang="en">JVAR is preparing its first issue. Founding organisation, ISSN and editorial board are in preparation.</span><span lang="ru">JVAR готовится к первому выпуску. Учредитель, ISSN и редколлегия в подготовке.</span></span>
+  <span><a href="../publishing.html"><span lang="en">Publishing policy</span><span lang="ru">Издательская политика</span></a> · <a href="../teachers.html"><span lang="en">For teachers</span><span lang="ru">Преподавателям</span></a> · <a href="../guides/"><span lang="en">Guides</span><span lang="ru">Руководства</span></a> · <span lang="en"><a href="../faq.html">Questions</a></span><span lang="ru"><a href="../voprosy.html">Вопросы</a></span> · <a href="https://github.com/roman-shmyrev/jvar/issues"><span lang="en">Report a problem</span><span lang="ru">Сообщить об ошибке</span></a> · <span lang="en">Content CC BY 4.0</span><span lang="ru">Материалы CC BY 4.0</span></span>
+</footer>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ru" data-lang="ru" data-content-lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ускоренные испытания срока годности: Q10, Аррениус и как далеко можно экстраполировать — JVAR</title>
+<meta name="title-en" content="Ускоренные испытания срока годности: Q10, Аррениус и как далеко можно экстраполировать — JVAR">
+<meta name="title-ru" content="Ускоренные испытания срока годности: Q10, Аррениус и как далеко можно экстраполировать — JVAR">
+<meta name="description" content="Как срок годности при температуре хранения предсказывают по испытаниям при повышенной температуре, почему постоянный Q10 и уравнение Аррениуса дают разные ответы, разобранный пример и условия, при которых прогноз неверен.">
+<link rel="canonical" href="https://jvar.hornadamx.com/guides/uskorennye-ispytaniya-sroka-godnosti-q10.html">
+<meta property="og:site_name" content="JVAR — Journal of Verified AI Research">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jvar.hornadamx.com/guides/uskorennye-ispytaniya-sroka-godnosti-q10.html">
+<meta property="og:title" content="Ускоренные испытания срока годности: Q10, Аррениус и как далеко можно экстраполировать — JVAR">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:image" content="https://jvar.hornadamx.com/assets/og-ru.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="JVAR, Journal of Verified AI Research: a verification report with each reference and calculation marked">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Как срок годности при температуре хранения предсказывают по испытаниям при повышенной температуре, почему постоянный Q10 и уравнение Аррениуса дают разные ответы, разобранный пример и условия, при которых прогноз неверен.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/jvar.css?v=0.6.5">
+<script src="../assets/jvar.js?v=0.6.5" defer></script>
+<link rel="alternate" hreflang="en" href="https://jvar.hornadamx.com/guides/accelerated-shelf-life-q10.html">
+<link rel="alternate" hreflang="ru" href="https://jvar.hornadamx.com/guides/uskorennye-ispytaniya-sroka-godnosti-q10.html">
+<link rel="alternate" hreflang="x-default" href="https://jvar.hornadamx.com/guides/accelerated-shelf-life-q10.html">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Ускоренные испытания срока годности: Q10, Аррениус и как далеко можно экстраполировать", "description": "Как срок годности при температуре хранения предсказывают по испытаниям при повышенной температуре, почему постоянный Q10 и уравнение Аррениуса дают разные ответы, разобранный пример и условия, при которых прогноз неверен.", "inLanguage": "ru", "datePublished": "2026-12-13", "dateModified": "2026-12-13", "url": "https://jvar.hornadamx.com/guides/uskorennye-ispytaniya-sroka-godnosti-q10.html", "isAccessibleForFree": true, "license": "https://creativecommons.org/licenses/by/4.0/", "publisher": {"@type": "Organization", "name": "JVAR — Journal of Verified AI Research", "url": "https://jvar.hornadamx.com/"}}</script>
+<script>window.goatcounter={path:function(){return location.pathname}}</script>
+<script data-goatcounter="https://jvar.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<a class="skip" href="#content"><span lang="en">Skip to content</span><span lang="ru">Перейти к содержанию</span></a>
+<header class="chart-head">
+  <a class="brand" href="../index.html"><span class="brand-mark">JVAR</span><span class="brand-name"><span lang="en">Journal of Verified AI Research</span><span lang="ru">Журнал проверенных ИИ-исследований</span></span></a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-aria-en="Open menu" data-aria-ru="Открыть меню" data-aria-en-open="Close menu" data-aria-ru-open="Закрыть меню"><svg viewBox="0 0 20 14" aria-hidden="true"><path d="M1 2 H19 M1 7 H19 M1 12 H19"/></svg><span lang="en">Journal sections</span><span lang="ru">Разделы журнала</span></button>
+  <nav class="channels" id="site-nav" data-aria-en="Journal sections" data-aria-ru="Разделы журнала" aria-label="Journal sections">
+    <a href="../policy.html"><span class="ch">CH01</span><span lang="en">AI policy</span><span lang="ru">Политика ИИ</span></a>
+    <a href="../authors.html"><span class="ch">CH02</span><span lang="en">For authors</span><span lang="ru">Авторам</span></a>
+    <a href="../verification.html"><span class="ch">CH03</span><span lang="en">Verification</span><span lang="ru">Проверка</span></a>
+    <a href="../editors.html"><span class="ch">CH04</span><span lang="en">Editors</span><span lang="ru">Редакция</span></a>
+    <a href="../submit.html"><span class="ch">CH05</span><span lang="en">Submit</span><span lang="ru">Подача</span></a>
+    <a href="../data.html"><span class="ch">CH06</span><span lang="en">Data processing</span><span lang="ru">Обработка данных</span></a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language / Язык"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="ru" aria-pressed="false">RU</button></div>
+</header>
+<main class="doc" id="content">
+  <aside class="doc-rail"><div class="ch-big">CH02</div><details class="toc" open><summary>На этой странице</summary><ul><li><a href="#idea"><span lang="en">Идея</span><span lang="ru">Идея</span></a></li><li><a href="#example"><span lang="en">Пример</span><span lang="ru">Пример</span></a></li><li><a href="#two"><span lang="en">Q10 или Аррениус</span><span lang="ru">Q10 или Аррениус</span></a></li><li><a href="#uncertainty"><span lang="en">Погрешность растёт</span><span lang="ru">Погрешность растёт</span></a></li><li><a href="#fails"><span lang="en">Когда прогноз неверен</span><span lang="ru">Когда прогноз неверен</span></a></li><li><a href="#report"><span lang="en">Как указать</span><span lang="ru">Как указать</span></a></li><li><a href="#more"><span lang="en">Похожие руководства</span><span lang="ru">Похожие руководства</span></a></li></ul></details></aside>
+  <article class="doc-body">
+<nav class="crumbs" aria-label="Навигационная цепочка"><a href="../index.html">JVAR</a><span aria-hidden="true">/</span><a href="index.html">Руководства</a></nav>
+<h1>Ускоренные испытания срока годности: Q10, Аррениус и как далеко можно экстраполировать</h1>
+<p class="hint"><a href="accelerated-shelf-life-q10.html" hreflang="en" lang="en">Read in English</a></p>
+
+<p class="lede">Никто не хочет ждать два года, чтобы узнать, что продукт хранится два года. Поэтому образцы держат в тепле, где качество падает быстрее, а результат переносят на температуру хранения. Расчёт простой. Верен ли он, зависит от допущений, которые в статьях часто не называют.</p>
+<p class="readmeta"><span>Чтение — 3 мин</span><span>Опубликовано <time datetime="2026-12-13">13 декабря 2026</time></span><span><a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></span></p>
+
+<h2 id="idea">Идея</h2>
+<p>При заданной границе качества и порядке реакции срок годности обратно пропорционален константе скорости: скорость вдвое выше — срок вдвое короче. Если скорость растёт в Q₁₀ раз на каждые 10 °C, срок при более низкой температуре <var>T</var> получается из срока при температуре испытания <var>T</var><sub>исп</sub>:</p>
+<pre class="cmd"><code>θ(T) = θ(Tисп) · Q10^((Tисп − T)/10)</code></pre>
+<p>Уравнение Аррениуса даёт такое же соотношение через энергию активации, температуры в кельвинах:</p>
+<pre class="cmd"><code>θ(T) = θ(Tисп) · exp( Ea/R · (1/T − 1/Tисп) )</code></pre>
+<p>Как получить <var>Ea</var> по константам скорости и каких ошибок в единицах избегать, сказано в руководстве <a href="energiya-aktivatsii-edinitsy.html">об энергии активации по уравнению Аррениуса</a>.</p>
+
+<h2 id="example">Разобранный пример</h2>
+<p>Продукт достигает границы качества за 30 суток при 40 °C. Испытания при 30 и 40 °C дают Q₁₀ = 2,5, что соответствует Ea = 72,3 кДж/моль.</p>
+<div class="req">
+<div>20 °C, постоянный Q₁₀</div><div>30 × 2,5² = <strong>188 суток</strong></div>
+<div>20 °C, Аррениус</div><div>30 × exp(72 319/8,314 × (1/293,15 − 1/313,15)) = <strong>200 суток</strong></div>
+<div>5 °C, постоянный Q₁₀</div><div>30 × 2,5^3,5 = <strong>741 сутки</strong></div>
+<div>5 °C, Аррениус</div><div><strong>989 суток</strong></div>
+</div>
+
+<h2 id="two">Q10 или Аррениус: почему ответы разные</h2>
+<p>Постоянная энергия активации не означает постоянного Q₁₀. При Ea = 72,3 кДж/моль Q₁₀ равен 2,50 между 30 и 40 °C, 2,66 между 20 и 30 °C, 2,85 между 10 и 20 °C и 3,08 между 0 и 10 °C. Поэтому две модели совпадают около температур испытания и расходятся по мере удаления от них: при 20 °C на 6 %, при 5 °C на треть. Ни одна из них не закон природы. Обе — приближения по тем температурам, которые измерены, и разница между ними грубо показывает, насколько прогноз держится на модели, а не на данных.</p>
+
+<h2 id="uncertainty">Погрешность растёт с расстоянием</h2>
+<p>Энергия активации ±5 кДж/моль звучит точно. В примере она даёт срок при 20 °C от 175 до 228 суток, а при 5 °C — от 777 до 1259 суток. Та же погрешность, что мала при температуре испытания, при температуре хранения превращается в разброс больше года. Указывайте прогноз с этим диапазоном, а не одним числом.</p>
+
+<h2 id="fails">Когда прогноз неверен</h2>
+<ul>
+<li><strong>Меняется механизм порчи.</strong> При 40 °C продукт может портиться из-за окисления, в холодильнике — из-за роста микроорганизмов или миграции влаги. Ускорение одной реакции ничего не говорит о другой.</li>
+<li><strong>Между температурой испытания и хранения меняется фазовое состояние.</strong> Плавление жира, стеклование сухого продукта, кристаллизация сахаров, изменение активности воды: скорость меняется скачком, и прямая Аррениуса через этот скачок неверна.</li>
+<li><strong>Только две температуры.</strong> Через две точки прямая проходит всегда. Три и больше показывают, прямая ли это; испытания в реальном времени при температуре хранения показывают, верна ли она там.</li>
+<li><strong>Порядок реакции угадан.</strong> Если потерю описали нулевым порядком, а она первого, константы скорости и срок неверны ещё до всякой температуры; см. <a href="poryadok-reaktsii-nulevoy-ili-pervyy.html">нулевой или первый порядок</a>.</li>
+<li><strong>Q₁₀ принят, а не измерен.</strong> «Q₁₀ = 2» из учебника превращает измерение при одной температуре в догадку о другой.</li>
+</ul>
+
+<h2 id="report">Как это указать в статье</h2>
+<p>Приведите температуры испытания и число точек по времени при каждой, границу качества и способ её измерения, порядок реакции и как он выбран, Q₁₀ или Ea с погрешностью, модель экстраполяции и прогноз срока как диапазон. Если хранение в реальном времени проводилось, покажите его рядом с прогнозом. Приложите данные, чтобы читатель мог пересчитать их по другой модели; что проверить в файле в первую очередь, сказано в <a href="proverka-raschetov-v-excel.html">руководстве о проверке расчётов в Excel</a>.</p>
+
+<h2 id="more">Похожие руководства</h2>
+<ul><li><a href="energiya-aktivatsii-edinitsy.html">Энергия активации по уравнению Аррениуса: единицы и типичные ошибки</a></li><li><a href="poryadok-reaktsii-nulevoy-ili-pervyy.html">Нулевой или первый порядок: как выбрать кинетическую модель потери качества</a></li><li><a href="proverka-raschetov-v-excel.html">Как проверить расчёты в Excel перед подачей статьи</a></li></ul>
+<p><a href="index.html">Все руководства</a></p>
+
+  </article>
+</main>
+<footer class="foot">
+  <span><span lang="en">JVAR is preparing its first issue. Founding organisation, ISSN and editorial board are in preparation.</span><span lang="ru">JVAR готовится к первому выпуску. Учредитель, ISSN и редколлегия в подготовке.</span></span>
+  <span><a href="../publishing.html"><span lang="en">Publishing policy</span><span lang="ru">Издательская политика</span></a> · <a href="../teachers.html"><span lang="en">For teachers</span><span lang="ru">Преподавателям</span></a> · <a href="../guides/"><span lang="en">Guides</span><span lang="ru">Руководства</span></a> · <span lang="en"><a href="../faq.html">Questions</a></span><span lang="ru"><a href="../voprosy.html">Вопросы</a></span> · <a href="https://github.com/roman-shmyrev/jvar/issues"><span lang="en">Report a problem</span><span lang="ru">Сообщить об ошибке</span></a> · <span lang="en">Content CC BY 4.0</span><span lang="ru">Материалы CC BY 4.0</span></span>
+</footer>
+</body>
+</html>

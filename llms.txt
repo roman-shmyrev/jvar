@@ -63,6 +63,9 @@ JVAR does not ask whether authors used AI; it asks them to disclose exactly how 
 - [How to find copying between students' papers in one group](https://jvar.hornadamx.com/guides/find-copying-between-student-papers.html)
 - [Traces ChatGPT leaves in a text: what can be shown with a quote](https://jvar.hornadamx.com/guides/chatgpt-traces-in-text.html)
 - [How to check a student paper for AI use and copying for free: what each method finds](https://jvar.hornadamx.com/guides/check-student-paper-ai-free.html)
+- [The GRIM test: checking whether a reported mean is possible](https://jvar.hornadamx.com/guides/grim-test-check-means.html)
+- [Accelerated shelf-life testing: Q10, Arrhenius and how far you can extrapolate](https://jvar.hornadamx.com/guides/accelerated-shelf-life-q10.html)
+- [Zero or first order: choosing a kinetic model for quality loss](https://jvar.hornadamx.com/guides/reaction-order-zero-or-first.html)
 
 ## Optional
 - [Topics for authors](https://jvar.hornadamx.com/topics.html): 120 research topics in scope

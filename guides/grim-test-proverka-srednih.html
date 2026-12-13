@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ru" data-lang="ru" data-content-lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тест GRIM: как проверить, возможно ли опубликованное среднее — JVAR</title>
+<meta name="title-en" content="Тест GRIM: как проверить, возможно ли опубликованное среднее — JVAR">
+<meta name="title-ru" content="Тест GRIM: как проверить, возможно ли опубликованное среднее — JVAR">
+<meta name="description" content="Если данные — целые числа, например баллы органолептической оценки или подсчёты, то при данном числе наблюдений возможно не любое среднее. Как проверить среднее за минуту: примеры с дегустационными панелями, формула для Excel и что значит невозможное среднее.">
+<link rel="canonical" href="https://jvar.hornadamx.com/guides/grim-test-proverka-srednih.html">
+<meta property="og:site_name" content="JVAR — Journal of Verified AI Research">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jvar.hornadamx.com/guides/grim-test-proverka-srednih.html">
+<meta property="og:title" content="Тест GRIM: как проверить, возможно ли опубликованное среднее — JVAR">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:image" content="https://jvar.hornadamx.com/assets/og-ru.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="JVAR, Journal of Verified AI Research: a verification report with each reference and calculation marked">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Если данные — целые числа, например баллы органолептической оценки или подсчёты, то при данном числе наблюдений возможно не любое среднее. Как проверить среднее за минуту: примеры с дегустационными панелями, формула для Excel и что значит невозможное среднее.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/jvar.css?v=0.6.5">
+<script src="../assets/jvar.js?v=0.6.5" defer></script>
+<link rel="alternate" hreflang="en" href="https://jvar.hornadamx.com/guides/grim-test-check-means.html">
+<link rel="alternate" hreflang="ru" href="https://jvar.hornadamx.com/guides/grim-test-proverka-srednih.html">
+<link rel="alternate" hreflang="x-default" href="https://jvar.hornadamx.com/guides/grim-test-check-means.html">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Тест GRIM: как проверить, возможно ли опубликованное среднее", "description": "Если данные — целые числа, например баллы органолептической оценки или подсчёты, то при данном числе наблюдений возможно не любое среднее. Как проверить среднее за минуту: примеры с дегустационными панелями, формула для Excel и что значит невозможное среднее.", "inLanguage": "ru", "datePublished": "2026-12-13", "dateModified": "2026-12-13", "url": "https://jvar.hornadamx.com/guides/grim-test-proverka-srednih.html", "isAccessibleForFree": true, "license": "https://creativecommons.org/licenses/by/4.0/", "publisher": {"@type": "Organization", "name": "JVAR — Journal of Verified AI Research", "url": "https://jvar.hornadamx.com/"}}</script>
+<script>window.goatcounter={path:function(){return location.pathname}}</script>
+<script data-goatcounter="https://jvar.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<a class="skip" href="#content"><span lang="en">Skip to content</span><span lang="ru">Перейти к содержанию</span></a>
+<header class="chart-head">
+  <a class="brand" href="../index.html"><span class="brand-mark">JVAR</span><span class="brand-name"><span lang="en">Journal of Verified AI Research</span><span lang="ru">Журнал проверенных ИИ-исследований</span></span></a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-aria-en="Open menu" data-aria-ru="Открыть меню" data-aria-en-open="Close menu" data-aria-ru-open="Закрыть меню"><svg viewBox="0 0 20 14" aria-hidden="true"><path d="M1 2 H19 M1 7 H19 M1 12 H19"/></svg><span lang="en">Journal sections</span><span lang="ru">Разделы журнала</span></button>
+  <nav class="channels" id="site-nav" data-aria-en="Journal sections" data-aria-ru="Разделы журнала" aria-label="Journal sections">
+    <a href="../policy.html"><span class="ch">CH01</span><span lang="en">AI policy</span><span lang="ru">Политика ИИ</span></a>
+    <a href="../authors.html"><span class="ch">CH02</span><span lang="en">For authors</span><span lang="ru">Авторам</span></a>
+    <a href="../verification.html"><span class="ch">CH03</span><span lang="en">Verification</span><span lang="ru">Проверка</span></a>
+    <a href="../editors.html"><span class="ch">CH04</span><span lang="en">Editors</span><span lang="ru">Редакция</span></a>
+    <a href="../submit.html"><span class="ch">CH05</span><span lang="en">Submit</span><span lang="ru">Подача</span></a>
+    <a href="../data.html"><span class="ch">CH06</span><span lang="en">Data processing</span><span lang="ru">Обработка данных</span></a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language / Язык"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="ru" aria-pressed="false">RU</button></div>
+</header>
+<main class="doc" id="content">
+  <aside class="doc-rail"><div class="ch-big">CH02</div><details class="toc" open><summary>На этой странице</summary><ul><li><a href="#idea"><span lang="en">Идея</span><span lang="ru">Идея</span></a></li><li><a href="#how"><span lang="en">Как проверить</span><span lang="ru">Как проверить</span></a></li><li><a href="#examples"><span lang="en">Примеры</span><span lang="ru">Примеры</span></a></li><li><a href="#when"><span lang="en">Когда применим</span><span lang="ru">Когда применим</span></a></li><li><a href="#meaning"><span lang="en">Что значит несовпадение</span><span lang="ru">Что значит несовпадение</span></a></li><li><a href="#own"><span lang="en">В своей статье</span><span lang="ru">В своей статье</span></a></li><li><a href="#more"><span lang="en">Похожие руководства</span><span lang="ru">Похожие руководства</span></a></li></ul></details></aside>
+  <article class="doc-body">
+<nav class="crumbs" aria-label="Навигационная цепочка"><a href="../index.html">JVAR</a><span aria-hidden="true">/</span><a href="index.html">Руководства</a></nav>
+<h1>Тест GRIM: как проверить, возможно ли опубликованное среднее</h1>
+<p class="hint"><a href="grim-test-check-means.html" hreflang="en" lang="en">Read in English</a></p>
+
+<p class="lede">Если двенадцать дегустаторов оценили образец по девятибалльной гедонической шкале, среднее не может быть 6,45. Никакая арифметика не даёт такого значения. Тест GRIM находит такие невозможности по двум числам из статьи: среднему и объёму выборки.</p>
+<p class="readmeta"><span>Чтение — 4 мин</span><span>Опубликовано <time datetime="2026-12-13">13 декабря 2026</time></span><span><a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></span></p>
+
+<h2 id="idea">Идея</h2>
+<p>Если каждое значение — целое число, их сумма тоже целая. Среднее — это сумма, делённая на <var>n</var>, поэтому при двенадцати дегустаторах возможны только средние 0/12, 1/12, 2/12 и так далее, с шагом 0,083. С округлением до сотых 77/12 = 6,42, а 78/12 = 6,50. Ничего между ними двенадцать целых баллов дать не могут.</p>
+<p>Тест описали Браун и Хизерс, проверившие им опубликованные работы по психологии (<a href="https://doi.org/10.1177/1948550616673876">Social Psychological and Personality Science, 2017, 8(4), 363–369</a>). Название — сокращение от granularity-related inconsistency of means, «несовместимость средних с шагом данных».</p>
+
+<h2 id="how">Как проверить</h2>
+<ol>
+<li>Умножьте опубликованное среднее на <var>n</var>.</li>
+<li>Округлите результат до целого: это единственная сумма, которая могла дать такое среднее.</li>
+<li>Разделите эту сумму на <var>n</var> и округлите до стольких знаков, сколько указано в статье.</li>
+<li>Если получилось опубликованное среднее, оно возможно. Если нет, никакой набор целых значений такого объёма его не даёт.</li>
+</ol>
+<p>В Excel, если среднее в B2, а <var>n</var> в C2:</p>
+<pre class="cmd"><code>=ОКРУГЛ(ОКРУГЛ(B2*C2;0)/C2;2)=B2</code></pre>
+<p>ИСТИНА — среднее возможно. Для трёх знаков после запятой замените последнюю двойку на 3.</p>
+
+<h2 id="examples">Примеры</h2>
+<div class="req">
+<div>12 дегустаторов, среднее 6,45</div><div>6,45 × 12 = 77,4 → 77; 77/12 = 6,4167 → 6,42. <strong>Невозможно</strong>: ближайшие возможные средние — 6,42 и 6,50.</div>
+<div>12 дегустаторов, среднее 6,42</div><div>6,42 × 12 = 77,04 → 77; 77/12 → 6,42. Возможно.</div>
+<div>25 дегустаторов, среднее 5,38</div><div>При 25 оценках любое среднее кратно 0,04: 5,36 или 5,40. <strong>Невозможно</strong>.</div>
+<div>30 дегустаторов, среднее 7,15</div><div>214/30 = 7,13, 215/30 = 7,17. <strong>Невозможно</strong>.</div>
+</div>
+<p>В таблице органолептической оценки с десятью показателями и четырьмя образцами сорок таких средних. Проверка занимает несколько минут, и одного невозможного значения достаточно, чтобы задать вопрос.</p>
+
+<h2 id="when">Когда тест применим</h2>
+<ul>
+<li><strong>Только для целочисленных данных:</strong> гедонические шкалы и шкалы «в самый раз», пункты шкалы Лайкерта, подсчёты колоний или дефектов, ранги. О массе, pH и концентрациях он ничего не говорит.</li>
+<li><strong>Небольшие выборки.</strong> При двух знаках после запятой тест что-то находит, только пока <var>n</var> меньше 100; при <var>n</var> = 100 возможно любое среднее с двумя знаками. При одном знаке — только при <var>n</var> меньше 10.</li>
+<li><strong>Берите настоящее число значений.</strong> Если каждый из 12 дегустаторов оценил образец дважды и среднее посчитано по всем оценкам, <var>n</var> = 24. Если балл человека — среднее трёх пунктов, значений 36. Если двое пропустили дегустацию, <var>n</var> = 10, а не 12.</li>
+<li><strong>Средние из средних не подходят.</strong> Среднее трёх средних по повторностям — не среднее целых чисел.</li>
+<li>Значения ровно на границе округления (пятёрка в третьем знаке) могли округлить в любую сторону; считайте их возможными.</li>
+</ul>
+
+<h2 id="meaning">Что значит несовпадение</h2>
+<p>Невозможное среднее показывает, что опубликованные числа не сходятся между собой. Обычно причины будничные: опечатка, объём выборки изменился после исключений, а в таблице остался прежним, среднее из средних, переставленные цифры. Само по себе это не доказательство недобросовестности. Правильный шаг — попросить у авторов данные или правильное <var>n</var>. Несколько невозможных средних в одной таблице, которые авторы не могут объяснить, — другое дело, и об этом стоит сообщить журналу.</p>
+<p>Та же идея распространяется на стандартные отклонения (тест GRIMMER) и на восстановление возможных наборов данных по среднему и SD (SPRITE). Эти проверки сложнее; одного GRIM уже хватает, чтобы поймать заметную долю ошибок в отчётах.</p>
+
+<h2 id="own">В своей статье</h2>
+<ul>
+<li>Прогоните формулу по всем таблицам средних баллов перед подачей. Это минута, и она ловит те же ошибки, что и внимательный рецензент.</li>
+<li>Указывайте <var>n</var> для каждой ячейки, если оно разное, и пишите, по чему посчитано среднее: по дегустаторам, по всем оценкам или по средним повторностей.</li>
+<li>Приложите исходные баллы — тогда никому не придётся ничего выводить из среднего; см. <a href="statistika-p-znacheniya.html">как оформить статистику, чтобы её можно было проверить</a> и <a href="proverka-raschetov-v-excel.html">как проверить расчёты в Excel</a>.</li>
+</ul>
+
+<h2 id="more">Похожие руководства</h2>
+<ul><li><a href="statistika-p-znacheniya.html">Как оформить статистику, чтобы её можно было проверить: критерии, p-значения и итоги</a></li><li><a href="proverka-raschetov-v-excel.html">Как проверить расчёты в Excel перед подачей статьи</a></li><li><a href="poryadok-reaktsii-nulevoy-ili-pervyy.html">Нулевой или первый порядок: как выбрать кинетическую модель потери качества</a></li></ul>
+<p><a href="index.html">Все руководства</a></p>
+
+  </article>
+</main>
+<footer class="foot">
+  <span><span lang="en">JVAR is preparing its first issue. Founding organisation, ISSN and editorial board are in preparation.</span><span lang="ru">JVAR готовится к первому выпуску. Учредитель, ISSN и редколлегия в подготовке.</span></span>
+  <span><a href="../publishing.html"><span lang="en">Publishing policy</span><span lang="ru">Издательская политика</span></a> · <a href="../teachers.html"><span lang="en">For teachers</span><span lang="ru">Преподавателям</span></a> · <a href="../guides/"><span lang="en">Guides</span><span lang="ru">Руководства</span></a> · <span lang="en"><a href="../faq.html">Questions</a></span><span lang="ru"><a href="../voprosy.html">Вопросы</a></span> · <a href="https://github.com/roman-shmyrev/jvar/issues"><span lang="en">Report a problem</span><span lang="ru">Сообщить об ошибке</span></a> · <span lang="en">Content CC BY 4.0</span><span lang="ru">Материалы CC BY 4.0</span></span>
+</footer>
+</body>
+</html>
