@@ -437,12 +437,43 @@ ${ms.length || minor.length ? ms.concat(minor).map((m, k) => (k === ms.length &&
     out.innerHTML = `<div class="t-out-head"><h2>${L("Conclusions", "Заключения")}</h2>`
       + `<p class="t-stamp">${esc(state.checkedAt)} · <span id="t-version-out">${esc($("t-version").textContent)}</span></p>`
       + `<div class="t-actions"><button type="button" class="link-btn" id="t-print">${L("Print or save as PDF", "Распечатать или сохранить в PDF")}</button>`
+      + `<button type="button" class="link-btn" id="t-csv">${L("Download the table for Excel (CSV)", "Скачать таблицу для Excel (CSV)")}</button>`
       + `<button type="button" class="link-btn" id="t-json">${L("Download the data (JSON)", "Скачать данные (JSON)")}</button></div></div>`
       + `<p class="t-reminder">${L("These are findings to discuss with the student, not a verdict. A trace shows where to look; only the student can explain how the text was written.", "Это находки для разговора со студентом, а не приговор. След показывает, куда посмотреть; как написан текст, может объяснить только студент.")}</p>`
       + fails + groupTable() + state.results.map(workBlock).join("");
     open.forEach((id) => { const d = id && document.getElementById(id); if (d) d.open = true; });
     $("t-print").addEventListener("click", () => window.print());
     $("t-json").addEventListener("click", download);
+    $("t-csv").addEventListener("click", downloadCsv);
+  }
+
+  // the group table as a file for a department record: one row per work, semicolons and a BOM so Excel opens it in Russian locales
+  function csvRows() {
+    const ru = lang() === "ru";
+    const num = (x) => (x == null ? "" : ru ? String(x).replace(".", ",") : String(x));
+    const share = (x) => (x == null ? "" : num(Math.round(x * 100)));
+    const head = ru
+      ? ["Файл", "Название", "Слов", "Источников", "С DOI", "DOI совпали", "DOI расходятся", "Проверить вручную", "Заявление об ИИ", "Следов чат-бота и сомнительных ссылок", "Подменённые буквы", "Похоже на ИИ по стилю, % (оценка)", "Совпадения с другими работами, % (оценка)", "Больше всего совпадений с", "Проверено", "Программа"]
+      : ["File", "Title", "Words", "References", "With DOI", "DOI match", "DOI differ", "Check by hand", "AI-use statement", "Chatbot traces and doubtful references", "Swapped letters", "AI-like style, % (estimate)", "Matches with other works, % (estimate)", "Most matches with", "Checked", "Tool"];
+    const rows = state.results.map((w) => {
+      const c = w.composition, rc = refCounts(w) || {}, st = w.ai_style || {};
+      const top = matchesOf(w.name).filter(notable).sort((a, b) => b.share - a.share)[0];
+      return [w.name, w.title, c.words, c.references, c.references_with_doi, rc.match ?? "", rc.mismatch ?? "", rc.manual ?? "",
+        w.ai_use.found ? (ru ? "есть" : "yes") : (ru ? "нет" : "no"), w.ai_signs.length,
+        w.lookalike && w.lookalike.notable ? (ru ? "да" : "yes") : (ru ? "нет" : "no"),
+        st.applies ? share(st.share) : (st.reason === "language" ? (ru ? "только для русского" : "Russian only") : (ru ? "мало текста" : "too short")),
+        top ? share(state.shares[w.name] || 0) : "0", top ? top.other : "", state.checkedAt, $("t-version").textContent];
+    });
+    const cell = (v) => { const t = String(v ?? ""); return /[";\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+    return [head, ...rows].map((r) => r.map(cell).join(";")).join("\r\n");
+  }
+
+  function downloadCsv() {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob(["\ufeff" + csvRows()], { type: "text/csv;charset=utf-8" }));
+    a.download = "jvar-teachers-" + new Date().toISOString().slice(0, 10) + ".csv";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
 
   function download() {

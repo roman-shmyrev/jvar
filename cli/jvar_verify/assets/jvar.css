@@ -611,7 +611,8 @@ code.fp { font-size: 0.8rem; overflow-wrap: anywhere; }
 .t-out-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; }
 .t-out-head h2 { margin-right: auto; }
 .t-stamp { margin: 0; font-size: 0.82rem; color: var(--ink-faint); font-variant-numeric: tabular-nums; }
-.t-actions { display: flex; gap: 14px; flex-basis: 100%; }
+.t-actions { display: flex; flex-wrap: wrap; gap: 4px 18px; flex-basis: 100%; }
+.t-actions .link-btn { white-space: nowrap; }
 .t-reminder { margin: 10px 0 0; font-size: 0.93rem; color: var(--ink-soft); max-width: 60ch; }
 .t-failed { margin: 10px 0 0; color: var(--err); font-size: 0.9rem; }
 .t-scroll { overflow-x: auto; margin-top: 6px; }
