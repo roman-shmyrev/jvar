@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en" data-lang="en" data-content-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Does the source say that? Checking citations written by AI — JVAR</title>
+<meta name="title-en" content="Does the source say that? Checking citations written by AI — JVAR">
+<meta name="title-ru" content="Does the source say that? Checking citations written by AI — JVAR">
+<meta name="description" content="The most common citation error from AI is not an invented paper but a real one cited for something it does not say. How to check each claim against the source, what counts as a match, a simple record table, and what to do when the source does not support the sentence.">
+<link rel="canonical" href="https://jvar.hornadamx.com/guides/check-ai-citation-claims.html">
+<meta property="og:site_name" content="JVAR — Journal of Verified AI Research">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jvar.hornadamx.com/guides/check-ai-citation-claims.html">
+<meta property="og:title" content="Does the source say that? Checking citations written by AI — JVAR">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://jvar.hornadamx.com/assets/og-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="JVAR, Journal of Verified AI Research: a verification report with each reference and calculation marked">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="The most common citation error from AI is not an invented paper but a real one cited for something it does not say. How to check each claim against the source, what counts as a match, a simple record table, and what to do when the source does not support the sentence.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/jvar.css?v=0.6.5">
+<script src="../assets/jvar.js?v=0.6.5" defer></script>
+<link rel="alternate" hreflang="en" href="https://jvar.hornadamx.com/guides/check-ai-citation-claims.html">
+<link rel="alternate" hreflang="ru" href="https://jvar.hornadamx.com/guides/proverka-tsitirovaniya-ii.html">
+<link rel="alternate" hreflang="x-default" href="https://jvar.hornadamx.com/guides/check-ai-citation-claims.html">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Does the source say that? Checking citations written by AI", "description": "The most common citation error from AI is not an invented paper but a real one cited for something it does not say. How to check each claim against the source, what counts as a match, a simple record table, and what to do when the source does not support the sentence.", "inLanguage": "en", "datePublished": "2026-12-14", "dateModified": "2026-12-14", "url": "https://jvar.hornadamx.com/guides/check-ai-citation-claims.html", "isAccessibleForFree": true, "license": "https://creativecommons.org/licenses/by/4.0/", "publisher": {"@type": "Organization", "name": "JVAR — Journal of Verified AI Research", "url": "https://jvar.hornadamx.com/"}}</script>
+<script>window.goatcounter={path:function(){return location.pathname}}</script>
+<script data-goatcounter="https://jvar.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<a class="skip" href="#content"><span lang="en">Skip to content</span><span lang="ru">Перейти к содержанию</span></a>
+<header class="chart-head">
+  <a class="brand" href="../index.html"><span class="brand-mark">JVAR</span><span class="brand-name"><span lang="en">Journal of Verified AI Research</span><span lang="ru">Журнал проверенных ИИ-исследований</span></span></a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-aria-en="Open menu" data-aria-ru="Открыть меню" data-aria-en-open="Close menu" data-aria-ru-open="Закрыть меню"><svg viewBox="0 0 20 14" aria-hidden="true"><path d="M1 2 H19 M1 7 H19 M1 12 H19"/></svg><span lang="en">Journal sections</span><span lang="ru">Разделы журнала</span></button>
+  <nav class="channels" id="site-nav" data-aria-en="Journal sections" data-aria-ru="Разделы журнала" aria-label="Journal sections">
+    <a href="../policy.html"><span class="ch">CH01</span><span lang="en">AI policy</span><span lang="ru">Политика ИИ</span></a>
+    <a href="../authors.html"><span class="ch">CH02</span><span lang="en">For authors</span><span lang="ru">Авторам</span></a>
+    <a href="../verification.html"><span class="ch">CH03</span><span lang="en">Verification</span><span lang="ru">Проверка</span></a>
+    <a href="../editors.html"><span class="ch">CH04</span><span lang="en">Editors</span><span lang="ru">Редакция</span></a>
+    <a href="../submit.html"><span class="ch">CH05</span><span lang="en">Submit</span><span lang="ru">Подача</span></a>
+    <a href="../data.html"><span class="ch">CH06</span><span lang="en">Data processing</span><span lang="ru">Обработка данных</span></a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language / Язык"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="ru" aria-pressed="false">RU</button></div>
+</header>
+<main class="doc" id="content">
+  <aside class="doc-rail"><div class="ch-big">CH02</div><details class="toc" open><summary>On this page</summary><ul><li><a href="#problem"><span lang="en">The quiet error</span><span lang="ru">The quiet error</span></a></li><li><a href="#why"><span lang="en">Why it happens</span><span lang="ru">Why it happens</span></a></li><li><a href="#how"><span lang="en">How to check one citation</span><span lang="ru">How to check one citation</span></a></li><li><a href="#match"><span lang="en">What counts as a match</span><span lang="ru">What counts as a match</span></a></li><li><a href="#record"><span lang="en">A record table</span><span lang="ru">A record table</span></a></li><li><a href="#mismatch"><span lang="en">When it does not match</span><span lang="ru">When it does not match</span></a></li><li><a href="#more"><span lang="en">Related guides</span><span lang="ru">Related guides</span></a></li></ul></details></aside>
+  <article class="doc-body">
+<nav class="crumbs" aria-label="Breadcrumbs"><a href="../index.html">JVAR</a><span aria-hidden="true">/</span><a href="index.html">Guides</a></nav>
+<h1>Does the source say that? Checking citations written by AI</h1>
+<p class="hint"><a href="proverka-tsitirovaniya-ii.html" hreflang="ru" lang="ru">Читать по-русски</a></p>
+
+<p class="lede">An invented reference is easy to catch: the DOI does not resolve, the journal has no such volume. A real paper cited for a claim it does not make passes every registry check and is found only by reading the source. With AI-written text this second error is the one to look for.</p>
+<p class="readmeta"><span>3 min read</span><span>Published <time datetime="2026-12-14">14 December 2026</time></span><span><a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></span></p>
+
+<h2 id="problem">The quiet error</h2>
+<p>Typical forms: a sentence says “ascorbic acid loss followed first-order kinetics at 4–25 °C [12]”, and paper 12 studied 25–45 °C; a number is attributed to a paper that reports it only as a citation of another study; a review is cited for an original measurement; a paper that found no effect is cited as showing one. The reference itself is correct, so checking DOIs, as described in <a href="check-references-doi.html">checking a reference list</a>, will not show anything.</p>
+
+<h2 id="why">Why it happens</h2>
+<p>A language model writes the sentence and the reference from what usually appears together, not from the page of the source. When it has a search tool, it often sees only the abstract. The result is a plausible pairing of a real paper and a claim close to its topic. The same happens without AI when references are copied from another paper's reference list, so the check is the same in both cases. Why models produce such text is explained in <a href="why-ai-makes-things-up.html">why AI makes things up</a>.</p>
+
+<h2 id="how">How to check one citation</h2>
+<ol>
+<li>Open the full text, not the abstract. If you cannot get it, mark the citation as unchecked, not as confirmed.</li>
+<li>Find the passage that supports the sentence: a table, a figure, a paragraph in the results. Note the page or table number.</li>
+<li>Compare the details: the number and its unit, the conditions (temperature, matrix, concentration, duration), the species or product, the direction of the effect.</li>
+<li>Check where the statement comes from. If the source itself cites another paper for it, cite the primary source or write “reviewed in”.</li>
+<li>Check that the paper was not retracted or corrected; see <a href="check-retracted-paper.html">checking for retractions</a>.</li>
+</ol>
+
+<h2 id="match">What counts as a match</h2>
+<div class="req">
+<div>Supports</div><div>The passage states the claim with the same numbers and under the same conditions.</div>
+<div>Partly supports</div><div>The topic and direction agree, but the conditions, the range or the number differ. Rewrite the sentence to say what the source shows.</div>
+<div>Secondary</div><div>The source repeats the claim from another paper. Find and read the primary source.</div>
+<div>Does not support</div><div>The passage is absent or says something else.</div>
+<div>Unchecked</div><div>Full text not available. This is not a positive result.</div>
+</div>
+
+<h2 id="record">A record table</h2>
+<p>For a paper or thesis, keep one row per cited claim. It takes a few minutes per source and answers a reviewer's question in seconds.</p>
+<pre class="cmd"><code>claim (sentence)              | ref | location     | verdict          | note
+k = 0.021 1/day at 4 °C       | 12  | Table 3, p.5 | supports         |
+Ea of 60–80 kJ/mol for ...    | 7   | p.2          | secondary        | cites [Smith 1999]
+no effect of pH on colour     | 15  | Fig. 4       | does not support | effect at pH &lt; 4</code></pre>
+<p>Check every claim that carries a number or a conclusion your work depends on. Background sentences can be checked on a sample, but a sample that turns up errors means the rest needs checking too.</p>
+
+<h2 id="mismatch">When it does not match</h2>
+<ul>
+<li>Change the sentence to what the source says, or remove the citation and find a source that supports the original claim.</li>
+<li>Do not ask the same AI to “find a source for this sentence”; that is how the mismatch appeared. Search the literature yourself, as in <a href="find-literature-with-ai.html">finding literature with AI</a>.</li>
+<li>If the claim has no support at all, it may simply be wrong.</li>
+</ul>
+<p>JVAR's verification program checks references against DOI registries; checking that sources support the claims is in development, see <a href="../verification.html">verification</a>. Until then this check is done by the author and the reviewer. The <a href="../policy.html">AI policy</a> requires every cited source to be read by the corresponding author.</p>
+
+<h2 id="more">Related guides</h2>
+<ul><li><a href="chatgpt-fake-references.html">How to tell whether ChatGPT made up a reference</a></li><li><a href="check-references-doi.html">How to check a reference list and its DOIs</a></li><li><a href="find-literature-with-ai.html">How to find scientific literature with AI without getting invented references</a></li><li><a href="check-retracted-paper.html">How to check whether a paper was retracted before you cite it</a></li><li><a href="ai-data-extraction-tables.html">A table compiled by AI from published papers: how to check the extracted values</a></li></ul>
+<p><a href="index.html">All guides</a></p>
+
+  </article>
+</main>
+<footer class="foot">
+  <span><span lang="en">JVAR is preparing its first issue. Founding organisation, ISSN and editorial board are in preparation.</span><span lang="ru">JVAR готовится к первому выпуску. Учредитель, ISSN и редколлегия в подготовке.</span></span>
+  <span><a href="../publishing.html"><span lang="en">Publishing policy</span><span lang="ru">Издательская политика</span></a> · <a href="../teachers.html"><span lang="en">For teachers</span><span lang="ru">Преподавателям</span></a> · <a href="../guides/"><span lang="en">Guides</span><span lang="ru">Руководства</span></a> · <span lang="en"><a href="../faq.html">Questions</a></span><span lang="ru"><a href="../voprosy.html">Вопросы</a></span> · <a href="https://github.com/roman-shmyrev/jvar/issues"><span lang="en">Report a problem</span><span lang="ru">Сообщить об ошибке</span></a> · <span lang="en">Content CC BY 4.0</span><span lang="ru">Материалы CC BY 4.0</span></span>
+</footer>
+</body>
+</html>

@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en" data-lang="en" data-content-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI agents in research: what to record and disclose when AI searched, calculated and wrote code — JVAR</title>
+<meta name="title-en" content="AI agents in research: what to record and disclose when AI searched, calculated and wrote code — JVAR">
+<meta name="title-ru" content="AI agents in research: what to record and disclose when AI searched, calculated and wrote code — JVAR">
+<meta name="description" content="An AI agent does more than answer: it searches, opens files, runs code and writes results. What changes for checking and disclosure, how to set up the work so that it can be reconstructed, what to log, and how to describe it in the paper. Responsibility stays with the authors.">
+<link rel="canonical" href="https://jvar.hornadamx.com/guides/ai-agents-in-research.html">
+<meta property="og:site_name" content="JVAR — Journal of Verified AI Research">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jvar.hornadamx.com/guides/ai-agents-in-research.html">
+<meta property="og:title" content="AI agents in research: what to record and disclose when AI searched, calculated and wrote code — JVAR">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://jvar.hornadamx.com/assets/og-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="JVAR, Journal of Verified AI Research: a verification report with each reference and calculation marked">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="An AI agent does more than answer: it searches, opens files, runs code and writes results. What changes for checking and disclosure, how to set up the work so that it can be reconstructed, what to log, and how to describe it in the paper. Responsibility stays with the authors.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/jvar.css?v=0.6.5">
+<script src="../assets/jvar.js?v=0.6.5" defer></script>
+<link rel="alternate" hreflang="en" href="https://jvar.hornadamx.com/guides/ai-agents-in-research.html">
+<link rel="alternate" hreflang="ru" href="https://jvar.hornadamx.com/guides/ii-agenty-v-issledovanii.html">
+<link rel="alternate" hreflang="x-default" href="https://jvar.hornadamx.com/guides/ai-agents-in-research.html">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "AI agents in research: what to record and disclose when AI searched, calculated and wrote code", "description": "An AI agent does more than answer: it searches, opens files, runs code and writes results. What changes for checking and disclosure, how to set up the work so that it can be reconstructed, what to log, and how to describe it in the paper. Responsibility stays with the authors.", "inLanguage": "en", "datePublished": "2026-12-14", "dateModified": "2026-12-14", "url": "https://jvar.hornadamx.com/guides/ai-agents-in-research.html", "isAccessibleForFree": true, "license": "https://creativecommons.org/licenses/by/4.0/", "publisher": {"@type": "Organization", "name": "JVAR — Journal of Verified AI Research", "url": "https://jvar.hornadamx.com/"}}</script>
+<script>window.goatcounter={path:function(){return location.pathname}}</script>
+<script data-goatcounter="https://jvar.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<a class="skip" href="#content"><span lang="en">Skip to content</span><span lang="ru">Перейти к содержанию</span></a>
+<header class="chart-head">
+  <a class="brand" href="../index.html"><span class="brand-mark">JVAR</span><span class="brand-name"><span lang="en">Journal of Verified AI Research</span><span lang="ru">Журнал проверенных ИИ-исследований</span></span></a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-aria-en="Open menu" data-aria-ru="Открыть меню" data-aria-en-open="Close menu" data-aria-ru-open="Закрыть меню"><svg viewBox="0 0 20 14" aria-hidden="true"><path d="M1 2 H19 M1 7 H19 M1 12 H19"/></svg><span lang="en">Journal sections</span><span lang="ru">Разделы журнала</span></button>
+  <nav class="channels" id="site-nav" data-aria-en="Journal sections" data-aria-ru="Разделы журнала" aria-label="Journal sections">
+    <a href="../policy.html"><span class="ch">CH01</span><span lang="en">AI policy</span><span lang="ru">Политика ИИ</span></a>
+    <a href="../authors.html"><span class="ch">CH02</span><span lang="en">For authors</span><span lang="ru">Авторам</span></a>
+    <a href="../verification.html"><span class="ch">CH03</span><span lang="en">Verification</span><span lang="ru">Проверка</span></a>
+    <a href="../editors.html"><span class="ch">CH04</span><span lang="en">Editors</span><span lang="ru">Редакция</span></a>
+    <a href="../submit.html"><span class="ch">CH05</span><span lang="en">Submit</span><span lang="ru">Подача</span></a>
+    <a href="../data.html"><span class="ch">CH06</span><span lang="en">Data processing</span><span lang="ru">Обработка данных</span></a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language / Язык"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="ru" aria-pressed="false">RU</button></div>
+</header>
+<main class="doc" id="content">
+  <aside class="doc-rail"><div class="ch-big">CH02</div><details class="toc" open><summary>On this page</summary><ul><li><a href="#what"><span lang="en">What an agent is</span><span lang="ru">What an agent is</span></a></li><li><a href="#risks"><span lang="en">What goes wrong</span><span lang="ru">What goes wrong</span></a></li><li><a href="#setup"><span lang="en">Before you start</span><span lang="ru">Before you start</span></a></li><li><a href="#log"><span lang="en">What to log</span><span lang="ru">What to log</span></a></li><li><a href="#check"><span lang="en">What a human checks</span><span lang="ru">What a human checks</span></a></li><li><a href="#disclose"><span lang="en">How to disclose</span><span lang="ru">How to disclose</span></a></li><li><a href="#more"><span lang="en">Related guides</span><span lang="ru">Related guides</span></a></li></ul></details></aside>
+  <article class="doc-body">
+<nav class="crumbs" aria-label="Breadcrumbs"><a href="../index.html">JVAR</a><span aria-hidden="true">/</span><a href="index.html">Guides</a></nav>
+<h1>AI agents in research: what to record and disclose when AI searched, calculated and wrote code</h1>
+<p class="hint"><a href="ii-agenty-v-issledovanii.html" hreflang="ru" lang="ru">Читать по-русски</a></p>
+
+<p class="lede">With a chat, every number passes through your hands. With an agent it may not: the agent searches, reads, runs code and saves a result while you are away. That does not change who answers for the paper, but it changes what you need to keep in order to answer.</p>
+<p class="readmeta"><span>3 min read</span><span>Published <time datetime="2026-12-14">14 December 2026</time></span><span><a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></span></p>
+
+<h2 id="what">What an agent is</h2>
+<p>Here “agent” means an AI model that can act through tools: web or literature search, reading and writing files, running code, calling other programs, and doing several steps in a row before reporting back. Coding assistants that edit a project, research modes that browse dozens of pages, and data-analysis modes that execute Python all fall in this group.</p>
+
+<h2 id="risks">What goes wrong</h2>
+<ul>
+<li>The agent reports success when a step failed: code raised an error, a file was empty, a page did not load.</li>
+<li>It summarises a paper from its abstract or from a page that cites it, then reports it as read.</li>
+<li>It changes the input data “to fix” a problem, or edits a test until it passes.</li>
+<li>It chooses things you did not decide: excluded points, a model, a filter, a unit conversion.</li>
+<li>The run cannot be repeated: search results and model outputs differ on another day.</li>
+</ul>
+
+<h2 id="setup">Before you start</h2>
+<ul>
+<li>Keep raw data read-only and let the agent work on a copy.</li>
+<li>Put the project under version control (git), so that every change the agent makes is visible as a diff.</li>
+<li>Allow only the tools the task needs. An agent that analyses a table does not need web access.</li>
+<li>Write the task down with its constraints: which data, which method, what must not be changed.</li>
+</ul>
+
+<h2 id="log">What to log</h2>
+<div class="req">
+<div>Model</div><div>Name, version and provider, and the product or framework it ran in.</div>
+<div>Tools</div><div>Which tools were enabled: search, code execution, file access, others.</div>
+<div>Dates</div><div>When each run happened; search results depend on the date.</div>
+<div>Task</div><div>The instructions given, including later corrections.</div>
+<div>Trace</div><div>The agent's log or transcript: searches made, pages and files opened, code run and its output.</div>
+<div>Outputs</div><div>The code, files and numbers it produced, kept unchanged next to any edited versions.</div>
+</div>
+
+<h2 id="check">What a human checks</h2>
+<p>Everything that goes into the paper, as if a new colleague had produced it. Each cited source is opened and read; see <a href="check-ai-citation-claims.html">checking that a source says what is cited</a>. Each calculation is rerun from the raw data, outside the agent, and checked by hand for at least one case; see <a href="check-ai-python-code.html">checking AI-written Python code</a>. Each decision the agent made (exclusions, model choice) is either justified in the methods or redone.</p>
+
+<h2 id="disclose">How to disclose</h2>
+<p>In the AI-use statement, say that an agent was used, which model and tools, what it did, and what the authors checked personally. A short example:</p>
+<pre class="cmd"><code>Literature search and data analysis were assisted by an AI agent
+(model name and version, provider) with web search and Python
+execution enabled, run on 2–9 March. The agent proposed search
+queries, retrieved candidate papers and wrote the fitting script.
+The authors read every cited source in full, reran the script on
+the raw data and checked one sample by hand. The agent's transcript,
+code and outputs are in the supplementary files.</code></pre>
+<p>The structure of a full statement is in <a href="ai-use-statement.html">writing an AI-use statement</a>; what to attach, in <a href="supplementary-files-ai-work-log.html">supplementary files and an AI work log</a>. An agent is not an author, however much it did; see <a href="authorship-contributions-credit.html">authorship and contributions</a>. JVAR asks for the models and their roles, what the corresponding author verified, a work log and all files needed to reproduce the results (<a href="../policy.html">AI policy</a>).</p>
+
+<h2 id="more">Related guides</h2>
+<ul><li><a href="ai-use-statement.html">How to write an AI-use statement for a research paper</a></li><li><a href="supplementary-files-ai-work-log.html">What to attach to a computational paper: calculation files and an AI work log</a></li><li><a href="authorship-contributions-credit.html">Who is an author when AI was used: authorship criteria and CRediT contribution roles</a></li><li><a href="check-ai-python-code.html">Checking Python code written by AI for a research paper</a></li><li><a href="prompts-for-research-checkable.html">Prompts for research work: how to ask AI so that the answer can be checked</a></li></ul>
+<p><a href="index.html">All guides</a></p>
+
+  </article>
+</main>
+<footer class="foot">
+  <span><span lang="en">JVAR is preparing its first issue. Founding organisation, ISSN and editorial board are in preparation.</span><span lang="ru">JVAR готовится к первому выпуску. Учредитель, ISSN и редколлегия в подготовке.</span></span>
+  <span><a href="../publishing.html"><span lang="en">Publishing policy</span><span lang="ru">Издательская политика</span></a> · <a href="../teachers.html"><span lang="en">For teachers</span><span lang="ru">Преподавателям</span></a> · <a href="../guides/"><span lang="en">Guides</span><span lang="ru">Руководства</span></a> · <span lang="en"><a href="../faq.html">Questions</a></span><span lang="ru"><a href="../voprosy.html">Вопросы</a></span> · <a href="https://github.com/roman-shmyrev/jvar/issues"><span lang="en">Report a problem</span><span lang="ru">Сообщить об ошибке</span></a> · <span lang="en">Content CC BY 4.0</span><span lang="ru">Материалы CC BY 4.0</span></span>
+</footer>
+</body>
+</html>

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ru" data-lang="ru" data-content-lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Проверка кода на Python, написанного ИИ для научной работы — JVAR</title>
+<meta name="title-en" content="Проверка кода на Python, написанного ИИ для научной работы — JVAR">
+<meta name="title-ru" content="Проверка кода на Python, написанного ИИ для научной работы — JVAR">
+<meta name="description" content="Код от ИИ-помощника обычно запускается, и поэтому его ошибки доживают до статьи. Конкретные проверки с короткими примерами: единицы и кельвины, ln и log10, округление в Python, пропуски в pandas, срезы на единицу мимо, вписанные числа, зерно случайных чисел, тесты с известным ответом и версии библиотек.">
+<link rel="canonical" href="https://jvar.hornadamx.com/guides/proverka-koda-python-ot-ii.html">
+<meta property="og:site_name" content="JVAR — Journal of Verified AI Research">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jvar.hornadamx.com/guides/proverka-koda-python-ot-ii.html">
+<meta property="og:title" content="Проверка кода на Python, написанного ИИ для научной работы — JVAR">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:image" content="https://jvar.hornadamx.com/assets/og-ru.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="JVAR, Journal of Verified AI Research: a verification report with each reference and calculation marked">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Код от ИИ-помощника обычно запускается, и поэтому его ошибки доживают до статьи. Конкретные проверки с короткими примерами: единицы и кельвины, ln и log10, округление в Python, пропуски в pandas, срезы на единицу мимо, вписанные числа, зерно случайных чисел, тесты с известным ответом и версии библиотек.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/jvar.css?v=0.6.5">
+<script src="../assets/jvar.js?v=0.6.5" defer></script>
+<link rel="alternate" hreflang="en" href="https://jvar.hornadamx.com/guides/check-ai-python-code.html">
+<link rel="alternate" hreflang="ru" href="https://jvar.hornadamx.com/guides/proverka-koda-python-ot-ii.html">
+<link rel="alternate" hreflang="x-default" href="https://jvar.hornadamx.com/guides/check-ai-python-code.html">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Проверка кода на Python, написанного ИИ для научной работы", "description": "Код от ИИ-помощника обычно запускается, и поэтому его ошибки доживают до статьи. Конкретные проверки с короткими примерами: единицы и кельвины, ln и log10, округление в Python, пропуски в pandas, срезы на единицу мимо, вписанные числа, зерно случайных чисел, тесты с известным ответом и версии библиотек.", "inLanguage": "ru", "datePublished": "2026-12-14", "dateModified": "2026-12-14", "url": "https://jvar.hornadamx.com/guides/proverka-koda-python-ot-ii.html", "isAccessibleForFree": true, "license": "https://creativecommons.org/licenses/by/4.0/", "publisher": {"@type": "Organization", "name": "JVAR — Journal of Verified AI Research", "url": "https://jvar.hornadamx.com/"}}</script>
+<script>window.goatcounter={path:function(){return location.pathname}}</script>
+<script data-goatcounter="https://jvar.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<a class="skip" href="#content"><span lang="en">Skip to content</span><span lang="ru">Перейти к содержанию</span></a>
+<header class="chart-head">
+  <a class="brand" href="../index.html"><span class="brand-mark">JVAR</span><span class="brand-name"><span lang="en">Journal of Verified AI Research</span><span lang="ru">Журнал проверенных ИИ-исследований</span></span></a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-aria-en="Open menu" data-aria-ru="Открыть меню" data-aria-en-open="Close menu" data-aria-ru-open="Закрыть меню"><svg viewBox="0 0 20 14" aria-hidden="true"><path d="M1 2 H19 M1 7 H19 M1 12 H19"/></svg><span lang="en">Journal sections</span><span lang="ru">Разделы журнала</span></button>
+  <nav class="channels" id="site-nav" data-aria-en="Journal sections" data-aria-ru="Разделы журнала" aria-label="Journal sections">
+    <a href="../policy.html"><span class="ch">CH01</span><span lang="en">AI policy</span><span lang="ru">Политика ИИ</span></a>
+    <a href="../authors.html"><span class="ch">CH02</span><span lang="en">For authors</span><span lang="ru">Авторам</span></a>
+    <a href="../verification.html"><span class="ch">CH03</span><span lang="en">Verification</span><span lang="ru">Проверка</span></a>
+    <a href="../editors.html"><span class="ch">CH04</span><span lang="en">Editors</span><span lang="ru">Редакция</span></a>
+    <a href="../submit.html"><span class="ch">CH05</span><span lang="en">Submit</span><span lang="ru">Подача</span></a>
+    <a href="../data.html"><span class="ch">CH06</span><span lang="en">Data processing</span><span lang="ru">Обработка данных</span></a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language / Язык"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="ru" aria-pressed="false">RU</button></div>
+</header>
+<main class="doc" id="content">
+  <aside class="doc-rail"><div class="ch-big">CH02</div><details class="toc" open><summary>На этой странице</summary><ul><li><a href="#runs"><span lang="en">Запускается — не значит верно</span><span lang="ru">Запускается — не значит верно</span></a></li><li><a href="#units"><span lang="en">Единицы и логарифмы</span><span lang="ru">Единицы и логарифмы</span></a></li><li><a href="#rounding"><span lang="en">Округление и деление</span><span lang="ru">Округление и деление</span></a></li><li><a href="#pandas"><span lang="en">Пропуски и срезы</span><span lang="ru">Пропуски и срезы</span></a></li><li><a href="#hidden"><span lang="en">Вписанные числа и зерно</span><span lang="ru">Вписанные числа и зерно</span></a></li><li><a href="#tests"><span lang="en">Ручной расчёт и тесты</span><span lang="ru">Ручной расчёт и тесты</span></a></li><li><a href="#versions"><span lang="en">Версии и файлы</span><span lang="ru">Версии и файлы</span></a></li><li><a href="#more"><span lang="en">Похожие руководства</span><span lang="ru">Похожие руководства</span></a></li></ul></details></aside>
+  <article class="doc-body">
+<nav class="crumbs" aria-label="Навигационная цепочка"><a href="../index.html">JVAR</a><span aria-hidden="true">/</span><a href="index.html">Руководства</a></nav>
+<h1>Проверка кода на Python, написанного ИИ для научной работы</h1>
+<p class="hint"><a href="check-ai-python-code.html" hreflang="en" lang="en">Read in English</a></p>
+
+<p class="lede">Код, написанный ИИ-помощником, почти всегда запускается и выдаёт число правдоподобного порядка. Поэтому его ошибки и попадают в статью: ничего не падает. Проверки ниже занимают около часа для обычного скрипта обработки и ловят большую часть существенных ошибок.</p>
+<p class="readmeta"><span>Чтение — 4 мин</span><span>Опубликовано <time datetime="2026-12-14">14 декабря 2026</time></span><span><a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></span></p>
+
+<h2 id="runs">Запускается — не значит верно</h2>
+<p>Прочитайте код построчно, прежде чем доверять результату, и попросите помощника объяснить каждую непонятную строку. Затем проверьте результат независимо: вручную для одного случая, тестом с известным ответом или в другой программе. О числах, которые чат выдал без кода, — руководство <a href="proverka-raschetov-chatgpt.html">о проверке расчётов ChatGPT</a>.</p>
+
+<h2 id="units">Единицы и логарифмы</h2>
+<p>Температура в уравнении Аррениуса должна быть в кельвинах, а логарифм — тот, что в формуле. Обе ошибки дают правдоподобное число:</p>
+<pre class="cmd"><code>import math
+k1, k2 = 0.012, 0.045      # 1/мин при 50 и 70 °C
+T1, T2 = 323.15, 343.15    # К
+R = 8.314                  # Дж/(моль·К)
+
+Ea = R * math.log(k2 / k1) / (1/T1 - 1/T2)        # натуральный логарифм
+print(round(Ea / 1000, 1))                         # 60.9 кДж/моль
+
+Ea_log10 = R * math.log10(k2 / k1) / (1/T1 - 1/T2)
+print(round(Ea_log10 / 1000, 1))                   # 26.5, в 2,303 раза меньше
+
+Ea_celsius = R * math.log(k2 / k1) / (1/50 - 1/70)
+print(round(Ea_celsius / 1000, 3))                 # 1.923, бессмыслица</code></pre>
+<p>В Python и NumPy <code>log</code> — натуральный логарифм; в Excel <code>LOG</code> — десятичный, а натуральный — <code>LN</code>. Подробнее — в руководстве <a href="energiya-aktivatsii-edinitsy.html">об энергии активации и единицах</a>. Проверьте также, что концентрации, время и массы везде в одной системе единиц, а единицы результата подписаны рядом с ним.</p>
+
+<h2 id="rounding">Округление и деление</h2>
+<pre class="cmd"><code>print(round(2.5), round(3.5))   # 2 4: половины округляются к чётному
+print(round(0.125, 2))          # 0.12; ОКРУГЛ в Excel даёт 0,13
+print(7 // 2, -7 // 2)          # 3 -4: деление с округлением вниз, а не отбрасывание
+print(int(-3.5))                # -3</code></pre>
+<p>Округляйте только для вывода, в самом конце. Если числа в статье должны совпасть с таблицей Excel, используйте <code>decimal</code> с <code>ROUND_HALF_UP</code>. Сколько знаков приводить — в руководстве <a href="znachaschie-tsifry-okruglenie.html">о значащих цифрах</a>.</p>
+
+<h2 id="pandas">Пропуски и срезы</h2>
+<pre class="cmd"><code>import pandas as pd
+s = pd.Series([4.1, 4.3, None, 4.2])
+print(round(s.mean(), 2))        # 4.2: среднее из 3 значений, а не из 4
+print(s.count(), len(s))         # 3 4
+print(s.mean(skipna=False))      # nan
+
+df = pd.DataFrame({"t": [0, 10, 20, 30, 40]})
+print(len(df.iloc[0:3]))         # 3: конец не входит
+print(len(df.loc[0:3]))          # 4: конец входит</code></pre>
+<p>pandas молча пропускает пустые значения в <code>mean</code>, <code>std</code> и <code>sum</code>, поэтому n в статье может не совпадать с n в расчёте. Выводите <code>count()</code> рядом с каждым средним. В срезах проверяйте первую и последнюю строку, которые реально вошли в аппроксимацию, особенно если код отбрасывает «первую точку» или «последние сутки».</p>
+
+<h2 id="hidden">Вписанные числа и зерно</h2>
+<ul>
+<li>Найдите в коде числа, набранные вручную. Значение, вписанное в текст программы (<code>Ea = 65.2</code>, <code>n = 3</code>, плотность, молярная масса), а не прочитанное из данных, может оказаться догадкой или остатком примера.</li>
+<li>Убедитесь, что читается тот файл, который вы думаете, и что строки не отбрасываются молча (<code>dropna</code>, <code>query</code>, объединения таблиц, теряющие строки без пары: сравните число строк до и после).</li>
+<li>Для всего случайного (бутстреп, метод Монте-Карло, разбиение на обучающую и проверочную выборки) задайте зерно и укажите его, чтобы числа можно было повторить: <code>rng = np.random.default_rng(42)</code>.</li>
+</ul>
+
+<h2 id="tests">Ручной расчёт и тесты с известным ответом</h2>
+<p>Возьмите одну строку данных и посчитайте её вручную или в Excel. Затем добавьте тест, ответ которого известен без программы:</p>
+<pre class="cmd"><code>import math
+
+def first_order_k(c0, c, t):
+    return math.log(c0 / c) / t
+
+# половина вещества потеряна за 10 мин: k должна быть ln 2 / 10
+assert abs(first_order_k(100, 50, 10) - math.log(2) / 10) &lt; 1e-12</code></pre>
+<p>Хорошие известные ответы: период полураспада, разобранный пример из учебника или статьи, данные, сгенерированные с заданными параметрами, которые аппроксимация должна вернуть.</p>
+
+<h2 id="versions">Версии и файлы</h2>
+<p>Запишите версии Python и библиотек (<code>pip freeze &gt; requirements.txt</code>): значения по умолчанию меняются от выпуска к выпуску. Приложите к статье код, исходные данные и результат; см. <a href="dopolnitelnye-materialy-i-zhurnal-ii.html">о дополнительных материалах и журнале работы с ИИ</a>. JVAR просит все файлы и код, нужные для воспроизведения результатов (<a href="../policy.html">политика по ИИ</a>); запуск присланного кода в программе проверки пока разрабатывается, а приложенные книги Excel уже пересчитываются, см. <a href="../verification.html">«Проверка»</a>.</p>
+
+<h2 id="more">Похожие руководства</h2>
+<ul><li><a href="proverka-raschetov-chatgpt.html">Можно ли доверять расчётам ChatGPT: как проверить числа и код, полученные от ИИ</a></li><li><a href="energiya-aktivatsii-edinitsy.html">Энергия активации по уравнению Аррениуса: единицы и типичные ошибки</a></li><li><a href="proverka-raschetov-v-excel.html">Как проверить расчёты в Excel перед подачей статьи</a></li><li><a href="dopolnitelnye-materialy-i-zhurnal-ii.html">Что приложить к расчётной статье: файлы расчётов и журнал работы с ИИ</a></li><li><a href="znachaschie-tsifry-okruglenie.html">Сколько знаков после запятой: значащие цифры для «среднее ± SD» и параметров модели</a></li></ul>
+<p><a href="index.html">Все руководства</a></p>
+
+  </article>
+</main>
+<footer class="foot">
+  <span><span lang="en">JVAR is preparing its first issue. Founding organisation, ISSN and editorial board are in preparation.</span><span lang="ru">JVAR готовится к первому выпуску. Учредитель, ISSN и редколлегия в подготовке.</span></span>
+  <span><a href="../publishing.html"><span lang="en">Publishing policy</span><span lang="ru">Издательская политика</span></a> · <a href="../teachers.html"><span lang="en">For teachers</span><span lang="ru">Преподавателям</span></a> · <a href="../guides/"><span lang="en">Guides</span><span lang="ru">Руководства</span></a> · <span lang="en"><a href="../faq.html">Questions</a></span><span lang="ru"><a href="../voprosy.html">Вопросы</a></span> · <a href="https://github.com/roman-shmyrev/jvar/issues"><span lang="en">Report a problem</span><span lang="ru">Сообщить об ошибке</span></a> · <span lang="en">Content CC BY 4.0</span><span lang="ru">Материалы CC BY 4.0</span></span>
+</footer>
+</body>
+</html>

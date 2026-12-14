@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ru" data-lang="ru" data-content-lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Почему нейросеть выдумывает источники и цифры и что из этого следует для проверки — JVAR</title>
+<meta name="title-en" content="Почему нейросеть выдумывает источники и цифры и что из этого следует для проверки — JVAR">
+<meta name="title-ru" content="Почему нейросеть выдумывает источники и цифры и что из этого следует для проверки — JVAR">
+<meta name="description" content="Языковая модель пишет самое правдоподобное продолжение текста, и ничто в этом процессе не сверяет факты. Почему так получаются убедительные ссылки и цифры, почему режим поиска уменьшает проблему, но не убирает её, и как из этого строить проверку.">
+<link rel="canonical" href="https://jvar.hornadamx.com/guides/pochemu-neyroset-vydumyvaet.html">
+<meta property="og:site_name" content="JVAR — Journal of Verified AI Research">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jvar.hornadamx.com/guides/pochemu-neyroset-vydumyvaet.html">
+<meta property="og:title" content="Почему нейросеть выдумывает источники и цифры и что из этого следует для проверки — JVAR">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:image" content="https://jvar.hornadamx.com/assets/og-ru.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="JVAR, Journal of Verified AI Research: a verification report with each reference and calculation marked">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Языковая модель пишет самое правдоподобное продолжение текста, и ничто в этом процессе не сверяет факты. Почему так получаются убедительные ссылки и цифры, почему режим поиска уменьшает проблему, но не убирает её, и как из этого строить проверку.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/jvar.css?v=0.6.5">
+<script src="../assets/jvar.js?v=0.6.5" defer></script>
+<link rel="alternate" hreflang="en" href="https://jvar.hornadamx.com/guides/why-ai-makes-things-up.html">
+<link rel="alternate" hreflang="ru" href="https://jvar.hornadamx.com/guides/pochemu-neyroset-vydumyvaet.html">
+<link rel="alternate" hreflang="x-default" href="https://jvar.hornadamx.com/guides/why-ai-makes-things-up.html">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Почему нейросеть выдумывает источники и цифры и что из этого следует для проверки", "description": "Языковая модель пишет самое правдоподобное продолжение текста, и ничто в этом процессе не сверяет факты. Почему так получаются убедительные ссылки и цифры, почему режим поиска уменьшает проблему, но не убирает её, и как из этого строить проверку.", "inLanguage": "ru", "datePublished": "2026-12-14", "dateModified": "2026-12-14", "url": "https://jvar.hornadamx.com/guides/pochemu-neyroset-vydumyvaet.html", "isAccessibleForFree": true, "license": "https://creativecommons.org/licenses/by/4.0/", "publisher": {"@type": "Organization", "name": "JVAR — Journal of Verified AI Research", "url": "https://jvar.hornadamx.com/"}}</script>
+<script>window.goatcounter={path:function(){return location.pathname}}</script>
+<script data-goatcounter="https://jvar.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<a class="skip" href="#content"><span lang="en">Skip to content</span><span lang="ru">Перейти к содержанию</span></a>
+<header class="chart-head">
+  <a class="brand" href="../index.html"><span class="brand-mark">JVAR</span><span class="brand-name"><span lang="en">Journal of Verified AI Research</span><span lang="ru">Журнал проверенных ИИ-исследований</span></span></a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-aria-en="Open menu" data-aria-ru="Открыть меню" data-aria-en-open="Close menu" data-aria-ru-open="Закрыть меню"><svg viewBox="0 0 20 14" aria-hidden="true"><path d="M1 2 H19 M1 7 H19 M1 12 H19"/></svg><span lang="en">Journal sections</span><span lang="ru">Разделы журнала</span></button>
+  <nav class="channels" id="site-nav" data-aria-en="Journal sections" data-aria-ru="Разделы журнала" aria-label="Journal sections">
+    <a href="../policy.html"><span class="ch">CH01</span><span lang="en">AI policy</span><span lang="ru">Политика ИИ</span></a>
+    <a href="../authors.html"><span class="ch">CH02</span><span lang="en">For authors</span><span lang="ru">Авторам</span></a>
+    <a href="../verification.html"><span class="ch">CH03</span><span lang="en">Verification</span><span lang="ru">Проверка</span></a>
+    <a href="../editors.html"><span class="ch">CH04</span><span lang="en">Editors</span><span lang="ru">Редакция</span></a>
+    <a href="../submit.html"><span class="ch">CH05</span><span lang="en">Submit</span><span lang="ru">Подача</span></a>
+    <a href="../data.html"><span class="ch">CH06</span><span lang="en">Data processing</span><span lang="ru">Обработка данных</span></a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language / Язык"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="ru" aria-pressed="false">RU</button></div>
+</header>
+<main class="doc" id="content">
+  <aside class="doc-rail"><div class="ch-big">CH02</div><details class="toc" open><summary>На этой странице</summary><ul><li><a href="#how"><span lang="en">Как чат-бот пишет текст</span><span lang="ru">Как чат-бот пишет текст</span></a></li><li><a href="#references"><span lang="en">Откуда выдуманные источники</span><span lang="ru">Откуда выдуманные источники</span></a></li><li><a href="#numbers"><span lang="en">Откуда неверные цифры</span><span lang="ru">Откуда неверные цифры</span></a></li><li><a href="#search"><span lang="en">Поиск и документы помогают отчасти</span><span lang="ru">Поиск и документы помогают отчасти</span></a></li><li><a href="#signs"><span lang="en">Как это выглядит</span><span lang="ru">Как это выглядит</span></a></li><li><a href="#checking"><span lang="en">Что следует для проверки</span><span lang="ru">Что следует для проверки</span></a></li><li><a href="#more"><span lang="en">Похожие руководства</span><span lang="ru">Похожие руководства</span></a></li></ul></details></aside>
+  <article class="doc-body">
+<nav class="crumbs" aria-label="Навигационная цепочка"><a href="../index.html">JVAR</a><span aria-hidden="true">/</span><a href="index.html">Руководства</a></nav>
+<h1>Почему нейросеть выдумывает источники и цифры и что из этого следует для проверки</h1>
+<p class="hint"><a href="why-ai-makes-things-up.html" hreflang="en" lang="en">Read in English</a></p>
+
+<p class="lede">Чат-бот не решает обмануть и не ищет факты, если его не подключили к инструменту, который это делает. Он пишет текст, который вероятнее всего идёт дальше. Чаще всего этот текст верен; когда нет, он выглядит так же убедительно.</p>
+<p class="readmeta"><span>Чтение — 4 мин</span><span>Опубликовано <time datetime="2026-12-14">14 декабря 2026</time></span><span><a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></span></p>
+
+<h2 id="how">Как чат-бот пишет текст</h2>
+<p>Большую языковую модель обучают на очень большом объёме текстов предсказывать следующий фрагмент текста — токен — по предыдущим. Когда вы задаёте вопрос, она пишет ответ по одному токену, каждый раз выбирая вероятное продолжение всего, что написано до этого. Затем модель дообучают быть полезной и следовать указаниям.</p>
+<p>Выученное хранится в параметрах модели как закономерности, а не как набор документов, которые можно открыть. Шага, на котором предложение сверяется с источником до того, как будет написано, в ней нет. Если нужный факт часто встречался в обучающих текстах, вероятное продолжение обычно и есть этот факт. Если он редкий, свежий или его там не было, вероятным продолжением становится что-то, что подходит под шаблон.</p>
+
+<h2 id="references">Откуда выдуманные источники</h2>
+<p>У библиографической ссылки сильный шаблон: фамилии, типичные для области, правдоподобное название, известный журнал, год, том, страницы, DOI, который начинается с 10. и префикса издательства. Модель может хорошо воспроизвести каждую часть, хотя статьи, у которой всё это вместе, нет. Получается ссылка, которая выглядит правильно и никуда не ведёт, или настоящий DOI с чужим названием.</p>
+<p>То же бывает с утверждениями: настоящая статья цитируется ради результата, которого в ней нет. Это заметить труднее, чем выдуманный источник, потому что сама ссылка проверку проходит; см. <a href="proverka-tsitirovaniya-ii.html">как проверить, что источник говорит то, что приписал ИИ</a>.</p>
+
+<h2 id="numbers">Откуда неверные цифры</h2>
+<ul>
+<li>Значение «из литературы» порождается так же, как текст: правдоподобное, нужного порядка, возможно, вообще без источника.</li>
+<li>Арифметика прямо в тексте, без запуска кода, может сбиться: переставляются цифры, путаются единицы, пропускается шаг.</li>
+<li>Таблицу, запрошенную без данных, модель может заполнить выдуманными значениями. Некоторые модели отказываются и оставляют поля: из 30 текстов, подготовленных для детектора этого сайта через модель OpenAI, в 7 осталось «[значение]» там, где модель не стала выдумывать цифры.</li>
+</ul>
+<p>См. <a href="proverka-raschetov-chatgpt.html">проверку расчётов ChatGPT</a> и <a href="vydumannye-dannye-ii.html">как отличить настоящую таблицу от правдоподобной</a>.</p>
+
+<h2 id="search">Поиск и документы помогают отчасти</h2>
+<p>Многие чат-боты умеют искать в интернете или читать файлы, которые вы им дали. Найденный текст подаётся модели на вход, и ответ может его цитировать и давать ссылку. Это убирает бóльшую часть выдумок: модели больше не нужно вспоминать факт.</p>
+<p>Ошибки при этом остаются. Модель может неверно прочитать страницу, слить два источника в одно утверждение, приписать фразу не той ссылке, опереться на слабую страницу или заполнить пробел между результатами поиска по памяти. Ссылка в ответе показывает, где смотреть, а не то, что источник говорит то же, что ответ. См. <a href="poisk-literatury-s-ii.html">поиск литературы с помощью ИИ</a>.</p>
+
+<h2 id="signs">Как это выглядит</h2>
+<div class="req">
+<div>Источник</div><div>DOI не зарегистрирован или принадлежит другой работе; журнал и год не сходятся; название нигде не находится.</div>
+<div>Утверждение</div><div>Цитируемая статья существует, но о другом или сообщает обратное.</div>
+<div>Число</div><div>Источника нет или в нём такого числа нет; слишком круглое или слишком точное для метода.</div>
+<div>Остатки</div><div>Заготовки вроде «[вставьте значение]» или «[Автор, год]» в тексте; см. <a href="sledy-chatgpt-v-tekste.html">следы ChatGPT в тексте</a>.</div>
+</div>
+<p>Люди делают многие из тех же ошибок. В списках литературы 54 опубликованных статей (2463 ссылки с DOI) проверка JVAR нашла 58 настоящих расхождений с записями реестров — DOI других работ, ошибки в фамилиях. Проверке не нужно знать, кто написал ссылку.</p>
+
+<h2 id="checking">Что следует для проверки</h2>
+<ol>
+<li>Гладкий текст — черновик, а не источник.</li>
+<li>Откройте каждый источник и сверьте название, первого автора и год с реестром; для DOI это делает <a href="../verification.html">проверка источников</a>. Отсутствие DOI в Crossref не значит, что его нет: DOI регистрируют и другие агентства.</li>
+<li>Прочитайте то место источника, которое должно подтверждать утверждение.</li>
+<li>Пересчитайте числа по указанным исходным данным в таблице или коде, которые можно запустить заново.</li>
+<li>Просите ответы, которые можно проверить: источники с DOI, исходные данные, формулы; см. <a href="prompty-dlya-nauchnoy-raboty.html">промпты для научной работы</a>.</li>
+<li>Раскройте использование ИИ и то, что вы проверили; см. <a href="vydumannye-istochniki-chatgpt.html">как понять, не выдумал ли ChatGPT источник</a>.</li>
+</ol>
+
+<h2 id="more">Похожие руководства</h2>
+<ul><li><a href="vydumannye-istochniki-chatgpt.html">Как проверить, не выдумал ли ChatGPT источник</a></li><li><a href="poisk-literatury-s-ii.html">Как искать научную литературу с помощью ИИ и не получить выдуманных ссылок</a></li><li><a href="proverka-raschetov-chatgpt.html">Можно ли доверять расчётам ChatGPT: как проверить числа и код, полученные от ИИ</a></li><li><a href="vydumannye-dannye-ii.html">Данные, выдуманные ИИ: как отличить настоящую таблицу от правдоподобной</a></li><li><a href="prompty-dlya-nauchnoy-raboty.html">Промпты для научной работы: как спрашивать ИИ, чтобы ответ можно было проверить</a></li></ul>
+<p><a href="index.html">Все руководства</a></p>
+
+  </article>
+</main>
+<footer class="foot">
+  <span><span lang="en">JVAR is preparing its first issue. Founding organisation, ISSN and editorial board are in preparation.</span><span lang="ru">JVAR готовится к первому выпуску. Учредитель, ISSN и редколлегия в подготовке.</span></span>
+  <span><a href="../publishing.html"><span lang="en">Publishing policy</span><span lang="ru">Издательская политика</span></a> · <a href="../teachers.html"><span lang="en">For teachers</span><span lang="ru">Преподавателям</span></a> · <a href="../guides/"><span lang="en">Guides</span><span lang="ru">Руководства</span></a> · <span lang="en"><a href="../faq.html">Questions</a></span><span lang="ru"><a href="../voprosy.html">Вопросы</a></span> · <a href="https://github.com/roman-shmyrev/jvar/issues"><span lang="en">Report a problem</span><span lang="ru">Сообщить об ошибке</span></a> · <span lang="en">Content CC BY 4.0</span><span lang="ru">Материалы CC BY 4.0</span></span>
+</footer>
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ru" data-lang="ru" data-content-lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Расчётная статья в пищевой науке без собственного эксперимента: как её написать — JVAR</title>
+<meta name="title-en" content="Расчётная статья в пищевой науке без собственного эксперимента: как её написать — JVAR">
+<meta name="title-ru" content="Расчётная статья в пищевой науке без собственного эксперимента: как её написать — JVAR">
+<meta name="description" content="Какой бывает расчётная или теоретическая работа в пищевой науке: повторный анализ опубликованных данных, моделирование, кинетика по литературным данным, синтез данных. Что нужно, чтобы её можно было проверить: источник данных, файлы расчётов, воспроизводимость, честные ограничения. Как такие работы рассматривает JVAR.">
+<link rel="canonical" href="https://jvar.hornadamx.com/guides/raschetnaya-statya-bez-eksperimenta.html">
+<meta property="og:site_name" content="JVAR — Journal of Verified AI Research">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jvar.hornadamx.com/guides/raschetnaya-statya-bez-eksperimenta.html">
+<meta property="og:title" content="Расчётная статья в пищевой науке без собственного эксперимента: как её написать — JVAR">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:image" content="https://jvar.hornadamx.com/assets/og-ru.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="JVAR, Journal of Verified AI Research: a verification report with each reference and calculation marked">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Какой бывает расчётная или теоретическая работа в пищевой науке: повторный анализ опубликованных данных, моделирование, кинетика по литературным данным, синтез данных. Что нужно, чтобы её можно было проверить: источник данных, файлы расчётов, воспроизводимость, честные ограничения. Как такие работы рассматривает JVAR.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/jvar.css?v=0.6.5">
+<script src="../assets/jvar.js?v=0.6.5" defer></script>
+<link rel="alternate" hreflang="en" href="https://jvar.hornadamx.com/guides/computational-paper-food-science.html">
+<link rel="alternate" hreflang="ru" href="https://jvar.hornadamx.com/guides/raschetnaya-statya-bez-eksperimenta.html">
+<link rel="alternate" hreflang="x-default" href="https://jvar.hornadamx.com/guides/computational-paper-food-science.html">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Расчётная статья в пищевой науке без собственного эксперимента: как её написать", "description": "Какой бывает расчётная или теоретическая работа в пищевой науке: повторный анализ опубликованных данных, моделирование, кинетика по литературным данным, синтез данных. Что нужно, чтобы её можно было проверить: источник данных, файлы расчётов, воспроизводимость, честные ограничения. Как такие работы рассматривает JVAR.", "inLanguage": "ru", "datePublished": "2026-12-14", "dateModified": "2026-12-14", "url": "https://jvar.hornadamx.com/guides/raschetnaya-statya-bez-eksperimenta.html", "isAccessibleForFree": true, "license": "https://creativecommons.org/licenses/by/4.0/", "publisher": {"@type": "Organization", "name": "JVAR — Journal of Verified AI Research", "url": "https://jvar.hornadamx.com/"}}</script>
+<script>window.goatcounter={path:function(){return location.pathname}}</script>
+<script data-goatcounter="https://jvar.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<a class="skip" href="#content"><span lang="en">Skip to content</span><span lang="ru">Перейти к содержанию</span></a>
+<header class="chart-head">
+  <a class="brand" href="../index.html"><span class="brand-mark">JVAR</span><span class="brand-name"><span lang="en">Journal of Verified AI Research</span><span lang="ru">Журнал проверенных ИИ-исследований</span></span></a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-aria-en="Open menu" data-aria-ru="Открыть меню" data-aria-en-open="Close menu" data-aria-ru-open="Закрыть меню"><svg viewBox="0 0 20 14" aria-hidden="true"><path d="M1 2 H19 M1 7 H19 M1 12 H19"/></svg><span lang="en">Journal sections</span><span lang="ru">Разделы журнала</span></button>
+  <nav class="channels" id="site-nav" data-aria-en="Journal sections" data-aria-ru="Разделы журнала" aria-label="Journal sections">
+    <a href="../policy.html"><span class="ch">CH01</span><span lang="en">AI policy</span><span lang="ru">Политика ИИ</span></a>
+    <a href="../authors.html"><span class="ch">CH02</span><span lang="en">For authors</span><span lang="ru">Авторам</span></a>
+    <a href="../verification.html"><span class="ch">CH03</span><span lang="en">Verification</span><span lang="ru">Проверка</span></a>
+    <a href="../editors.html"><span class="ch">CH04</span><span lang="en">Editors</span><span lang="ru">Редакция</span></a>
+    <a href="../submit.html"><span class="ch">CH05</span><span lang="en">Submit</span><span lang="ru">Подача</span></a>
+    <a href="../data.html"><span class="ch">CH06</span><span lang="en">Data processing</span><span lang="ru">Обработка данных</span></a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language / Язык"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="ru" aria-pressed="false">RU</button></div>
+</header>
+<main class="doc" id="content">
+  <aside class="doc-rail"><div class="ch-big">CH02</div><details class="toc" open><summary>На этой странице</summary><ul><li><a href="#kinds"><span lang="en">Какой она бывает</span><span lang="ru">Какой она бывает</span></a></li><li><a href="#question"><span lang="en">Сначала вопрос</span><span lang="ru">Сначала вопрос</span></a></li><li><a href="#data"><span lang="en">Данные и источник</span><span lang="ru">Данные и источник</span></a></li><li><a href="#files"><span lang="en">Файлы расчётов</span><span lang="ru">Файлы расчётов</span></a></li><li><a href="#limits"><span lang="en">Ограничения и выводы</span><span lang="ru">Ограничения и выводы</span></a></li><li><a href="#jvar"><span lang="en">Как к ней относится JVAR</span><span lang="ru">Как к ней относится JVAR</span></a></li><li><a href="#more"><span lang="en">Похожие руководства</span><span lang="ru">Похожие руководства</span></a></li></ul></details></aside>
+  <article class="doc-body">
+<nav class="crumbs" aria-label="Навигационная цепочка"><a href="../index.html">JVAR</a><span aria-hidden="true">/</span><a href="index.html">Руководства</a></nav>
+<h1>Расчётная статья в пищевой науке без собственного эксперимента: как её написать</h1>
+<p class="hint"><a href="computational-paper-food-science.html" hreflang="en" lang="en">Read in English</a></p>
+
+<p class="lede">Чтобы статья что-то добавила, новое измерение не обязательно. Опубликованные данные, пересчитанные, сведённые вместе или описанные моделью, могут ответить на вопросы, которых их авторы не задавали. Условие одно: читатель должен суметь повторить каждый шаг.</p>
+<p class="readmeta"><span>Чтение — 3 мин</span><span>Опубликовано <time datetime="2026-12-14">14 декабря 2026</time></span><span><a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></span></p>
+
+<h2 id="kinds">Какой она бывает</h2>
+<div class="req">
+<div>Повторный анализ</div><div>Данные из опубликованных работ, описанные другой моделью или проверенные более подходящим критерием, с объяснением разницы.</div>
+<div>Кинетика по литературным данным</div><div>Константы скорости, порядок реакции, энергия активации или срок годности по значениям из нескольких исследований; см. <a href="poryadok-reaktsii-nulevoy-ili-pervyy.html">выбор порядка реакции</a> и <a href="uskorennye-ispytaniya-sroka-godnosti-q10.html">ускоренные испытания срока годности</a>.</div>
+<div>Моделирование</div><div>Процесс, рецептура, рацион или брожение, описанные уравнениями, с параметрами из литературы и указанием их источников.</div>
+<div>Синтез данных и метаанализ</div><div>Систематический обзор, объединяющий результаты разных исследований; см. <a href="sistematicheskiy-obzor-s-ii.html">систематический обзор с ИИ</a>.</div>
+<div>Повторная проверка</div><div>Независимый пересчёт одной опубликованной работы, в том числе с отрицательным итогом; см. <a href="opublikovat-otritsatelnyy-rezultat.html">где опубликовать повторную проверку</a>.</div>
+<div>Проект и гипотеза</div><div>Обоснованный проект эксперимента или продукта, где прогнозы явно помечены как непроверенные.</div>
+</div>
+
+<h2 id="question">Сначала вопрос</h2>
+<p>Работа, которая лишь повторяет опубликованные числа с новым графиком, мало что добавляет. Сформулируйте, что неизвестно, почему существующие данные могут на это ответить и какой результат изменит практическое решение или вывод в области. Укажите, что нового по сравнению с работами, на которые вы опираетесь.</p>
+
+<h2 id="data">Данные и их источник</h2>
+<ul>
+<li>Указывайте источник каждого числа вплоть до таблицы или рисунка. Если значения сняты с графика, скажите об этом и опишите как; см. <a href="izvlech-dannye-iz-grafika.html">как снять данные с графика</a>.</li>
+<li>Сохраняйте единицы, основу (сырая масса или сухое вещество) и условия, как в источнике, и описывайте каждый пересчёт.</li>
+<li>Проверяйте лицензию каждого набора данных, который используете повторно; открытые источники перечислены в руководстве <a href="otkrytye-dannye-pishchevaya-nauka.html">об открытых данных</a>.</li>
+<li>Если значения собирал или извлекал ИИ, сверьте каждое с источником вручную и скажите об этом в заявлении об использовании ИИ. ИИ может строить и считать модели, но придуманные им данные — это фальсификация.</li>
+</ul>
+
+<h2 id="files">Файлы расчётов</h2>
+<p>Приложите таблицу, код или ноутбук, которые превращают исходные данные в каждое число статьи, и сами исходные данные. «Предоставляются по запросу» для файлов, на которых основаны результаты, недостаточно. Таблицу, где расчёт сохранён формулами, можно пересчитать автоматически; см. <a href="raschet-vosproizveden.html">что значит «расчёт воспроизведён»</a>. Добавьте журнал работы с ИИ: ключевые промпты или выгрузку диалога.</p>
+
+<h2 id="limits">Ограничения и выводы</h2>
+<ul>
+<li>Прогноз модели — не измерение. Не пишите «срок годности составляет 14 месяцев», если это предсказала модель; пишите, что предсказано, при каких допущениях и с какой неопределённостью.</li>
+<li>Укажите, насколько далеко модель можно экстраполировать, по каким данным она подобрана и по каким нет.</li>
+<li>Назовите эксперименты, которые подтвердят или опровергнут прогнозы.</li>
+<li>Если исходные данные неодинакового качества, скажите, как вы это учли, а не усредняйте молча.</li>
+</ul>
+
+<h2 id="jvar">Как к таким работам относится JVAR</h2>
+<p>Это и есть тематика журнала: расчётные и теоретические работы в пищевой науке и технологии, биотехнологии и нутрициологии, результат которых воспроизводится повтором модели, расчёта или анализа опубликованных данных. <a href="../policy.html">Политика по ИИ</a> не допускает расчёта, выданного за эксперимент, источников, которые никто не читал, и скрытого использования ИИ. Чек-лист рецензии спрашивает, среди прочего, достаточно ли подробно описаны методы и параметры, чтобы воспроизвести каждый результат, не выдаются ли прогнозы за измеренные факты и честно ли названы ограничения. Автоматическая проверка пересчитывает приложенные таблицы, а если такие данные есть в рукописи — энергию активации по напечатанным константам скорости, p-значения и итоги в таблицах. Требования и разделы — <a href="../authors.html">авторам</a>; как отправить — <a href="../submit.html">подача</a>.</p>
+
+<h2 id="more">Похожие руководства</h2>
+<ul><li><a href="otkrytye-dannye-pishchevaya-nauka.html">Открытые данные для расчётных работ в пищевой науке и нутрициологии</a></li><li><a href="opublikovat-issledovanie-s-ii.html">Как опубликовать расчётную работу, выполненную с ИИ, в JVAR</a></li><li><a href="dopolnitelnye-materialy-i-zhurnal-ii.html">Что приложить к расчётной статье: файлы расчётов и журнал работы с ИИ</a></li><li><a href="sistematicheskiy-obzor-s-ii.html">Систематический обзор с помощью ИИ: что может делать ИИ и что нужно проверить</a></li><li><a href="opublikovat-otritsatelnyy-rezultat.html">Где опубликовать повторную проверку или отрицательный результат</a></li></ul>
+<p><a href="index.html">Все руководства</a></p>
+
+  </article>
+</main>
+<footer class="foot">
+  <span><span lang="en">JVAR is preparing its first issue. Founding organisation, ISSN and editorial board are in preparation.</span><span lang="ru">JVAR готовится к первому выпуску. Учредитель, ISSN и редколлегия в подготовке.</span></span>
+  <span><a href="../publishing.html"><span lang="en">Publishing policy</span><span lang="ru">Издательская политика</span></a> · <a href="../teachers.html"><span lang="en">For teachers</span><span lang="ru">Преподавателям</span></a> · <a href="../guides/"><span lang="en">Guides</span><span lang="ru">Руководства</span></a> · <span lang="en"><a href="../faq.html">Questions</a></span><span lang="ru"><a href="../voprosy.html">Вопросы</a></span> · <a href="https://github.com/roman-shmyrev/jvar/issues"><span lang="en">Report a problem</span><span lang="ru">Сообщить об ошибке</span></a> · <span lang="en">Content CC BY 4.0</span><span lang="ru">Материалы CC BY 4.0</span></span>
+</footer>
+</body>
+</html>

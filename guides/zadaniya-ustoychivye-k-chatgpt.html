@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ru" data-lang="ru" data-content-lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Задания, которые чат-бот не выполнит за студента — JVAR</title>
+<meta name="title-en" content="Задания, которые чат-бот не выполнит за студента — JVAR">
+<meta name="title-ru" content="Задания, которые чат-бот не выполнит за студента — JVAR">
+<meta name="description" content="Заданий, полностью защищённых от ИИ, не бывает, но некоторые нельзя выполнить, вставив условие в чат-бот: работа со своими данными, промежуточные результаты, проверяемые источники, устная часть. Практические приёмы для курсов пищевой технологии, биотехнологии и других.">
+<link rel="canonical" href="https://jvar.hornadamx.com/guides/zadaniya-ustoychivye-k-chatgpt.html">
+<meta property="og:site_name" content="JVAR — Journal of Verified AI Research">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jvar.hornadamx.com/guides/zadaniya-ustoychivye-k-chatgpt.html">
+<meta property="og:title" content="Задания, которые чат-бот не выполнит за студента — JVAR">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:image" content="https://jvar.hornadamx.com/assets/og-ru.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="JVAR, Journal of Verified AI Research: a verification report with each reference and calculation marked">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Заданий, полностью защищённых от ИИ, не бывает, но некоторые нельзя выполнить, вставив условие в чат-бот: работа со своими данными, промежуточные результаты, проверяемые источники, устная часть. Практические приёмы для курсов пищевой технологии, биотехнологии и других.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/jvar.css?v=0.6.5">
+<script src="../assets/jvar.js?v=0.6.5" defer></script>
+<link rel="alternate" hreflang="en" href="https://jvar.hornadamx.com/guides/assignments-hard-for-chatgpt.html">
+<link rel="alternate" hreflang="ru" href="https://jvar.hornadamx.com/guides/zadaniya-ustoychivye-k-chatgpt.html">
+<link rel="alternate" hreflang="x-default" href="https://jvar.hornadamx.com/guides/assignments-hard-for-chatgpt.html">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Задания, которые чат-бот не выполнит за студента", "description": "Заданий, полностью защищённых от ИИ, не бывает, но некоторые нельзя выполнить, вставив условие в чат-бот: работа со своими данными, промежуточные результаты, проверяемые источники, устная часть. Практические приёмы для курсов пищевой технологии, биотехнологии и других.", "inLanguage": "ru", "datePublished": "2026-12-14", "dateModified": "2026-12-14", "url": "https://jvar.hornadamx.com/guides/zadaniya-ustoychivye-k-chatgpt.html", "isAccessibleForFree": true, "license": "https://creativecommons.org/licenses/by/4.0/", "publisher": {"@type": "Organization", "name": "JVAR — Journal of Verified AI Research", "url": "https://jvar.hornadamx.com/"}}</script>
+<script>window.goatcounter={path:function(){return location.pathname}}</script>
+<script data-goatcounter="https://jvar.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<a class="skip" href="#content"><span lang="en">Skip to content</span><span lang="ru">Перейти к содержанию</span></a>
+<header class="chart-head">
+  <a class="brand" href="../index.html"><span class="brand-mark">JVAR</span><span class="brand-name"><span lang="en">Journal of Verified AI Research</span><span lang="ru">Журнал проверенных ИИ-исследований</span></span></a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-aria-en="Open menu" data-aria-ru="Открыть меню" data-aria-en-open="Close menu" data-aria-ru-open="Закрыть меню"><svg viewBox="0 0 20 14" aria-hidden="true"><path d="M1 2 H19 M1 7 H19 M1 12 H19"/></svg><span lang="en">Journal sections</span><span lang="ru">Разделы журнала</span></button>
+  <nav class="channels" id="site-nav" data-aria-en="Journal sections" data-aria-ru="Разделы журнала" aria-label="Journal sections">
+    <a href="../policy.html"><span class="ch">CH01</span><span lang="en">AI policy</span><span lang="ru">Политика ИИ</span></a>
+    <a href="../authors.html"><span class="ch">CH02</span><span lang="en">For authors</span><span lang="ru">Авторам</span></a>
+    <a href="../verification.html"><span class="ch">CH03</span><span lang="en">Verification</span><span lang="ru">Проверка</span></a>
+    <a href="../editors.html"><span class="ch">CH04</span><span lang="en">Editors</span><span lang="ru">Редакция</span></a>
+    <a href="../submit.html"><span class="ch">CH05</span><span lang="en">Submit</span><span lang="ru">Подача</span></a>
+    <a href="../data.html"><span class="ch">CH06</span><span lang="en">Data processing</span><span lang="ru">Обработка данных</span></a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language / Язык"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="ru" aria-pressed="false">RU</button></div>
+</header>
+<main class="doc" id="content">
+  <aside class="doc-rail"><div class="ch-big">CH02</div><details class="toc" open><summary>На этой странице</summary><ul><li><a href="#idea"><span lang="en">Идея</span><span lang="ru">Идея</span></a></li><li><a href="#weak"><span lang="en">Что чат-боты делают хорошо и плохо</span><span lang="ru">Что чат-боты делают хорошо и плохо</span></a></li><li><a href="#techniques"><span lang="en">Приёмы</span><span lang="ru">Приёмы</span></a></li><li><a href="#examples"><span lang="en">Примеры</span><span lang="ru">Примеры</span></a></li><li><a href="#allow"><span lang="en">Задания, где ИИ разрешён</span><span lang="ru">Задания, где ИИ разрешён</span></a></li><li><a href="#avoid"><span lang="en">Что не работает</span><span lang="ru">Что не работает</span></a></li><li><a href="#more"><span lang="en">Похожие руководства</span><span lang="ru">Похожие руководства</span></a></li></ul></details></aside>
+  <article class="doc-body">
+<nav class="crumbs" aria-label="Навигационная цепочка"><a href="../index.html">JVAR</a><span aria-hidden="true">/</span><a href="index.html">Руководства</a></nav>
+<h1>Задания, которые чат-бот не выполнит за студента</h1>
+<p class="hint"><a href="assignments-hard-for-chatgpt.html" hreflang="en" lang="en">Read in English</a></p>
+
+<p class="lede">Любое письменное задание можно отдать чат-боту. Не любое он выполнит. Задание, для которого нужны собственные данные студента, запись хода работы и объяснение принятых решений, переложить на ИИ гораздо труднее, а проверить — проще.</p>
+<p class="readmeta"><span>Чтение — 3 мин</span><span>Опубликовано <time datetime="2026-12-14">14 декабря 2026</time></span><span><a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></span></p>
+
+<h2 id="idea">Идея</h2>
+<p>Цель — не поймать студента, а сделать честный путь короче. Если работа держится на материале, который есть только у студента, и результат нужно защитить, вставленный ответ времени не экономит. Сделать использование ИИ невозможным не получится, и ставить такую цель не нужно: во многих курсах оно разрешено, если раскрыто.</p>
+
+<h2 id="weak">Что чат-боты делают хорошо и плохо</h2>
+<div class="req">
+<div>Хорошо</div><div>Общие обзоры, стандартные определения, задачи из учебника, аккуратная структура, гладкий текст на любую распространённую тему.</div>
+<div>Плохо</div><div>Данные, которых они не видели, измерения из вашей лаборатории, свежие и местные источники, точные ссылки (их часто выдумывают; см. <a href="pochemu-neyroset-vydumyvaet.html">почему нейросеть выдумывает</a>), длинные цепочки расчётов без ошибок (см. <a href="proverka-raschetov-chatgpt.html">как проверить расчёты ChatGPT</a>).</div>
+</div>
+
+<h2 id="techniques">Приёмы</h2>
+<ul>
+<li>Дайте каждому свои данные: результаты лабораторной работы, этикетку продукта из магазина, серию измерений с индивидуальными значениями.</li>
+<li>Требуйте промежуточные результаты: таблицу с формулами, исходные данные, код, а не только итоговую цифру.</li>
+<li>Задайте набор источников, которые студент должен найти, прочитать и процитировать со страницами, или выдайте источник сами.</li>
+<li>Попросите коротко описать решения: что пробовали, что не получилось, почему выбран этот метод.</li>
+<li>Разбейте работу на этапы: план, черновик, итоговая версия, с короткими замечаниями между ними.</li>
+<li>Добавьте устную часть: пять минут о собственных числах студента. См. <a href="razgovor-so-studentom-ob-ii.html">вопросы, по которым видно, делал ли студент работу</a>.</li>
+<li>Привяжите задание к тому, что было на занятии: демонстрации, приглашённой лекции, результату лабораторной.</li>
+</ul>
+
+<h2 id="examples">Примеры</h2>
+<div class="req">
+<div>Вместо</div><div>«Напишите реферат о способах продления срока годности молочных продуктов».</div>
+<div>Лучше</div><div>«По данным хранения из нашей лабораторной (номер вашего образца — в листе) найдите константу скорости при каждой температуре, затем энергию активации. Приложите таблицу Excel. Сравните своё значение с двумя опубликованными, которые вы нашли и прочитали; укажите страницы».</div>
+<div>Вместо</div><div>«Опишите пищевую ценность хлеба».</div>
+<div>Лучше</div><div>«Возьмите этикетку купленного хлеба. Пересчитайте энергетическую ценность по указанному составу и сравните с этикеткой. Объясните расхождение». См. <a href="energeticheskaya-tsennost-raschet.html">расчёт энергетической ценности</a>.</div>
+</div>
+<p>Оба задания всё ещё можно делать с помощью ИИ, но работать придётся с числами, которые есть только у студента, а ошибка видна в таблице.</p>
+
+<h2 id="allow">Задания, где ИИ разрешён</h2>
+<p>Другой путь — встроить ИИ в задание: студент получает ответ чат-бота и проверяет его — какие источники существуют, какие числа верны, чего не хватает. Сдаётся сама проверка, со ссылками и пересчётами. Так учится навык, который студенту понадобится, а подделать такую работу трудно: ошибки у каждого ответа свои. Заявление об использовании ИИ сделайте частью задания; см. <a href="zayavlenie-ob-ispolzovanii-ii.html">как его написать</a>.</p>
+
+<h2 id="avoid">Что не работает</h2>
+<ul>
+<li>Скрытые инструкции в тексте задания, рассчитанные на то, чтобы сбить чат-бот: ненадёжно и нечестно по отношению к студентам, которые пользуются экранным чтением или переводчиком.</li>
+<li>Запрет, который держится на детекторе ИИ; см. <a href="detektory-ii-teksta.html">почему детекторам нельзя доверять</a>.</li>
+<li>Просто редкие темы: чат-бот всё равно напишет гладкий уверенный текст, часто с выдуманными источниками.</li>
+</ul>
+<p>Когда работы сданы, <a href="../teachers.html">страница для преподавателей</a> (в разработке) проверит источники, следы чат-бота и совпадения внутри группы; файлы читаются в вашем браузере.</p>
+
+<h2 id="more">Похожие руководства</h2>
+<ul><li><a href="polozhenie-ob-ispolzovanii-ii-v-vuze.html">Положение об использовании ИИ в студенческих работах: шаблон для вуза или кафедры</a></li><li><a href="razgovor-so-studentom-ob-ii.html">Разговор со студентом об ИИ: вопросы, по которым видно, делал ли он работу сам</a></li><li><a href="proverka-vkr-na-chatgpt.html">Руководителю ВКР: как проверить работу студента, сделанную с ChatGPT</a></li><li><a href="proverka-raschetov-chatgpt.html">Можно ли доверять расчётам ChatGPT: как проверить числа и код, полученные от ИИ</a></li><li><a href="chatgpt-v-diplomnoy-rabote.html">Можно ли использовать ChatGPT в дипломной работе и диссертации: что раскрыть и что проверить</a></li></ul>
+<p><a href="index.html">Все руководства</a></p>
+
+  </article>
+</main>
+<footer class="foot">
+  <span><span lang="en">JVAR is preparing its first issue. Founding organisation, ISSN and editorial board are in preparation.</span><span lang="ru">JVAR готовится к первому выпуску. Учредитель, ISSN и редколлегия в подготовке.</span></span>
+  <span><a href="../publishing.html"><span lang="en">Publishing policy</span><span lang="ru">Издательская политика</span></a> · <a href="../teachers.html"><span lang="en">For teachers</span><span lang="ru">Преподавателям</span></a> · <a href="../guides/"><span lang="en">Guides</span><span lang="ru">Руководства</span></a> · <span lang="en"><a href="../faq.html">Questions</a></span><span lang="ru"><a href="../voprosy.html">Вопросы</a></span> · <a href="https://github.com/roman-shmyrev/jvar/issues"><span lang="en">Report a problem</span><span lang="ru">Сообщить об ошибке</span></a> · <span lang="en">Content CC BY 4.0</span><span lang="ru">Материалы CC BY 4.0</span></span>
+</footer>
+</body>
+</html>

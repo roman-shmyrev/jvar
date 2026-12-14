@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ru" data-lang="ru" data-content-lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Таблица, собранная ИИ из опубликованных статей: как проверить извлечённые значения — JVAR</title>
+<meta name="title-en" content="Таблица, собранная ИИ из опубликованных статей: как проверить извлечённые значения — JVAR">
+<meta name="title-ru" content="Таблица, собранная ИИ из опубликованных статей: как проверить извлечённые значения — JVAR">
+<meta name="description" content="ИИ-инструменты за минуты сводят средние, SD и условия опытов из десятков статей в одну таблицу. Типичные ошибки (единицы, SD вместо SEM, не тот образец или таблица, перепутанные варианты, округление), как записать, откуда взято каждое значение, двойное извлечение на выборке и сколько значений проверять.">
+<link rel="canonical" href="https://jvar.hornadamx.com/guides/tablitsa-iz-statey-ii.html">
+<meta property="og:site_name" content="JVAR — Journal of Verified AI Research">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jvar.hornadamx.com/guides/tablitsa-iz-statey-ii.html">
+<meta property="og:title" content="Таблица, собранная ИИ из опубликованных статей: как проверить извлечённые значения — JVAR">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:image" content="https://jvar.hornadamx.com/assets/og-ru.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="JVAR, Journal of Verified AI Research: a verification report with each reference and calculation marked">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="ИИ-инструменты за минуты сводят средние, SD и условия опытов из десятков статей в одну таблицу. Типичные ошибки (единицы, SD вместо SEM, не тот образец или таблица, перепутанные варианты, округление), как записать, откуда взято каждое значение, двойное извлечение на выборке и сколько значений проверять.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/jvar.css?v=0.6.5">
+<script src="../assets/jvar.js?v=0.6.5" defer></script>
+<link rel="alternate" hreflang="en" href="https://jvar.hornadamx.com/guides/ai-data-extraction-tables.html">
+<link rel="alternate" hreflang="ru" href="https://jvar.hornadamx.com/guides/tablitsa-iz-statey-ii.html">
+<link rel="alternate" hreflang="x-default" href="https://jvar.hornadamx.com/guides/ai-data-extraction-tables.html">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Таблица, собранная ИИ из опубликованных статей: как проверить извлечённые значения", "description": "ИИ-инструменты за минуты сводят средние, SD и условия опытов из десятков статей в одну таблицу. Типичные ошибки (единицы, SD вместо SEM, не тот образец или таблица, перепутанные варианты, округление), как записать, откуда взято каждое значение, двойное извлечение на выборке и сколько значений проверять.", "inLanguage": "ru", "datePublished": "2026-12-14", "dateModified": "2026-12-14", "url": "https://jvar.hornadamx.com/guides/tablitsa-iz-statey-ii.html", "isAccessibleForFree": true, "license": "https://creativecommons.org/licenses/by/4.0/", "publisher": {"@type": "Organization", "name": "JVAR — Journal of Verified AI Research", "url": "https://jvar.hornadamx.com/"}}</script>
+<script>window.goatcounter={path:function(){return location.pathname}}</script>
+<script data-goatcounter="https://jvar.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<a class="skip" href="#content"><span lang="en">Skip to content</span><span lang="ru">Перейти к содержанию</span></a>
+<header class="chart-head">
+  <a class="brand" href="../index.html"><span class="brand-mark">JVAR</span><span class="brand-name"><span lang="en">Journal of Verified AI Research</span><span lang="ru">Журнал проверенных ИИ-исследований</span></span></a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-aria-en="Open menu" data-aria-ru="Открыть меню" data-aria-en-open="Close menu" data-aria-ru-open="Закрыть меню"><svg viewBox="0 0 20 14" aria-hidden="true"><path d="M1 2 H19 M1 7 H19 M1 12 H19"/></svg><span lang="en">Journal sections</span><span lang="ru">Разделы журнала</span></button>
+  <nav class="channels" id="site-nav" data-aria-en="Journal sections" data-aria-ru="Разделы журнала" aria-label="Journal sections">
+    <a href="../policy.html"><span class="ch">CH01</span><span lang="en">AI policy</span><span lang="ru">Политика ИИ</span></a>
+    <a href="../authors.html"><span class="ch">CH02</span><span lang="en">For authors</span><span lang="ru">Авторам</span></a>
+    <a href="../verification.html"><span class="ch">CH03</span><span lang="en">Verification</span><span lang="ru">Проверка</span></a>
+    <a href="../editors.html"><span class="ch">CH04</span><span lang="en">Editors</span><span lang="ru">Редакция</span></a>
+    <a href="../submit.html"><span class="ch">CH05</span><span lang="en">Submit</span><span lang="ru">Подача</span></a>
+    <a href="../data.html"><span class="ch">CH06</span><span lang="en">Data processing</span><span lang="ru">Обработка данных</span></a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language / Язык"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="ru" aria-pressed="false">RU</button></div>
+</header>
+<main class="doc" id="content">
+  <aside class="doc-rail"><div class="ch-big">CH02</div><details class="toc" open><summary>На этой странице</summary><ul><li><a href="#use"><span lang="en">Где ИИ помогает</span><span lang="ru">Где ИИ помогает</span></a></li><li><a href="#errors"><span lang="en">Типичные ошибки</span><span lang="ru">Типичные ошибки</span></a></li><li><a href="#record"><span lang="en">Запись источника</span><span lang="ru">Запись источника</span></a></li><li><a href="#double"><span lang="en">Двойное извлечение</span><span lang="ru">Двойное извлечение</span></a></li><li><a href="#spot"><span lang="en">Выборочная проверка</span><span lang="ru">Выборочная проверка</span></a></li><li><a href="#report"><span lang="en">Как описать</span><span lang="ru">Как описать</span></a></li><li><a href="#more"><span lang="en">Похожие руководства</span><span lang="ru">Похожие руководства</span></a></li></ul></details></aside>
+  <article class="doc-body">
+<nav class="crumbs" aria-label="Навигационная цепочка"><a href="../index.html">JVAR</a><span aria-hidden="true">/</span><a href="index.html">Руководства</a></nav>
+<h1>Таблица, собранная ИИ из опубликованных статей: как проверить извлечённые значения</h1>
+<p class="hint"><a href="ai-data-extraction-tables.html" hreflang="en" lang="en">Read in English</a></p>
+
+<p class="lede">Извлекать данные из статей долго и скучно, а ИИ-инструменты делают это быстро. И ошибаются так, что ошибка выглядит точь-в-точь как верное значение: число из нужной статьи, но не из той строки, не в тех единицах или не та статистика. Обзор или метаанализ, построенный на такой таблице, наследует каждую из них.</p>
+<p class="readmeta"><span>Чтение — 3 мин</span><span>Опубликовано <time datetime="2026-12-14">14 декабря 2026</time></span><span><a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></span></p>
+
+<h2 id="use">Где ИИ помогает</h2>
+<p>Найти таблицы и абзацы, где стоят значения, заполнить первый черновик таблицы извлечения, отметить, чего не хватает. Проверку это не заменяет. Общий порядок работы над обзором с ИИ — в руководстве <a href="sistematicheskiy-obzor-s-ii.html">о систематическом обзоре с помощью ИИ</a>; здесь речь об извлечённых числах.</p>
+
+<h2 id="errors">Типичные ошибки</h2>
+<div class="req">
+<div>Единицы</div><div>мг/100 г принято за мг/кг, сырая масса смешана с сухим веществом (см. <a href="sukhoe-veshchestvo-pereschet.html">о пересчёте на сухое вещество</a>), °C и К, минуты и часы.</div>
+<div>SD и SEM</div><div>«Среднее ± SE» переписано как SD. В метаанализе это меняет веса и итог; см. <a href="sd-ili-sem-oshibka-srednego.html">SD или SEM</a>.</div>
+<div>Не тот образец</div><div>Значение контроля вместо опытного варианта, другого сорта, другого срока хранения или концентрации.</div>
+<div>Не та таблица</div><div>Значения из похожей таблицы в другом месте статьи или в приложении либо из чужой работы, процитированной в обсуждении.</div>
+<div>Перепутанные варианты</div><div>Столбцы прочитаны не в том порядке, особенно если подписи — сокращения, расшифрованные в другом месте.</div>
+<div>n</div><div>Число повторностей взято из методов, а в таблице другое n, или технические повторности посчитаны как независимые образцы.</div>
+<div>Округление и рисунки</div><div>Значения округлены повторно или сняты с рисунка без пометки; см. <a href="izvlech-dannye-iz-grafika.html">об извлечении данных из графика</a>.</div>
+<div>Выдуманные значения</div><div>Правдоподобное число там, где статья его не приводит. У каждого значения должно быть место в источнике.</div>
+</div>
+
+<h2 id="record">Запишите источник каждого значения</h2>
+<p>Попросите инструмент указывать для каждого значения, где он его нашёл, и сохраните эти столбцы в итоговой таблице:</p>
+<pre class="cmd"><code>doi | страница | табл./рис. | строка/столбец | значение как в статье | единицы как в статье
+    | статистика (SD/SE/ДИ) | n | пересчитанное значение | пересчёт | извлёк | проверил</code></pre>
+<p>Храните значение в исходном виде рядом с пересчитанным. Тогда ошибка пересчёта видна, и читатель может его повторить.</p>
+
+<h2 id="double">Двойное извлечение на выборке</h2>
+<p>Руководство Cochrane рекомендует, чтобы данные извлекали два человека независимо. С ИИ-инструментом практичный вариант такой: инструмент извлекает всё; человек независимо, не глядя на значения ИИ, извлекает данные из выборки статей; затем обе таблицы сверяют по ячейкам. Расхождения решают по источнику и записывают. Если таблица человека систематически отличается от таблицы ИИ, например SE прочитана как SD, ошибка, скорее всего, есть во всех статьях, и всю таблицу нужно пройти заново.</p>
+
+<h2 id="spot">Сколько проверять выборочно</h2>
+<p>Единой нормы нет: всё зависит от того, как будут использованы значения. Разумное правило:</p>
+<ul>
+<li>Каждое значение, входящее в основной анализ или вывод, — сверить с источником.</li>
+<li>Описательные столбцы (страна, метод, год) — проверить случайную выборку, например каждую пятую статью, и каждую статью, где выборка показала ошибку.</li>
+<li>Любая найденная в выборке ошибка расширяет проверку: одна неверная единица — повод посмотреть все единицы в этом столбце.</li>
+</ul>
+<p>Запишите, какие значения проверены и сколько ошибок найдено. Это число — самостоятельный результат.</p>
+
+<h2 id="report">Как описать в статье</h2>
+<p>В методах укажите, какой инструмент и какой версии извлекал данные, что проверил человек (все значения или какую выборку), как решались расхождения и сколько исправлений сделано. Приложите таблицу извлечения с указанием мест в источниках. Именно это JVAR просит в заявлении об использовании ИИ и в дополнительных материалах (<a href="../policy.html">политика по ИИ</a>, <a href="../authors.html">«Авторам»</a>). Утверждения в тексте, опирающиеся на отдельные статьи, стоит проверить так, как описано в руководстве <a href="proverka-tsitirovaniya-ii.html">о проверке цитирования</a>.</p>
+
+<h2 id="more">Похожие руководства</h2>
+<ul><li><a href="sistematicheskiy-obzor-s-ii.html">Систематический обзор с помощью ИИ: что может делать ИИ и что нужно проверить</a></li><li><a href="izvlech-dannye-iz-grafika.html">Как снять данные с графика в статье, чтобы проверить расчёты</a></li><li><a href="sd-ili-sem-oshibka-srednego.html">SD или SEM: что на самом деле показывают ± и планки погрешностей</a></li><li><a href="proverka-tsitirovaniya-ii.html">Говорит ли это источник: проверка цитирования в тексте от ИИ</a></li><li><a href="sukhoe-veshchestvo-pereschet.html">Пересчёт на сухое вещество: результаты и влажность без ошибок</a></li></ul>
+<p><a href="index.html">Все руководства</a></p>
+
+  </article>
+</main>
+<footer class="foot">
+  <span><span lang="en">JVAR is preparing its first issue. Founding organisation, ISSN and editorial board are in preparation.</span><span lang="ru">JVAR готовится к первому выпуску. Учредитель, ISSN и редколлегия в подготовке.</span></span>
+  <span><a href="../publishing.html"><span lang="en">Publishing policy</span><span lang="ru">Издательская политика</span></a> · <a href="../teachers.html"><span lang="en">For teachers</span><span lang="ru">Преподавателям</span></a> · <a href="../guides/"><span lang="en">Guides</span><span lang="ru">Руководства</span></a> · <span lang="en"><a href="../faq.html">Questions</a></span><span lang="ru"><a href="../voprosy.html">Вопросы</a></span> · <a href="https://github.com/roman-shmyrev/jvar/issues"><span lang="en">Report a problem</span><span lang="ru">Сообщить об ошибке</span></a> · <span lang="en">Content CC BY 4.0</span><span lang="ru">Материалы CC BY 4.0</span></span>
+</footer>
+</body>
+</html>

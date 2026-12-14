@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en" data-lang="en" data-content-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The verification report of a paper: what it contains and how to read it — JVAR</title>
+<meta name="title-en" content="The verification report of a paper: what it contains and how to read it — JVAR">
+<meta name="title-ru" content="The verification report of a paper: what it contains and how to read it — JVAR">
+<meta name="description" content="What a JVAR verification report lists: results for references, citations, structure, the AI-use statement and spreadsheets; the status of each field; four levels of evidence; what is not checked; and the SHA-256 fingerprints that tie a report to a file.">
+<link rel="canonical" href="https://jvar.hornadamx.com/guides/verification-report-explained.html">
+<meta property="og:site_name" content="JVAR — Journal of Verified AI Research">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jvar.hornadamx.com/guides/verification-report-explained.html">
+<meta property="og:title" content="The verification report of a paper: what it contains and how to read it — JVAR">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://jvar.hornadamx.com/assets/og-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="JVAR, Journal of Verified AI Research: a verification report with each reference and calculation marked">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="What a JVAR verification report lists: results for references, citations, structure, the AI-use statement and spreadsheets; the status of each field; four levels of evidence; what is not checked; and the SHA-256 fingerprints that tie a report to a file.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/jvar.css?v=0.6.5">
+<script src="../assets/jvar.js?v=0.6.5" defer></script>
+<link rel="alternate" hreflang="en" href="https://jvar.hornadamx.com/guides/verification-report-explained.html">
+<link rel="alternate" hreflang="ru" href="https://jvar.hornadamx.com/guides/otchet-o-proverke-stati.html">
+<link rel="alternate" hreflang="x-default" href="https://jvar.hornadamx.com/guides/verification-report-explained.html">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "The verification report of a paper: what it contains and how to read it", "description": "What a JVAR verification report lists: results for references, citations, structure, the AI-use statement and spreadsheets; the status of each field; four levels of evidence; what is not checked; and the SHA-256 fingerprints that tie a report to a file.", "inLanguage": "en", "datePublished": "2026-12-14", "dateModified": "2026-12-14", "url": "https://jvar.hornadamx.com/guides/verification-report-explained.html", "isAccessibleForFree": true, "license": "https://creativecommons.org/licenses/by/4.0/", "publisher": {"@type": "Organization", "name": "JVAR — Journal of Verified AI Research", "url": "https://jvar.hornadamx.com/"}}</script>
+<script>window.goatcounter={path:function(){return location.pathname}}</script>
+<script data-goatcounter="https://jvar.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<a class="skip" href="#content"><span lang="en">Skip to content</span><span lang="ru">Перейти к содержанию</span></a>
+<header class="chart-head">
+  <a class="brand" href="../index.html"><span class="brand-mark">JVAR</span><span class="brand-name"><span lang="en">Journal of Verified AI Research</span><span lang="ru">Журнал проверенных ИИ-исследований</span></span></a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-aria-en="Open menu" data-aria-ru="Открыть меню" data-aria-en-open="Close menu" data-aria-ru-open="Закрыть меню"><svg viewBox="0 0 20 14" aria-hidden="true"><path d="M1 2 H19 M1 7 H19 M1 12 H19"/></svg><span lang="en">Journal sections</span><span lang="ru">Разделы журнала</span></button>
+  <nav class="channels" id="site-nav" data-aria-en="Journal sections" data-aria-ru="Разделы журнала" aria-label="Journal sections">
+    <a href="../policy.html"><span class="ch">CH01</span><span lang="en">AI policy</span><span lang="ru">Политика ИИ</span></a>
+    <a href="../authors.html"><span class="ch">CH02</span><span lang="en">For authors</span><span lang="ru">Авторам</span></a>
+    <a href="../verification.html"><span class="ch">CH03</span><span lang="en">Verification</span><span lang="ru">Проверка</span></a>
+    <a href="../editors.html"><span class="ch">CH04</span><span lang="en">Editors</span><span lang="ru">Редакция</span></a>
+    <a href="../submit.html"><span class="ch">CH05</span><span lang="en">Submit</span><span lang="ru">Подача</span></a>
+    <a href="../data.html"><span class="ch">CH06</span><span lang="en">Data processing</span><span lang="ru">Обработка данных</span></a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language / Язык"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="ru" aria-pressed="false">RU</button></div>
+</header>
+<main class="doc" id="content">
+  <aside class="doc-rail"><div class="ch-big">CH02</div><details class="toc" open><summary>On this page</summary><ul><li><a href="#purpose"><span lang="en">What the report is for</span><span lang="ru">What the report is for</span></a></li><li><a href="#sections"><span lang="en">What it contains</span><span lang="ru">What it contains</span></a></li><li><a href="#references"><span lang="en">Results for references</span><span lang="ru">Results for references</span></a></li><li><a href="#levels"><span lang="en">Levels of evidence</span><span lang="ru">Levels of evidence</span></a></li><li><a href="#notchecked"><span lang="en">What is not checked</span><span lang="ru">What is not checked</span></a></li><li><a href="#fingerprint"><span lang="en">Number and fingerprint</span><span lang="ru">Number and fingerprint</span></a></li><li><a href="#more"><span lang="en">Related guides</span><span lang="ru">Related guides</span></a></li></ul></details></aside>
+  <article class="doc-body">
+<nav class="crumbs" aria-label="Breadcrumbs"><a href="../index.html">JVAR</a><span aria-hidden="true">/</span><a href="index.html">Guides</a></nav>
+<h1>The verification report of a paper: what it contains and how to read it</h1>
+<p class="hint"><a href="otchet-o-proverke-stati.html" hreflang="ru" lang="ru">Читать по-русски</a></p>
+
+<p class="lede">A verification report records what was checked in a manuscript, against which data, with what result, and what was left unchecked. It is not a decision to publish and not a certificate that the work is correct.</p>
+<p class="readmeta"><span>4 min read</span><span>Published <time datetime="2026-12-14">14 December 2026</time></span><span><a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></span></p>
+
+<h2 id="purpose">What the report is for</h2>
+<p>In JVAR every article is to be published with its report, so that a reader can see which statements about the paper were tested and which rest only on the authors and reviewers. The report is produced by the open program jvar-verify; the authors receive it during review. A <a href="../report-demo.html">full example report</a> on a synthetic manuscript with deliberately planted errors shows the format.</p>
+
+<h2 id="sections">What it contains</h2>
+<div class="req">
+<div>References</div><div>Each reference's DOI looked up in registries (Crossref, then the DOI system, DataCite and three further agencies) and its title, first author and year compared with the registry record.</div>
+<div>In-text citations</div><div>Citations without a matching reference, and references never cited in the text; numbered and author–year styles.</div>
+<div>Transparency</div><div>Whether an AI-use statement is present and whether it names models, with the quote it was found in.</div>
+<div>Structure</div><div>Required sections present or missing, word count, number of references.</div>
+<div>Calculations</div><div>When spreadsheets are attached: recalculation of formulas. Also, where the manuscript has them, activation energy from printed rate constants, p-values from test statistics and table totals.</div>
+<div>AI review</div><div>An advisory first-pass review by Claude against a published checklist, with a note on how it was produced.</div>
+</div>
+
+<h2 id="references">Results for references</h2>
+<p>Each reference gets exactly one result, so the counters always add up to the number of references:</p>
+<div class="req">
+<div>Checked fields match</div><div>The registry record was found and every field that could be compared matches. This is not “reference confirmed”: co-authors, journal, volume and pages are not compared.</div>
+<div>Discrepancies found</div><div>At least one compared field differs. The row shows both values.</div>
+<div>Manual check needed</div><div>No DOI, an unrecognised DOI, an agency that is not covered, a DOI found neither in Crossref nor in the DOI system, a field not recognised with confidence, or a retracted work.</div>
+<div>Registry check not completed</div><div>The registry did not answer; this is a technical status, not a verdict.</div>
+<div>Metadata only</div><div>Only a DOI was given: the record is shown and nothing is compared.</div>
+</div>
+<p>Inside a reference each field has its own status: matches, differs, not given, not recognised, not in registry, not checked. A field absent from the reference is “not given”, never a discrepancy. A DOI absent from Crossref is reported as not found there, which does not mean it does not exist. More in <a href="check-references-doi.html">how to check a reference list</a>.</p>
+
+<h2 id="levels">Levels of evidence</h2>
+<div class="req">
+<div>Found automatically</div><div>An element is present, for example an AI-use statement was found.</div>
+<div>Checked automatically</div><div>A rule was applied to the content, for example the statement names a model.</div>
+<div>Requires manual check</div><div>A person must judge it, for example whether the disclosure is complete and true.</div>
+<div>Checked by a human</div><div>Recorded with the reviewer, the date and the basis.</div>
+</div>
+<p>Read these literally. “Found” is weaker than “checked”, and an item marked for manual check has not been checked by anyone yet. A link to code is reported as “Link to code found. Availability and execution not checked.” The mark “Calculation reproduced automatically” has its own strict condition, explained in <a href="calculation-reproduced-meaning.html">what “calculation reproduced” means</a>.</p>
+
+<h2 id="notchecked">What is not checked</h2>
+<p>Every report has a section that says so. Typical entries: whether the measurements, data and models are correct and whether the conclusions follow from them; co-authors, journal, volume and pages of references; whether a source supports the claim it is cited for. These remain the work of the editor and reviewers. A metadata check does not confirm the scientific conclusions of a paper.</p>
+
+<h2 id="fingerprint">Number and fingerprint</h2>
+<p>A prototype format adds a report number, the date of issue, the program version and the SHA-256 fingerprint of every checked file. Changing a file by even one character changes its fingerprint, so anyone can confirm that the file they hold is the file that was checked. The sample report № 2026-000, made from a synthetic manuscript, does this in the browser without uploading the file. Without the page:</p>
+<pre class="cmd"><code>Get-FileHash manuscript.docx      # Windows PowerShell
+sha256sum manuscript.docx          # Linux, macOS</code></pre>
+<p>Who receives numbered reports and on what terms is not yet decided, so the format is not offered as a service. Authors can produce the same automated report for their own manuscript: see <a href="check-paper-before-submission.html">checking your paper before submission</a>.</p>
+
+<h2 id="more">Related guides</h2>
+<ul><li><a href="about-jvar-journal.html">JVAR, the Journal of Verified AI Research: how it works and what it publishes</a></li><li><a href="calculation-reproduced-meaning.html">What “calculation reproduced” means and why it is a rare mark</a></li><li><a href="check-references-doi.html">How to check a reference list and its DOIs</a></li><li><a href="check-paper-before-submission.html">How to check your own paper before submission: free, with a report</a></li><li><a href="ai-use-statement.html">How to write an AI-use statement for a research paper</a></li></ul>
+<p><a href="index.html">All guides</a></p>
+
+  </article>
+</main>
+<footer class="foot">
+  <span><span lang="en">JVAR is preparing its first issue. Founding organisation, ISSN and editorial board are in preparation.</span><span lang="ru">JVAR готовится к первому выпуску. Учредитель, ISSN и редколлегия в подготовке.</span></span>
+  <span><a href="../publishing.html"><span lang="en">Publishing policy</span><span lang="ru">Издательская политика</span></a> · <a href="../teachers.html"><span lang="en">For teachers</span><span lang="ru">Преподавателям</span></a> · <a href="../guides/"><span lang="en">Guides</span><span lang="ru">Руководства</span></a> · <span lang="en"><a href="../faq.html">Questions</a></span><span lang="ru"><a href="../voprosy.html">Вопросы</a></span> · <a href="https://github.com/roman-shmyrev/jvar/issues"><span lang="en">Report a problem</span><span lang="ru">Сообщить об ошибке</span></a> · <span lang="en">Content CC BY 4.0</span><span lang="ru">Материалы CC BY 4.0</span></span>
+</footer>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ru" data-lang="ru" data-content-lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GigaChat и YandexGPT в научной работе: что учесть — JVAR</title>
+<meta name="title-en" content="GigaChat и YandexGPT в научной работе: что учесть — JVAR">
+<meta name="title-ru" content="GigaChat и YandexGPT в научной работе: что учесть — JVAR">
+<meta name="description" content="Для российских чат-ботов в статье или ВКР действуют те же правила, что для любой модели: раскрыть модель, версию и режим, проверить каждый источник и каждое число, прочитать условия сервиса об обработке данных. Что этот сайт измерил на текстах GigaChat и YandexGPT (Алисы).">
+<link rel="canonical" href="https://jvar.hornadamx.com/guides/gigachat-yandexgpt-v-nauke.html">
+<meta property="og:site_name" content="JVAR — Journal of Verified AI Research">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jvar.hornadamx.com/guides/gigachat-yandexgpt-v-nauke.html">
+<meta property="og:title" content="GigaChat и YandexGPT в научной работе: что учесть — JVAR">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:image" content="https://jvar.hornadamx.com/assets/og-ru.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="JVAR, Journal of Verified AI Research: a verification report with each reference and calculation marked">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Для российских чат-ботов в статье или ВКР действуют те же правила, что для любой модели: раскрыть модель, версию и режим, проверить каждый источник и каждое число, прочитать условия сервиса об обработке данных. Что этот сайт измерил на текстах GigaChat и YandexGPT (Алисы).">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/jvar.css?v=0.6.5">
+<script src="../assets/jvar.js?v=0.6.5" defer></script>
+<link rel="alternate" hreflang="en" href="https://jvar.hornadamx.com/guides/gigachat-yandexgpt-research.html">
+<link rel="alternate" hreflang="ru" href="https://jvar.hornadamx.com/guides/gigachat-yandexgpt-v-nauke.html">
+<link rel="alternate" hreflang="x-default" href="https://jvar.hornadamx.com/guides/gigachat-yandexgpt-research.html">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "GigaChat и YandexGPT в научной работе: что учесть", "description": "Для российских чат-ботов в статье или ВКР действуют те же правила, что для любой модели: раскрыть модель, версию и режим, проверить каждый источник и каждое число, прочитать условия сервиса об обработке данных. Что этот сайт измерил на текстах GigaChat и YandexGPT (Алисы).", "inLanguage": "ru", "datePublished": "2026-12-14", "dateModified": "2026-12-14", "url": "https://jvar.hornadamx.com/guides/gigachat-yandexgpt-v-nauke.html", "isAccessibleForFree": true, "license": "https://creativecommons.org/licenses/by/4.0/", "publisher": {"@type": "Organization", "name": "JVAR — Journal of Verified AI Research", "url": "https://jvar.hornadamx.com/"}}</script>
+<script>window.goatcounter={path:function(){return location.pathname}}</script>
+<script data-goatcounter="https://jvar.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<a class="skip" href="#content"><span lang="en">Skip to content</span><span lang="ru">Перейти к содержанию</span></a>
+<header class="chart-head">
+  <a class="brand" href="../index.html"><span class="brand-mark">JVAR</span><span class="brand-name"><span lang="en">Journal of Verified AI Research</span><span lang="ru">Журнал проверенных ИИ-исследований</span></span></a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-aria-en="Open menu" data-aria-ru="Открыть меню" data-aria-en-open="Close menu" data-aria-ru-open="Закрыть меню"><svg viewBox="0 0 20 14" aria-hidden="true"><path d="M1 2 H19 M1 7 H19 M1 12 H19"/></svg><span lang="en">Journal sections</span><span lang="ru">Разделы журнала</span></button>
+  <nav class="channels" id="site-nav" data-aria-en="Journal sections" data-aria-ru="Разделы журнала" aria-label="Journal sections">
+    <a href="../policy.html"><span class="ch">CH01</span><span lang="en">AI policy</span><span lang="ru">Политика ИИ</span></a>
+    <a href="../authors.html"><span class="ch">CH02</span><span lang="en">For authors</span><span lang="ru">Авторам</span></a>
+    <a href="../verification.html"><span class="ch">CH03</span><span lang="en">Verification</span><span lang="ru">Проверка</span></a>
+    <a href="../editors.html"><span class="ch">CH04</span><span lang="en">Editors</span><span lang="ru">Редакция</span></a>
+    <a href="../submit.html"><span class="ch">CH05</span><span lang="en">Submit</span><span lang="ru">Подача</span></a>
+    <a href="../data.html"><span class="ch">CH06</span><span lang="en">Data processing</span><span lang="ru">Обработка данных</span></a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language / Язык"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="ru" aria-pressed="false">RU</button></div>
+</header>
+<main class="doc" id="content">
+  <aside class="doc-rail"><div class="ch-big">CH02</div><details class="toc" open><summary>На этой странице</summary><ul><li><a href="#same-rules"><span lang="en">Те же правила, что для любой модели</span><span lang="ru">Те же правила, что для любой модели</span></a></li><li><a href="#disclose"><span lang="en">Что раскрыть</span><span lang="ru">Что раскрыть</span></a></li><li><a href="#check"><span lang="en">Что проверить</span><span lang="ru">Что проверить</span></a></li><li><a href="#data"><span lang="en">Данные и условия сервиса</span><span lang="ru">Данные и условия сервиса</span></a></li><li><a href="#detector"><span lang="en">Что измерил этот сайт</span><span lang="ru">Что измерил этот сайт</span></a></li><li><a href="#language"><span lang="en">Русский и английский текст</span><span lang="ru">Русский и английский текст</span></a></li><li><a href="#more"><span lang="en">Похожие руководства</span><span lang="ru">Похожие руководства</span></a></li></ul></details></aside>
+  <article class="doc-body">
+<nav class="crumbs" aria-label="Навигационная цепочка"><a href="../index.html">JVAR</a><span aria-hidden="true">/</span><a href="index.html">Руководства</a></nav>
+<h1>GigaChat и YandexGPT в научной работе: что учесть</h1>
+<p class="hint"><a href="gigachat-yandexgpt-research.html" hreflang="en" lang="en">Read in English</a></p>
+
+<p class="lede">GigaChat (Сбер) и YandexGPT, с которым работают через Алису (Яндекс), — чат-боты, к которым многие русскоязычные студенты и исследователи обращаются в первую очередь. В статье или ВКР с ними нужно обращаться так же, как с ChatGPT или Claude: сказать, как они использовались, и проверить то, что они выдали.</p>
+<p class="readmeta"><span>Чтение — 4 мин</span><span>Опубликовано <time datetime="2026-12-14">14 декабря 2026</time></span><span><a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></span></p>
+
+<h2 id="same-rules">Те же правила, что для любой модели</h2>
+<p>Правила журналов и вузов об ИИ редко называют конкретные модели. Они требуют, чтобы за содержание отвечал человек, чтобы ИИ не указывался автором, чтобы его использование было раскрыто, а источники и данные были настоящими. Отечественная модель от этих правил не освобождена и особого доверия не получает. <a href="../policy.html">Политика JVAR по ИИ</a> одинаково относится к любой модели.</p>
+
+<h2 id="disclose">Что раскрыть</h2>
+<div class="req">
+<div>Модель</div><div>Название так, как его показывает сервис: GigaChat, YandexGPT, Алиса. Если сервис показывает версию или уровень модели, укажите их.</div>
+<div>Дата</div><div>Когда вы ею пользовались. Сервисы обновляют модели, не меняя названия, и дата помогает понять, какая это была модель.</div>
+<div>Режим</div><div>Бесплатная веб-версия, платный тариф, API; был ли включён поиск в интернете или чтение файлов.</div>
+<div>Роль</div><div>Что она делала: черновик текста, перевод, подбор литературы, расчёт, код.</div>
+<div>Проверка</div><div>Что вы проверили сами: открыли источники, пересчитали числа, отредактировали текст.</div>
+</div>
+<p>Пример: «GigaChat (бесплатная веб-версия, 10–20 ноября 2026 г.) предложил структуру введения; текст полностью переписан автором, каждый источник найден и прочитан автором». См. <a href="zayavlenie-ob-ispolzovanii-ii.html">как написать заявление об использовании ИИ</a> и <a href="kak-soslatsya-na-chatgpt.html">как сослаться на чат-бот</a>.</p>
+
+<h2 id="check">Что проверить</h2>
+<p>Все языковые модели порождают текст, предсказывая вероятное продолжение, поэтому любая из них может выдумать источник, исказить цитату или ошибиться в числе; см. <a href="pochemu-neyroset-vydumyvaet.html">почему нейросеть выдумывает</a>. Как часто это делают GigaChat и YandexGPT, этот сайт не измерял и ничего об этом не утверждает.</p>
+<ul>
+<li>Откройте каждый предложенный источник; сверьте название, первого автора и год с реестром (<a href="../verification.html">как проверяются источники</a>).</li>
+<li>Пересчитайте каждую цифру по указанным исходным данным; см. <a href="proverka-raschetov-chatgpt.html">проверку расчётов ИИ</a>.</li>
+<li>Проверьте, что цитируемая статья говорит то, что ей приписывает текст.</li>
+<li>Уберите остатки чата: обращения к вам, заготовки в квадратных скобках, звёздочки Markdown; см. <a href="sledy-chatgpt-v-tekste.html">следы чат-бота в тексте</a>.</li>
+</ul>
+
+<h2 id="data">Данные и условия сервиса</h2>
+<p>Что происходит с введённым текстом, зависит от пользовательского соглашения и политики конфиденциальности сервиса, а также от тарифа: у бесплатных веб-версий, платных тарифов и API для организаций условия хранения и использования запросов для улучшения моделей часто разные. Прочитайте действующие условия сами, прежде чем вставлять неопубликованные результаты, рукопись на рецензии или чужие персональные данные.</p>
+<p>Рецензент не должен вставлять рукопись в какой-либо чат-бот без разрешения журнала; см. <a href="mozhet-li-retsenzent-ispolzovat-ii.html">может ли рецензент использовать ChatGPT</a>. Преподавателю не стоит вставлять туда работы студентов; см. <a href="proverka-rabot-bez-zagruzki-na-server.html">проверку работ без загрузки на сервер</a>.</p>
+
+<h2 id="detector">Что измерил этот сайт</h2>
+<p>Оценку по стилю на <a href="../teachers.html">странице для преподавателей</a> проверяли на текстах этих чат-ботов, собранных в бесплатных веб-версиях по тем же заданиям, что и для других моделей (аннотации, введения курсовых, аннотации с просьбой «не звучать как нейросеть»):</p>
+<ul>
+<li>YandexGPT (Алиса), 19 текстов: модель, обученная без них, нашла 9 из 19; после добавления в обучение — 16 из 19 при проверке на отложенных частях.</li>
+<li>GigaChat, 14 текстов: 13 из 14 найдено до обучения на них; 12 из 14 на отложенных частях после.</li>
+<li>10 текстов GigaChat и модели OpenAI, переписанных YandexGPT «как студент»: найдены все 10.</li>
+<li>113 выпускных работ 2016–2017 гг., написанных до чат-ботов: отмечено 1,8 % фрагментов, ни одна работа не набрала 15 %.</li>
+</ul>
+<p>Цифры опираются на 14–19 текстов каждого чат-бота и меняются на несколько процентов от обучения к обучению. Текст ИИ, переписанный человеком вручную, не проверялся. На странице оценка помечена «может ошибаться» и доказательством не является; см. <a href="detektory-ii-teksta.html">почему детекторам ИИ нельзя доверять</a>.</p>
+
+<h2 id="language">Русский и английский текст</h2>
+<p>Модель, хорошо пишущая по-русски, может небрежно переводить термины, единицы и десятичные разделители. Если вы переводите чат-ботом аннотацию или статью, сверьте в результате термины своей области, числа и единицы; см. <a href="perevod-nauchnoy-stati-s-ii.html">перевод научной статьи с помощью ИИ</a>. JVAR принимает рукописи на английском или русском языке.</p>
+
+<h2 id="more">Похожие руководства</h2>
+<ul><li><a href="zayavlenie-ob-ispolzovanii-ii.html">Как написать заявление об использовании ИИ в научной статье</a></li><li><a href="kak-soslatsya-na-chatgpt.html">Как сослаться на ChatGPT в статье или дипломе — и когда этого делать не нужно</a></li><li><a href="detektory-ii-teksta.html">Детекторы ИИ-текста: почему им нельзя верить и что проверять вместо них</a></li><li><a href="perevod-nauchnoy-stati-s-ii.html">Перевод научной статьи с помощью ИИ: как не исказить смысл</a></li><li><a href="prompty-dlya-nauchnoy-raboty.html">Промпты для научной работы: как спрашивать ИИ, чтобы ответ можно было проверить</a></li></ul>
+<p><a href="index.html">Все руководства</a></p>
+
+  </article>
+</main>
+<footer class="foot">
+  <span><span lang="en">JVAR is preparing its first issue. Founding organisation, ISSN and editorial board are in preparation.</span><span lang="ru">JVAR готовится к первому выпуску. Учредитель, ISSN и редколлегия в подготовке.</span></span>
+  <span><a href="../publishing.html"><span lang="en">Publishing policy</span><span lang="ru">Издательская политика</span></a> · <a href="../teachers.html"><span lang="en">For teachers</span><span lang="ru">Преподавателям</span></a> · <a href="../guides/"><span lang="en">Guides</span><span lang="ru">Руководства</span></a> · <span lang="en"><a href="../faq.html">Questions</a></span><span lang="ru"><a href="../voprosy.html">Вопросы</a></span> · <a href="https://github.com/roman-shmyrev/jvar/issues"><span lang="en">Report a problem</span><span lang="ru">Сообщить об ошибке</span></a> · <span lang="en">Content CC BY 4.0</span><span lang="ru">Материалы CC BY 4.0</span></span>
+</footer>
+</body>
+</html>

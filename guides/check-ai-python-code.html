@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en" data-lang="en" data-content-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checking Python code written by AI for a research paper — JVAR</title>
+<meta name="title-en" content="Checking Python code written by AI for a research paper — JVAR">
+<meta name="title-ru" content="Checking Python code written by AI for a research paper — JVAR">
+<meta name="description" content="Code from an AI assistant usually runs, which is exactly why its errors survive. Concrete checks with short examples: units and kelvin, ln versus log10, Python rounding, pandas silently skipping missing values, slicing off by one, hard-coded numbers, random seeds, known-answer tests and library versions.">
+<link rel="canonical" href="https://jvar.hornadamx.com/guides/check-ai-python-code.html">
+<meta property="og:site_name" content="JVAR — Journal of Verified AI Research">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jvar.hornadamx.com/guides/check-ai-python-code.html">
+<meta property="og:title" content="Checking Python code written by AI for a research paper — JVAR">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://jvar.hornadamx.com/assets/og-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="JVAR, Journal of Verified AI Research: a verification report with each reference and calculation marked">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Code from an AI assistant usually runs, which is exactly why its errors survive. Concrete checks with short examples: units and kelvin, ln versus log10, Python rounding, pandas silently skipping missing values, slicing off by one, hard-coded numbers, random seeds, known-answer tests and library versions.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/jvar.css?v=0.6.5">
+<script src="../assets/jvar.js?v=0.6.5" defer></script>
+<link rel="alternate" hreflang="en" href="https://jvar.hornadamx.com/guides/check-ai-python-code.html">
+<link rel="alternate" hreflang="ru" href="https://jvar.hornadamx.com/guides/proverka-koda-python-ot-ii.html">
+<link rel="alternate" hreflang="x-default" href="https://jvar.hornadamx.com/guides/check-ai-python-code.html">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Checking Python code written by AI for a research paper", "description": "Code from an AI assistant usually runs, which is exactly why its errors survive. Concrete checks with short examples: units and kelvin, ln versus log10, Python rounding, pandas silently skipping missing values, slicing off by one, hard-coded numbers, random seeds, known-answer tests and library versions.", "inLanguage": "en", "datePublished": "2026-12-14", "dateModified": "2026-12-14", "url": "https://jvar.hornadamx.com/guides/check-ai-python-code.html", "isAccessibleForFree": true, "license": "https://creativecommons.org/licenses/by/4.0/", "publisher": {"@type": "Organization", "name": "JVAR — Journal of Verified AI Research", "url": "https://jvar.hornadamx.com/"}}</script>
+<script>window.goatcounter={path:function(){return location.pathname}}</script>
+<script data-goatcounter="https://jvar.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<a class="skip" href="#content"><span lang="en">Skip to content</span><span lang="ru">Перейти к содержанию</span></a>
+<header class="chart-head">
+  <a class="brand" href="../index.html"><span class="brand-mark">JVAR</span><span class="brand-name"><span lang="en">Journal of Verified AI Research</span><span lang="ru">Журнал проверенных ИИ-исследований</span></span></a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-aria-en="Open menu" data-aria-ru="Открыть меню" data-aria-en-open="Close menu" data-aria-ru-open="Закрыть меню"><svg viewBox="0 0 20 14" aria-hidden="true"><path d="M1 2 H19 M1 7 H19 M1 12 H19"/></svg><span lang="en">Journal sections</span><span lang="ru">Разделы журнала</span></button>
+  <nav class="channels" id="site-nav" data-aria-en="Journal sections" data-aria-ru="Разделы журнала" aria-label="Journal sections">
+    <a href="../policy.html"><span class="ch">CH01</span><span lang="en">AI policy</span><span lang="ru">Политика ИИ</span></a>
+    <a href="../authors.html"><span class="ch">CH02</span><span lang="en">For authors</span><span lang="ru">Авторам</span></a>
+    <a href="../verification.html"><span class="ch">CH03</span><span lang="en">Verification</span><span lang="ru">Проверка</span></a>
+    <a href="../editors.html"><span class="ch">CH04</span><span lang="en">Editors</span><span lang="ru">Редакция</span></a>
+    <a href="../submit.html"><span class="ch">CH05</span><span lang="en">Submit</span><span lang="ru">Подача</span></a>
+    <a href="../data.html"><span class="ch">CH06</span><span lang="en">Data processing</span><span lang="ru">Обработка данных</span></a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language / Язык"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="ru" aria-pressed="false">RU</button></div>
+</header>
+<main class="doc" id="content">
+  <aside class="doc-rail"><div class="ch-big">CH02</div><details class="toc" open><summary>On this page</summary><ul><li><a href="#runs"><span lang="en">Runs is not correct</span><span lang="ru">Runs is not correct</span></a></li><li><a href="#units"><span lang="en">Units and logarithms</span><span lang="ru">Units and logarithms</span></a></li><li><a href="#rounding"><span lang="en">Rounding and division</span><span lang="ru">Rounding and division</span></a></li><li><a href="#pandas"><span lang="en">Missing values and slicing</span><span lang="ru">Missing values and slicing</span></a></li><li><a href="#hidden"><span lang="en">Hidden numbers and seeds</span><span lang="ru">Hidden numbers and seeds</span></a></li><li><a href="#tests"><span lang="en">Hand calculation and tests</span><span lang="ru">Hand calculation and tests</span></a></li><li><a href="#versions"><span lang="en">Versions and files</span><span lang="ru">Versions and files</span></a></li><li><a href="#more"><span lang="en">Related guides</span><span lang="ru">Related guides</span></a></li></ul></details></aside>
+  <article class="doc-body">
+<nav class="crumbs" aria-label="Breadcrumbs"><a href="../index.html">JVAR</a><span aria-hidden="true">/</span><a href="index.html">Guides</a></nav>
+<h1>Checking Python code written by AI for a research paper</h1>
+<p class="hint"><a href="proverka-koda-python-ot-ii.html" hreflang="ru" lang="ru">Читать по-русски</a></p>
+
+<p class="lede">Code written by an AI assistant almost always runs and prints a number of the right size. That is why its mistakes reach the paper: nothing fails. The checks below take an hour for a typical analysis script and catch most of the errors that matter.</p>
+<p class="readmeta"><span>4 min read</span><span>Published <time datetime="2026-12-14">14 December 2026</time></span><span><a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></span></p>
+
+<h2 id="runs">Runs is not correct</h2>
+<p>Read the code line by line before trusting the output, and ask the assistant to explain any line you do not understand. Then check the result independently: by hand for one case, with a test whose answer is known, or in a different tool. For numbers produced by a chat without code, see <a href="verify-chatgpt-calculations.html">checking ChatGPT's calculations</a>.</p>
+
+<h2 id="units">Units and logarithms</h2>
+<p>Temperature in the Arrhenius equation must be in kelvin, and the logarithm must match the formula. Both errors give a plausible number:</p>
+<pre class="cmd"><code>import math
+k1, k2 = 0.012, 0.045      # 1/min at 50 and 70 °C
+T1, T2 = 323.15, 343.15    # K
+R = 8.314                  # J/(mol·K)
+
+Ea = R * math.log(k2 / k1) / (1/T1 - 1/T2)        # natural log
+print(round(Ea / 1000, 1))                         # 60.9 kJ/mol
+
+Ea_log10 = R * math.log10(k2 / k1) / (1/T1 - 1/T2)
+print(round(Ea_log10 / 1000, 1))                   # 26.5, 2.303 times too small
+
+Ea_celsius = R * math.log(k2 / k1) / (1/50 - 1/70)
+print(round(Ea_celsius / 1000, 3))                 # 1.923, meaningless</code></pre>
+<p>In Python and NumPy <code>log</code> is the natural logarithm; in Excel <code>LOG</code> is base 10 and <code>LN</code> is natural. More on this in <a href="activation-energy-units.html">activation energy and units</a>. Also check that concentrations, times and masses are in one unit system throughout, and that the units of the output are written next to it.</p>
+
+<h2 id="rounding">Rounding and division</h2>
+<pre class="cmd"><code>print(round(2.5), round(3.5))   # 2 4: halves go to the even number
+print(round(0.125, 2))          # 0.12; Excel ROUND gives 0.13
+print(7 // 2, -7 // 2)          # 3 -4: floor division, not truncation
+print(int(-3.5))                # -3</code></pre>
+<p>Round only for display, at the end. If the paper's numbers must match a spreadsheet, use <code>decimal</code> with <code>ROUND_HALF_UP</code>. How many digits to report is covered in <a href="significant-figures-mean-sd.html">significant figures</a>.</p>
+
+<h2 id="pandas">Missing values and slicing</h2>
+<pre class="cmd"><code>import pandas as pd
+s = pd.Series([4.1, 4.3, None, 4.2])
+print(round(s.mean(), 2))        # 4.2: the mean of 3 values, not 4
+print(s.count(), len(s))         # 3 4
+print(s.mean(skipna=False))      # nan
+
+df = pd.DataFrame({"t": [0, 10, 20, 30, 40]})
+print(len(df.iloc[0:3]))         # 3: end excluded
+print(len(df.loc[0:3]))          # 4: end included</code></pre>
+<p>pandas skips missing values in <code>mean</code>, <code>std</code> and <code>sum</code> without a warning, so n in the paper may not be the n used. Print <code>count()</code> next to every mean. With slices, check the first and last row that actually went into a fit, especially when the code drops “the first point” or “the last day”.</p>
+
+<h2 id="hidden">Hidden numbers and seeds</h2>
+<ul>
+<li>Search the code for literal numbers. A value typed in (<code>Ea = 65.2</code>, <code>n = 3</code>, a density, a molar mass) instead of read from the data may be a guess or a leftover from an example.</li>
+<li>Check that the file read is the file you think, and that no rows are filtered out silently (<code>dropna</code>, <code>query</code>, merges that lose unmatched rows: compare row counts before and after).</li>
+<li>For anything random (bootstrap, Monte Carlo, train/test split), fix the seed and report it, so that the numbers can be reproduced: <code>rng = np.random.default_rng(42)</code>.</li>
+</ul>
+
+<h2 id="tests">Hand calculation and known-answer tests</h2>
+<p>Take one row of data and calculate it by hand or in a spreadsheet. Then add a test with an answer you know without the code:</p>
+<pre class="cmd"><code>import math
+
+def first_order_k(c0, c, t):
+    return math.log(c0 / c) / t
+
+# half of the substance lost in 10 min: k must be ln 2 / 10
+assert abs(first_order_k(100, 50, 10) - math.log(2) / 10) &lt; 1e-12</code></pre>
+<p>Good known answers: a half-life, a published worked example, a data set generated from known parameters that the fit must recover.</p>
+
+<h2 id="versions">Versions and files</h2>
+<p>Record the Python and library versions (<code>pip freeze &gt; requirements.txt</code>), since defaults change between releases. Attach the code, the input data and the output to the paper; see <a href="supplementary-files-ai-work-log.html">supplementary files and an AI work log</a>. JVAR asks for all code and files needed to reproduce the results (<a href="../policy.html">AI policy</a>); running submitted code is in development in the verification program, while attached Excel workbooks can already be recalculated, see <a href="../verification.html">verification</a>.</p>
+
+<h2 id="more">Related guides</h2>
+<ul><li><a href="verify-chatgpt-calculations.html">Can you trust ChatGPT&#x27;s calculations? How to check numbers and code from AI</a></li><li><a href="activation-energy-units.html">Activation energy from the Arrhenius equation: units and common errors</a></li><li><a href="check-spreadsheet-calculations.html">How to check the spreadsheet calculations behind a paper</a></li><li><a href="supplementary-files-ai-work-log.html">What to attach to a computational paper: calculation files and an AI work log</a></li><li><a href="significant-figures-mean-sd.html">How many decimals to report: significant figures for mean ± SD and fitted parameters</a></li></ul>
+<p><a href="index.html">All guides</a></p>
+
+  </article>
+</main>
+<footer class="foot">
+  <span><span lang="en">JVAR is preparing its first issue. Founding organisation, ISSN and editorial board are in preparation.</span><span lang="ru">JVAR готовится к первому выпуску. Учредитель, ISSN и редколлегия в подготовке.</span></span>
+  <span><a href="../publishing.html"><span lang="en">Publishing policy</span><span lang="ru">Издательская политика</span></a> · <a href="../teachers.html"><span lang="en">For teachers</span><span lang="ru">Преподавателям</span></a> · <a href="../guides/"><span lang="en">Guides</span><span lang="ru">Руководства</span></a> · <span lang="en"><a href="../faq.html">Questions</a></span><span lang="ru"><a href="../voprosy.html">Вопросы</a></span> · <a href="https://github.com/roman-shmyrev/jvar/issues"><span lang="en">Report a problem</span><span lang="ru">Сообщить об ошибке</span></a> · <span lang="en">Content CC BY 4.0</span><span lang="ru">Материалы CC BY 4.0</span></span>
+</footer>
+</body>
+</html>

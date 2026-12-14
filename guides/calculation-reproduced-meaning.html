@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en" data-lang="en" data-content-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What “calculation reproduced” means and why it is a rare mark — JVAR</title>
+<meta name="title-en" content="What “calculation reproduced” means and why it is a rare mark — JVAR">
+<meta name="title-ru" content="What “calculation reproduced” means and why it is a rare mark — JVAR">
+<meta name="description" content="In a JVAR verification report “Calculation reproduced automatically” appears only when every formula cell of a spreadsheet was recalculated and matched its saved value. What counts, what does not, what the mark does not prove, and why most spreadsheets do not get it.">
+<link rel="canonical" href="https://jvar.hornadamx.com/guides/calculation-reproduced-meaning.html">
+<meta property="og:site_name" content="JVAR — Journal of Verified AI Research">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jvar.hornadamx.com/guides/calculation-reproduced-meaning.html">
+<meta property="og:title" content="What “calculation reproduced” means and why it is a rare mark — JVAR">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://jvar.hornadamx.com/assets/og-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="JVAR, Journal of Verified AI Research: a verification report with each reference and calculation marked">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="In a JVAR verification report “Calculation reproduced automatically” appears only when every formula cell of a spreadsheet was recalculated and matched its saved value. What counts, what does not, what the mark does not prove, and why most spreadsheets do not get it.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/jvar.css?v=0.6.5">
+<script src="../assets/jvar.js?v=0.6.5" defer></script>
+<link rel="alternate" hreflang="en" href="https://jvar.hornadamx.com/guides/calculation-reproduced-meaning.html">
+<link rel="alternate" hreflang="ru" href="https://jvar.hornadamx.com/guides/raschet-vosproizveden.html">
+<link rel="alternate" hreflang="x-default" href="https://jvar.hornadamx.com/guides/calculation-reproduced-meaning.html">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "What “calculation reproduced” means and why it is a rare mark", "description": "In a JVAR verification report “Calculation reproduced automatically” appears only when every formula cell of a spreadsheet was recalculated and matched its saved value. What counts, what does not, what the mark does not prove, and why most spreadsheets do not get it.", "inLanguage": "en", "datePublished": "2026-12-14", "dateModified": "2026-12-14", "url": "https://jvar.hornadamx.com/guides/calculation-reproduced-meaning.html", "isAccessibleForFree": true, "license": "https://creativecommons.org/licenses/by/4.0/", "publisher": {"@type": "Organization", "name": "JVAR — Journal of Verified AI Research", "url": "https://jvar.hornadamx.com/"}}</script>
+<script>window.goatcounter={path:function(){return location.pathname}}</script>
+<script data-goatcounter="https://jvar.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<a class="skip" href="#content"><span lang="en">Skip to content</span><span lang="ru">Перейти к содержанию</span></a>
+<header class="chart-head">
+  <a class="brand" href="../index.html"><span class="brand-mark">JVAR</span><span class="brand-name"><span lang="en">Journal of Verified AI Research</span><span lang="ru">Журнал проверенных ИИ-исследований</span></span></a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-aria-en="Open menu" data-aria-ru="Открыть меню" data-aria-en-open="Close menu" data-aria-ru-open="Закрыть меню"><svg viewBox="0 0 20 14" aria-hidden="true"><path d="M1 2 H19 M1 7 H19 M1 12 H19"/></svg><span lang="en">Journal sections</span><span lang="ru">Разделы журнала</span></button>
+  <nav class="channels" id="site-nav" data-aria-en="Journal sections" data-aria-ru="Разделы журнала" aria-label="Journal sections">
+    <a href="../policy.html"><span class="ch">CH01</span><span lang="en">AI policy</span><span lang="ru">Политика ИИ</span></a>
+    <a href="../authors.html"><span class="ch">CH02</span><span lang="en">For authors</span><span lang="ru">Авторам</span></a>
+    <a href="../verification.html"><span class="ch">CH03</span><span lang="en">Verification</span><span lang="ru">Проверка</span></a>
+    <a href="../editors.html"><span class="ch">CH04</span><span lang="en">Editors</span><span lang="ru">Редакция</span></a>
+    <a href="../submit.html"><span class="ch">CH05</span><span lang="en">Submit</span><span lang="ru">Подача</span></a>
+    <a href="../data.html"><span class="ch">CH06</span><span lang="en">Data processing</span><span lang="ru">Обработка данных</span></a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language / Язык"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="ru" aria-pressed="false">RU</button></div>
+</header>
+<main class="doc" id="content">
+  <aside class="doc-rail"><div class="ch-big">CH02</div><details class="toc" open><summary>On this page</summary><ul><li><a href="#condition"><span lang="en">The condition</span><span lang="ru">The condition</span></a></li><li><a href="#notcounted"><span lang="en">What does not count</span><span lang="ru">What does not count</span></a></li><li><a href="#meaning"><span lang="en">What it does not prove</span><span lang="ru">What it does not prove</span></a></li><li><a href="#rare"><span lang="en">Why it is rare</span><span lang="ru">Why it is rare</span></a></li><li><a href="#manual"><span lang="en">What goes to manual check</span><span lang="ru">What goes to manual check</span></a></li><li><a href="#prepare"><span lang="en">Preparing a spreadsheet</span><span lang="ru">Preparing a spreadsheet</span></a></li><li><a href="#more"><span lang="en">Related guides</span><span lang="ru">Related guides</span></a></li></ul></details></aside>
+  <article class="doc-body">
+<nav class="crumbs" aria-label="Breadcrumbs"><a href="../index.html">JVAR</a><span aria-hidden="true">/</span><a href="index.html">Guides</a></nav>
+<h1>What “calculation reproduced” means and why it is a rare mark</h1>
+<p class="hint"><a href="raschet-vosproizveden.html" hreflang="ru" lang="ru">Читать по-русски</a></p>
+
+<p class="lede">“Calculation reproduced automatically” is the strongest statement a JVAR verification report makes about numbers. It is given only under one condition, and most spreadsheets, including correct ones, do not meet it.</p>
+<p class="readmeta"><span>3 min read</span><span>Published <time datetime="2026-12-14">14 December 2026</time></span><span><a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></span></p>
+
+<h2 id="condition">The condition</h2>
+<p>The program jvar-verify opens the attached workbook (.xlsx or .xlsm), recalculates every formula with an independent engine and compares each result with the value saved in the file. The mark appears only when every formula cell was recalculated and every one matched. The report records the environment, the file version and the tolerance used. If even one cell could not be compared, the report says “Calculation not fully reproduced” and names the cells and the reason.</p>
+<pre class="cmd"><code>pip install "jvar-verify[calc]"
+jvar-verify manuscript.docx --calc results.xlsx --out report.html</code></pre>
+
+<h2 id="notcounted">What does not count</h2>
+<ul>
+<li>A link to code or a repository. The report says “Link to code found. Availability and execution not checked.”</li>
+<li>A statement in the paper that the results are reproducible.</li>
+<li>A spreadsheet that contains only values. With no formulas there is nothing to recalculate.</li>
+<li>Most of the cells matching. “Most” is reported as not fully reproduced.</li>
+<li>Code. Running submitted code is listed on the <a href="../verification.html">verification page</a> as in development.</li>
+</ul>
+
+<h2 id="meaning">What the mark does not prove</h2>
+<p>It shows that the formulas in the file give the numbers saved in the file. It does not show that the input data are right, that the model fits the problem, that the units are consistent, or that the numbers in the manuscript are the ones in the spreadsheet. A wrong formula applied consistently reproduces perfectly. Those questions belong to the reviewers; some have their own checks, such as <a href="activation-energy-units.html">activation energy from rate constants</a> and <a href="report-statistics-p-values.html">p-values from test statistics</a>.</p>
+
+<h2 id="rare">Why it is rare</h2>
+<p>The recalculation was tried on 98 open workbooks from Zenodo. 26 were reproduced; 64 had no formulas at all, only values pasted from elsewhere; 8 went to manual check with the reason stated; none was reported as failing. So about a quarter of real published spreadsheets earn the mark, and the main reason is not error but the absence of formulas. A spreadsheet whose numbers were computed in another program and pasted in as values cannot be reproduced by recalculation, however correct it is.</p>
+
+<h2 id="manual">What goes to manual check</h2>
+<div class="req">
+<div>Unknown functions and macros</div><div>Functions the engine does not implement, and VBA macros.</div>
+<div>Missing saved values</div><div>Cells with a formula but no saved result to compare with.</div>
+<div>Error values</div><div>Named and compared with the error saved in the file.</div>
+<div>External links</div><div>References to other workbooks.</div>
+<div>Different engines</div><div>Functions computed differently from Excel (LINEST, LOGEST).</div>
+<div>Volatile functions</div><div>RAND, NOW, TODAY change at every recalculation.</div>
+</div>
+
+<h2 id="prepare">Preparing a spreadsheet that can be reproduced</h2>
+<ol>
+<li>Keep the calculation as formulas, from the raw inputs to the final numbers, in one workbook.</li>
+<li>Save the file in Excel or LibreOffice after the last recalculation, so that every formula has a saved value.</li>
+<li>Avoid macros, links to other files and RAND/NOW/TODAY in the cells behind the results.</li>
+<li>Put regression output in cells with SLOPE, INTERCEPT or explicit sums if you can; LINEST goes to manual check.</li>
+<li>Label the sheet and cells that produce each number in the paper.</li>
+</ol>
+<p>More: <a href="check-spreadsheet-calculations.html">checking spreadsheet calculations</a> and <a href="supplementary-files-ai-work-log.html">what to attach to a computational paper</a>.</p>
+
+<h2 id="more">Related guides</h2>
+<ul><li><a href="check-spreadsheet-calculations.html">How to check the spreadsheet calculations behind a paper</a></li><li><a href="verification-report-explained.html">The verification report of a paper: what it contains and how to read it</a></li><li><a href="supplementary-files-ai-work-log.html">What to attach to a computational paper: calculation files and an AI work log</a></li><li><a href="verify-chatgpt-calculations.html">Can you trust ChatGPT&#x27;s calculations? How to check numbers and code from AI</a></li><li><a href="about-jvar-journal.html">JVAR, the Journal of Verified AI Research: how it works and what it publishes</a></li></ul>
+<p><a href="index.html">All guides</a></p>
+
+  </article>
+</main>
+<footer class="foot">
+  <span><span lang="en">JVAR is preparing its first issue. Founding organisation, ISSN and editorial board are in preparation.</span><span lang="ru">JVAR готовится к первому выпуску. Учредитель, ISSN и редколлегия в подготовке.</span></span>
+  <span><a href="../publishing.html"><span lang="en">Publishing policy</span><span lang="ru">Издательская политика</span></a> · <a href="../teachers.html"><span lang="en">For teachers</span><span lang="ru">Преподавателям</span></a> · <a href="../guides/"><span lang="en">Guides</span><span lang="ru">Руководства</span></a> · <span lang="en"><a href="../faq.html">Questions</a></span><span lang="ru"><a href="../voprosy.html">Вопросы</a></span> · <a href="https://github.com/roman-shmyrev/jvar/issues"><span lang="en">Report a problem</span><span lang="ru">Сообщить об ошибке</span></a> · <span lang="en">Content CC BY 4.0</span><span lang="ru">Материалы CC BY 4.0</span></span>
+</footer>
+</body>
+</html>

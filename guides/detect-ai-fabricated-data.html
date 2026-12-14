@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en" data-lang="en" data-content-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data invented by AI: how to tell a real table from a plausible one — JVAR</title>
+<meta name="title-en" content="Data invented by AI: how to tell a real table from a plausible one — JVAR">
+<meta name="title-ru" content="Data invented by AI: how to tell a real table from a plausible one — JVAR">
+<meta name="description" content="Asked for “typical results”, a language model produces a neat table that looks measured. What checks can show that numbers are impossible or suspicious (GRIM, SD and range, repeated decimals, last digits, duplicated rows, physical limits, table against text), what they cannot show, and why the next step is always the raw data.">
+<link rel="canonical" href="https://jvar.hornadamx.com/guides/detect-ai-fabricated-data.html">
+<meta property="og:site_name" content="JVAR — Journal of Verified AI Research">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jvar.hornadamx.com/guides/detect-ai-fabricated-data.html">
+<meta property="og:title" content="Data invented by AI: how to tell a real table from a plausible one — JVAR">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://jvar.hornadamx.com/assets/og-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="JVAR, Journal of Verified AI Research: a verification report with each reference and calculation marked">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Asked for “typical results”, a language model produces a neat table that looks measured. What checks can show that numbers are impossible or suspicious (GRIM, SD and range, repeated decimals, last digits, duplicated rows, physical limits, table against text), what they cannot show, and why the next step is always the raw data.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/jvar.css?v=0.6.5">
+<script src="../assets/jvar.js?v=0.6.5" defer></script>
+<link rel="alternate" hreflang="en" href="https://jvar.hornadamx.com/guides/detect-ai-fabricated-data.html">
+<link rel="alternate" hreflang="ru" href="https://jvar.hornadamx.com/guides/vydumannye-dannye-ii.html">
+<link rel="alternate" hreflang="x-default" href="https://jvar.hornadamx.com/guides/detect-ai-fabricated-data.html">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Data invented by AI: how to tell a real table from a plausible one", "description": "Asked for “typical results”, a language model produces a neat table that looks measured. What checks can show that numbers are impossible or suspicious (GRIM, SD and range, repeated decimals, last digits, duplicated rows, physical limits, table against text), what they cannot show, and why the next step is always the raw data.", "inLanguage": "en", "datePublished": "2026-12-14", "dateModified": "2026-12-14", "url": "https://jvar.hornadamx.com/guides/detect-ai-fabricated-data.html", "isAccessibleForFree": true, "license": "https://creativecommons.org/licenses/by/4.0/", "publisher": {"@type": "Organization", "name": "JVAR — Journal of Verified AI Research", "url": "https://jvar.hornadamx.com/"}}</script>
+<script>window.goatcounter={path:function(){return location.pathname}}</script>
+<script data-goatcounter="https://jvar.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<a class="skip" href="#content"><span lang="en">Skip to content</span><span lang="ru">Перейти к содержанию</span></a>
+<header class="chart-head">
+  <a class="brand" href="../index.html"><span class="brand-mark">JVAR</span><span class="brand-name"><span lang="en">Journal of Verified AI Research</span><span lang="ru">Журнал проверенных ИИ-исследований</span></span></a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-aria-en="Open menu" data-aria-ru="Открыть меню" data-aria-en-open="Close menu" data-aria-ru-open="Закрыть меню"><svg viewBox="0 0 20 14" aria-hidden="true"><path d="M1 2 H19 M1 7 H19 M1 12 H19"/></svg><span lang="en">Journal sections</span><span lang="ru">Разделы журнала</span></button>
+  <nav class="channels" id="site-nav" data-aria-en="Journal sections" data-aria-ru="Разделы журнала" aria-label="Journal sections">
+    <a href="../policy.html"><span class="ch">CH01</span><span lang="en">AI policy</span><span lang="ru">Политика ИИ</span></a>
+    <a href="../authors.html"><span class="ch">CH02</span><span lang="en">For authors</span><span lang="ru">Авторам</span></a>
+    <a href="../verification.html"><span class="ch">CH03</span><span lang="en">Verification</span><span lang="ru">Проверка</span></a>
+    <a href="../editors.html"><span class="ch">CH04</span><span lang="en">Editors</span><span lang="ru">Редакция</span></a>
+    <a href="../submit.html"><span class="ch">CH05</span><span lang="en">Submit</span><span lang="ru">Подача</span></a>
+    <a href="../data.html"><span class="ch">CH06</span><span lang="en">Data processing</span><span lang="ru">Обработка данных</span></a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language / Язык"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="ru" aria-pressed="false">RU</button></div>
+</header>
+<main class="doc" id="content">
+  <aside class="doc-rail"><div class="ch-big">CH02</div><details class="toc" open><summary>On this page</summary><ul><li><a href="#how"><span lang="en">How invented tables arise</span><span lang="ru">How invented tables arise</span></a></li><li><a href="#impossible"><span lang="en">Impossible numbers</span><span lang="ru">Impossible numbers</span></a></li><li><a href="#patterns"><span lang="en">Suspicious patterns</span><span lang="ru">Suspicious patterns</span></a></li><li><a href="#benford"><span lang="en">Benford's law</span><span lang="ru">Benford's law</span></a></li><li><a href="#limits"><span lang="en">What this cannot prove</span><span lang="ru">What this cannot prove</span></a></li><li><a href="#next"><span lang="en">What to do</span><span lang="ru">What to do</span></a></li><li><a href="#more"><span lang="en">Related guides</span><span lang="ru">Related guides</span></a></li></ul></details></aside>
+  <article class="doc-body">
+<nav class="crumbs" aria-label="Breadcrumbs"><a href="../index.html">JVAR</a><span aria-hidden="true">/</span><a href="index.html">Guides</a></nav>
+<h1>Data invented by AI: how to tell a real table from a plausible one</h1>
+<p class="hint"><a href="vydumannye-dannye-ii.html" hreflang="ru" lang="ru">Читать по-русски</a></p>
+
+<p class="lede">A language model asked to “fill in typical values” or to “complete the table” will do so without hesitation, and the result looks like measurement: means with one decimal, SDs around a tenth of the mean, letters for significance. Some of these tables can be shown to be impossible. Many cannot. This guide covers both.</p>
+<p class="readmeta"><span>3 min read</span><span>Published <time datetime="2026-12-14">14 December 2026</time></span><span><a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></span></p>
+
+<h2 id="how">How invented tables arise</h2>
+<p>Rarely as deliberate fraud. More often a student asks for an example table and keeps it, a draft placeholder is never replaced, or an AI asked to “reconstruct” values from a figure or a paper fills gaps with guesses. Either way, numbers that nobody measured must not appear as results; JVAR does not accept fabricated data or a calculation presented as an experiment (<a href="../policy.html">AI policy</a>).</p>
+
+<h2 id="impossible">Impossible numbers</h2>
+<div class="req">
+<div>Mean and n</div><div>A mean of integer data (scores, counts) must be a fraction with n in the denominator. The <a href="grim-test-check-means.html">GRIM test</a> checks this in a minute.</div>
+<div>SD and range</div><div>For n values the SD cannot exceed about half the range times √(n/(n−1)). Three values between 4.0 and 5.0 cannot have an SD above 0.58; an SD of 0.9 is impossible.</div>
+<div>Physical limits</div><div>Water activity above 1, moisture plus protein plus fat over 100 g per 100 g, pH outside 0–14, negative concentrations, values beyond the instrument's range or below its stated limit of detection.</div>
+<div>Statistics</div><div>A p-value that does not follow from the reported t or F and degrees of freedom; see <a href="recalculate-p-value-excel.html">recalculating a p-value</a>.</div>
+<div>SD or SEM</div><div>An error that only makes sense as SEM labelled as SD, or the reverse; see <a href="sd-or-sem-error-bars.html">SD or SEM</a>.</div>
+</div>
+
+<h2 id="patterns">Suspicious patterns</h2>
+<p>These are reasons to look closer, not findings:</p>
+<ul>
+<li>The same decimals repeated across rows or columns, or the same SD for every treatment.</li>
+<li>A coefficient of variation that is exactly constant, or replicates that differ by the same step.</li>
+<li>Last digits that are far from evenly spread in a large set of measured values. Too many 0s and 5s usually means reading by eye, which is honest; other strong preferences deserve a question.</li>
+<li>Identical rows, or a block of values repeated elsewhere in the table or in another paper.</li>
+<li>A table that disagrees with the text or the figure. Points read off a plot, as in <a href="extract-data-from-graph.html">extracting data from a graph</a>, can be compared with the table.</li>
+<li>Results that match the hypothesis too well: every trend monotonic, every difference significant, no outliers in a biological material.</li>
+</ul>
+
+<h2 id="benford">Benford's law</h2>
+<p>In some data the first digit is 1 about 30 % of the time and 9 under 5 %. This holds only for values spread over several orders of magnitude, such as microbial counts across many different samples or concentrations of a substance across many products. It does not hold for replicates of one measurement, for pH, for percentages in a narrow range. Even where it applies, a deviation is a weak signal and not proof; honest data deviate too.</p>
+
+<h2 id="limits">What this cannot prove</h2>
+<p>None of these checks proves fabrication. Typing errors, copy-paste mistakes and wrong labels produce the same signs. And a careful fabrication, with noise drawn from a realistic distribution and consistent statistics, passes all of them. What the checks can do is show that a reported number cannot be right as written, which is a question the authors must answer.</p>
+
+<h2 id="next">What to do</h2>
+<ol>
+<li>Write down exactly what is inconsistent, with the calculation, so that someone else can repeat it.</li>
+<li>Ask for the raw data: instrument files, laboratory notebooks, the spreadsheet with individual replicates.</li>
+<li>For your own work or a student's, replace any value that was not measured, or label it clearly as an assumption or a calculated estimate.</li>
+<li>For a published paper, contact the authors first, then the journal; see <a href="report-error-published-paper.html">reporting an error</a>. Describe the inconsistency, not the motive.</li>
+</ol>
+
+<h2 id="more">Related guides</h2>
+<ul><li><a href="grim-test-check-means.html">The GRIM test: checking whether a reported mean is possible</a></li><li><a href="sd-or-sem-error-bars.html">SD or SEM: what the ± and the error bars actually show</a></li><li><a href="recalculate-p-value-excel.html">How to recalculate a p-value from t, F, χ² or r in Excel</a></li><li><a href="extract-data-from-graph.html">How to extract data from a graph in a paper to check its calculations</a></li><li><a href="report-error-published-paper.html">Found an error in a published paper: how to report it properly</a></li></ul>
+<p><a href="index.html">All guides</a></p>
+
+  </article>
+</main>
+<footer class="foot">
+  <span><span lang="en">JVAR is preparing its first issue. Founding organisation, ISSN and editorial board are in preparation.</span><span lang="ru">JVAR готовится к первому выпуску. Учредитель, ISSN и редколлегия в подготовке.</span></span>
+  <span><a href="../publishing.html"><span lang="en">Publishing policy</span><span lang="ru">Издательская политика</span></a> · <a href="../teachers.html"><span lang="en">For teachers</span><span lang="ru">Преподавателям</span></a> · <a href="../guides/"><span lang="en">Guides</span><span lang="ru">Руководства</span></a> · <span lang="en"><a href="../faq.html">Questions</a></span><span lang="ru"><a href="../voprosy.html">Вопросы</a></span> · <a href="https://github.com/roman-shmyrev/jvar/issues"><span lang="en">Report a problem</span><span lang="ru">Сообщить об ошибке</span></a> · <span lang="en">Content CC BY 4.0</span><span lang="ru">Материалы CC BY 4.0</span></span>
+</footer>
+</body>
+</html>
