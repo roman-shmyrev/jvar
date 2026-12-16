@@ -84,8 +84,8 @@
   "en": "AI first-pass review",
   "ru": "Первичная ИИ-рецензия",
   "status": "limited",
-  "note_en": "<a href=\"verification.html#ai-review\">Published checklist</a>, written by Claude in an editorial session and added to the report with a note on how it was produced. Advisory: the editor decides. Tried blind on three synthetic manuscripts with known problems; running it through the API from the pipeline has not been tested.",
-  "note_ru": "<a href=\"verification.html#ai-review\">Опубликованный чек-лист</a>; рецензию пишет Claude в сеансе редакции, в отчёте указано, как она получена. Рекомендательная: решает редактор. Опробована вслепую на трёх синтетических рукописях с заранее известными ошибками; запуск через API из конвейера не проверен."
+  "note_en": "<a href=\"verification.html#ai-review\">Published checklist</a>, written by Claude in an editorial session and added to the report with a note on how it was produced. Advisory: the editor decides. The program looks up its quotes and evaluates its calculations. Tried blind on four synthetic manuscripts with known problems; running it through the API from the pipeline has not been tested.",
+  "note_ru": "<a href=\"verification.html#ai-review\">Опубликованный чек-лист</a>; рецензию пишет Claude в сеансе редакции, в отчёте указано, как она получена. Рекомендательная: решает редактор. Цитаты рецензии программа ищет в рукописи, расчёты вычисляет сама. Опробована вслепую на четырёх синтетических рукописях с заранее известными ошибками; запуск через API из конвейера не проверен."
  },
  {
   "id": "editorial",

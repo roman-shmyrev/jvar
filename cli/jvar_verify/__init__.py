@@ -5,10 +5,10 @@ from dataclasses import asdict
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import checks, citations, extract, kinetics, pvalues, refs, repro, sections, totals
+from . import checks, citations, extract, integrity, kinetics, pvalues, refs, repro, sections, totals
 from .model import Check
 
-__version__ = "0.6.50"
+__version__ = "0.6.51"
 
 
 def _sha256(path: str | Path) -> str:
@@ -17,9 +17,10 @@ def _sha256(path: str | Path) -> str:
 
 
 def review_text(manuscript: str | Path) -> str:
-    """The manuscript text the AI reviewer reads (body and tables)."""
+    """The manuscript text the AI reviewer reads (body and tables), without text a reader would not see."""
     ms = extract.load(manuscript)
-    return ms.text + "\n\n" + "\n".join(" | ".join(row) for t in ms.tables for row in t)
+    text = ms.text + "\n\n" + "\n".join(" | ".join(row) for t in ms.tables for row in t)
+    return integrity.strip_hidden(text, integrity.hidden(manuscript))
 
 
 def run(manuscript: str | Path, extra: list[str | Path] | None = None, online: bool = True,
@@ -46,6 +47,7 @@ def run(manuscript: str | Path, extra: list[str | Path] | None = None, online: b
         citations.check(body, ref_list, order_text=running),
         checks.disclosure(ms.text, sec, [e.text for e in extra_ms]),
         checks.structure(sec, abstract_limit, word_limit),
+        integrity.check(manuscript, ms.paragraphs + [" ".join(row) for t in ms.tables for row in t]),
     ]
     kin = kinetics.check(ms.text, ms.tables + ms.md_tables)
     if kin is not None:
@@ -60,15 +62,16 @@ def run(manuscript: str | Path, extra: list[str | Path] | None = None, online: b
     if calc is not None:
         results.append(repro.check(calc, sec, ms.tables, allow_code=allow_code))
     review_data = None
+    hid = "\n".join(t for _, t in integrity.hidden(manuscript)) if ai_review or ai_review_file else ""
     if ai_review_file:
         from . import ai_review as air
-        rchk, review_data = air.from_file(ai_review_file)
+        rchk, review_data = air.from_file(ai_review_file, review_text(manuscript), hid)
         results.append(rchk)
     elif ai_review:
         from . import ai_review as air
         text = review_text(manuscript)
         kwargs = {"model": review_model} if review_model else {}
-        rchk, review_data = air.review(text, [asdict(c) for c in results], **kwargs)
+        rchk, review_data = air.review(text, [asdict(c) for c in results], hidden=hid, **kwargs)
         results.append(rchk)
     title = next((p for p in ms.paragraphs[:5] if 20 < len(p) < 300), Path(manuscript).stem)
     out = {

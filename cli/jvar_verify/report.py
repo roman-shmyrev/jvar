@@ -23,6 +23,8 @@ TITLES = {
     "kinetics": ("Activation energy recalculated from the rate constants", "Энергия активации, пересчитанная по константам скорости"),
     "pvalues": ("p-values recalculated from the test statistics", "p-значения, пересчитанные по статистикам критериев"),
     "totals": ("Printed totals re-added from their components", "Итоги в таблицах, пересчитанные по составляющим"),
+    "integrity": ("Hidden text, instructions to an AI reviewer and chatbot traces",
+                  "Скрытый текст, инструкции для ИИ-рецензента и следы чат-бота"),
     "ai_review": ("AI first-pass review (advisory; the editor decides)", "Первичная ИИ-рецензия (рекомендательная; решает редактор)"),
 }
 
@@ -128,6 +130,43 @@ def _stroke(status: str) -> str:
     return f'<svg viewBox="0 0 30 12" aria-hidden="true">{body}</svg>'
 
 
+FIRST_MAX = 12
+
+
+def _first_rows(res: dict) -> str:
+    """"Start here": every problem found, program findings before the AI review's, then where else to look."""
+    e = html.escape
+    probs, hand = [], []
+    for c in sorted(res["checks"], key=lambda c: c["key"] == "ai_review"):
+        name = _L(*TITLES.get(c["key"], (c["title"], c["title"])))
+        for it in sorted(c["items"], key=lambda i: i["label"] == "Major issue"):
+            # the checklist repeats the issues in general terms: only the issues and recalculations are listed here
+            if it["status"] == "fail" and (c["key"] != "ai_review" or it["label"].startswith(("Major", "Recalculated"))):
+                label = _L(e(it["label"]), e(it["label_ru"])) if it.get("label_ru") else _B(it["label"])
+                note = _L(e(_short(it["note"])), e(_short(it["note_ru"]))) if it.get("note_ru") else _B(_short(it["note"] or ""))
+                probs.append(f'<li><a href="#{e(c["key"])}">{label}</a>' + (f": {note}" if it["note"] else "") + "</li>")
+        n = sum(it["status"] == "warn" for it in c["items"])
+        if n:
+            hand.append(f'<li><a href="#{e(c["key"])}">{name}</a>: {n}</li>')
+    if not probs and not hand:
+        return ""
+    out = [f'<h2 id="first">{_L("Start here", "С чего начать")}</h2>']
+    if probs:
+        out.append(f'<p>{_L(f"Problems found: {len(probs)}.", f"Найдено проблем: {len(probs)}.")}</p><ol>{"".join(probs[:FIRST_MAX])}</ol>')
+        if len(probs) > FIRST_MAX:
+            k = len(probs) - FIRST_MAX
+            out.append(f'<p>{_L(f"{k} more in the sections below.", f"Ещё {k} — в разделах ниже.")}</p>')
+    if hand:
+        out.append(f'<p>{_L("To check by hand, by section:", "Проверить вручную, по разделам:")}</p><ul>{"".join(hand)}</ul>')
+    return "\n".join(out)
+
+
+def _short(s: str, n: int = 220) -> str:
+    if len(s) <= n:
+        return s
+    return s[:n].rsplit(" ", 1)[0].rstrip(",;:") + "…"
+
+
 def render(res: dict, css_href: str | None = None) -> str:
     e = html.escape
     if css_href:
@@ -166,6 +205,10 @@ def render(res: dict, css_href: str | None = None) -> str:
 <table class="int"><thead><tr><th>{_L('Result', 'Результат')}</th><th>{_L('Evidence level', 'Уровень')}</th><th>{_L('Item', 'Пункт')}</th></tr></thead>
 <tbody>{''.join(rows)}</tbody></table>""")
         rail.append(f'<li><a href="#{e(c["key"])}">{_L(en, ru)}</a></li>')
+    first = _first_rows(res)
+    if first:
+        sections.insert(0, first)
+        rail.insert(0, f'<li><a href="#first">{_L("Start here", "С чего начать")}</a></li>')
     demo = "demo" in res.get("manuscript", "").lower()
     demo_note = (f'<div class="callout err"><p>{_L("DEMO: a synthetic manuscript with deliberately planted errors. It is not a real submission.", "ДЕМО: синтетическая рукопись с намеренно заложенными ошибками. Это не реальная подача.")}</p></div>'
                  if demo else "")
@@ -191,7 +234,7 @@ def render(res: dict, css_href: str | None = None) -> str:
 .meta > div {{ padding:7px 10px 7px 0; border-bottom:1px solid var(--grid-major); }}
 .meta > div:nth-child(odd) {{ font: 600 1rem var(--face-label); }}
 .meta > div {{ overflow-wrap: anywhere; }}
-@media (max-width: 640px) {{ .meta {{ grid-template-columns: 1fr; }} .meta > div:nth-child(odd) {{ padding-bottom: 0; border-bottom: 0; }} }}
+@media (max-width: 640px) {{ .chart-head {{ position: static; }} .meta {{ grid-template-columns: 1fr; }} .meta > div:nth-child(odd) {{ padding-bottom: 0; border-bottom: 0; }} }}
 table.int td.lvl {{ font: 500 0.86rem var(--face-label); color: var(--ink-soft); width: 11rem; }}
 table.int td.ref {{ overflow-wrap: anywhere; }}
 </style>

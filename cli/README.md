@@ -35,6 +35,10 @@ AI first-pass review (advisory; the editor decides) against the published checkl
 - `--ai-review` calls the Claude API (the `ai` extra and an API key; uses API credits);
 - `--print-review-prompt` prints the reviewer's instructions, the answer schema and the input for this manuscript; a review written from them elsewhere (for example in an editorial Claude session) is added with `--ai-review-file review.json`. The file is checked against the schema, and the report says how the review was produced.
 
+The review is itself checked: quoted passages are looked up in the manuscript, its calculations are evaluated by the program, and a recommendation that contradicts its own issues is marked.
+
+Hidden text (white letters, hidden or tiny type) and instructions addressed to an AI reviewer are reported and kept out of what the reviewer reads.
+
 Exit code: 0 when nothing failed, 1 when at least one check failed.
 
 ## Verified example

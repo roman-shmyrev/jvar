@@ -194,7 +194,11 @@ def test_stand_in_reviews_parse_and_stay_advisory(client, name):
     client(_message(json.dumps(data)))
     chk, out = _run()
     assert out is not None and chk.status == WARN
-    assert len(chk.items) == len(KEYS) + len(data["major_issues"]) + len(data["minor_issues"]) + len(data["questions_for_authors"])
+    # "sound" recommends minor revision with a major issue: the report says the review contradicts itself
+    extra = [i for i in chk.items if i.label == "The review contradicts itself"]
+    assert len(extra) == (1 if name == "sound" else 0)
+    assert len(chk.items) - len(extra) == (len(KEYS) + len(data["major_issues"]) + len(data["minor_issues"])
+                                           + len(data["questions_for_authors"]))
 
 
 @needs_stand_in
