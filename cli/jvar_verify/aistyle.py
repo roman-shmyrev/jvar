@@ -1,19 +1,17 @@
 """Style estimate for Russian text: how much of a work reads like the output of an AI chat model.
 
-This is a statistical estimate, not evidence. A small logistic model on style features scores each piece of
-about 200 words of the running text; the work's figure is the share of its words in pieces scored above a
-threshold chosen so that about 1 % of pieces of human text pass it. Trained and measured in detector/ (README
-there): human text is abstracts and introductions of Russian food-science articles published up to 2021, AI
-text was written by Claude models (Opus, Sonnet, Haiku) for this purpose, plus 19 texts of YandexGPT (Alice),
-14 of GigaChat (free web versions) and 23 of an OpenAI model (via Codex, not the ChatGPT site). Measured error
-rates are in ERRORS and travel with every result. Student writing: 113 graduation theses of 2016-2017 from the
-open repository of Siberian Federal University (detector/student.py). AI text rewritten "like a student" by another
-chatbot: 10 texts. Not measured: theses of other universities and subjects, AI text rewritten by a person by hand;
-the figure says nothing reliable about those cases and the page says so.
+This is a statistical estimate, not evidence. A logistic model on style features scores windows of 150 words taken
+every 50 words; each word gets the mean score of the windows that cover it, and the work's figure is the share of
+words above a fixed threshold. Features: sentence and word statistics, endings, short words and word stems, pairs
+of words reduced to their endings, sentence openings (all hashed). Punctuation marks are not a feature block of
+their own: they give away how a file was made (PDF, Word), not who wrote it.
 
-Only Russian text of at least 120 words is scored. Features: sentence-length mean and spread, word length,
-punctuation rates, stock connectives, type-token ratio, digits; hashed character 3-5-grams of short words and
-word endings. "ё" is treated as "е": AI models spell it and journal editors drop it.
+Trained in detector/ (README there) on Russian abstracts of 2012-2021 and half of 113 graduation theses of
+2016-2017 (people), and on texts of Claude, YandexGPT, GigaChat and an OpenAI model (AI). Every figure in ERRORS was
+measured on works, topics and requests the shipped model has not seen; it was not retrained afterwards.
+
+What it cannot do: text of a person and an AI alternating sentence by sentence is overestimated; AI text rewritten
+by a person by hand was not tested. Only Russian text of at least 120 words is scored. "ё" is treated as "е".
 """
 from __future__ import annotations
 
@@ -28,6 +26,7 @@ from .lookalike import fold
 WORD = re.compile(r"[A-Za-zА-Яа-яЁё]+(?:-[A-Za-zА-Яа-яЁё]+)*")
 SENT = re.compile(r"(?<=[.!?…])\s+(?=[A-ZА-ЯЁ0-9«\"(])")
 DIM = 4096
+BLOCKS = ("end", "word", "bi", "start")
 
 # Connectives and stock phrases that chat assistants overuse in Russian scientific prose.
 STOCK = [
@@ -86,49 +85,63 @@ def stylometry(text):
     return f
 
 
-def grams(text):
-    low = re.sub(r"\d+", "0", norm(text).lower())
-    low = re.sub(r"\s+", " ", low)
-    out = {}
-    for w in WORD.findall(low):
-        if len(w) > 4:
-            w = w[-4:]          # endings: style, not topic
-        tok = " " + w + " "
+def vector(text: str) -> dict[int, float]:
+    """Feature index -> value. Blocks of DIM hashed features in the order of BLOCKS, then the stylometry."""
+    t = re.sub(r"\d+", "0", norm(text))
+    words = WORD.findall(t.lower())
+    short = [w if len(w) <= 4 else "~" + w[-3:] for w in words]   # grammar, not topic
+    blocks: dict[str, dict[int, int]] = {b: {} for b in BLOCKS}
+
+    def add(block, s):
+        k = zlib.crc32(s.encode()) % DIM
+        blocks[block][k] = blocks[block].get(k, 0) + 1
+
+    for w in words:
+        tok = " " + (w if len(w) <= 4 else w[-4:]) + " "
         for k in (3, 4, 5):
             for i in range(len(tok) - k + 1):
-                h = zlib.crc32(tok[i:i + k].encode()) % DIM
-                out[h] = out.get(h, 0) + 1
-    tot = sum(out.values()) or 1
-    return {h: v / tot for h, v in out.items()}
+                add("end", tok[i:i + k])
+        add("word", w if len(w) <= 5 else w[:6])
+    for a, b in zip(short, short[1:]):
+        add("bi", a + "_" + b)
+    for s in sentences(t):
+        w = WORD.findall(s.lower())
+        if w:
+            add("start", w[0])
+            add("start", " ".join(w[:2]))
+    out = {}
+    for j, b in enumerate(BLOCKS):
+        n = math.sqrt(sum(blocks[b].values())) or 1
+        for k, c in blocks[b].items():
+            out[j * DIM + k] = math.sqrt(c) / n
+    m = _model()
+    sty = stylometry(text)
+    for j, name in enumerate(sorted(sty)):
+        out[len(BLOCKS) * DIM + j] = max(-5.0, min(5.0, (sty[name] - m["mu"][j]) / m["sd"][j])) * 0.1
+    return out
 
-
-def vector(text):
-    """Sparse feature dict: names for stylometry, ints for hashed grams."""
-    v = dict(stylometry(text))
-    v.update(grams(text))
-    return v
 
 # ------------------------------------------------------------------ model
 _MODEL = None
-PIECE = 200          # words per scored piece
+WINDOW = 150         # words per scored window
+STEP = 50
 MIN_WORDS = 120
 
-# measured in detector/report.json (out-of-fold, 2743 human abstracts, 416 AI texts; 227 pieces of introductions)
+# measured by detector/measure.py with this very model on data it has not seen (detector/report2.json)
 ERRORS = {
-    "false_alarm_abstracts": 0.01,       # by construction of the threshold
-    "false_alarm_unseen_journal": 0.025,
-    "false_alarm_introductions": 0.004,
-    "caught_claude_texts": 0.80,
-    "caught_yandexgpt_texts": 0.84,      # 16 of 19, out-of-fold
-    "caught_gigachat_texts": 0.86,       # 12 of 14, out-of-fold
-    "caught_openai_texts": 0.96,         # 22 of 23, out-of-fold (OpenAI model via Codex)
-    "caught_yandexgpt_unseen_bot": 0.47, # 9 of 19 by a model that had seen no YandexGPT text (0.6.47)
-    "caught_gigachat_unseen_bot": 0.93,  # 13 of 14 by a model that had seen no GigaChat text
-    "caught_openai_unseen_bot": 0.93,    # 28 of 30 by a model that had seen no OpenAI text
-    "false_alarm_student_pieces": 0.018, # 62 of 3,388 pieces of 113 theses of 2016-2017 (SFU), none trained on
-    "student_works_over_15": 0.0,        # 0 of 113 theses at 15 % or more; the highest share 11 %
-    "caught_rewritten_by_chatbot": 1.0,  # 10 of 10 GigaChat/OpenAI texts rewritten "like a student" by Alice
+    "human_words_marked": 0.008,             # 148 theses of 2016-2017: 56 food/biology/chemistry, 92 of ten other fields
+    "human_works_over_15": 0,                # of the same 148; the highest share 14 %
+    "human_introductions_marked": 0.014,     # 215 pieces of journal introductions; 5 of them at 15 % or more
+    "mixed_error_points": 3.0,               # mean |shown - true|, 336 works of up to 4,000 words with 0-100 % AI text
+    "mixed_within_10_points": 0.95,
+    "mixed_short_error_points": 4.7,         # the same, works of 1,200 words
+    "mixed_other_fields_error_points": 7.4,  # 552 works in economics, law, teaching, engineering...: shown too low
+    "mixed_other_fields_within_15_points": 0.90,
+    "ai_thesis_text_marked": 0.98,           # 54 sections by Claude models, new topics and requests
+    "ai_other_fields_text_marked": 0.87,     # 16 sections on economics, law, teaching, history
+    "ai_imitating_a_student_marked": 0.45,   # 12 passages by the strongest model told to copy a given student
 }
+MARGIN = 0.15        # 99 % of the mixed works of the training fields and 90 % of other fields were within it
 
 
 def _model() -> dict:
@@ -138,16 +151,14 @@ def _model() -> dict:
     return _MODEL
 
 
-def score(text: str) -> float:
-    """0..1: how strongly the style of one piece resembles the AI texts of the training set."""
+def logit(text: str) -> float:
     m = _model()
-    names = m["names"]
-    z = m["b"]
-    for k, x in vector(text).items():
-        i = names.get(k) if isinstance(k, str) else len(names) + k
-        if i is not None:
-            z += m["w"][i] * x
-    return 1 / (1 + math.exp(-max(-40.0, min(40.0, z))))
+    return m["b"] + sum(m["w"][i] * x for i, x in vector(text).items())
+
+
+def score(text: str) -> float:
+    """0..1: how strongly the style of one window resembles the AI texts of the training set (0.5 = the threshold)."""
+    return 1 / (1 + math.exp(-max(-40.0, min(40.0, logit(text) - _model()["threshold"]))))
 
 
 def _russian(text: str) -> bool:
@@ -155,30 +166,44 @@ def _russian(text: str) -> bool:
     return bool(letters) and sum("а" <= c.lower() <= "я" or c in "ёЁ" for c in letters) / len(letters) > 0.6
 
 
-def pieces(paragraphs: list[str]) -> list[str]:
-    """The running text cut into pieces of about PIECE words; a short tail joins the last piece."""
-    words = " ".join(paragraphs).split()
-    out = [words[i:i + PIECE] for i in range(0, len(words), PIECE)]
-    if len(out) > 1 and len(out[-1]) < MIN_WORDS:
-        tail = out.pop()
-        out[-1] = out[-1] + tail
-    return [" ".join(p) for p in out if len(p) >= MIN_WORDS or len(out) == 1]
+def windows(n: int) -> list[tuple[int, int]]:
+    """Word ranges to score: WINDOW words every STEP words, the last one ending with the text."""
+    starts = list(range(0, max(1, n - WINDOW + 1), STEP))
+    if starts[-1] + WINDOW < n:
+        starts.append(n - WINDOW)
+    return [(a, min(n, a + WINDOW)) for a in starts]
+
+
+def marked(words: list[str]) -> list[bool]:
+    """For every word: does the text around it read like AI output?"""
+    num, den = [0.0] * len(words), [0] * len(words)
+    for a, b in windows(len(words)):
+        z = logit(" ".join(words[a:b]))
+        for i in range(a, b):
+            num[i] += z
+            den[i] += 1
+    t = _model()["threshold"]
+    return [x / d > t for x, d in zip(num, den)]
 
 
 def estimate(paragraphs: list[str]) -> dict:
-    """Share of the running text whose style resembles AI output, with the pieces that drove it."""
-    text = " ".join(paragraphs)
-    n = len(text.split())
+    """Share of the running text whose style resembles AI output, with the passages that make it up."""
+    words = " ".join(paragraphs).split()
+    n = len(words)
     if n < MIN_WORDS:
         return {"applies": False, "reason": "short", "words": n, "errors": ERRORS}
-    if not _russian(fold(text)):
+    if not _russian(fold(" ".join(words))):
         return {"applies": False, "reason": "language", "words": n, "errors": ERRORS}
-    thr = _model()["threshold"]
-    ps = pieces(paragraphs)
-    scored = [(p, score(p)) for p in ps]
-    flagged = [(p, s) for p, s in scored if s >= thr]
-    total = sum(len(p.split()) for p in ps) or 1
-    share = sum(len(p.split()) for p, _ in flagged) / total
-    return {"applies": True, "share": round(share, 3), "pieces": len(ps), "flagged_pieces": len(flagged),
-            "words": n, "flagged": [{"text": p, "score": round(s, 3)} for p, s in flagged],
-            "errors": ERRORS}
+    m = marked(words)
+    runs, i = [], 0
+    while i < n:
+        j = i
+        while j < n and m[j] == m[i]:
+            j += 1
+        if m[i]:
+            runs.append((i, j))
+        i = j
+    k = sum(m)
+    return {"applies": True, "share": round(k / n, 3),
+            "range": [round(max(0.0, k / n - MARGIN), 3), round(min(1.0, k / n + MARGIN), 3)], "words": n, "flagged_words": k, "flagged_pieces": len(runs),
+            "flagged": [{"text": " ".join(words[a:b]), "words": b - a} for a, b in runs], "errors": ERRORS}

@@ -65,7 +65,7 @@ async function init() {
   const micropip = py.pyimport("micropip");
   await micropip.install(["python-docx", "typing-extensions"]);
   post({ type: "progress", stage: "verify" });
-  const zip = await (await fetch(new URL("py/jvar_verify.zip?v=0.6.1", import.meta.url))).arrayBuffer();
+  const zip = await (await fetch(new URL("py/jvar_verify.zip?v=0.6.52", import.meta.url))).arrayBuffer();
   py.unpackArchive(zip, "zip", { extractDir: "/home/pyodide" });
   py.runPython(GLUE);
   const version = py.runPython("from jvar_verify import __version__; __version__");

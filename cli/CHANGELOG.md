@@ -2,6 +2,35 @@
 
 All notable changes to jvar-verify. Dates are UTC.
 
+## 0.6.52 — 2026-12-16
+
+The style estimate rebuilt: the printed percentage is now close to the true share of AI text.
+
+### Why
+- The percentage itself had never been measured, only single pieces. On theses with AI sections put in (true share known) 0.6.51 showed on average 29 % where the truth was 50 % and 71 % where it was 100 %: 16.4 points off on average.
+
+### Changed
+- `aistyle`: new features (word endings, short words and stems, pairs of words reduced to endings, sentence openings), training on theses as well as abstracts with the genres balanced, windows of 150 words every 50 instead of separate pieces of 200. Standard library only; a thesis takes about 0.2 s.
+- `estimate` returns `flagged_words`, `range` (share ± 15 points) and passages with their length; `pieces` is gone.
+- Punctuation as a feature block scored still higher in cross-validation and was left out: it can tell a PDF from a Word file instead of a person from an AI.
+
+### Measured (the shipped model, not retrained afterwards; works, topics and requests it had not seen; `detector/measure.py`)
+| Test | Result |
+|---|---|
+| Mixed theses, food/biology/chemistry, up to 4,000 words, 0–100 % AI (336) | 3.0 points off on average, 95 % within 10 |
+| The same, 1,200 words | 4.7 points, 85 % within 10 |
+| Mixed theses, ten other fields (552) | 7.4 points, 70 % within 10, 90 % within 15; shown too low (39 % for 50 %) |
+| Theses written by people in 2016–2017 (148) | 0.8 % of words marked, none at 15 %, highest 14 % |
+| Introductions of articles by people (215) | 1.4 % of words, 5 pieces at 15 % or more |
+| AI thesis sections, Claude models (54) | 98 % of the text marked |
+| AI sections in other fields (16) | 87 %, 3 texts under half |
+| AI told to imitate a given student (12) | 45 %, 4 texts not marked at all |
+| AI text rewritten by Alice (10) | all marked |
+| Chatbots left out of training: YandexGPT 19, GigaChat 14, OpenAI 23 | all marked |
+| A person and an AI alternating by sentence (true share about 50 %) | 55–88 %: too high |
+
+Limits: the AI thesis sections come from Claude models only, one session per model; the mixed works are made by program; AI text rewritten by a person by hand was not tested.
+
 ## 0.6.51 — 2026-12-16
 
 The AI review is checked by the program; hidden text and instructions to an AI reviewer are found.
