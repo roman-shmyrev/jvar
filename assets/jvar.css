@@ -615,17 +615,32 @@ code.fp { font-size: 0.8rem; overflow-wrap: anywhere; }
 .t-actions .link-btn { white-space: nowrap; }
 .t-reminder { margin: 10px 0 0; font-size: 0.93rem; color: var(--ink-soft); max-width: 60ch; }
 .t-failed { margin: 10px 0 0; color: var(--err); font-size: 0.9rem; }
+.t-open { margin: 18px 0 14px; padding: 16px 0; border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line-strong); }
+.doc-body .t-open h3 { margin: 0 0 6px; font: 650 1.02rem/1.35 var(--text); }
+.t-open p { margin: 0 0 8px; font-size: 0.95rem; max-width: 66ch; }
+.t-open p.t-note { font-size: 0.86rem; }
+.t-open-btn { margin: 6px 0 10px; min-height: 44px; padding: 10px 18px; }
+.t-open-btn:disabled { background: var(--line-strong); color: var(--ink-soft); cursor: not-allowed; }
+.t-open .t-open-done { font-weight: 600; margin: 6px 0 10px; }
+.t-key { display: grid; gap: 4px; max-width: 24rem; font-size: 0.86rem; font-weight: 600; margin-top: 8px; }
+.t-key input { font: 0.9rem var(--mono); min-height: 40px; padding: 8px 10px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--bg); color: var(--ink); }
+.t-key input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.t-papers, .t-hand { list-style: none; padding: 0; margin: 4px 0 10px; display: grid; gap: 12px; font-size: 0.93rem; }
+.t-work-card .t-papers blockquote { margin: 6px 0 0; }
+.t-hand { gap: 6px; margin-top: 6px; font-size: 0.88rem; }
+.t-work-card .t-how { font-size: 0.82rem; color: var(--ink-faint); margin: 8px 0 0; }
+a.t-zero { text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
 .t-scroll { overflow-x: auto; margin-top: 6px; }
 table.t-group { width: 100%; min-width: 0; font-size: 0.92rem; }
-table.t-group td.t-work { min-width: 10rem; }
+table.t-group td.t-work { min-width: 8rem; }
 table.t-group th { white-space: normal; vertical-align: bottom; }
 table.t-group td.t-work > a:first-child { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
 .t-no { font-weight: 650; }
 table.t-group td.t-work a { color: var(--ink); font-weight: 600; text-decoration-color: var(--accent); text-underline-offset: 3px; }
 table.t-group td.t-n { font-variant-numeric: tabular-nums; white-space: nowrap; }
 table.t-group td.t-n .t-sub { white-space: normal; overflow-wrap: anywhere; }
-table.int.t-group > thead > tr > th, table.int.t-group > tbody > tr > td { padding-left: 9px; padding-right: 9px; }
-table.int.t-group > thead > tr > th { letter-spacing: 0.04em; }
+table.int.t-group > thead > tr > th, table.int.t-group > tbody > tr > td { padding-left: 7px; padding-right: 7px; }
+table.int.t-group > thead > tr > th { letter-spacing: 0.02em; }
 table.t-group b, .t-work-card b { font-weight: 650; color: var(--err); }
 .t-sub { display: block; font-size: 0.8rem; color: var(--ink-faint); font-weight: 400; white-space: normal; }
 .t-file { font-family: var(--mono); font-size: 0.76rem; color: var(--ink-faint); overflow-wrap: anywhere; }
@@ -674,12 +689,23 @@ a.t-look { color: var(--err); font-weight: 600; }
 .t-def dt { font-family: var(--text); }
 @media (max-width: 640px) {
   .t-pick { grid-column: 1 / -1; justify-self: stretch; }
-  table.t-group { min-width: 0; }
-  table.t-group > tbody > tr > td.t-work { min-width: 0; padding-bottom: 6px; }
-  table.t-group > tbody > tr > td:not(.t-work) { display: grid; grid-template-columns: 9.5rem 1fr; gap: 10px; white-space: normal; }
-  html[data-lang="en"] table.t-group td[data-en]::before { content: attr(data-en); }
-  html[data-lang="ru"] table.t-group td[data-ru]::before { content: attr(data-ru); }
-  table.t-group td[data-en]::before { font-size: 0.8rem; color: var(--ink-faint); font-weight: 500; }
+}
+/* eight columns need about 750px: in a narrower column every paper becomes a labelled list instead of a table that scrolls */
+@media screen {
+  .t-scroll { container-type: inline-size; }
+  @container (max-width: 745px) {
+    table.int.t-group { border-radius: var(--r-sm); }
+    table.int.t-group > thead { display: none; }
+    table.int.t-group, table.int.t-group > tbody, table.int.t-group > tbody > tr, table.int.t-group > tbody > tr > td { display: block; width: auto; }
+    table.int.t-group > tbody > tr { border-bottom: 1px solid var(--line); padding: 10px 14px; }
+    table.int.t-group > tbody > tr:last-child { border-bottom: 0; }
+    table.int.t-group > tbody > tr > td { border: 0; padding: 3px 0; }
+    table.int.t-group > tbody > tr > td.t-work { min-width: 0; padding-bottom: 6px; }
+    table.int.t-group > tbody > tr > td:not(.t-work) { display: grid; grid-template-columns: minmax(9.5rem, 34%) 1fr; gap: 10px; white-space: normal; }
+    html[data-lang="en"] table.t-group td[data-en]::before { content: attr(data-en); }
+    html[data-lang="ru"] table.t-group td[data-ru]::before { content: attr(data-ru); }
+    table.t-group td[data-en]::before { font-size: 0.8rem; color: var(--ink-faint); font-weight: 500; }
+  }
 }
 @media (max-width: 720px) {
   .t-extra-grid, .t-grid { grid-template-columns: 1fr; }
@@ -689,7 +715,7 @@ a.t-look { color: var(--err); font-weight: 600; }
   .t-tool-h { padding: 16px 14px 0; }
 }
 @media print {
-  .t-in, .t-actions, .chart-head, .doc-rail, .foot, .state-note, .t-tool-h { display: none !important; }
+  .t-in, .t-actions, .t-open, .t-hand, .chart-head, .doc-rail, .foot, .state-note, .t-tool-h { display: none !important; }
   .t-tool { border: 0; box-shadow: none; }
   .t-work-card { break-inside: auto; }
   .t-out ~ * { display: none; }

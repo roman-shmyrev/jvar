@@ -2,6 +2,26 @@
 
 All notable changes to jvar-verify. Dates are UTC.
 
+## 0.6.53 — 2026-12-16
+
+Text copied from open sources: Wikipedia and the full text of open scientific papers.
+
+### Added
+- `opensources`: phrases of 8 words are looked up, about one from every 40 words in Wikipedia (12–240 a work) and from every 100 in OpenAlex (12–80). Wikipedia articles with a phrase are fetched and compared with the work word for word (`similarity`), so the passages are shown side by side. OpenAlex answers which papers contain a phrase; the papers are not fetched, and the share is an estimate with a range. A phrase that got no answer is counted as not checked, never as clean; with no answers at all there is no figure.
+- What is sent: those phrases only. A phrase with a capital letter, a digit, punctuation or a quotation inside is never sent, so names are not.
+- `teach.open_search`; the teachers' page starts it by a separate button, can stop it, and adds a column, the passages, links to the papers, CSV and JSON. Text given to the whole group (the assignment, a shared template) is left out.
+
+### Measured
+| Test | Result |
+|---|---|
+| Wikipedia, in the browser: nine texts made of new text and 0–31 % of articles | 0.4 points off on average, 1.4 at most; the three texts without copying showed 0 |
+| Wikipedia, in the browser: ten theses of 2016–2017 | 0–8.6 %, six of them under 1 % |
+| OpenAlex: one phrase from each of 30 papers of one Russian journal | 17 found |
+| OpenAlex: 60 phrases from newly written texts | none found |
+| The estimate for papers on a simulated index, true share 0, 10, 30, 60, 100 % | shown 0, 10, 29, 60, 100 % on average |
+
+Limits: the share found in papers is usually too low (about four phrases in ten are missed even when the paper is there); it was tried on live OpenAlex with a single mixed text (27 % true, 29 % shown, by an earlier version of the estimate). Essay sites, CyberLeninka, books and paid journals are not searched; reworded text is not recognised; English works were not measured.
+
 ## 0.6.52 — 2026-12-16
 
 The style estimate rebuilt: the printed percentage is now close to the true share of AI text.

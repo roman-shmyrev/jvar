@@ -8,12 +8,12 @@
 <p id="sum">Идёт проверка…</p>
 <ul id="res"></ul>
 <pre id="log"></pre>
-<script src="../../assets/teach.js?v=0.6.7"></script>
+<script src="../../assets/teach.js?v=0.6.8"></script>
 <script>
 const log = (...a) => { document.getElementById("log").textContent += a.join(" ") + "\n"; };
-const res = [], t0 = performance.now(), got = {};
+const sent = [], res = [], t0 = performance.now(), got = {};
 const check = (name, ok, detail) => { res.push(ok); document.getElementById("res").insertAdjacentHTML("beforeend", `<li class="${ok ? "ok" : "no"}">${ok ? "пройден" : "НЕ пройден"}: ${name}${ok ? "" : " — " + detail}</li>`); };
-const w = new Worker("../../assets/teach-worker.js?v=0.6.7", { type: "module" });
+const w = new Worker("../../assets/teach-worker.js?v=0.6.8", { type: "module" });
 const names = ["ivanov", "petrov", "sidorova"];
 w.onmessage = async (e) => {
   const m = e.data, t = ((performance.now() - t0) / 1000).toFixed(1) + " с";
@@ -50,6 +50,17 @@ w.onmessage = async (e) => {
     check("PDF: те же следы чат-бота, что в Word", JSON.stringify(bp.ai_signs.map((s) => s.kind)) === JSON.stringify(b.ai_signs.map((s) => s.kind)), JSON.stringify(bp.ai_signs.map((s) => s.kind)));
     check("PDF: те же заголовки, что в Word", JSON.stringify(bp.composition.headings) === JSON.stringify(b.composition.headings), JSON.stringify(bp.composition.headings));
     check("PDF: название работы", bp.title === b.title && sp.title === c.title, `${bp.title} | ${sp.title}`);
+    w.postMessage({ type: "open", key: "ivanov", keys: names, common: [] });
+  }
+  if (m.type === "open" && m.ask) {   // made-up answers: the sources are not asked in this test
+    sent.push(decodeURIComponent(m.ask));
+    const wiki = m.ask.includes("wikipedia.org");
+    w.postMessage(wiki ? { type: "answer", status: 200, text: JSON.stringify({ query: { search: [] } }) } : { type: "answer", status: 429, text: "" });
+  }
+  if (m.type === "open" && m.result) {
+    const r = m.result, ps = sent.flatMap((u) => [...u.matchAll(/"([^"]+)"/g)].map((x) => x[1]));
+    check("открытые источники: уходят только фразы по 8 слов без заглавных букв", ps.length > 0 && ps.every((p) => p.split(" ").length === 8 && p === p.toLowerCase()), JSON.stringify(ps.slice(0, 3)));
+    check("открытые источники: отказ OpenAlex показан как «не проверено», а не как ноль", r.applies && r.wikipedia.checked && r.share === null && r.papers.checked === 0 && r.how.stopped === "limit", JSON.stringify(r.how));
     const n = res.filter(Boolean).length;
     document.getElementById("sum").innerHTML = `<b class="${n === res.length ? "ok" : "no"}">Итог: ${n} из ${res.length} тестов пройдено.</b>`;
   }

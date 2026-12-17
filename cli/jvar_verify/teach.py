@@ -1,6 +1,6 @@
 """Checks for teachers: one conclusion per student work and the matching passages across a group.
 
-Used by the teachers' page of the site (it runs this module in the browser with Pyodide, so student works never
+Used by the teachers' page of the site (it runs this module in the browser with Pyodide, so the files never
 leave the teacher's computer; only DOIs go to the registries) and by `python -m jvar_verify.teach`.
 
 Per work:
@@ -17,6 +17,8 @@ Per work:
   numbers       p-values and table totals, where the work has them
 Across works:   similarity.py (matching passages between works and against the texts the teacher adds) and
                 shares(): the part of each work found in any other work or comparison text
+On request:     opensources.py (open_search below): phrases of a work looked up in Wikipedia and in the full text of
+                scientific papers; only then do short phrases of a work leave the computer
 
 Nothing here says that a text was written by AI, or that a work is plagiarised: it shows what was found and where,
 with estimates marked as estimates, and the teacher decides.
@@ -26,7 +28,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from . import aisigns, aistyle, checks, citations, extract, lookalike, pvalues, refs, sections, similarity, totals
+from . import aisigns, aistyle, checks, citations, extract, lookalike, opensources, pvalues, refs, sections, similarity, totals
 
 _CAPTION_TAB = re.compile(r"^\s*(?:таблица|табл\.|table)\s+[\dA-ZА-Я][\d.\-–]*", re.I)
 _CAPTION_FIG = re.compile(r"^\s*(?:рисунок|рис\.|figure|fig\.)\s+[\dA-ZА-Я][\d.\-–]*", re.I)
@@ -169,6 +171,15 @@ def shares(pairs: list[dict]) -> dict[str, float]:
             for s, e in m[side + "_spans"]:
                 got.update(range(s, e))
     return {n: round(len(c) / size[n], 4) if size[n] else 0.0 for n, c in cover.items()}
+
+
+def open_search(work: dict, works: list[dict], common: list[list[str]] | None = None, key: str = ""):
+    """Generator of addresses for opensources.search: one work, without the text given to the whole group."""
+    docs = [similarity.prepare(w["name"], similarity.body(w["_paragraphs"])) for w in works]
+    skip = similarity.common_shingles([similarity.prepare("common", p) for p in (common or [])]) \
+        | similarity.template_shingles(docs)
+    doc = similarity.prepare(work["name"], similarity.body(work["_paragraphs"]))
+    return opensources.search(doc, skip, key)
 
 
 def public(work: dict) -> dict:

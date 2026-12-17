@@ -1,5 +1,6 @@
 /* Teachers' page (teachers.html): student works are checked in this browser by jvar-verify running in a worker
    (assets/teach-worker.js, Pyodide). Nothing is uploaded; only DOIs from the reference lists go to the registries.
+   The search in open sources starts only by its own button: short phrases of the works then go to Wikipedia and OpenAlex.
    What the page shows: per work, its composition, references, in-text citations, the AI-use statement, traces a chat
    assistant leaves and references whose DOI is not registered or belongs to another work, each with its quote;
    per group, passages that match between works and against texts the teacher adds. Never a score, never a verdict. */
@@ -39,7 +40,7 @@
   let worker = null, ready = null, pumping = false, compareDue = false, seq = 0;
   // every file the teacher added, with its state: queued, running, done, failed
   const items = { works: [], sources: [], common: [] };
-  const state = { results: [], matches: [], shares: {}, failed: [], checkedAt: "", sources: items.sources };
+  const state = { results: [], matches: [], shares: {}, failed: [], checkedAt: "", sources: items.sources, open: {}, openKey: "", openRun: null };
   const PDFJS = "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/build/";
 
   // ------------------------------------------------------------------ files
@@ -174,7 +175,7 @@
 
   function startWorker() {
     if (ready) return ready;
-    worker = new Worker(new URL("teach-worker.js?v=0.6.52", SELF), { type: "module" });
+    worker = new Worker(new URL("teach-worker.js?v=0.6.53", SELF), { type: "module" });
     ready = new Promise((resolve, reject) => {
       const stages = {
         python: ["Preparing the check: loading Python for the browser (about 15 MB, only the first time)…", "Готовлю проверку: загружаю Python для браузера (около 15 МБ, только в первый раз)…"],
@@ -210,8 +211,9 @@
   }
 
   // one file at a time; when the queue is empty the group is compared again
-  async function pump() {
+  async function pump(quiet) {
     if (pumping) return;
+    if (quiet && !compareDue && !["works", "sources", "common"].some((k) => items[k].some((x) => x.status === "queued"))) return;
     pumping = true;
     $("t-status").classList.add("busy");
     try {
@@ -235,6 +237,7 @@
           if (kind === "works") {
             const m = await ask({ type: "analyse", key: it.id, name: it.name, bytes, as, online }, [bytes]);
             it.work = Object.assign(m.work, { key: it.id, from_pdf: it.pdf });
+            delete state.open[it.id];
           } else {
             await ask({ type: "source", key: it.id, name: it.name, bytes, as }, [bytes]);
           }
@@ -261,10 +264,147 @@
     }
     pumping = false;
     $("t-status").classList.remove("busy");
+    render();
     const n = state.results.length, f = state.failed.length;
     if (n || f) status(`Done: ${n} ${n === 1 ? "paper" : "papers"} checked${f ? `, ${f} not read` : ""}. Add more files at any time.`,
                        `Готово: ${plural(n, "проверена", "проверены", "проверено")} ${n} ${plural(n, "работа", "работы", "работ")}${f ? `, не прочитано: ${f}` : ""}. Файлы можно добавлять в любой момент.`);
     else status("");
+  }
+
+  // ------------------------------------------------------------------ open sources: started by the teacher, one work after another
+  const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  async function openFetch(url, run) {
+    const oa = url.startsWith("https://api.openalex.org/");
+    if (oa && run.oaOut) return { status: 429, text: "" };    // already refused for the day: no more knocking
+    for (let k = 0; ; k++) {
+      let status = 0, text = "", wait = [2000, 6000, 20000][k] || 45000;
+      try {
+        // Wikipedia allows 10 requests a minute to a page that hides where it comes from and 200 to one that names its site:
+        // it is told the site address alone, never the page
+        const r = await fetch(url, { credentials: "omit", referrerPolicy: oa ? "no-referrer" : "origin", signal: run.abort.signal });
+        status = r.status;
+        text = status === 200 ? await r.text() : "";
+        const left = r.headers.get("X-RateLimit-Remaining-USD");
+        if (oa && status === 429 && left !== null && +left < 0.001) return { status, text };   // the day's allowance is used up
+        // Wikipedia allows a browser 200 requests a minute; a refusal lasts until the minute is over
+        if (!oa && status === 429) wait = [10000, 25000, 45000][k] || 45000;
+      } catch (e) { if (run.stop) return { status: 0, text: "" }; }
+      if (status === 200 || (status >= 400 && status < 500 && status !== 429) || k === 3 || (oa && k === 2) || run.stop) return { status, text };
+      for (let t = 0; t < wait && !run.stop; t += 500) await pause(500);
+    }
+  }
+
+  async function searchOpen() {
+    if (pumping || !state.results.length) return;
+    pumping = true;
+    const run = state.openRun = { stop: false, abort: new AbortController(), done: 0, total: 0, asked: 0 };
+    const done = (k) => items[k].filter((x) => x.status === "done").map((x) => x.id);
+    const keys = done("works"), common = done("common"), todo = keys.filter((k) => !state.open[k] || state.open[k].again);
+    run.total = todo.length;
+    $("t-status").classList.add("busy");
+    render();
+    let failed = "";
+    for (const key of todo) {
+      const it = items.works.find((x) => x.id === key);
+      if (!it) continue;
+      run.done++; run.asked = 0;
+      try {
+        let m = await ask({ type: "open", key, keys, common, apiKey: state.openKey });
+        while (m.ask && !run.stop) {
+          run.asked++;
+          openProgress(it.name);
+          const a = await openFetch(m.ask, run);
+          if (run.stop) break;
+          m = await ask({ type: "answer", status: a.status, text: a.text });
+          await pause(350);
+        }
+        if (run.stop) break;
+        // a search the sources cut short can be run again later
+        const r = m.result, cut = r.applies && (!r.wikipedia.checked || ["limit", "key", "network"].includes(r.how.stopped));
+        if (r.applies && r.how.stopped === "limit") run.oaOut = true;
+        state.open[key] = Object.assign(r, { again: cut });
+        render();
+      } catch (e) { failed = e.message.split("\n").filter(Boolean).pop(); break; }
+    }
+    state.openRun = null;
+    pumping = false;
+    $("t-status").classList.remove("busy");
+    sync(); render();
+    if (failed) status(`The search in open sources stopped: ${esc(failed)}`, `Поиск в открытых источниках прервался: ${esc(failed)}`, true);
+    else if (run.stop) status("The search in open sources was stopped. The papers already searched keep their results.", "Поиск в открытых источниках остановлен. Результаты по уже проверенным работам сохранены.");
+    else status("The search in open sources is finished.", "Поиск в открытых источниках закончен.");
+    pump(true);
+  }
+
+  function openProgress(name) {
+    const r = state.openRun;
+    if (r) status(`Searching open sources, paper ${r.done} of ${r.total}: ${esc(name)}, request ${r.asked}…`, `Ищу в открытых источниках, работа ${r.done} из ${r.total}: ${esc(name)}, запрос ${r.asked}…`);
+  }
+
+  function openPanel() {
+    const n = state.results.length, left = state.results.filter((w) => !state.open[w.key] || state.open[w.key].again).length, r = state.openRun;
+    const btn = r ? `<button type="button" class="btn t-open-btn" id="t-open-stop">${L("Stop the search", "Остановить поиск")}</button>`
+      : left ? `<button type="button" class="btn t-open-btn" id="t-open-go">${left < n ? L(`Search the remaining papers (${left})`, `Проверить оставшиеся работы (${left})`) : L("Search in open sources", "Искать в открытых источниках")}</button>`
+        : `<p class="t-open-done">${L("All papers have been searched.", "Все работы проверены.")}</p>`;
+    return `<section class="t-open"><h3>${L("Borrowing from open sources", "Заимствования из открытых источников")}</h3>`
+      + `<p>${L("Looks for text copied word for word from Wikipedia and from scientific papers (OpenAlex, full texts in open access).", "Ищет текст, дословно взятый из Википедии и из научных статей (OpenAlex, полные тексты в открытом доступе).")}</p>`
+      + `<p class="t-note">${L("This search sends short phrases of 8 words from the papers to Wikipedia (up to 240 from each) and OpenAlex (up to 80). Files are not sent, and phrases with a capital letter are skipped, so names stay with you. Without it nothing from the text leaves your browser.", "При этом поиске короткие фразы из работ, по 8 слов, уходят в Википедию (до 240 из каждой) и в OpenAlex (до 80). Файлы не отправляются, а фразы с заглавными буквами пропускаются, поэтому имена и фамилии остаются у вас. Пока вы не запустили поиск, из текста ничего не уходит.")}</p>`
+      + btn
+      + `<details class="t-more" id="t-open-more"><summary>${L("More than about ten papers a day", "Если работ больше десяти в день")}</summary>`
+      + `<p class="t-note">${L(`OpenAlex gives every network address a small free allowance a day. With your own free key it is ten times larger: get one at <a href="https://openalex.org/settings/api" target="_blank" rel="noopener noreferrer">openalex.org</a> and paste it here. The key goes only to OpenAlex and is forgotten when you close the page.`, `OpenAlex даёт каждому сетевому адресу небольшой бесплатный лимит в день. Со своим бесплатным ключом он в десять раз больше: получите ключ на <a href="https://openalex.org/settings/api" target="_blank" rel="noopener noreferrer">openalex.org</a> и вставьте сюда. Ключ уходит только в OpenAlex и забывается, когда вы закрываете страницу.`)}</p>`
+      + `<label class="t-key"><span>${L("OpenAlex key", "Ключ OpenAlex")}</span><input type="text" id="t-open-key" autocomplete="off" spellcheck="false" value="${esc(state.openKey)}"></label></details></section>`;
+  }
+
+  // null: nothing answered, so there is no figure (never a zero)
+  const openShare = (r) => (r.share != null ? r.share : r.wikipedia.checked || r.wikipedia.articles.length ? r.wikipedia.share : null);
+
+  function openCell(w) {
+    const r = state.open[w.key];
+    if (!r) return `<span class="t-zero">${L("not searched", "не искали")}</span>`;
+    if (!r.applies) return `<span class="t-zero">—</span><span class="t-sub">${L("too short", "мало текста")}</span>`;
+    if (openShare(r) == null) return `<span class="t-zero">${L("no answer", "нет ответа")}</span>`;
+    const x = openShare(r), any = r.wikipedia.articles.length || r.papers.list.length;
+    const part = r.again ? `<span class="t-sub">${L("in part", "частично")}</span>` : "";
+    return (any ? `<a class="t-flag${x >= 0.1 ? "" : " soft"}" href="#t-${w.key}-open">${approx(x)}</a>` : `<a class="t-zero" href="#t-${w.key}-open">${approx(x)}</a>`) + part;
+  }
+
+  function openBlock(w) {
+    const r = state.open[w.key];
+    const head = `<h4 id="t-${w.key}-open">${L("Borrowing from open sources", "Заимствования из открытых источников")}</h4>`;
+    if (!r) return head + `<p>${L("Not searched. The search is started by the button above the table.", "Не искали. Поиск запускается кнопкой над таблицей.")}</p>`;
+    if (!r.applies) return head + `<p>${L("Not searched: too little running text (under 120 words).", "Не искали: слишком мало текста (меньше 120 слов).")}</p>`;
+    const wk = r.wikipedia, pp = r.papers, how = r.how, p100 = (x) => Math.round(x * 100);
+    const out = [];
+    if (openShare(r) == null) out.push(`<p>${L("No figure: the sources did not answer. Run the search again later.", "Цифры нет: базы не ответили. Повторите поиск позже.")}</p>`);
+    else out.push(`<p><strong>${L(`Found in open sources: ${approx(openShare(r))}`, `Найдено в открытых источниках: ${approx(openShare(r))}`)}</strong> `
+      + (r.share == null ? L("of the text, counting Wikipedia only.", "текста, считая только Википедию.")
+        : L(`of the text, probably between ${p100(r.range[0])} and ${p100(r.range[1])} %.`, `текста, вероятнее всего от ${p100(r.range[0])} до ${p100(r.range[1])} %.`))
+      + ` ${L("Text in quotation marks and the reference list are not counted. A source cited in the text can still appear here, and so can definitions and the wording of laws and standards: see whether the passage is marked as a quotation.", "Текст в кавычках и список литературы не считаются. Сюда могут попасть и источник, на который студент сослался, и определения, и тексты законов и стандартов: посмотрите, оформлен ли фрагмент как цитата.")}</p>`);
+    if (!wk.checked) out.push(`<p class="t-note">${L("Wikipedia did not answer every request, so something may be missing. Run the search again later.", "Википедия ответила не на все запросы, поэтому часть совпадений могла потеряться. Повторите поиск позже.")}</p>`);
+    out.push(wk.articles.length
+      ? `<p>${L(`Wikipedia: ${pct(wk.share)} of the text, compared word for word.`, `Википедия: ${pct(wk.share)} текста, сравнение дословное.`)}</p>`
+        + wk.articles.map((a, k) => `<details class="t-pair" id="t-${w.key}-w${k}"><summary><span class="t-share">${pct(a.share)}</span> <strong>${esc(a.title)}</strong> <span class="t-where">${L(`${a.words} words`, `${a.words} ${plural(a.words, "слово", "слова", "слов")}`)}</span></summary>`
+          + `<p class="t-where"><a href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">${L("Open the article", "Открыть статью")}</a></p>`
+          + a.passages.map((p) => `<div class="t-passage"><blockquote>${esc(p.mine)}</blockquote><p class="t-where">${L("In Wikipedia:", "В Википедии:")}</p><blockquote class="theirs">${esc(p.theirs)}</blockquote></div>`).join("") + `</details>`).join("")
+      : `<p>${L("Wikipedia: nothing found.", "Википедия: ничего не найдено.")}</p>`);
+    const asked = L(`${pp.checked} of ${pp.asked} phrases checked`, `проверено фраз: ${pp.checked} из ${pp.asked}`);
+    if (!pp.asked) out.push("");
+    else if (pp.list.length) out.push(`<p>${L("Scientific papers with phrases from this work", "Научные статьи с фразами из этой работы")} (${asked}${L(`, ${pp.found} found`, `, найдено: ${pp.found}`)}):</p>`
+      + `<ul class="t-papers">${pp.list.map((a) => `<li><a href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">${esc(a.title || a.url)}</a> <span class="t-where">${[a.source, a.year].filter(Boolean).map(esc).join(", ")}</span>${a.phrases.map((p) => `<blockquote>${esc(p)}</blockquote>`).join("")}</li>`).join("")}</ul>`
+      + `<p class="t-note">${L("Titles often appear in English although the paper is in Russian. Open the paper and find the phrase in it. It may also be the student's own publication.", "Название часто показано по-английски, хотя сама статья на русском. Откройте статью и найдите в ней фразу. Это может быть и публикация самого студента.")}</p>`);
+    else if (pp.suspect) out.push(`<p>${L(`Scientific papers: something matches, but the search stopped before it was clear which phrases (${asked}).`, `Научные статьи: совпадения есть, но поиск прервался раньше, чем стало ясно, какие именно (${asked}).`)}</p>`);
+    else if (pp.checked) out.push(`<p>${L("Scientific papers: nothing found", "Научные статьи: ничего не найдено")} (${asked}).</p>`);
+    else out.push(`<p>${L("Scientific papers: not searched.", "Научные статьи: не проверены.")}</p>`);
+    if (how.stopped === "limit") out.push(`<p class="t-note">${L("OpenAlex refused further requests: the free daily allowance for your network is used up. Continue tomorrow or add your own free key above.", "OpenAlex перестал отвечать: бесплатный дневной лимит для вашей сети закончился. Продолжите завтра или добавьте свой бесплатный ключ выше.")}</p>`);
+    if (how.stopped === "key") out.push(`<p class="t-note">${L("OpenAlex did not accept the key. Check it and run the search again.", "OpenAlex не принял ключ. Проверьте его и повторите поиск.")}</p>`);
+    if (how.stopped === "network") out.push(`<p class="t-note">${L("OpenAlex did not answer. Run the search again later.", "OpenAlex не ответил. Повторите поиск позже.")}</p>`);
+    if (r.samples.length) {
+      const eng = (p) => `<a href="https://yandex.ru/search/?text=${encodeURIComponent(`"${p}"`)}" target="_blank" rel="noopener noreferrer">${L("Yandex", "Яндекс")}</a> · <a href="https://www.google.com/search?q=${encodeURIComponent(`"${p}"`)}" target="_blank" rel="noopener noreferrer">Google</a>`;
+      out.push(`<details class="t-more" id="t-${w.key}-hand"><summary>${L("Look up phrases by hand in a search engine", "Проверить фразы вручную в поисковике")}</summary><p class="t-note">${L("Essay sites, CyberLeninka and other sites are not searched by this page. These phrases were not found in open sources; a click opens a search engine with the phrase in quotation marks.", "Сайты с рефератами, КиберЛенинку и другие сайты эта страница не проверяет. Этих фраз в открытых источниках не нашлось; по нажатию откроется поисковик с фразой в кавычках.")}</p><ul class="t-hand">${r.samples.map((p) => `<li><span>${esc(p)}</span> <span class="t-where">${eng(p)}</span></li>`).join("")}</ul></details>`);
+    }
+    out.push(`<p class="t-how">${L("How it is counted: one phrase of 8 words is taken from about every 40 words for Wikipedia and every 100 for scientific papers. Wikipedia articles that contain a phrase are fetched and compared with the work word for word; in nine test texts with a known share of copying the figure was off by 0.4 points on average. For scientific papers the figure is an estimate from the phrases found, and it is usually too low: of 30 phrases taken from papers of one Russian journal 17 were found. None of 60 phrases from freshly written texts was found. Reworded text is not recognised. “Nothing found” does not mean the work is original.", "Как считается: для Википедии берётся одна фраза в 8 слов примерно из каждых 40 слов, для научных статей — из каждых 100. Статьи Википедии с такой фразой скачиваются и сравниваются с работой дословно; в девяти пробных текстах с известной долей списанного ошибка в среднем 0,4 пункта. По научным статьям цифра — оценка по найденным фразам, и обычно она занижена: из 30 фраз, взятых из статей одного российского журнала, нашлось 17. Из 60 фраз из только что написанных текстов не нашлась ни одна. Пересказ не распознаётся. «Ничего не найдено» не значит, что работа самостоятельная.")}</p>`);
+    return head + out.join("");
   }
 
   // ------------------------------------------------------------------ results
@@ -301,11 +441,11 @@
       return `<tr><td class="t-work"><a href="#t-${w.key}" title="${esc(w.title)}">${esc(calm(w.title))}</a><span class="t-sub t-file">${esc(w.name)}</span>${w.lookalike && w.lookalike.notable ? `<a class="t-sub t-look" href="#t-${w.key}-look">${L("swapped letters", "подменённые буквы")}</a>` : ""}</td>`
         + `<td class="t-n" data-en="Words" data-ru="Слов"><div>${c.words.toLocaleString(lang() === "ru" ? "ru-RU" : "en-GB")}</div></td>`
         + `<td class="t-n" data-en="References" data-ru="Источники"><div>${refs}</div></td><td data-en="AI-use statement" data-ru="Заявление об ИИ"><div>${use}</div></td>`
-        + `<td class="t-n" data-en="AI traces" data-ru="Следы ИИ"><div>${sg}</div></td><td class="t-n" data-en="AI-like style, estimate" data-ru="Похоже на ИИ, оценка"><div>${sty}</div></td><td class="t-n" data-en="Matches, estimate" data-ru="Совпадения, оценка"><div>${sim}</div></td></tr>`;
+        + `<td class="t-n" data-en="AI traces" data-ru="Следы ИИ"><div>${sg}</div></td><td class="t-n" data-en="AI-like style, estimate" data-ru="Похоже на ИИ, оценка"><div>${sty}</div></td><td class="t-n" data-en="Matches, estimate" data-ru="Совпадения, оценка"><div>${sim}</div></td><td class="t-n" data-en="Open sources, estimate" data-ru="Открытые источники, оценка"><div>${openCell(w)}</div></td></tr>`;
     }).join("");
     return `<div class="t-scroll"><table class="int t-group"><thead><tr><th>${L("Work", "Работа")}</th><th>${L("Words", "Слов")}</th>`
       + `<th>${L("References", "Источники")}</th><th>${L("AI-use statement", "Заявление об ИИ")}</th><th>${L("AI traces", "Следы ИИ")}</th>`
-      + `<th>${L("AI-like style*", "Похоже на ИИ*")}</th><th>${L("Matches*", "Совпадения*")}</th></tr></thead><tbody>${rows}</tbody></table></div>`
+      + `<th>${L("AI-like style*", "Похоже на ИИ*")}</th><th>${L("Matches in the group*", "Совпадения в группе*")}</th><th>${L("Open sources*", "Открытые источники*")}</th></tr></thead><tbody>${rows}</tbody></table></div>`
       + `<p class="t-star">${L("* Estimates, they can be wrong. What each rests on is in the conclusion for the work below.", "* Оценки, могут ошибаться. На чём каждая основана — в заключении по работе ниже.")}</p>`;
   }
 
@@ -366,7 +506,7 @@
   function estimates(w) {
     const all = state.shares[w.name] || 0, others = state.results.length > 1 || state.sources.length;
     const sim = others
-      ? `<p><strong>${L(`Matches: ${approx(all)}`, `Совпадения: ${approx(all)}`)}</strong> ${L("of the text is found in other works of the group or in the comparison texts (passages of eight or more words; quotations, the title page and the reference list are not counted).", "текста найдено в других работах группы или в текстах для сравнения (фрагменты от восьми слов подряд; цитаты, титульный лист и список источников не считаются).")} ${L("The internet and plagiarism databases are not searched: only the files added here.", "Интернет и базы Антиплагиата не проверяются — только добавленные сюда файлы.")}</p>`
+      ? `<p><strong>${L(`Matches: ${approx(all)}`, `Совпадения: ${approx(all)}`)}</strong> ${L("of the text is found in other works of the group or in the comparison texts (passages of eight or more words; quotations, the title page and the reference list are not counted).", "текста найдено в других работах группы или в текстах для сравнения (фрагменты от восьми слов подряд; цитаты, титульный лист и список источников не считаются).")}</p>`
       : `<p><strong>${L("Matches:", "Совпадения:")}</strong> ${L("nothing to compare with yet. Add the other works of the group or comparison texts.", "сравнивать пока не с чем. Добавьте другие работы группы или тексты для сравнения.")}</p>`;
     const st = w.ai_style || {};
     let sty;
@@ -426,6 +566,7 @@ ${numNeed ? `<h4>${L("Numbers", "Числа")}</h4>${numNeed}` : ""}
 ${ms.length || minor.length ? ms.concat(minor).map((m, k) => (k === ms.length && minor.length ? `<p class="t-where">${L(`Stock phrases, under 1 % of the paper each (${minor.length}):`, `Устойчивые обороты, меньше 1 % работы в каждом случае (${minor.length}):`)}</p>` : "") + `<details class="t-pair${notable(m) ? "" : " minor"}" id="t-${w.key}-p${k}"><summary><span class="t-share">${pct(m.share)}</span> ${L("of this work matches", "этой работы совпадает с")} ${m.isSource ? L("comparison text", "текстом для сравнения") : ""} <strong>${esc(m.other)}</strong> <span class="t-where">${L(`${m.passages.length} ${m.passages.length === 1 ? "passage" : "passages"}`, `${m.passages.length} ${plural(m.passages.length, "фрагмент", "фрагмента", "фрагментов")}`)}</span></summary>`
       + m.passages.map((p) => `<div class="t-passage"><blockquote>${esc(p.mine)}</blockquote><p class="t-where">${L(`${p.words} words; in ${esc(m.other)}:`, `${p.words} ${plural(p.words, "слово", "слова", "слов")}; в ${esc(m.other)}:`)}</p><blockquote class="theirs">${esc(p.theirs)}</blockquote></div>`).join("") + `</details>`).join("")
       : `<p>${state.results.length > 1 || state.sources.length ? L("No passage of eight or more words in a row matches another work or comparison text (quotations in quotation marks are not counted).", "Ни один фрагмент из восьми и более слов подряд не совпадает с другими работами и текстами для сравнения (цитаты в кавычках не считаются).") : L("Add more works or comparison texts to look for matching passages.", "Чтобы искать совпадения, добавьте ещё работы или тексты для сравнения.")}</p>`}
+${openBlock(w)}
 </section>`;
   }
 
@@ -440,11 +581,15 @@ ${ms.length || minor.length ? ms.concat(minor).map((m, k) => (k === ms.length &&
       + `<button type="button" class="link-btn" id="t-csv">${L("Download the table for Excel (CSV)", "Скачать таблицу для Excel (CSV)")}</button>`
       + `<button type="button" class="link-btn" id="t-json">${L("Download the data (JSON)", "Скачать данные (JSON)")}</button></div></div>`
       + `<p class="t-reminder">${L("These are findings to discuss with the student, not a verdict. A trace shows where to look; only the student can explain how the text was written.", "Это находки для разговора со студентом, а не приговор. След показывает, куда посмотреть; как написан текст, может объяснить только студент.")}</p>`
-      + fails + groupTable() + state.results.map(workBlock).join("");
+      + fails + openPanel() + groupTable() + state.results.map(workBlock).join("");
     open.forEach((id) => { const d = id && document.getElementById(id); if (d) d.open = true; });
     $("t-print").addEventListener("click", () => window.print());
     $("t-json").addEventListener("click", download);
     $("t-csv").addEventListener("click", downloadCsv);
+    const go = $("t-open-go"), stop = $("t-open-stop");
+    if (go) { go.disabled = pumping; go.addEventListener("click", searchOpen); }
+    if (stop) stop.addEventListener("click", () => { const r = state.openRun; if (r) { r.stop = true; r.abort.abort(); } });
+    $("t-open-key").addEventListener("input", (e) => { state.openKey = e.target.value.trim(); });
   }
 
   // the group table as a file for a department record: one row per work, semicolons and a BOM so Excel opens it in Russian locales
@@ -453,8 +598,14 @@ ${ms.length || minor.length ? ms.concat(minor).map((m, k) => (k === ms.length &&
     const num = (x) => (x == null ? "" : ru ? String(x).replace(".", ",") : String(x));
     const share = (x) => (x == null ? "" : num(Math.round(x * 100)));
     const head = ru
-      ? ["Файл", "Название", "Слов", "Источников", "С DOI", "DOI совпали", "DOI расходятся", "Проверить вручную", "Заявление об ИИ", "Следов чат-бота и сомнительных ссылок", "Подменённые буквы", "Похоже на ИИ по стилю, % (оценка)", "Совпадения с другими работами, % (оценка)", "Больше всего совпадений с", "Проверено", "Программа"]
-      : ["File", "Title", "Words", "References", "With DOI", "DOI match", "DOI differ", "Check by hand", "AI-use statement", "Chatbot traces and doubtful references", "Swapped letters", "AI-like style, % (estimate)", "Matches with other works, % (estimate)", "Most matches with", "Checked", "Tool"];
+      ? ["Файл", "Название", "Слов", "Источников", "С DOI", "DOI совпали", "DOI расходятся", "Проверить вручную", "Заявление об ИИ", "Следов чат-бота и сомнительных ссылок", "Подменённые буквы", "Похоже на ИИ по стилю, % (оценка)", "Совпадения с другими работами, % (оценка)", "Больше всего совпадений с", "Найдено в открытых источниках, % (оценка)", "Поиск в открытых источниках", "Проверено", "Программа"]
+      : ["File", "Title", "Words", "References", "With DOI", "DOI match", "DOI differ", "Check by hand", "AI-use statement", "Chatbot traces and doubtful references", "Swapped letters", "AI-like style, % (estimate)", "Matches with other works, % (estimate)", "Most matches with", "Found in open sources, % (estimate)", "Search in open sources", "Checked", "Tool"];
+    const openCsv = (w) => {
+      const r = state.open[w.key];
+      if (!r) return ["", ru ? "не запускался" : "not run"];
+      if (!r.applies) return ["", ru ? "мало текста" : "too short"];
+      return [share(openShare(r)), r.share == null ? (ru ? "только Википедия" : "Wikipedia only") : r.again ? (ru ? "частично" : "in part") : (ru ? "выполнен" : "done")];
+    };
     const rows = state.results.map((w) => {
       const c = w.composition, rc = refCounts(w) || {}, st = w.ai_style || {};
       const top = matchesOf(w.name).filter(notable).sort((a, b) => b.share - a.share)[0];
@@ -462,7 +613,7 @@ ${ms.length || minor.length ? ms.concat(minor).map((m, k) => (k === ms.length &&
         w.ai_use.found ? (ru ? "есть" : "yes") : (ru ? "нет" : "no"), w.ai_signs.length,
         w.lookalike && w.lookalike.notable ? (ru ? "да" : "yes") : (ru ? "нет" : "no"),
         st.applies ? share(st.share) : (st.reason === "language" ? (ru ? "только для русского" : "Russian only") : (ru ? "мало текста" : "too short")),
-        top ? share(state.shares[w.name] || 0) : "0", top ? top.other : "", state.checkedAt, $("t-version").textContent];
+        top ? share(state.shares[w.name] || 0) : "0", top ? top.other : "", ...openCsv(w), state.checkedAt, $("t-version").textContent];
     });
     const cell = (v) => { const t = String(v ?? ""); return /[";\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
     return [head, ...rows].map((r) => r.map(cell).join(";")).join("\r\n");
@@ -477,7 +628,7 @@ ${ms.length || minor.length ? ms.concat(minor).map((m, k) => (k === ms.length &&
   }
 
   function download() {
-    const data = { tool: $("t-version").textContent, checked_at: new Date().toISOString(), works: state.results, matches: state.matches, match_shares: state.shares, not_read: state.failed };
+    const data = { tool: $("t-version").textContent, checked_at: new Date().toISOString(), works: state.results, matches: state.matches, match_shares: state.shares, open_sources: Object.fromEntries(state.results.filter((w) => state.open[w.key]).map((w) => [w.name, state.open[w.key]])), not_read: state.failed };
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: "application/json" }));
     a.download = "jvar-teachers-" + new Date().toISOString().slice(0, 10) + ".json";

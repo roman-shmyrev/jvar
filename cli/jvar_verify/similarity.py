@@ -1,8 +1,8 @@
 """Matching passages between student works, and between a work and texts the teacher supplies (earlier years'
 works, published sources). Finds text copied word for word or with small edits of case, punctuation and "ё", and through letters swapped for look-alikes from another alphabet (lookalike.py).
 
-It does not search the internet or any plagiarism database: a work can only be matched against the texts given
-to it. Text in quotation marks and the reference list are left out, since quoting with a citation and listing the
+It does not search the internet (opensources.py looks in Wikipedia and open papers): a work can only be matched
+against the texts given to it. Text in quotation marks and the reference list are left out, since quoting with a citation and listing the
 same sources are not copying. Text every work shares by design (the assignment, a template) can be given as
 `common` and is left out too.
 

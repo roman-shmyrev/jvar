@@ -1,6 +1,7 @@
 /* Teachers' page: runs jvar-verify (jvar_verify.teach) in the browser with Pyodide.
    Student works are read here, in a worker on the teacher's computer, and are never sent anywhere; only DOIs from the
-   reference lists go to Crossref, the DOI system and DataCite. Built by tools/build_site.py; the package itself is
+   reference lists go to Crossref, the DOI system and DataCite. When the teacher starts the search in open sources, the
+   program here only says which address to ask next; the page asks it (assets/teach.js). Built by tools/build_site.py; the package itself is
    assets/py/jvar_verify.zip (tools/build_teach_bundle.py). A module worker: new Worker(url, {type: "module"}). */
 import { loadPyodide } from "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.mjs";
 const PYODIDE = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/";
@@ -53,6 +54,26 @@ def compare(keys, source_keys, common_keys):
     pairs = teach.compare(works, srcs, com)
     return json.dumps({"pairs": pairs, "shares": teach.shares(pairs)}, ensure_ascii=False)
 
+OPEN = {}
+
+def open_start(key, keys, common_keys, api_key):
+    OPEN["g"] = teach.open_search(WORKS[key], [WORKS[k] for k in keys if k in WORKS],
+                                  [SOURCES[k][1] for k in common_keys if k in SOURCES], api_key)
+    return open_step(None)
+
+def open_feed(status, text):
+    try:
+        body = json.loads(text) if text else None
+    except Exception:
+        body = None
+    return open_step({"status": status, "body": body})
+
+def open_step(answer):
+    try:
+        return json.dumps({"ask": OPEN["g"].send(answer)})
+    except StopIteration as e:
+        return json.dumps({"result": e.value}, ensure_ascii=False)
+
 def forget(key):
     WORKS.pop(key, None); SOURCES.pop(key, None)
 `;
@@ -65,7 +86,7 @@ async function init() {
   const micropip = py.pyimport("micropip");
   await micropip.install(["python-docx", "typing-extensions"]);
   post({ type: "progress", stage: "verify" });
-  const zip = await (await fetch(new URL("py/jvar_verify.zip?v=0.6.52", import.meta.url))).arrayBuffer();
+  const zip = await (await fetch(new URL("py/jvar_verify.zip?v=0.6.53", import.meta.url))).arrayBuffer();
   py.unpackArchive(zip, "zip", { extractDir: "/home/pyodide" });
   py.runPython(GLUE);
   const version = py.runPython("from jvar_verify import __version__; __version__");
@@ -100,6 +121,8 @@ self.onmessage = async (ev) => {
       const out = py.globals.get("compare")(py.toPy(m.keys), py.toPy(m.sources || []), py.toPy(m.common || []));
       return post({ type: "matches", matches: JSON.parse(out) });
     }
+    if (m.type === "open") return post({ type: "open", ...JSON.parse(py.globals.get("open_start")(m.key, py.toPy(m.keys), py.toPy(m.common || []), m.apiKey || "")) });
+    if (m.type === "answer") return post({ type: "open", ...JSON.parse(py.globals.get("open_feed")(m.status, m.text || "")) });
     if (m.type === "forget") { py.globals.get("forget")(m.key); return; }
   } catch (e) {
     post({ type: "error", key: m.key, message: String(e && e.message || e) });
