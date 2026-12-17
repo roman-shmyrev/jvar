@@ -17,10 +17,12 @@ Text copied from open sources: Wikipedia and the full text of open scientific pa
 | Wikipedia, in the browser: nine texts made of new text and 0–31 % of articles | 0.4 points off on average, 1.4 at most; the three texts without copying showed 0 |
 | Wikipedia, in the browser: ten theses of 2016–2017 | 0–8.6 %, six of them under 1 % |
 | OpenAlex: one phrase from each of 30 papers of one Russian journal | 17 found |
-| OpenAlex: 60 phrases from newly written texts | none found |
+| OpenAlex, 17.12: three phrases from each of 38 papers of that journal | papers in the full-text index found by almost every phrase (2 of about 60 missed); about a third of the papers not in the index at all. Phrases of 5 or 6 words found no more and gave false hits |
+| OpenAlex: 110 phrases from newly written texts | none found |
+| Live OpenAlex, mixed texts with 3 papers | true 27 and 28 %, shown 29 and 35 %, both inside the range |
 | The estimate for papers on a simulated index, true share 0, 10, 30, 60, 100 % | shown 0, 10, 29, 60, 100 % on average |
 
-Limits: the share found in papers is usually too low (about four phrases in ten are missed even when the paper is there); it was tried on live OpenAlex with a single mixed text (27 % true, 29 % shown, by an earlier version of the estimate). Essay sites, CyberLeninka, books and paid journals are not searched; reworded text is not recognised; English works were not measured.
+Limits: the share for papers rests on about 20 phrases a work, so its range is wide; text from papers outside the OpenAlex full-text index is not found, and no correction is made for them. Essay sites, CyberLeninka, books and paid journals are not searched; reworded text is not recognised; English works were not measured.
 
 ## 0.6.52 — 2026-12-16
 
