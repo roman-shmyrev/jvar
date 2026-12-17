@@ -100,3 +100,29 @@ def test_body_leaves_out_the_title_page_when_there_is_running_text():
              "Список использованных источников", "1. Источник."]
     assert sim.body(paras) == [text]
     assert sim.body(["Министерство науки", "Короткий текст без заголовков."]) == ["Министерство науки", "Короткий текст без заголовков."]
+
+
+SOURCE = ("Отмирание растительных органов и их деструкция обусловливают формирование периодически обновляющегося "
+          "органического вещества обладающего относительно постоянной величиной запаса в лесных экосистемах умеренного "
+          "пояса где скорость разложения опада определяется температурой влажностью и составом почвенной биоты")
+EDITED = ("Отмирание растительных органов и их интенсивная деструкция обуславливают формирование периодически "
+          "обновляемого органического вещества которое обладает относительно постоянной величиной запасов в лесных "
+          "экосистемах умеренного пояса где скорость разложения опада зависит от температуры влажности и состава почвенной биоты")
+
+
+def test_an_edited_copy_is_found_and_marked():
+    a = sim.prepare("a", [" ".join(f"своё{k}" for k in range(40)), EDITED])
+    b = sim.prepare("b", [SOURCE, " ".join(f"другое{k}" for k in range(40))])
+    m = sim.compare(a, b)
+    assert len(m.passages) == 1 and not m.passages[0].exact and m.passages[0].words >= 30
+    assert sim.passage_text(a, m.passages[0].a_start, m.passages[0].a_end).startswith("Отмирание")
+    exact = sim.compare(a, sim.prepare("c", [SOURCE.split(" где ")[0], " ".join(f"другое{k}" for k in range(40))]))
+    assert all(p.words < 40 for p in exact.passages)
+
+
+def test_short_lines_of_a_title_page_do_not_add_up():
+    lines = ["Министерство науки и высшего образования", "Российской Федерации федеральное учреждение",
+             "Санкт Петербургский технологический институт", "кафедра технологии пищевых производств"]
+    a = sim.prepare("a", lines + [" ".join(f"своё{k}" for k in range(60))])
+    b = sim.prepare("b", lines + [" ".join(f"другое{k}" for k in range(60))])
+    assert not sim.compare(a, b).passages

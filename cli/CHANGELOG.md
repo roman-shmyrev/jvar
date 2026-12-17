@@ -2,6 +2,28 @@
 
 All notable changes to jvar-verify. Dates are UTC.
 
+## 0.6.54 — 2026-12-17
+
+Matching passages: copies edited by hand are found.
+
+### Added
+- `similarity`: besides runs of 8 equal words, words are compared by their first 5 letters in seeds of 4; seeds that follow one another on the same diagonal (no more than 12 words apart, shifted by at most 4) make a passage of 15 or more words inside one paragraph. Such passages are marked `exact: False`, and the teachers' page says "edited: endings or words differ".
+
+### Measured (detector/plag_edit.py: 106 theses of 2016–2017, three paragraphs of one thesis copied into another, words edited by program)
+
+| Words edited | Found before | Found now |
+|---|---|---|
+| none | 99.5 % | 99.5 % |
+| 1 in 20 | 82 % | 98 % |
+| 1 in 10 | 59 % | 96 % |
+| 1 in 5 | 22 % | 87 % |
+| 3 in 10 | — | 69 % |
+
+Text marked outside the copies: under 0.03 % in every case. Pairs of honest theses with any match: 94 of 5565 instead of 78; the new ones, read by hand, are shared text paraphrased (the same template phrases of a department, a paragraph from one textbook). Reworded text is not recognised. About 2 ms per pair of theses.
+
+### Not changed
+- The style estimate: a third generation trained with 119 more theses and 48 more AI texts was worse on the unseen sets and was not shipped (detector/README.md).
+
 ## 0.6.53 — 2026-12-16
 
 Text copied from open sources: Wikipedia and the full text of open scientific papers.

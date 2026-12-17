@@ -154,7 +154,7 @@ def compare(works: list[dict], sources: list[tuple[str, list[str]]] | None = Non
                     "a_words": a.size, "b_words": b.size,
                     "a_spans": [[p.a_start, p.a_end] for p in m.passages],
                     "b_spans": [[p.b_start, p.b_end] for p in m.passages],
-                    "passages": [{"words": p.words, "a": similarity.passage_text(a, p.a_start, p.a_end),
+                    "passages": [{"words": p.words, "edited": not p.exact, "a": similarity.passage_text(a, p.a_start, p.a_end),
                                   "b": similarity.passage_text(b, p.b_start, p.b_end)} for p in m.passages]})
     return out
 

@@ -175,7 +175,7 @@
 
   function startWorker() {
     if (ready) return ready;
-    worker = new Worker(new URL("teach-worker.js?v=0.6.53", SELF), { type: "module" });
+    worker = new Worker(new URL("teach-worker.js?v=0.6.54", SELF), { type: "module" });
     ready = new Promise((resolve, reject) => {
       const stages = {
         python: ["Preparing the check: loading Python for the browser (about 15 MB, only the first time)…", "Готовлю проверку: загружаю Python для браузера (около 15 МБ, только в первый раз)…"],
@@ -410,8 +410,8 @@
   // ------------------------------------------------------------------ results
   function matchesOf(name) {
     return state.matches.filter((m) => m.a === name || m.b === name).map((m) => m.a === name
-      ? { other: m.b, isSource: m.b_is_source, share: m.share_a, shareOther: m.share_b, passages: m.passages.map((p) => ({ words: p.words, mine: p.a, theirs: p.b })) }
-      : { other: m.a, isSource: false, share: m.share_b, shareOther: m.share_a, passages: m.passages.map((p) => ({ words: p.words, mine: p.b, theirs: p.a })) });
+      ? { other: m.b, isSource: m.b_is_source, share: m.share_a, shareOther: m.share_b, passages: m.passages.map((p) => ({ words: p.words, edited: p.edited, mine: p.a, theirs: p.b })) }
+      : { other: m.a, isSource: false, share: m.share_b, shareOther: m.share_a, passages: m.passages.map((p) => ({ words: p.words, edited: p.edited, mine: p.b, theirs: p.a })) });
   }
 
   // a pair is worth a look when at least 1 % of a paper matches or one passage runs 25 words; below that it is the
@@ -506,7 +506,7 @@
   function estimates(w) {
     const all = state.shares[w.name] || 0, others = state.results.length > 1 || state.sources.length;
     const sim = others
-      ? `<p><strong>${L(`Matches: ${approx(all)}`, `Совпадения: ${approx(all)}`)}</strong> ${L("of the text is found in other works of the group or in the comparison texts (passages of eight or more words; quotations, the title page and the reference list are not counted).", "текста найдено в других работах группы или в текстах для сравнения (фрагменты от восьми слов подряд; цитаты, титульный лист и список источников не считаются).")}</p>`
+      ? `<p><strong>${L(`Matches: ${approx(all)}`, `Совпадения: ${approx(all)}`)}</strong> ${L("of the text is found in other works of the group or in the comparison texts (passages of eight or more words in a row, or of 15 or more with endings and some words changed; quotations, the title page and the reference list are not counted).", "текста найдено в других работах группы или в текстах для сравнения (фрагменты от восьми слов подряд или от 15 слов с изменёнными окончаниями и отдельными словами; цитаты, титульный лист и список источников не считаются).")}</p>`
       : `<p><strong>${L("Matches:", "Совпадения:")}</strong> ${L("nothing to compare with yet. Add the other works of the group or comparison texts.", "сравнивать пока не с чем. Добавьте другие работы группы или тексты для сравнения.")}</p>`;
     const st = w.ai_style || {};
     let sty;
@@ -564,8 +564,8 @@ ${lookalike(w)}
 ${numNeed ? `<h4>${L("Numbers", "Числа")}</h4>${numNeed}` : ""}
 <h4 id="t-${w.key}-sim">${L("Matching passages", "Совпадающие фрагменты")}</h4>
 ${ms.length || minor.length ? ms.concat(minor).map((m, k) => (k === ms.length && minor.length ? `<p class="t-where">${L(`Stock phrases, under 1 % of the paper each (${minor.length}):`, `Устойчивые обороты, меньше 1 % работы в каждом случае (${minor.length}):`)}</p>` : "") + `<details class="t-pair${notable(m) ? "" : " minor"}" id="t-${w.key}-p${k}"><summary><span class="t-share">${pct(m.share)}</span> ${L("of this work matches", "этой работы совпадает с")} ${m.isSource ? L("comparison text", "текстом для сравнения") : ""} <strong>${esc(m.other)}</strong> <span class="t-where">${L(`${m.passages.length} ${m.passages.length === 1 ? "passage" : "passages"}`, `${m.passages.length} ${plural(m.passages.length, "фрагмент", "фрагмента", "фрагментов")}`)}</span></summary>`
-      + m.passages.map((p) => `<div class="t-passage"><blockquote>${esc(p.mine)}</blockquote><p class="t-where">${L(`${p.words} words; in ${esc(m.other)}:`, `${p.words} ${plural(p.words, "слово", "слова", "слов")}; в ${esc(m.other)}:`)}</p><blockquote class="theirs">${esc(p.theirs)}</blockquote></div>`).join("") + `</details>`).join("")
-      : `<p>${state.results.length > 1 || state.sources.length ? L("No passage of eight or more words in a row matches another work or comparison text (quotations in quotation marks are not counted).", "Ни один фрагмент из восьми и более слов подряд не совпадает с другими работами и текстами для сравнения (цитаты в кавычках не считаются).") : L("Add more works or comparison texts to look for matching passages.", "Чтобы искать совпадения, добавьте ещё работы или тексты для сравнения.")}</p>`}
+      + m.passages.map((p) => `<div class="t-passage"><blockquote>${esc(p.mine)}</blockquote><p class="t-where">${L(`${p.words} words${p.edited ? ", edited: endings or words differ" : ""}; in ${esc(m.other)}:`, `${p.words} ${plural(p.words, "слово", "слова", "слов")}${p.edited ? ", с правками: окончания или слова отличаются" : ""}; в ${esc(m.other)}:`)}</p><blockquote class="theirs">${esc(p.theirs)}</blockquote></div>`).join("") + `</details>`).join("")
+      : `<p>${state.results.length > 1 || state.sources.length ? L("No passage of eight or more words in a row, nor an edited one of 15 or more, matches another work or comparison text (quotations in quotation marks are not counted).", "Ни один фрагмент из восьми и более слов подряд или правленый фрагмент от 15 слов не совпадает с другими работами и текстами для сравнения (цитаты в кавычках не считаются).") : L("Add more works or comparison texts to look for matching passages.", "Чтобы искать совпадения, добавьте ещё работы или тексты для сравнения.")}</p>`}
 ${openBlock(w)}
 </section>`;
   }

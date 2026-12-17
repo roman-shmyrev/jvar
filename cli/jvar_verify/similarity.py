@@ -1,5 +1,6 @@
 """Matching passages between student works, and between a work and texts the teacher supplies (earlier years'
 works, published sources). Finds text copied word for word or with small edits of case, punctuation and "ё", and through letters swapped for look-alikes from another alphabet (lookalike.py).
+Text edited by hand is found too: endings changed, words replaced, dropped or added (see `_edited`).
 
 It does not search the internet (opensources.py looks in Wikipedia and open papers): a work can only be matched
 against the texts given to it. Text in quotation marks and the reference list are left out, since quoting with a citation and listing the
@@ -31,6 +32,7 @@ class Doc:
     norm: list[str]                  # normalised, for matching
     breaks: set[int] = field(default_factory=set)  # word positions after which a quotation or paragraph was cut
     _sh: dict | None = field(default=None, repr=False)
+    _seeds: dict | None = field(default=None, repr=False)
     paras: list[str] = field(default_factory=list, repr=False)   # the paragraphs as given
     spans: list[tuple[int, int, int]] = field(default_factory=list, repr=False)  # (paragraph, start, end) per word
 
@@ -45,6 +47,7 @@ class Passage:
     a_end: int      # exclusive
     b_start: int
     b_end: int
+    exact: bool = True   # False: found through the stems of the words, so the copy was edited
 
     @property
     def words(self) -> int:
@@ -109,7 +112,88 @@ def _covered(starts: list[int]) -> list[tuple[int, int]]:
     return ranges
 
 
+# ---- edited copies. A student who changes endings and a word here and there breaks every run of 8 equal words, so
+# the words are also compared by their first STEM letters, in seeds of SEED stems; seeds that follow each other on one
+# diagonal (the same offset in both texts, give or take DRIFT words, no more than GAP words apart) form a passage.
+# Measured on 106 theses of 2016-2017 with copied paragraphs edited by program (detector/plag_edit.py): one word in
+# ten edited, 97 % of the copied words found (59 % by exact runs alone); one in five, 87 % (22 %); honest theses
+# matching each other: 95 pairs of 5565 instead of 78, the new ones paraphrased shared text when read.
+STEM, SEED, GAP, DRIFT = 5, 4, 12, 4
+EDITED_MIN, EDITED_SEEDS, EDITED_DENSITY = 15, 3, 0.5
+COMMON_SEED = 3     # a seed found in more places than this is a stock phrase of the text, not a copy
+
+
+def _seeds(d: Doc) -> dict[tuple[str, ...], list[int]]:
+    if d._seeds is None:
+        st = [w if len(w) <= STEM else w[:STEM] for w in d.norm]
+        cut, out = d.breaks, {}
+        for i in range(len(st) - SEED + 1):
+            if any(j in cut for j in range(i + 1, i + SEED)):
+                continue
+            out.setdefault(tuple(st[i:i + SEED]), []).append(i)
+        d._seeds = out
+    return d._seeds
+
+
+def _masked(d: Doc, common) -> set[int]:
+    """Word positions inside common text (the assignment, a template)."""
+    if not common:
+        return set()
+    return {i + t for k, ps in _shingles(d).items() if k in common for i in ps for t in range(N)}
+
+
+def _edited(a: Doc, b: Doc, common) -> list[Passage]:
+    sa, sb = _seeds(a), _seeds(b)
+    ma, mb = _masked(a, common), _masked(b, common)
+    small, big = (sa, sb) if len(sa) <= len(sb) else (sb, sa)
+    keys = [k for k in small if k in big and len(sa[k]) <= COMMON_SEED and len(sb[k]) <= COMMON_SEED]
+    hits = sorted((i, j) for k in keys for i in sa[k] for j in sb[k]
+                  if not ma.intersection(range(i, i + SEED)) and not mb.intersection(range(j, j + SEED)))
+    chains: list[list[tuple[int, int]]] = []
+    for i, j in hits:
+        for c in chains[-6:]:
+            pi, pj = c[-1]
+            # a chain stays inside one paragraph: short lines of a title page must not add up to a passage
+            if 0 < i - pi <= GAP and j > pj and abs((j - i) - (pj - pi)) <= DRIFT \
+                    and not any(x in a.breaks for x in range(pi + 1, i + 1)):
+                c.append((i, j))
+                break
+        else:
+            chains.append([(i, j)])
+    out = []
+    for c in chains:
+        a0, a1 = c[0][0], c[-1][0] + SEED
+        if len(c) >= EDITED_SEEDS and a1 - a0 >= EDITED_MIN \
+                and len({i + t for i, _ in c for t in range(SEED)}) >= EDITED_DENSITY * (a1 - a0):
+            out.append(Passage(a0, a1, min(j for _, j in c), max(j for _, j in c) + SEED, exact=False))
+    return out
+
+
+def _merge(ps: list[Passage]) -> list[Passage]:
+    out: list[Passage] = []
+    for p in sorted(ps, key=lambda p: (p.a_start, -p.a_end)):
+        if out and p.a_start <= out[-1].a_end:
+            q = out[-1]
+            out[-1] = Passage(q.a_start, max(q.a_end, p.a_end), min(q.b_start, p.b_start), max(q.b_end, p.b_end),
+                              q.exact and p.exact and p.a_end <= q.a_end)
+        else:
+            out.append(p)
+    return out
+
+
 def compare(a: Doc, b: Doc, common: set[tuple[str, ...]] | None = None) -> Match:
+    exact = _exact(a, b, common)
+    ps = [p for p in _merge(exact.passages + _edited(a, b, common)) if p.words >= MIN_WORDS]
+    if len(ps) == len(exact.passages) and all(p.exact for p in ps):
+        return exact
+    b_cov: set[int] = set()
+    for p in ps:
+        b_cov.update(range(p.b_start, p.b_end))
+    return Match(a.name, b.name, sum(p.words for p in ps) / a.size if a.size else 0.0,
+                 len(b_cov) / b.size if b.size else 0.0, ps)
+
+
+def _exact(a: Doc, b: Doc, common: set[tuple[str, ...]] | None = None) -> Match:
     sa, sb = _shingles(a), _shingles(b)
     small, big = (sa, sb) if len(sa) <= len(sb) else (sb, sa)
     shared = [k for k in small if k in big and not (common and k in common)]
