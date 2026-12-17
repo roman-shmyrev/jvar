@@ -19,7 +19,9 @@ Matching passages: copies edited by hand are found.
 | 1 in 5 | 22 % | 87 % |
 | 3 in 10 | — | 69 % |
 
-Text marked outside the copies: under 0.03 % in every case. Pairs of honest theses with any match: 94 of 5565 instead of 78; the new ones, read by hand, are shared text paraphrased (the same template phrases of a department, a paragraph from one textbook). Reworded text is not recognised. About 2 ms per pair of theses.
+Text marked outside the copies: under 0.03 % in every case.
+
+Paragraphs rewritten the way a student edits a copied paragraph by hand (24 paragraphs; the edits made by a language model asked to imitate it, detector/rewrite_eval.py), share found: light edits 93 % (exact runs alone 48 %); sentences rearranged and merged 43 % (9 %); retold in other words 10 % (4 %). Pairs of honest theses with any match: 94 of 5565 instead of 78; the new ones, read by hand, are shared text paraphrased (the same template phrases of a department, a paragraph from one textbook). Reworded text is not recognised. About 2 ms per pair of theses.
 
 ### Not changed
 - The style estimate: a third generation trained with 119 more theses and 48 more AI texts was worse on the unseen sets and was not shipped (detector/README.md).
