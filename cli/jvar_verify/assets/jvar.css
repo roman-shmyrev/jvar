@@ -581,6 +581,14 @@ code.fp { font-size: 0.8rem; overflow-wrap: anywhere; }
 .doc-body .lede.t-lede { font-size: 1.08rem; line-height: 1.5; max-width: 36rem; }
 .t-drop.small .t-drop-label { grid-template-columns: 1fr; padding: 14px; }
 .t-drop.small .t-files { padding: 0 14px 10px; }
+.t-drop-touch { display: none; }
+/* touch screens: nothing to drag, and fingers need room on the disclosures and flags of the results */
+@media (hover: none) and (pointer: coarse) {
+  .t-drop-main:not(.t-drop-touch) { display: none; }
+  .t-drop-touch { display: block; }
+  #t-out summary, .t-extra summary { display: list-item; min-height: 44px; padding-block: 11px; box-sizing: border-box; }
+  a.t-flag { display: inline-block; min-width: 44px; min-height: 44px; padding: 12px 8px; margin: -12px -8px; box-sizing: border-box; }
+}
 .t-file-input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .t-files { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
 .t-files:empty { display: none; }
