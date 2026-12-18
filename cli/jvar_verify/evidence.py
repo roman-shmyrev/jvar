@@ -98,10 +98,40 @@ def printed(s: str) -> Decimal | None:
     return d if d.is_finite() else None
 
 
-def agrees(value: float, reported: Decimal) -> bool:
-    """The value rounds to the printed number; half a unit more is allowed for inputs that were themselves rounded."""
+def agrees(value: float, reported: Decimal, spread: float = 0.0) -> bool:
+    """The value rounds or truncates to the printed number (one unit of its last digit), give or take how far it can
+    move because the numbers in the expression are themselves rounded (spread, see rounding_spread)."""
     unit = Decimal(1).scaleb(reported.as_tuple().exponent)
-    return abs(Decimal(repr(value)) - reported) <= unit
+    return abs(Decimal(repr(value)) - reported) <= unit + Decimal(repr(spread))
+
+
+def rounding_spread(expression: str) -> float:
+    """How far the result can move when every number written with decimals in the expression is off by half a unit
+    of its last digit, as a printed table value is (first-order sum over the numbers; whole numbers are taken as exact).
+    A slope from table values printed to 0.01 cannot be checked to 0.0001."""
+    tree = ast.parse(expression.strip(), mode="eval")
+    consts = [n for n in ast.walk(tree) if isinstance(n, ast.Constant) and type(n.value) is float]
+    if not consts or len(consts) > 200:
+        return 0.0
+    src = expression.strip()
+    base = evaluate(src)
+    total = 0.0
+    for n in consts:
+        text = ast.get_source_segment(src, n) or repr(n.value)
+        d = printed(text)
+        if d is None:
+            continue
+        half = float(Decimal(1).scaleb(d.as_tuple().exponent)) / 2
+        old = n.value
+        try:
+            n.value = old + half
+            up = evaluate(ast.unparse(tree))
+        except ValueError:
+            up = base
+        finally:
+            n.value = old
+        total += abs(up - base)
+    return total
 
 
 def _numbers(text: str) -> set[Decimal]:
@@ -141,7 +171,12 @@ def recalculate(row: dict, text: str) -> dict:
             used.append(m.group())
     if rep.normalize() not in have and abs(rep).normalize() not in have:
         used.append(row["reported"].strip())
-    return {"result": "match" if agrees(v, rep) else "differs", "value": v, "not_in_text": used}
+    try:
+        spread = rounding_spread(row["expression"])
+    except (ValueError, SyntaxError):
+        spread = 0.0
+    return {"result": "match" if agrees(v, rep, spread) else "differs", "value": v, "not_in_text": used,
+            "spread": spread}
 
 
 def fmt(v: float) -> str:

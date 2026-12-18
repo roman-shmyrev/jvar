@@ -2,6 +2,16 @@
 
 All notable changes to jvar-verify. Dates are UTC.
 
+## 0.6.55 — 2026-12-18
+
+AI review: a recalculation is no longer called different only because the reviewer used rounded table values.
+
+### Fixed
+- `evidence.recalculate`: the printed number is compared with the value give or take how far the value can move when every number with decimals in the reviewer's expression is off by half a unit of its last digit (`rounding_spread`). Found on three published open-access papers in food science (docs/field-test/review_real): a zero-order slope from table values printed to 0.01 gave -1.789 against the paper's -1.7895 and was reported as a discrepancy; 4 such false discrepancies in 57 recalculations are gone, every real one stays (an activation energy of -22 kJ/mol from rate constants that fall with temperature against the printed +24.28; a buffer pH of 5.1 against the stated 6.5; a half-life of 0.28 against 0.20 months).
+
+### Measured (docs/field-test/review_real/README.md)
+- Three published papers run through the whole check, with a blind AI review written in an editorial session: every quote of the three reviews (62) was found in the paper; the reviews named the two problems the program had found by itself (an activation energy that contradicts the rate constants, missing AI-use statements) and others it cannot find (units of rate constants, a buffer pH, references cited for things they do not say).
+
 ## 0.6.54 — 2026-12-17
 
 Matching passages: copies edited by hand are found.

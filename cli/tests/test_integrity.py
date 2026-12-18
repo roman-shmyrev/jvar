@@ -133,6 +133,19 @@ def test_expressions(expr, rep, want):
     assert evidence.recalculate({"what": "x", "expression": expr, "reported": rep}, "")["result"] == want
 
 
+def test_rounded_inputs_are_allowed_for():
+    """Field test 18.12.2026 (docs/field-test/review_real): a slope from table values printed to 0.01 was called
+    different from the paper's -1.7895 only because of the rounding of the table."""
+    slope = "(-6*106.11-3*105.15+3*101.64+6*81.03)/90"
+    assert evidence.rounding_spread(slope) == pytest.approx(0.001, rel=0.01)
+    assert evidence.recalculate({"what": "x", "expression": slope, "reported": "-1.7895"}, "")["result"] == "match"
+    # a real disagreement stays one: Ea from rate constants that fall with temperature
+    ea = "8.314*ln(0.00822/0.0166)/(1/(50+273.15)-1/(80+273.15))/1000"
+    assert evidence.recalculate({"what": "x", "expression": ea, "reported": "24.28"}, "")["result"] == "differs"
+    # whole numbers are exact, so they add nothing
+    assert evidence.rounding_spread("6*90") == 0
+
+
 # ---------------------------------------------------------------- the review in the report
 def _data(**over):
     d = {"summary": "s", "recommendation": "major_revision",

@@ -15,6 +15,17 @@
 @font-face { font-family: "Source Serif 4"; font-style: normal; font-weight: 200 900; font-display: swap; src: url("fonts/source-serif-4-var.woff2") format("woff2"); }
 @font-face { font-family: "Source Serif 4"; font-style: italic; font-weight: 400; font-display: swap; src: url("fonts/source-serif-4-italic.woff2") format("woff2"); }
 @font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 100 800; font-display: swap; src: url("fonts/jetbrains-mono-var.woff2") format("woff2"); }
+/* Stand-ins while the web fonts load, scaled to their widths so the text does not jump when they arrive (CLS).
+   Measured on mixed Russian and English text: regular at body size, semibold at heading size. Georgia and Segoe UI
+   on Windows and macOS; Times New Roman, Arial and their Liberation twins elsewhere. */
+@font-face { font-family: "Serif Fallback"; font-weight: 100 500; src: local("Georgia"); size-adjust: 104%; }
+@font-face { font-family: "Serif Fallback"; font-weight: 501 900; src: local("Georgia Bold"), local("Georgia-Bold"); size-adjust: 87%; }
+@font-face { font-family: "Serif Fallback 2"; font-weight: 100 500; src: local("Times New Roman"), local("TimesNewRomanPSMT"), local("Liberation Serif"); size-adjust: 114%; }
+@font-face { font-family: "Serif Fallback 2"; font-weight: 501 900; src: local("Times New Roman Bold"), local("TimesNewRomanPS-BoldMT"), local("Liberation Serif Bold"); size-adjust: 101%; }
+@font-face { font-family: "Sans Fallback"; font-weight: 100 500; src: local("Segoe UI"); size-adjust: 106%; }
+@font-face { font-family: "Sans Fallback"; font-weight: 501 900; src: local("Segoe UI Semibold"), local("Segoe UI Bold"); size-adjust: 105%; }
+@font-face { font-family: "Sans Fallback 2"; font-weight: 100 500; src: local("Arial"), local("ArialMT"), local("Liberation Sans"); size-adjust: 104%; }
+@font-face { font-family: "Sans Fallback 2"; font-weight: 501 900; src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"); size-adjust: 100%; }
 
 :root {
   --ink: #1a1815;              /* text, the primary action */
@@ -32,8 +43,8 @@
   --dark: #1a1815;
   --on-dark: #f4f2ee;
   --on-dark-soft: #b9b3a9;
-  --text: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
-  --serif: "Source Serif 4", Georgia, "Times New Roman", serif;   /* running text and large headings of reading pages */
+  --text: "Inter", "Sans Fallback", "Sans Fallback 2", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --serif: "Source Serif 4", "Serif Fallback", "Serif Fallback 2", Georgia, "Times New Roman", serif;   /* running text and large headings of reading pages */
   --mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
   --r: 14px;
   --r-sm: 10px;
