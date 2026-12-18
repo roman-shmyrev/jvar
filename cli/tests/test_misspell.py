@@ -56,3 +56,31 @@ def test_chapters_and_where_quotes_stand(tmp_path):
     st = w["ai_style"]
     assert st["applies"] and [b["title"] for b in st["by_part"]] == ["Введение", "1 Обзор литературы", "Заключение"]
     assert "per_paragraph" not in st and "misspell" in w
+
+
+def test_table_of_contents_with_dot_leaders_is_not_a_heading(tmp_path):
+    """A PDF saved from Word keeps the leaders of the contents: «Введение ........ 3» (18.12.2026)."""
+    filler = "Расчёт выполнен по методике, приведённой в нормативном документе, для двух вариантов здания. " * 15
+    paras = ["Содержание", "Введение ........................ 3", "1 Обзор литературы ............... 5",
+             "ВВЕДЕНИЕ", filler, "1 ОБЗОР ЛИТЕРАТУРЫ", filler]
+    w = teach.analyse(_work(tmp_path, paras), online=False)
+    assert w["composition"]["headings"] == ["Содержание", "ВВЕДЕНИЕ", "1 ОБЗОР ЛИТЕРАТУРЫ"]
+    assert [p["title"] for p in w["parts"]] == ["ВВЕДЕНИЕ", "1 ОБЗОР ЛИТЕРАТУРЫ"]
+
+
+def test_title_over_two_lines_of_a_pdf():
+    paras = ["Кафедра пищевой технологии", "Оценка пожарной безопасности производственного здания предприятия",
+             "молочной промышленности", "Выполнил: студент"]
+    assert teach.title_of(paras, "x") == "Оценка пожарной безопасности производственного здания предприятия молочной промышленности"
+
+
+def test_pdf_blocks_carried_over_a_page_are_joined():
+    from jvar_verify.extract import _continues
+    long = "Расчёт выполнен по методике, приведённой в нормативном документе, " * 4
+    assert _continues(long + "для двух", "вариантов здания и трёх сценариев пожара.", True)          # lower case
+    assert _continues(long.strip(), "Расчёт выполнен по методике, приведённой в нормативном документе, для двух вариантов здания.", True)
+    assert not _continues(long + "конец.", "Новый абзац начинается здесь и идёт дальше по странице.", True)
+    assert not _continues(long.strip(), "ГЛАВА 2. МЕТОДЫ ОЦЕНКИ ПОЖАРНОГО РИСКА", True)           # a chapter at the top
+    assert not _continues(long.strip(), "2 Методы оценки пожарного риска и результаты расчёта для здания", True)
+    assert _continues("ГЛАВА 2. МЕТОДЫ ОЦЕНКИ ПОЖАРНОГО РИСКА И РЕЗУЛЬТАТЫ", "РАСЧЁТА ДЛЯ ЗДАНИЯ", False)
+    assert not _continues("Введение ........ 3", "глава", False)

@@ -155,12 +155,45 @@ def _from_pdf(path: Path) -> Manuscript:
     doc = pymupdf.open(str(path))
     lines: list[str] = []
     for page in doc:
+        first = True
         for block in page.get_text("blocks"):
+            if block[6] != 0:                      # an image block
+                continue
             txt = re.sub(r"\s+", " ", block[4]).strip()
             # drop bare line numbers / page numbers
-            if txt and not re.fullmatch(r"[\d\s]+", txt):
+            if not txt or re.fullmatch(r"[\d\s\-–—]+", txt):
+                continue
+            if lines and _continues(lines[-1], txt, first):
+                prev = lines[-1]
+                lines[-1] = (prev[:-1] + txt if re.search(r"[A-Za-zА-Яа-яЁё]-$", prev) and txt[:1].islower()
+                             else prev + " " + txt)
+            else:
                 lines.append(txt)
+            first = False
     return Manuscript(path, lines)
+
+
+_END = re.compile(r"[.!?:;»\")]$")
+
+
+def _continues(prev: str, txt: str, page_start: bool) -> bool:
+    """Is this block the rest of the previous one?
+
+    A paragraph carried over to the next page comes as two blocks; so does a heading
+    or a title over two lines. Without joining them the second half looks like a new
+    paragraph, and a chapter would seem to start at every page (18.12.2026).
+    """
+    if _END.search(prev) or re.search(r"(\.{4,}|…{2,}|_{4,})\s*\d{1,3}$", prev):
+        return False
+    if txt[:1].islower():                          # the sentence goes on
+        return True
+    letters = lambda t: re.sub(r"[^A-Za-zА-Яа-яЁё]", "", t)
+    upper = lambda t: len(letters(t)) >= 4 and letters(t).isupper()
+    numbered = re.match(r"\s*(\d+(\.\d+)*\.?\s+[А-ЯЁA-Z]|(глава|chapter|приложение|appendix)\b)", txt, re.I)
+    if page_start:                                 # a long paragraph broken by the page, not a heading
+        return len(prev) > 200 and not numbered and not upper(txt) and len(txt) > 80
+    # a heading typed in capitals over two lines; a new numbered heading starts afresh
+    return upper(prev) and upper(txt) and len(prev) > 40 and not numbered
 
 
 def _md_tables(raw: str) -> list[list[list[str]]]:

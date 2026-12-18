@@ -50,8 +50,14 @@ _TITLE_PAGE = re.compile(r"^\s*(министерство|федеральное|
 
 
 def title_of(paragraphs: list[str], fallback: str) -> str:
-    return next((p for p in paragraphs[:12] if 20 < len(p) < 300 and not _TITLE_PAGE.match(p)
-                 and not _heading_like(p)), fallback)
+    for i, p in enumerate(paragraphs[:12]):
+        if 20 < len(p) < 300 and not _TITLE_PAGE.match(p) and not _heading_like(p):
+            # a title over two centred lines of a PDF comes as two paragraphs, the second in lower case
+            nxt = paragraphs[i + 1] if i + 1 < len(paragraphs) else ""
+            if nxt[:1].islower() and len(nxt) < 150 and not _TITLE_PAGE.match(nxt):
+                return p + " " + nxt
+            return p
+    return fallback
 
 
 def _heading_like(par: str) -> bool:
@@ -63,8 +69,10 @@ def _heading_like(par: str) -> bool:
 def composition(ms: extract.Manuscript, sec: dict[str, list[str]], ref_list: list) -> dict:
     heads = [p for p in ms.paragraphs if _heading_like(p)]
     # a table of contents repeats the headings with page numbers: "Глава 1. Обзор литературы 4"
-    plain = {h for h in heads if not re.search(r"\s\d{1,3}$", h)}
-    heads = [h for h in heads if re.sub(r"\s+\d{1,3}$", "", h) not in plain or h in plain]
+    # ... or with dot leaders: "Введение ........ 3"; those are dropped when the heading itself is found
+    toc = re.compile(r"(?:\s|[.…_·]{2,})\s*\d{1,3}$")
+    plain = {h.strip().lower() for h in heads if not toc.search(h)}
+    heads = [h for h in heads if not toc.search(h) or toc.sub("", h).strip(" .…_·").lower() not in plain]
     body_words = sum(len(p.split()) for k, ps in sec.items() if k not in ("references", "tables") for p in ps)
     caps_t = sum(1 for p in ms.paragraphs if _CAPTION_TAB.match(p))
     caps_f = sum(1 for p in ms.paragraphs if _CAPTION_FIG.match(p))

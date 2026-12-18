@@ -103,6 +103,7 @@
 
   // ------------------------------------------------------------------ PDF: text layer read with pdf.js, paragraphs rebuilt
   async function pdfText(file) {
+    const letters = (t) => (t.match(/[A-Za-zА-Яа-яЁё]/g) || []).length;
     const pdfjs = await import(PDFJS + "pdf.min.mjs");
     pdfjs.GlobalWorkerOptions.workerSrc = PDFJS + "pdf.worker.min.mjs";
     const doc = await pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
@@ -117,15 +118,33 @@
         if (!("str" in it)) continue;
         const x = it.transform[4], y = it.transform[5], h = Math.abs(it.transform[3]) || it.height || 10;
         const last = lines[lines.length - 1];
-        if (last && Math.abs(last.y - y) < h * 0.5) { last.text += (it.str && !/\s$/.test(last.text) && !/^\s/.test(it.str) && x > last.right + h * 0.15 ? " " : "") + it.str; last.right = x + it.width; }
-        else if (it.str.trim()) lines.push({ text: it.str, x, y, h, right: x + it.width });
+        if (last && Math.abs(last.y - y) < h * 0.5) {
+          last.text += (it.str && !/\s$/.test(last.text) && !/^\s/.test(it.str) && x > last.right + h * 0.15 ? " " : "") + it.str; last.right = x + it.width;
+          last.fonts[it.fontName] = (last.fonts[it.fontName] || 0) + letters(it.str);
+        }
+        else if (it.str.trim()) lines.push({ text: it.str, x, y, h, right: x + it.width, fonts: { [it.fontName]: letters(it.str) } });
       }
+      // the font most of a line is set in: a bold heading differs from the text around it
+      // (counted by letters: dot leaders and digits are often set in another font than the words)
+      for (const l of lines) { const f = Object.entries(l.fonts).filter((e) => e[1] > 0).sort((a, b) => b[1] - a[1])[0]; l.font = f ? f[0] : null; }
       const body = lines.filter((l) => !/^\s*[-–—]?\s*\d{1,4}\s*[-–—]?\s*$/.test(l.text));   // page numbers
       if (!body.length) continue;
       const gaps = body.slice(1).map((l, i) => body[i].y - l.y).filter((g) => g > 0).sort((a, b) => a - b);
       const gap = gaps.length ? gaps[Math.floor(gaps.length / 2)] : 14;
       const left = Math.min(...body.map((l) => l.x)), right = Math.max(...body.map((l) => l.right));
+      const width = right - left;
+      // a centred line (a heading, a title page) and a line of a table of contents ("Введение ........ 3") stand alone
+      const centred = (l) => l.x - left > width * 0.08 && right - l.right > width * 0.08
+        && Math.abs((l.x + l.right) / 2 - (left + right) / 2) < width * 0.05;
+      // the font of the running text on this page: a line in another font is a heading or a caption
+      const share = {};
+      for (const l of body) if (l.font) share[l.font] = (share[l.font] || 0) + l.text.length;
+      const bodyFont = (Object.entries(share).sort((a, b) => b[1] - a[1])[0] || [null])[0];
+      const otherFont = (a, b) => a.font && b.font && a.font !== b.font;
+      const toc = (t) => /(\.{4,}|…{2,}|_{4,})\s*\d{1,3}$/.test(t);
       body.forEach((l, i) => {
+        l.centred = centred(l);
+        l.toc = toc(l.text.trim());
         const t = l.text.replace(/\s+/g, " ").trim();
         chars += t.length;
         const prevOnPage = i > 0 ? body[i - 1] : null;
@@ -133,14 +152,23 @@
         if (prevOnPage) {
           const g = prevOnPage.y - l.y;
           const hs = Math.min(l.h, prevOnPage.h);
+          // a heading over two lines stays one: both centred, or both in the same font that is not the text's
+          const heading = (l.centred && prevOnPage.centred || l.font && l.font !== bodyFont) && l.font === prevOnPage.font
+            && Math.abs(l.h - prevOnPage.h) <= hs * 0.12 && !l.toc && !prevOnPage.toc
+            && prevOnPage.right - prevOnPage.x > width * 0.6        // the first line was wrapped; short ones are lines of a title page
+            && !/^\s*(\d+(\.\d+)*\.?\s|глава\b|chapter\b|приложение\b|appendix\b)/i.test(t) && !/[.:]$/.test(prevOnPage.text.trim());
           brk = g > gap * 1.45 || g < 0                                 // a wider gap, or a jump up (next column)
-            || Math.abs(l.h - prevOnPage.h) > hs * 0.12                    // another type size: a heading
-            || prevOnPage.right < left + (right - left) * 0.6              // a short line: a heading or a paragraph's end
-            || l.x > left + l.h * 0.8 && l.x - left < (right - left) * 0.3 // first-line indent
-            || prevOnPage.right < left + (right - left) * 0.8 && /[.!?:»"”)]$/.test(prevOnPage.text.trim()); // a short last line
+            || !heading && (
+              Math.abs(l.h - prevOnPage.h) > hs * 0.12                      // another type size: a heading
+              || prevOnPage.right < left + (right - left) * 0.6              // a short line: a heading or a paragraph's end
+              || l.x > left + l.h * 0.8 && l.x - left < (right - left) * 0.3 // first-line indent
+              || prevOnPage.right < left + (right - left) * 0.8 && /[.!?:»"”)]$/.test(prevOnPage.text.trim()) // a short last line
+              || l.centred !== prevOnPage.centred || otherFont(l, prevOnPage) || prevOnPage.toc
+              || l.toc && prevOnPage.right < left + width * 0.8);   // a contents line goes on from a wrapped one
         } else if (prev) {
           brk = /[.!?:]$/.test(cur.trim()) || prev.short                 // across pages: after a full stop, a short line
-            || Math.abs(l.h - prev.h) > Math.min(l.h, prev.h) * 0.12;      // or another type size
+            || Math.abs(l.h - prev.h) > Math.min(l.h, prev.h) * 0.12       // or another type size
+            || l.centred || prev.centred || otherFont(l, prev) || l.toc || prev.toc;   // a heading at the top of a page
         }
         if (brk) end();
         if (cur && /[A-Za-zА-Яа-яЁё]-$/.test(cur) && /^[a-zа-яё]/.test(t)) cur = cur.slice(0, -1) + t;  // hyphenated word
@@ -479,9 +507,17 @@
   }
 
   // where a quote stands: the chapter and the paragraph in it, or the paragraph of the whole work when no chapters were found
+  // a chapter heading typed in capitals, in ordinary case: «ГЛАВА 1. ОБЗОР» -> «Глава 1. Обзор»
+  function head(t) {
+    const letters = t.replace(/[^A-Za-zА-Яа-яЁё]/g, "");
+    if (letters.length < 4 || letters.replace(/[^A-ZА-ЯЁ]/g, "").length / letters.length < 0.7) return t;
+    const low = t.toLowerCase().replace(/^(\s*(?:глава|chapter|раздел|часть)\s+[\divx]+\.?\s+)(.)/i, (m, a, b) => a + b.toUpperCase());
+    return low.charAt(0).toUpperCase() + low.slice(1);
+  }
+
   function at(x) {
     if (!x || x.paragraph == null) return "";
-    return x.part ? L(`${esc(calm(x.part))}, paragraph ${x.n}`, `${esc(calm(x.part))}, абзац ${x.n}`) : L(`paragraph ${x.paragraph + 1}`, `абзац ${x.paragraph + 1}`);
+    return x.part ? L(`${esc(head(x.part))}, paragraph ${x.n}`, `${esc(head(x.part))}, абзац ${x.n}`) : L(`paragraph ${x.paragraph + 1}`, `абзац ${x.paragraph + 1}`);
   }
 
   // the same word spelled two ways: shown only when there are enough
@@ -525,7 +561,7 @@
     const b = st.by_part || [];
     if (b.length < 2) return "";
     return `<table class="int t-parts"><caption>${L("By chapter", "По главам")}</caption><thead><tr><th>${L("Chapter", "Глава")}</th><th>${L("Words", "Слов")}</th><th>${L("Reads like AI*", "Похоже на ИИ*")}</th></tr></thead><tbody>`
-      + b.map((r) => `<tr><td>${esc(calm(r.title))}</td><td class="t-n">${r.words.toLocaleString(lang() === "ru" ? "ru-RU" : "en-GB")}</td><td class="t-n">${r.share >= 0.15 ? `<strong>${approx(r.share)}</strong>` : approx(r.share)}</td></tr>`).join("")
+      + b.map((r) => `<tr><td>${esc(head(r.title))}</td><td class="t-n">${r.words.toLocaleString(lang() === "ru" ? "ru-RU" : "en-GB")}</td><td class="t-n">${r.share >= 0.15 ? `<strong>${approx(r.share)}</strong>` : approx(r.share)}</td></tr>`).join("")
       + `</tbody></table><p class="t-star">${L("* In a chapter of a few hundred words the figure is less reliable than for the whole work.", "* В главе из нескольких сотен слов цифра менее надёжна, чем по всей работе.")}</p>`;
   }
 

@@ -2,6 +2,19 @@
 
 All notable changes to jvar-verify. Dates are UTC.
 
+## 0.6.57 — 2026-12-18
+
+Chapters of a PDF work are now found as in the Word file it was saved from.
+
+### Fixed
+- PDF (`extract`, the command line): a paragraph carried over to the next page, and a heading or a title over two lines, came as two paragraphs; the second half looked like a new chapter, so the estimate by chapter split at page breaks. Blocks are joined when the sentence goes on (lower case), when a long paragraph is broken by the page, and when a heading in capitals goes on in capitals; a heading at the top of a page stays apart.
+- PDF on the teachers' page (pdf.js): centred lines, lines in another font (a bold heading) and lines of the contents with dot leaders («Введение ........ 3») are paragraphs of their own; a heading over two lines is joined.
+- The contents with dot leaders are no longer listed among the headings; the title over two lines of a PDF is read whole.
+- Teachers' page: a chapter heading typed in capitals is shown in ordinary case («Глава 1. Обзор литературы»).
+
+### Checked
+- One test thesis (four chapters, a text of an AI model inserted in chapter 2) saved from Word as .docx and as PDF, with headings in capitals and in ordinary case: the same chapters, word counts within one word and the same share by chapter (27.5 % in chapter 2, 0 in the others) from the .docx, from the PDF on the command line and from the PDF on the page. Scanned PDFs and PDFs made by other programs were not tried.
+
 ## 0.6.56 — 2026-12-18
 
 Teachers' check: words spelled two ways, the estimate by chapter, every quote with its chapter and paragraph. AI review: what speaks against each issue.
