@@ -249,3 +249,17 @@ def test_own_estimates_and_unweighed_issues():
     old = {"issue": "x", "where": "", "quote": "", "fix": ""}          # files written before 0.6.56
     ai_review._add_issue(chk, WARN, "Minor issue", "Мелкое", old, text)
     assert "Against this" not in chk.items[-1].note
+
+
+def test_differs_says_how_far():
+    """0.6.59: the editor sees whether a discrepancy is a slip of 1 % or a wrong sign (blind trial of 18.12.2026)."""
+    text = "Ratio 0.2088 / 0.1158 is 1.82. Ea 24.28 kJ/mol, slope 22.23. Share 75 %. Value 9.5."
+    notes = []
+    for expr, rep in [("0.2088/0.1158", "1.82"), ("-22.23", "24.28"), ("60/90*100", "75"), ("95", "9.5")]:
+        chk = Check("ai_review", "AI review")
+        ai_review._add_recalculation(chk, {"what": "x", "expression": expr, "reported": rep}, text)
+        notes.append((chk.items[-1].note, chk.items[-1].note_ru))
+    assert "off by 0.93 %" in notes[0][0] and "на 0,93 %" in notes[0][1]
+    assert "opposite sign" in notes[1][0] and "знак противоположный" in notes[1][1]
+    assert "off by 11 %" in notes[2][0]
+    assert "off by 10 times" in notes[3][0] and "в 10 раз" in notes[3][1]

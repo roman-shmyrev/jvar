@@ -304,9 +304,27 @@ def _add_recalculation(chk: Check, row: dict, text: str) -> None:
     elif r["result"] == "match":
         chk.add(PASS, "Recalculated by the program: agrees", en, CHECKED, ru, "Пересчитано программой: сходится")
     else:
+        gap_en, gap_ru = _gap(r["value"], float(evidence.printed(row["reported"])))
         chk.add(FAIL, "Recalculated by the program: differs",
-                f"{en}. Check that the expression is the paper's own formula", CHECKED,
-                f"{ru}. Проверьте, что выражение — формула самой статьи", "Пересчитано программой: не сходится")
+                f"{en} ({gap_en}). Check that the expression is the paper's own formula", CHECKED,
+                f"{ru} ({gap_ru}). Проверьте, что выражение — формула самой статьи", "Пересчитано программой: не сходится")
+
+
+def _gap(value: float, printed: float) -> tuple[str, str]:
+    """How far the recalculated value is from the printed one, so the editor sees a slip of 1 % apart from a wrong sign."""
+    if printed == 0:
+        return "the printed value is zero", "в рукописи ноль"
+    if value * printed < 0:
+        return "opposite sign", "знак противоположный"
+    pct = abs(value - printed) / abs(printed) * 100
+    num = f"{pct:.2g}" if pct < 10 else f"{pct:.0f}"
+    if pct >= 100:
+        times = abs(value / printed) if abs(value) > abs(printed) else abs(printed / value) if value else float("inf")
+        t = f"{times:.2g}" if times < 10 else f"{times:.0f}"
+        n = t.replace(".", ",")
+        word = "раза" if "," in n or (n[-1] in "234" and not n.endswith(("12", "13", "14"))) else "раз"
+        return f"off by {t} times", f"расходится в {n} {word}"
+    return f"off by {num} %", f"расходится на {num.replace('.', ',')} %"
 
 
 def to_check(data: dict, chk: Check | None = None, text: str | None = None, hidden: str = "") -> Check:

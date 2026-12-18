@@ -2,6 +2,16 @@
 
 All notable changes to jvar-verify. Dates are UTC.
 
+## 0.6.59 — 2026-12-18
+
+AI review: a recalculation that differs says how far it is from the printed value.
+
+### Changed
+- "Recalculated by the program: differs" now ends with the size of the gap: "off by 0.93 %", "off by 10 times" or "opposite sign", so the editor tells a slip of the last digit from a wrong result at a glance.
+
+### Checked
+- The six recalculations still reported as different in the blind trial on three published papers (docs/field-test/review_real) were looked at by hand. Four differ by 1-3 % and are not explained by the rounding of the printed inputs (a ratio of two rate constants printed to four places gives 1.802-1.804 against the stated 1.82; rate constants from the printed Arrhenius parameters are 1.5-2.5 % below the paper's own table at every temperature, which neither R nor T + 273 explains): small inconsistencies of the papers, not of the program. One is real and large (an activation energy of the opposite sign); two are the reviewer's own checks of a conversion against a rate constant and need a human look.
+
 ## 0.6.58 — 2026-12-18
 
 AI review: the reviewer's own estimates are no longer reported as discrepancies, and every issue must be weighed against the manuscript.
