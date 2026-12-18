@@ -68,7 +68,7 @@ The tests run without network access on public data: recorded registry responses
 
 ## Citing
 
-Every release is archived on Zenodo. To cite jvar-verify (any version): Shmyrev R. *jvar-verify: open verification of manuscripts for JVAR*. Zenodo. https://doi.org/10.5281/zenodo.24665310. Each version also has its own DOI, listed on the Zenodo record (0.6.54: https://doi.org/10.5281/zenodo.25342108; 0.6.49: https://doi.org/10.5281/zenodo.25163461; 0.6.47: https://doi.org/10.5281/zenodo.25161137; 0.6.46: https://doi.org/10.5281/zenodo.25134057; 0.6.44: https://doi.org/10.5281/zenodo.25131656; 0.6.43: https://doi.org/10.5281/zenodo.25016548; 0.6.42: https://doi.org/10.5281/zenodo.24989490; 0.3.5: https://doi.org/10.5281/zenodo.24665311).
+Every release is archived on Zenodo. To cite jvar-verify (any version): Shmyrev R. *jvar-verify: open verification of manuscripts for JVAR*. Zenodo. https://doi.org/10.5281/zenodo.24665310. Each version also has its own DOI, listed on the Zenodo record (0.6.57: https://doi.org/10.5281/zenodo.25391455; 0.6.54: https://doi.org/10.5281/zenodo.25342108; 0.6.49: https://doi.org/10.5281/zenodo.25163461; 0.6.47: https://doi.org/10.5281/zenodo.25161137; 0.6.46: https://doi.org/10.5281/zenodo.25134057; 0.6.44: https://doi.org/10.5281/zenodo.25131656; 0.6.43: https://doi.org/10.5281/zenodo.25016548; 0.6.42: https://doi.org/10.5281/zenodo.24989490; 0.3.5: https://doi.org/10.5281/zenodo.24665311).
 
 ## Licence
 

@@ -54,8 +54,10 @@ SYSTEM = (
     "- Separate major issues (would change conclusions or block publication) from minor ones (clarity, presentation).\n"
     "- Weigh every issue against the manuscript before you keep it: in `counter`, say what in the manuscript speaks "
     "against the issue or limits it (a check the authors did, a limitation they state, a table that answers it), with "
-    "an exact quote in `counter_quote` under the same rules as `quote`; leave both empty when nothing does. If the "
-    "counter-evidence settles the issue, drop the issue or make it minor.\n"
+    "an exact quote in `counter_quote` under the same rules as `quote`. Never leave `counter` empty: when nothing in "
+    "the manuscript speaks against the issue, write exactly \"Nothing in the manuscript.\" (in Russian \"В рукописи "
+    "ничего против нет.\") and leave `counter_quote` empty. If the counter-evidence settles the issue, drop the issue "
+    "or make it minor.\n"
     "- For every issue give: the issue itself; where it is (section, table or equation); a quote copied exactly from the "
     "manuscript in its own language, at most 30 words, with … between pieces if you skip text (leave the quote empty only "
     "when the problem is that something is missing); and what the authors should do. The program looks every quote up in "
@@ -64,7 +66,9 @@ SYSTEM = (
     "equation and parameters, sums, ratios, percentages, unit conversions). Put each one in `recalculations`: what it is, "
     "an expression in plain arithmetic (numbers, + - * / ** and parentheses, exp, ln, log10, sqrt, abs, pi, e) using the "
     "numbers as printed, converted to the unit of the reported value, and the reported value as printed, number only. "
-    "Include the ones that agree. Do not state a result in your head as final: the program evaluates the expression.\n"
+    "Include the ones that agree. Do not state a result in your head as final: the program evaluates the expression. "
+    "A value of your own that the manuscript does not print (a pairwise estimate, a spread, a check of a step) is not "
+    "compared with anything: leave its `reported` empty, and never put a different printed number there.\n"
     "- Models and statistics: compare the number of fitted parameters with the number of data points; check whether "
     "conclusions go beyond the fitted range; treat R² alone as weak evidence of a good model; look for parameter "
     "uncertainty, residuals and validation on data not used in the fit; ask where every input value comes from; check "
@@ -88,7 +92,7 @@ ISSUE = {
         "where": {"type": "string", "description": "Section, table or equation."},
         "quote": {"type": "string", "description": "Exact words of the manuscript; empty only if something is missing."},
         "fix": {"type": "string", "description": "What the authors should do."},
-        "counter": {"type": "string", "description": "What in the manuscript speaks against this issue or limits it; empty if nothing."},
+        "counter": {"type": "string", "description": "What in the manuscript speaks against this issue or limits it; \"Nothing in the manuscript.\" if nothing does. Never empty."},
         "counter_quote": {"type": "string", "description": "Exact words of the manuscript for the counter; empty if no counter."},
     },
     "required": ["issue", "where", "quote", "fix", "counter", "counter_quote"],
@@ -122,7 +126,7 @@ SCHEMA = {
                 "properties": {
                     "what": {"type": "string", "description": "What is recalculated and where it is printed."},
                     "expression": {"type": "string", "description": "Plain arithmetic, e.g. 100*exp(-0.010*30)"},
-                    "reported": {"type": "string", "description": "The value printed in the manuscript, number only, e.g. 0.90"},
+                    "reported": {"type": "string", "description": "The value printed in the manuscript, number only, e.g. 0.90; empty for a value of the reviewer's own that the manuscript does not print"},
                 },
                 "required": ["what", "expression", "reported"],
                 "additionalProperties": False,
@@ -249,7 +253,11 @@ def _add_issue(chk: Check, status: str, label: str, label_ru: str, s, text: str 
     against = (s.get("counter") or "").strip()
     cq = (s.get("counter_quote") or "").strip()
     c_found = None
-    if against or cq:
+    if "counter" in s and not against and not cq:
+        # since 0.6.58 the reviewer must weigh every issue; an empty field means it was not done
+        en += " Against this: not considered by the reviewer."
+        ru += " Против замечания: рецензент не взвесил."
+    elif against or cq:
         en += f" Against this: {against}" if against else " Against this:"
         ru += f" Против замечания: {against}" if against else " Против замечания:"
         if cq:
@@ -267,6 +275,20 @@ def _add_issue(chk: Check, status: str, label: str, label_ru: str, s, text: str 
 
 
 def _add_recalculation(chk: Check, row: dict, text: str) -> None:
+    if not row["reported"].strip():
+        # the reviewer's own value, printed nowhere in the manuscript: shown, compared with nothing (0.6.58)
+        try:
+            v = evidence.fmt(evidence.evaluate(row["expression"]))
+        except ValueError as err:
+            chk.add(INFO, "Recalculation not used", f"{row['what']}: the expression cannot be evaluated ({err}). "
+                    f"Expression: {row['expression']}", "", f"{row['what']}: выражение не вычислено. Выражение: "
+                    f"{row['expression']}", "Пересчёт не использован")
+            return
+        chk.add(INFO, "Calculated by the program for the reviewer", f"{row['what']}: {row['expression']} = {v}; "
+                "not printed in the manuscript, compared with nothing", CHECKED,
+                f"{row['what']}: {row['expression']} = {v}; в рукописи этого числа нет, ни с чем не сравнивается",
+                "Посчитано программой для рецензента")
+        return
     r = evidence.recalculate(row, text)
     if r["result"] == "unusable":
         chk.add(INFO, "Recalculation not used", f"{row['what']}: {r['why']}. Expression: {row['expression']}", "",

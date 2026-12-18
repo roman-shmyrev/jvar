@@ -2,6 +2,19 @@
 
 All notable changes to jvar-verify. Dates are UTC.
 
+## 0.6.58 — 2026-12-18
+
+AI review: the reviewer's own estimates are no longer reported as discrepancies, and every issue must be weighed against the manuscript.
+
+### Changed
+- A recalculation with an empty `reported` is the reviewer's own value that the manuscript does not print (a pairwise estimate, a spread, a check of a step): the program evaluates it and shows it as "Calculated by the program for the reviewer", compared with nothing. The reviewer is told to leave `reported` empty for such values and never to put a different printed number there.
+- `counter` may no longer be empty: when nothing in the manuscript speaks against an issue, the reviewer writes "Nothing in the manuscript." («В рукописи ничего против нет.»). An empty `counter` in a review written to the 0.6.56 schema is shown as "not considered by the reviewer"; reviews written before 0.6.56 are shown as before. The article page leaves out "nothing" counters.
+
+### Checked
+- Blind trial, three synthetic manuscripts (one Russian with six planted errors, one weak, one sound), each reviewed once by a separate Claude stand-in that saw only `--print-review-prompt` (not the API), before and after this change.
+  - Before (0.6.57): all six planted errors found; the weak manuscript rejected; no major issue on the sound one; every quote found. Two pairwise activation energies the reviewer computed to show the spread (51.2 and 54.7 kJ/mol) were compared with the printed 52.9 and reported as "differs". `counter` filled in 6 of 22 issues.
+  - After (0.6.58): all six planted errors found again; the weak manuscript rejected; no major issue on the sound one; every quote found. No false "differs": the reviewers' own values (5 of 21 recalculations) were shown apart. `counter` filled in 21 of 21 issues, 10 of them "nothing in the manuscript".
+
 ## 0.6.57 — 2026-12-18
 
 Chapters of a PDF work are now found as in the Word file it was saved from.
