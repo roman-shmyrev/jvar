@@ -704,6 +704,14 @@ a.t-look { color: var(--err); font-weight: 600; }
 .t-share { font-weight: 700; font-variant-numeric: tabular-nums; }
 .t-passage { margin: 10px 0 14px; display: grid; gap: 4px; }
 .t-passage .t-where { margin: 2px 0 0; }
+.t-more > p.t-where { margin: 12px 0 3px; }
+table.int.t-parts { margin-top: 10px; max-width: 34rem; }
+table.t-parts caption { caption-side: top; text-align: left; font-weight: 600; font-size: 0.9rem; padding: 0 0 6px; }
+table.int.t-parts > thead th, table.int.t-parts > tbody > tr > td { padding: 7px 12px; }
+table.t-parts td.t-n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+table.t-parts th:not(:first-child) { text-align: right; }
+.t-spell { list-style: none; padding: 0; margin: 0 0 8px; display: grid; gap: 5px; }
+.t-spell .t-where { display: inline-block; min-width: 11rem; }
 .t-def { display: grid; grid-template-columns: minmax(9rem, max-content) 1fr; gap: 10px 24px; margin: 0; }
 .t-def dt { font-weight: 650; }
 .t-def dd { margin: 0; color: var(--ink-soft); max-width: var(--measure); }

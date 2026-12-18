@@ -14,6 +14,10 @@ Per work:
                 output, with the pieces behind it and the measured error rates; an estimate, not evidence
   lookalike     words with letters swapped for Latin or Greek look-alikes and invisible characters, a known way
                 past plagiarism checkers (lookalike.py); matching and the estimate read the text with them put back
+  misspell      the same word spelled two ways in the work (misspell.py): slips put in on purpose to look human or to
+                break matching look like this, and so do the slips of people who spell badly
+  parts         the chapters of the work (top-level headings) with their words and the share that reads like AI;
+                every quote (signs, pieces, matching passages, misspellings) says which chapter and paragraph it is in
   numbers       p-values and table totals, where the work has them
 Across works:   similarity.py (matching passages between works and against the texts the teacher adds) and
                 shares(): the part of each work found in any other work or comparison text
@@ -28,7 +32,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from . import aisigns, aistyle, checks, citations, extract, lookalike, opensources, pvalues, refs, sections, similarity, totals
+from . import aisigns, aistyle, checks, citations, extract, lookalike, misspell, opensources, pvalues, refs, sections, similarity, totals
 
 _CAPTION_TAB = re.compile(r"^\s*(?:таблица|табл\.|table)\s+[\dA-ZА-Я][\d.\-–]*", re.I)
 _CAPTION_FIG = re.compile(r"^\s*(?:рисунок|рис\.|figure|fig\.)\s+[\dA-ZА-Я][\d.\-–]*", re.I)
@@ -80,6 +84,54 @@ def composition(ms: extract.Manuscript, sec: dict[str, list[str]], ref_list: lis
     }
 
 
+_SUBHEAD = re.compile(r"^\s*\d+\.\d+")
+MIN_PART = 100   # words: a shorter "chapter" is a list or a stray heading and stays with the one before
+
+
+def body_index(paragraphs: list[str]) -> tuple[list[str], list[int]]:
+    """similarity.body() with, for each of its paragraphs, the index of that paragraph in the document."""
+    body = similarity.body(paragraphs)
+    idx, pos = [], {}
+    for p in body:
+        start = pos.get(p, 0)
+        try:
+            i = paragraphs.index(p, start)
+        except ValueError:
+            i = paragraphs.index(p)
+        pos[p] = i + 1
+        idx.append(i)
+    return body, idx
+
+
+def parts(paragraphs: list[str], body_idx: list[int]) -> list[dict]:
+    """Chapters: runs of paragraphs under one top-level heading ("Введение", "Глава 1", "2 Методы", "Заключение";
+    not "1.2 ..."), each with the document indices it covers. Only running text counts towards a chapter's words."""
+    in_body = set(body_idx)
+    heads = [i for i, p in enumerate(paragraphs) if _heading_like(p) and not _SUBHEAD.match(p)
+             and not re.search(r"\d\s*$", p) and not p.rstrip().endswith((".", ";", ",", ":"))]
+    out: list[dict] = []
+    for k, h in enumerate(heads):
+        end = heads[k + 1] if k + 1 < len(heads) else len(paragraphs)
+        words = sum(len(paragraphs[i].split()) for i in range(h + 1, end) if i in in_body)
+        if words < MIN_PART and out:
+            out[-1]["end"] = end
+            out[-1]["words"] += words
+            continue
+        if words < MIN_PART:
+            continue
+        out.append({"title": paragraphs[h].strip(), "start": h, "end": end, "words": words})
+    return out
+
+
+def where(i: int, chapters: list[dict], paragraphs: list[str]) -> dict:
+    """{"paragraph": document index, "part": chapter title, "n": paragraph number in the chapter, headings not counted}."""
+    for c in chapters:
+        if c["start"] <= i < c["end"]:
+            n = sum(1 for j in range(c["start"] + 1, i + 1) if not _heading_like(paragraphs[j]))
+            return {"paragraph": i, "part": c["title"], "n": max(1, n)}
+    return {"paragraph": i}
+
+
 def _ref_signs(run: dict | None) -> list[dict]:
     """References whose DOI is not registered anywhere, or leads to another work: chatbots invent both."""
     out = []
@@ -119,8 +171,26 @@ def analyse(path: str | Path, name: str | None = None, online: bool = True, fetc
     ai_item = next((i for i in disc.items if i.label == "AI-use statement"), None)
     numbers = [c for c in (pvalues.check(ms.text + "\n" + "\n".join(" ".join(r) for t in ms.tables for r in t)),
                            totals.check(ms.tables + ms.md_tables)) if c is not None]
-    signs = [{"kind": s.kind, "quote": s.quote, "paragraph": s.paragraph, **({"bot": b} if (b := bot(s.quote)) else {})}
+    body, bidx = body_index(ms.paragraphs)
+    chapters = parts(ms.paragraphs, bidx)
+    loc = lambda i: where(i, chapters, ms.paragraphs)  # noqa: E731
+    signs = [{"kind": s.kind, "quote": s.quote, **loc(s.paragraph), **({"bot": b} if (b := bot(s.quote)) else {})}
              for s in aisigns.find(ms.paragraphs)]
+    style = aistyle.estimate(body)
+    if style.get("applies"):
+        for f in style["flagged"]:
+            f.update(loc(bidx[f["paragraph"]]))
+        per = style.pop("per_paragraph")
+        by_part = []
+        for c in chapters:
+            w = sum(per[k][0] for k, i in enumerate(bidx) if c["start"] < i < c["end"])
+            f = sum(per[k][1] for k, i in enumerate(bidx) if c["start"] < i < c["end"])
+            if w:
+                by_part.append({"title": c["title"], "words": w, "flagged": f, "share": round(f / w, 3)})
+        style["by_part"] = by_part if len(by_part) >= 2 else []
+    spell = misspell.find(body)
+    for q in spell["pairs"]:
+        q.update(loc(bidx[q["paragraph"]]))
     from dataclasses import asdict
     return {
         "name": name or Path(path).name,
@@ -132,8 +202,10 @@ def analyse(path: str | Path, name: str | None = None, online: bool = True, fetc
         "ai_use": {"section": bool(sec.get("ai_use")), "found": bool(ai_item and ai_item.status == "pass"),
                    "item": asdict(ai_item) if ai_item else None},
         "ai_signs": signs + _ref_signs(ref_run),
-        "ai_style": aistyle.estimate(similarity.body(ms.paragraphs)),
+        "ai_style": style,
         "lookalike": lookalike.find(ms.paragraphs),
+        "misspell": spell,
+        "parts": [{"title": c["title"], "words": c["words"]} for c in chapters],
         "numbers": [asdict(c) for c in numbers],
         "_paragraphs": ms.paragraphs,
     }
@@ -142,8 +214,20 @@ def analyse(path: str | Path, name: str | None = None, online: bool = True, fetc
 def compare(works: list[dict], sources: list[tuple[str, list[str]]] | None = None,
             common: list[list[str]] | None = None) -> list[dict]:
     """Matching passages between the analysed works and against (name, paragraphs) sources the teacher added."""
-    docs = [similarity.prepare(w["name"], similarity.body(w["_paragraphs"])) for w in works]
+    docs, locs = [], {}
+    for w in works:
+        body, bidx = body_index(w["_paragraphs"])
+        chapters = parts(w["_paragraphs"], bidx)
+        docs.append(similarity.prepare(w["name"], body))
+        locs[w["name"]] = (bidx, chapters, w["_paragraphs"])
     src = [similarity.prepare(n, similarity.body(p)) for n, p in (sources or [])]
+
+    def at(d, word: int) -> dict:
+        if d.name not in locs or not d.spans:
+            return {}
+        bidx, chapters, paras = locs[d.name]
+        return where(bidx[d.spans[word][0]], chapters, paras)
+
     com = [similarity.prepare("common", p) for p in (common or [])]
     by = {d.name: d for d in docs + src}
     out = []
@@ -155,7 +239,8 @@ def compare(works: list[dict], sources: list[tuple[str, list[str]]] | None = Non
                     "a_spans": [[p.a_start, p.a_end] for p in m.passages],
                     "b_spans": [[p.b_start, p.b_end] for p in m.passages],
                     "passages": [{"words": p.words, "edited": not p.exact, "a": similarity.passage_text(a, p.a_start, p.a_end),
-                                  "b": similarity.passage_text(b, p.b_start, p.b_end)} for p in m.passages]})
+                                  "b": similarity.passage_text(b, p.b_start, p.b_end),
+                                  "a_where": at(a, p.a_start), "b_where": at(b, p.b_start)} for p in m.passages]})
     return out
 
 

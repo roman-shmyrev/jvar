@@ -169,6 +169,22 @@ def test_review_with_evidence(tmp_path):
     assert "Quotes the review got wrong" in by
 
 
+def test_counter_evidence_is_looked_up_too(tmp_path):
+    """0.6.56: every issue says what in the manuscript speaks against it; that quote is looked up like the other."""
+    issue = {"issue": "Wrong value.", "where": "Results", "quote": "90% retention", "fix": "Correct it.",
+             "counter": "The authors give the rate constant.", "counter_quote": "k = 0.010 day⁻¹"}
+    d = _data(major_issues=[issue], minor_issues=[dict(issue, counter_quote="the authors repeated it three times")])
+    assert ai_review.validate(d) == []
+    f = tmp_path / "r.json"
+    f.write_text(json.dumps(d), encoding="utf-8")
+    chk, _ = ai_review.from_file(f, TEXT)
+    by = {i.label: i for i in chk.items}
+    assert "Against this: The authors give the rate constant." in by["Major issue"].note
+    assert by["Major issue"].note.count("found in the manuscript") == 2
+    assert "NOT FOUND" in by["Minor issue"].note and "Quotes the review got wrong" in by
+    assert "counter" in ai_review.SYSTEM and ai_review.ISSUE["required"][-2:] == ["counter", "counter_quote"]
+
+
 def test_contradictory_recommendation_is_shown():
     assert evidence.consistency(_data()) == []
     assert evidence.consistency(_data(recommendation="accept"))

@@ -2,6 +2,29 @@
 
 All notable changes to jvar-verify. Dates are UTC.
 
+## 0.6.56 — 2026-12-18
+
+Teachers' check: words spelled two ways, the estimate by chapter, every quote with its chapter and paragraph. AI review: what speaks against each issue.
+
+### Added
+- `misspell` (new): the same word spelled in one place with a sound-alike vowel swapped (о-а, е-и, е-я, и-я) or a soft sign after ш, ж, ч, щ, and correctly elsewhere in the work (the same form, or a form of the same stem). No dictionary: the right spelling must be in the work. The last three letters and "-ся" are left alone, where the grammar changes the vowels; words shorter than seven letters are not compared. Shown from six such words.
+- `teach.analyse`: `misspell`; `parts` (chapters by top-level headings, shorter than 100 words joined to the one before); `ai_style.by_part` (the share by chapter); every sign, piece of the estimate, matching passage and misspelling carries `part` and `n` (the paragraph in the chapter) besides the document paragraph. `aistyle.estimate` gives the paragraph of every piece and words per paragraph.
+- AI review: every issue has `counter` and `counter_quote`, what in the manuscript speaks against the issue or limits it, with a quote looked up like the issue's own; the reviewer is told to drop or soften an issue the counter-evidence settles. Review files without them still load.
+- Teachers' page: the section «Одно слово написано по-разному», the table by chapter, the chapter and paragraph above every quote, a column in the CSV.
+
+### Measured (detector/misspell_eval.py, report_misspell.json)
+- 205 Russian theses of 2016-2017 by people (7,500 words on average): 77 have at least one word spelled two ways (mostly terms: «хемилюминисценции»), 1 has six, none more.
+- The same theses with a sound-alike vowel swapped in random words of seven letters or more:
+
+| Misspelled words per thesis | Found | Works pointed out (six or more) |
+|---|---|---|
+| 68 | 48 % | 98.5 % |
+| 34 | 66 % | 98 % |
+| 17 | 72 % | 83 % |
+| 9 | 73 % | 55 % |
+
+- Such slips do not throw off the other figures: the style estimate on 30 AI texts of set G stayed at 91-92 % with about one word in 44 misspelled; copies were found at 99 / 98 / 95 % with about one word in 44 / 11 / 7 misspelled.
+
 ## 0.6.55 — 2026-12-18
 
 AI review: a recalculation is no longer called different only because the reviewer used rounded table values.

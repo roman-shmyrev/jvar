@@ -410,8 +410,8 @@
   // ------------------------------------------------------------------ results
   function matchesOf(name) {
     return state.matches.filter((m) => m.a === name || m.b === name).map((m) => m.a === name
-      ? { other: m.b, isSource: m.b_is_source, share: m.share_a, shareOther: m.share_b, passages: m.passages.map((p) => ({ words: p.words, edited: p.edited, mine: p.a, theirs: p.b })) }
-      : { other: m.a, isSource: false, share: m.share_b, shareOther: m.share_a, passages: m.passages.map((p) => ({ words: p.words, edited: p.edited, mine: p.b, theirs: p.a })) });
+      ? { other: m.b, isSource: m.b_is_source, share: m.share_a, shareOther: m.share_b, passages: m.passages.map((p) => ({ words: p.words, edited: p.edited, mine: p.a, theirs: p.b, mineAt: p.a_where, theirsAt: p.b_where })) }
+      : { other: m.a, isSource: false, share: m.share_b, shareOther: m.share_a, passages: m.passages.map((p) => ({ words: p.words, edited: p.edited, mine: p.b, theirs: p.a, mineAt: p.b_where, theirsAt: p.a_where })) });
   }
 
   // a pair is worth a look when at least 1 % of a paper matches or one passage runs 25 words; below that it is the
@@ -438,7 +438,7 @@
       const st = w.ai_style || {};
       const sty = st.applies ? (st.share >= 0.15 ? `<a class="t-flag${st.share >= 0.5 ? "" : " soft"}" href="#t-${w.key}-est">${approx(st.share)}</a>` : `<span class="t-zero">${approx(st.share)}</span>`)
         : `<span class="t-zero">—</span><span class="t-sub">${st.reason === "language" ? L("Russian only", "только русский") : L("too short", "мало текста")}</span>`;
-      return `<tr><td class="t-work"><a href="#t-${w.key}" title="${esc(w.title)}">${esc(calm(w.title))}</a><span class="t-sub t-file">${esc(w.name)}</span>${w.lookalike && w.lookalike.notable ? `<a class="t-sub t-look" href="#t-${w.key}-look">${L("swapped letters", "подменённые буквы")}</a>` : ""}</td>`
+      return `<tr><td class="t-work"><a href="#t-${w.key}" title="${esc(w.title)}">${esc(calm(w.title))}</a><span class="t-sub t-file">${esc(w.name)}</span>${w.lookalike && w.lookalike.notable ? `<a class="t-sub t-look" href="#t-${w.key}-look">${L("swapped letters", "подменённые буквы")}</a>` : ""}${w.misspell && w.misspell.notable ? `<a class="t-sub t-look" href="#t-${w.key}-spell">${L("words spelled two ways", "одно слово по-разному")}</a>` : ""}</td>`
         + `<td class="t-n" data-en="Words" data-ru="Слов"><div>${c.words.toLocaleString(lang() === "ru" ? "ru-RU" : "en-GB")}</div></td>`
         + `<td class="t-n" data-en="References" data-ru="Источники"><div>${refs}</div></td><td data-en="AI-use statement" data-ru="Заявление об ИИ"><div>${use}</div></td>`
         + `<td class="t-n" data-en="AI traces" data-ru="Следы ИИ"><div>${sg}</div></td><td class="t-n" data-en="AI-like style, estimate" data-ru="Похоже на ИИ, оценка"><div>${sty}</div></td><td class="t-n" data-en="Matches, estimate" data-ru="Совпадения, оценка"><div>${sim}</div></td><td class="t-n" data-en="Open sources, estimate" data-ru="Открытые источники, оценка"><div>${openCell(w)}</div></td></tr>`;
@@ -478,6 +478,24 @@
       + `<p class="t-note">${L("A known way to get past plagiarism checkers: the text reads normally, but the checker no longer recognises the words. Matching passages and the estimate on this page read the text with the letters put back. A few such words can be keyboard-layout typos; whether it was done on purpose is for you to ask.", "Известный способ обойти проверку на заимствования: текст читается как обычно, но программа не узнаёт слова. Поиск совпадений и оценка на этой странице читают текст с восстановленными буквами. Единичные такие слова бывают опечатками раскладки; было ли это сделано намеренно — решать вам после разговора с автором.")}</p>`;
   }
 
+  // where a quote stands: the chapter and the paragraph in it, or the paragraph of the whole work when no chapters were found
+  function at(x) {
+    if (!x || x.paragraph == null) return "";
+    return x.part ? L(`${esc(calm(x.part))}, paragraph ${x.n}`, `${esc(calm(x.part))}, абзац ${x.n}`) : L(`paragraph ${x.paragraph + 1}`, `абзац ${x.paragraph + 1}`);
+  }
+
+  // the same word spelled two ways: shown only when there are enough
+  function misspell(w) {
+    const k = w.misspell;
+    if (!k || !k.notable) return "";
+    const rows = k.pairs.map((q) => `<li><span class="t-where">${at(q)}</span> ` + (q.unclear
+      ? `<code>${esc(q.written)}</code> ${L("and elsewhere", "и в другом месте")} <code>${esc(q.right)}</code> — ${L("equally often; which one is wrong is for you to see", "одинаково часто; какое из написаний неверное, видно при чтении")}`
+      : `<code>${esc(q.written)}</code>${q.times > 1 ? ` × ${q.times}` : ""} — ${L("elsewhere, more often", "в другом месте и чаще")} <code>${esc(q.right)}</code>`) + `</li>`).join("");
+    return `<h4 id="t-${w.key}-spell">${L("Words spelled two ways", "Одно слово написано по-разному")}</h4>`
+      + `<p>${L(`${k.count} words are spelled in one place with a vowel swapped for one that sounds alike (о–а, е–и, е–я, и–я) or with a soft sign after ш, ж, ч, щ, and elsewhere in the work correctly:`, `${k.count} ${plural(k.count, "слово", "слова", "слов")} в одном месте написаны с заменой гласной на похожую по звучанию (о–а, е–и, е–я, и–я) или с мягким знаком после ш, ж, ч, щ, а в другом месте работы — правильно:`)}</p><ul class="t-spell">${rows}</ul>`
+      + `<p class="t-note">${L("Slips put in on purpose to make a text look written by a person, or to break matching, look like this; so do the slips of people who spell badly. In 205 theses of 2016–2017 written by people, 77 had at least one such word (mostly terms: «хемилюминисценции»), and only one had six; the page shows the list from six. Misspelled words that occur only once are not found: the program has no dictionary and needs the right spelling in the same work. Such slips do not throw off the estimates above: the style estimate did not change with about one word in 40 misspelled, and copied passages were still found (95–99 %) with about one word in 7 misspelled. Whether it was done on purpose is for you to ask.", "Так выглядят опечатки, вставленные нарочно, чтобы текст казался написанным человеком или чтобы сбить поиск совпадений; так же выглядят ошибки тех, кто просто пишет неграмотно. В 205 дипломах 2016–2017 годов, написанных людьми, хотя бы одно такое слово нашлось в 77 (чаще всего термины: «хемилюминисценции»), шесть — только в одном; список показывается начиная с шести. Слова с ошибкой, которые больше нигде в работе не встречаются, не находятся: словаря у программы нет, правильное написание должно быть в той же работе. Оценки выше такие опечатки не сбивают: оценка по стилю не изменилась, когда ошибкой было испорчено примерно каждое сороковое слово, а скопированные фрагменты находились (95–99 %) и при ошибке примерно в каждом седьмом слове. Было ли это сделано намеренно — решать вам после разговора с автором.")}</p>`;
+  }
+
   function signGroups(signs) {
     const kinds = [];
     for (const s of signs) if (!kinds.includes(s.kind)) kinds.push(s.kind);
@@ -497,9 +515,18 @@
     } else if (s.kind === "doi_not_registered") {
       extra = `<p class="t-note">DOI <code>${esc(s.doi)}</code></p>`;
     }
-    const where = s.n ? L(`reference ${s.n}`, `источник ${s.n}`) : L(`paragraph ${s.paragraph + 1}`, `абзац ${s.paragraph + 1}`);
+    const where = s.kind === "doi_not_registered" || s.kind === "doi_other_work" ? L(`reference ${s.n}`, `источник ${s.n}`) : at(s);
     const bot = s.bot ? ` · <strong>${L(`${esc(s.bot)} marker`, `метка ${esc(s.bot)}`)}</strong>` : "";
     return `<li><span class="t-where">${where}${bot}</span><blockquote>${esc(s.quote)}</blockquote>${extra}</li>`;
+  }
+
+  // the style estimate chapter by chapter: where in the work the AI-like text is
+  function byPart(st) {
+    const b = st.by_part || [];
+    if (b.length < 2) return "";
+    return `<table class="int t-parts"><caption>${L("By chapter", "По главам")}</caption><thead><tr><th>${L("Chapter", "Глава")}</th><th>${L("Words", "Слов")}</th><th>${L("Reads like AI*", "Похоже на ИИ*")}</th></tr></thead><tbody>`
+      + b.map((r) => `<tr><td>${esc(calm(r.title))}</td><td class="t-n">${r.words.toLocaleString(lang() === "ru" ? "ru-RU" : "en-GB")}</td><td class="t-n">${r.share >= 0.15 ? `<strong>${approx(r.share)}</strong>` : approx(r.share)}</td></tr>`).join("")
+      + `</tbody></table><p class="t-star">${L("* In a chapter of a few hundred words the figure is less reliable than for the whole work.", "* В главе из нескольких сотен слов цифра менее надёжна, чем по всей работе.")}</p>`;
   }
 
   // the two figures teachers ask for, each marked as an estimate with what it rests on
@@ -520,7 +547,7 @@
           : L("Most of the text reads like chatbot output. That is not proof: talk to the student about how the work was done.", "Бóльшая часть текста по стилю похожа на ответы чат-ботов. Это не доказательство: поговорите со студентом о том, как шла работа.");
       const fl = st.flagged || [];
       sty = `<p><strong>${L(`AI-like style: ${approx(st.share)}`, `Похоже на ИИ по стилю: ${approx(st.share)}`)}</strong> ${L(`of the text (${st.flagged_words} of ${st.words} words)${st.share >= 0.15 ? `, probably between ${Math.round(st.range[0] * 100)} and ${Math.round(st.range[1] * 100)} %` : ""}.`, `текста (${st.flagged_words} из ${st.words} слов)${st.share >= 0.15 ? `, вероятнее всего от ${Math.round(st.range[0] * 100)} до ${Math.round(st.range[1] * 100)} %` : ""}.`)} ${lvl}</p>`
-        + (fl.length ? `<details class="t-more" id="t-${w.key}-sty"><summary>${L(`Pieces that read like AI (${fl.length})`, `Фрагменты, похожие на текст ИИ (${fl.length})`)}</summary>${fl.map((f) => `<blockquote>${esc(f.text)}</blockquote>`).join("")}</details>` : "");
+        + (fl.length ? `<details class="t-more" id="t-${w.key}-sty"><summary>${L(`Pieces that read like AI (${fl.length})`, `Фрагменты, похожие на текст ИИ (${fl.length})`)}</summary>${fl.map((f) => `${f.paragraph != null ? `<p class="t-where">${at(f)}</p>` : ""}<blockquote>${esc(f.text)}</blockquote>`).join("")}</details>` : "") + byPart(st);
     }
     const how = L("How the style estimate is made: a small model compares the style of the text, 150 words at a time, with texts by people (abstracts of Russian articles published before 2022 and theses of 2016–2017) and by AI (Claude, ChatGPT, YandexGPT Alice, GigaChat). The figure is the share of words in passages that read like AI. How accurate it is, on works the model had not seen. Real theses with AI sections put in, so that the true share is known: in food science, biology and chemistry the figure was off by 3 points on average, and by no more than 10 in 95 of 100 works; in short works (1,200 words) by 5 points; in other fields (economics, law, teaching, engineering) by 7 points, and there it is usually too low. Works written by people: in 148 theses of 2016–2017 it marked 0.8 % of the words, and no thesis reached 15 % (the highest was 14 %). Where it fails: AI text written to imitate one particular student was marked only by half (12 passages); if a person and an AI alternate sentence by sentence, the figure is too high; separate short passages by people are sometimes marked whole (5 of 215 introductions of articles). AI text rewritten by a person by hand, and new chatbots, were not tested. Do not decide on this figure alone.",
       "Как получена оценка по стилю: небольшая модель сравнивает стиль текста, по 150 слов за раз, с текстами людей (аннотации русских статей, опубликованных до 2022 года, и дипломы 2016–2017 годов) и ИИ (Claude, ChatGPT, YandexGPT — Алиса, GigaChat). Цифра — доля слов во фрагментах, похожих на текст ИИ. Насколько она точна — на работах, которых модель не видела. Настоящие дипломы, куда вставлены куски ИИ, поэтому верная доля известна: в пищевой науке, биологии и химии цифра ошибалась в среднем на 3 пункта и не больше чем на 10 в 95 работах из 100; в коротких работах (1200 слов) — на 5 пунктов; в других областях (экономика, право, педагогика, техника) — на 7 пунктов, и там она обычно занижена. Работы людей: в 148 дипломах 2016–2017 годов она отметила 0,8 % слов, и ни один диплом не набрал 15 % (наибольшая доля — 14 %). Где она подводит: текст ИИ, написанный в подражание конкретному студенту, отмечался лишь наполовину (12 фрагментов); если человек и ИИ чередуются через предложение, цифра завышена; отдельные короткие тексты людей иногда отмечаются целиком (5 из 215 введений статей). Не проверялись текст ИИ, переписанный человеком вручную, и новые чат-боты. Не принимайте решение только по этой цифре.");
@@ -561,10 +588,11 @@ ${w.ai_use.found ? `<p>${aiText}</p>` : `<p><span class="t-no">${L("Not found.",
 <h4 id="t-${w.key}-signs">${L("Chatbot traces and doubtful references", "Следы чат-бота и сомнительные ссылки")}</h4>
 ${signs.length ? `<ul class="t-signs">${signGroups(signs)}</ul>` : `<p>${L("None found. That does not mean AI was not used: edited text leaves no traces.", "Не найдено. Это не значит, что ИИ не использовался: отредактированный текст следов не оставляет.")}</p>`}
 ${lookalike(w)}
+${misspell(w)}
 ${numNeed ? `<h4>${L("Numbers", "Числа")}</h4>${numNeed}` : ""}
 <h4 id="t-${w.key}-sim">${L("Matching passages", "Совпадающие фрагменты")}</h4>
 ${ms.length || minor.length ? ms.concat(minor).map((m, k) => (k === ms.length && minor.length ? `<p class="t-where">${L(`Stock phrases, under 1 % of the paper each (${minor.length}):`, `Устойчивые обороты, меньше 1 % работы в каждом случае (${minor.length}):`)}</p>` : "") + `<details class="t-pair${notable(m) ? "" : " minor"}" id="t-${w.key}-p${k}"><summary><span class="t-share">${pct(m.share)}</span> ${L("of this work matches", "этой работы совпадает с")} ${m.isSource ? L("comparison text", "текстом для сравнения") : ""} <strong>${esc(m.other)}</strong> <span class="t-where">${L(`${m.passages.length} ${m.passages.length === 1 ? "passage" : "passages"}`, `${m.passages.length} ${plural(m.passages.length, "фрагмент", "фрагмента", "фрагментов")}`)}</span></summary>`
-      + m.passages.map((p) => `<div class="t-passage"><blockquote>${esc(p.mine)}</blockquote><p class="t-where">${L(`${p.words} words${p.edited ? ", edited: endings or words differ" : ""}; in ${esc(m.other)}:`, `${p.words} ${plural(p.words, "слово", "слова", "слов")}${p.edited ? ", с правками: окончания или слова отличаются" : ""}; в ${esc(m.other)}:`)}</p><blockquote class="theirs">${esc(p.theirs)}</blockquote></div>`).join("") + `</details>`).join("")
+      + m.passages.map((p) => `<div class="t-passage">${at(p.mineAt) ? `<p class="t-where">${at(p.mineAt)}</p>` : ""}<blockquote>${esc(p.mine)}</blockquote><p class="t-where">${L(`${p.words} words${p.edited ? ", edited: endings or words differ" : ""}; in ${esc(m.other)}${at(p.theirsAt) ? `, ${at(p.theirsAt)}` : ""}:`, `${p.words} ${plural(p.words, "слово", "слова", "слов")}${p.edited ? ", с правками: окончания или слова отличаются" : ""}; в ${esc(m.other)}${at(p.theirsAt) ? `, ${at(p.theirsAt)}` : ""}:`)}</p><blockquote class="theirs">${esc(p.theirs)}</blockquote></div>`).join("") + `</details>`).join("")
       : `<p>${state.results.length > 1 || state.sources.length ? L("No passage of eight or more words in a row, nor an edited one of 15 or more, matches another work or comparison text (quotations in quotation marks are not counted).", "Ни один фрагмент из восьми и более слов подряд или правленый фрагмент от 15 слов не совпадает с другими работами и текстами для сравнения (цитаты в кавычках не считаются).") : L("Add more works or comparison texts to look for matching passages.", "Чтобы искать совпадения, добавьте ещё работы или тексты для сравнения.")}</p>`}
 ${openBlock(w)}
 </section>`;
@@ -598,8 +626,8 @@ ${openBlock(w)}
     const num = (x) => (x == null ? "" : ru ? String(x).replace(".", ",") : String(x));
     const share = (x) => (x == null ? "" : num(Math.round(x * 100)));
     const head = ru
-      ? ["Файл", "Название", "Слов", "Источников", "С DOI", "DOI совпали", "DOI расходятся", "Проверить вручную", "Заявление об ИИ", "Следов чат-бота и сомнительных ссылок", "Подменённые буквы", "Похоже на ИИ по стилю, % (оценка)", "Совпадения с другими работами, % (оценка)", "Больше всего совпадений с", "Найдено в открытых источниках, % (оценка)", "Поиск в открытых источниках", "Проверено", "Программа"]
-      : ["File", "Title", "Words", "References", "With DOI", "DOI match", "DOI differ", "Check by hand", "AI-use statement", "Chatbot traces and doubtful references", "Swapped letters", "AI-like style, % (estimate)", "Matches with other works, % (estimate)", "Most matches with", "Found in open sources, % (estimate)", "Search in open sources", "Checked", "Tool"];
+      ? ["Файл", "Название", "Слов", "Источников", "С DOI", "DOI совпали", "DOI расходятся", "Проверить вручную", "Заявление об ИИ", "Следов чат-бота и сомнительных ссылок", "Подменённые буквы", "Одно слово написано по-разному", "Похоже на ИИ по стилю, % (оценка)", "Совпадения с другими работами, % (оценка)", "Больше всего совпадений с", "Найдено в открытых источниках, % (оценка)", "Поиск в открытых источниках", "Проверено", "Программа"]
+      : ["File", "Title", "Words", "References", "With DOI", "DOI match", "DOI differ", "Check by hand", "AI-use statement", "Chatbot traces and doubtful references", "Swapped letters", "Words spelled two ways", "AI-like style, % (estimate)", "Matches with other works, % (estimate)", "Most matches with", "Found in open sources, % (estimate)", "Search in open sources", "Checked", "Tool"];
     const openCsv = (w) => {
       const r = state.open[w.key];
       if (!r) return ["", ru ? "не запускался" : "not run"];
@@ -612,6 +640,7 @@ ${openBlock(w)}
       return [w.name, w.title, c.words, c.references, c.references_with_doi, rc.match ?? "", rc.mismatch ?? "", rc.manual ?? "",
         w.ai_use.found ? (ru ? "есть" : "yes") : (ru ? "нет" : "no"), w.ai_signs.length,
         w.lookalike && w.lookalike.notable ? (ru ? "да" : "yes") : (ru ? "нет" : "no"),
+        w.misspell ? (w.misspell.notable ? w.misspell.count : (ru ? "нет" : "no")) : "",
         st.applies ? share(st.share) : (st.reason === "language" ? (ru ? "только для русского" : "Russian only") : (ru ? "мало текста" : "too short")),
         top ? share(state.shares[w.name] || 0) : "0", top ? top.other : "", ...openCsv(w), state.checkedAt, $("t-version").textContent];
     });

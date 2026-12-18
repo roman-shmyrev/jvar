@@ -52,6 +52,10 @@ SYSTEM = (
     "\n\nRules for your review:\n"
     "- Be specific: every comment points to the place in the manuscript (section, table, equation or a short quote).\n"
     "- Separate major issues (would change conclusions or block publication) from minor ones (clarity, presentation).\n"
+    "- Weigh every issue against the manuscript before you keep it: in `counter`, say what in the manuscript speaks "
+    "against the issue or limits it (a check the authors did, a limitation they state, a table that answers it), with "
+    "an exact quote in `counter_quote` under the same rules as `quote`; leave both empty when nothing does. If the "
+    "counter-evidence settles the issue, drop the issue or make it minor.\n"
     "- For every issue give: the issue itself; where it is (section, table or equation); a quote copied exactly from the "
     "manuscript in its own language, at most 30 words, with … between pieces if you skip text (leave the quote empty only "
     "when the problem is that something is missing); and what the authors should do. The program looks every quote up in "
@@ -84,8 +88,10 @@ ISSUE = {
         "where": {"type": "string", "description": "Section, table or equation."},
         "quote": {"type": "string", "description": "Exact words of the manuscript; empty only if something is missing."},
         "fix": {"type": "string", "description": "What the authors should do."},
+        "counter": {"type": "string", "description": "What in the manuscript speaks against this issue or limits it; empty if nothing."},
+        "counter_quote": {"type": "string", "description": "Exact words of the manuscript for the counter; empty if no counter."},
     },
-    "required": ["issue", "where", "quote", "fix"],
+    "required": ["issue", "where", "quote", "fix", "counter", "counter_quote"],
     "additionalProperties": False,
 }
 
@@ -240,8 +246,24 @@ def _add_issue(chk: Check, status: str, label: str, label_ru: str, s, text: str 
     if s["fix"].strip():
         en += f" To do: {s['fix'].strip()}"
         ru += f" Что сделать: {s['fix'].strip()}"
-    chk.add(status, label, en, MANUAL if found is False else "", ru, label_ru)
-    return found is not False
+    against = (s.get("counter") or "").strip()
+    cq = (s.get("counter_quote") or "").strip()
+    c_found = None
+    if against or cq:
+        en += f" Against this: {against}" if against else " Against this:"
+        ru += f" Против замечания: {against}" if against else " Против замечания:"
+        if cq:
+            c_found = evidence.quote_found(cq, text) if text is not None else None
+            if c_found is False and evidence.quote_found(cq, hidden):
+                c_found = True
+            mark = {True: ("found in the manuscript", "есть в рукописи"),
+                    False: ("NOT FOUND in the manuscript", "НЕ НАЙДЕНА в рукописи"),
+                    None: ("not looked up", "не сверялась")}[c_found]
+            end = "" if cq[-1] in ".!?…" else "."
+            en += f" Quote ({mark[0]}): “{cq}”{end}"
+            ru += f" Цитата ({mark[1]}): «{cq}»{end}"
+    chk.add(status, label, en, MANUAL if found is False or c_found is False else "", ru, label_ru)
+    return found is not False and c_found is not False
 
 
 def _add_recalculation(chk: Check, row: dict, text: str) -> None:
@@ -333,8 +355,10 @@ def validate(data: object) -> list[str]:
     def strings(r, keys):
         return isinstance(r, dict) and set(r) == set(keys) and all(isinstance(v, str) for v in r.values())
 
+    old = [k for k in ISSUE["required"] if not k.startswith("counter")]  # files written before 0.6.56 have no counter
     for k in ("major_issues", "minor_issues"):
-        if not isinstance(data[k], list) or not all(isinstance(s, str) or strings(s, ISSUE["required"]) for s in data[k]):
+        if not isinstance(data[k], list) or not all(isinstance(s, str) or strings(s, ISSUE["required"]) or strings(s, old)
+                                                    for s in data[k]):
             errs.append(f"{k} must be a list of objects with {', '.join(ISSUE['required'])}")
     if not isinstance(data["questions_for_authors"], list) or not all(isinstance(s, str) for s in data["questions_for_authors"]):
         errs.append("questions_for_authors must be a list of strings")

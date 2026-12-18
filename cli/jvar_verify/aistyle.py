@@ -187,9 +187,12 @@ def marked(words: list[str]) -> list[bool]:
 
 
 def estimate(paragraphs: list[str]) -> dict:
-    """Share of the running text whose style resembles AI output, with the passages that make it up."""
+    """Share of the running text whose style resembles AI output, with the passages that make it up.
+    Each passage carries the index of the paragraph it starts in; "per_paragraph" is [words, flagged words] for every
+    paragraph given, so that a caller can sum them by chapter."""
     words = " ".join(paragraphs).split()
     n = len(words)
+    owner = [i for i, p in enumerate(paragraphs) for _ in p.split()]
     if n < MIN_WORDS:
         return {"applies": False, "reason": "short", "words": n, "errors": ERRORS}
     if not _russian(fold(" ".join(words))):
@@ -204,6 +207,10 @@ def estimate(paragraphs: list[str]) -> dict:
             runs.append((i, j))
         i = j
     k = sum(m)
-    return {"applies": True, "share": round(k / n, 3),
+    per = [[0, 0] for _ in paragraphs]
+    for i, f in enumerate(m):
+        per[owner[i]][0] += 1
+        per[owner[i]][1] += f
+    return {"applies": True, "per_paragraph": per, "share": round(k / n, 3),
             "range": [round(max(0.0, k / n - MARGIN), 3), round(min(1.0, k / n + MARGIN), 3)], "words": n, "flagged_words": k, "flagged_pieces": len(runs),
-            "flagged": [{"text": " ".join(words[a:b]), "words": b - a} for a, b in runs], "errors": ERRORS}
+            "flagged": [{"text": " ".join(words[a:b]), "words": b - a, "paragraph": owner[a]} for a, b in runs], "errors": ERRORS}
