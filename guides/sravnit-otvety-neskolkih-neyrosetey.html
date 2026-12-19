@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ru" data-lang="ru" data-content-lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Один вопрос нескольким нейросетям: что говорят совпадения и расхождения — JVAR</title>
+<meta name="title-en" content="Один вопрос нескольким нейросетям: что говорят совпадения и расхождения — JVAR">
+<meta name="title-ru" content="Один вопрос нескольким нейросетям: что говорят совпадения и расхождения — JVAR">
+<meta name="description" content="Задать один вопрос ChatGPT, Claude, DeepSeek, GigaChat и Алисе — полезная привычка, но их согласие ничего не доказывает. Расхождение показывает, где проверять. Проверка всегда идёт по первоисточнику или по собственному расчёту.">
+<link rel="canonical" href="https://jvar.hornadamx.com/guides/sravnit-otvety-neskolkih-neyrosetey.html">
+<meta property="og:site_name" content="JVAR — Journal of Verified AI Research">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jvar.hornadamx.com/guides/sravnit-otvety-neskolkih-neyrosetey.html">
+<meta property="og:title" content="Один вопрос нескольким нейросетям: что говорят совпадения и расхождения — JVAR">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:image" content="https://jvar.hornadamx.com/assets/og-ru.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="JVAR, Journal of Verified AI Research: a verification report with each reference and calculation marked">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Задать один вопрос ChatGPT, Claude, DeepSeek, GigaChat и Алисе — полезная привычка, но их согласие ничего не доказывает. Расхождение показывает, где проверять. Проверка всегда идёт по первоисточнику или по собственному расчёту.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/jvar.css?v=0.6.15">
+<script src="../assets/jvar.js?v=0.6.15" defer></script>
+<link rel="alternate" hreflang="en" href="https://jvar.hornadamx.com/guides/compare-answers-of-several-chatbots.html">
+<link rel="alternate" hreflang="ru" href="https://jvar.hornadamx.com/guides/sravnit-otvety-neskolkih-neyrosetey.html">
+<link rel="alternate" hreflang="x-default" href="https://jvar.hornadamx.com/guides/compare-answers-of-several-chatbots.html">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Один вопрос нескольким нейросетям: что говорят совпадения и расхождения", "description": "Задать один вопрос ChatGPT, Claude, DeepSeek, GigaChat и Алисе — полезная привычка, но их согласие ничего не доказывает. Расхождение показывает, где проверять. Проверка всегда идёт по первоисточнику или по собственному расчёту.", "inLanguage": "ru", "datePublished": "2026-12-19", "dateModified": "2026-12-19", "url": "https://jvar.hornadamx.com/guides/sravnit-otvety-neskolkih-neyrosetey.html", "isAccessibleForFree": true, "license": "https://creativecommons.org/licenses/by/4.0/", "publisher": {"@type": "Organization", "name": "JVAR — Journal of Verified AI Research", "url": "https://jvar.hornadamx.com/"}}</script>
+<script>window.goatcounter={path:function(){return location.pathname}}</script>
+<script data-goatcounter="https://jvar.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<a class="skip" href="#content"><span lang="en">Skip to content</span><span lang="ru">Перейти к содержанию</span></a>
+<header class="chart-head">
+  <a class="brand" href="../index.html"><span class="brand-mark">JVAR</span><span class="brand-name"><span lang="en">Journal of Verified AI Research</span><span lang="ru">Журнал проверенных ИИ-исследований</span></span></a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-aria-en="Open menu" data-aria-ru="Открыть меню" data-aria-en-open="Close menu" data-aria-ru-open="Закрыть меню"><svg viewBox="0 0 20 14" aria-hidden="true"><path d="M1 2 H19 M1 7 H19 M1 12 H19"/></svg><span lang="en">Journal sections</span><span lang="ru">Разделы журнала</span></button>
+  <nav class="channels" id="site-nav" data-aria-en="Journal sections" data-aria-ru="Разделы журнала" aria-label="Journal sections">
+    <a href="../policy.html"><span class="ch">CH01</span><span lang="en">AI policy</span><span lang="ru">Политика ИИ</span></a>
+    <a href="../authors.html"><span class="ch">CH02</span><span lang="en">For authors</span><span lang="ru">Авторам</span></a>
+    <a href="../verification.html"><span class="ch">CH03</span><span lang="en">Verification</span><span lang="ru">Проверка</span></a>
+    <a href="../editors.html"><span class="ch">CH04</span><span lang="en">Editors</span><span lang="ru">Редакция</span></a>
+    <a href="../submit.html"><span class="ch">CH05</span><span lang="en">Submit</span><span lang="ru">Подача</span></a>
+    <a href="../data.html"><span class="ch">CH06</span><span lang="en">Data processing</span><span lang="ru">Обработка данных</span></a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language / Язык"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="ru" aria-pressed="false">RU</button></div>
+</header>
+<main class="doc" id="content">
+  <aside class="doc-rail"><div class="ch-big">CH02</div><details class="toc" open><summary>На этой странице</summary><ul><li><a href="#idea"><span lang="en">Зачем так делают</span><span lang="ru">Зачем так делают</span></a></li><li><a href="#agree"><span lang="en">Согласие — не доказательство</span><span lang="ru">Согласие — не доказательство</span></a></li><li><a href="#disagree"><span lang="en">Расхождение — сигнал</span><span lang="ru">Расхождение — сигнал</span></a></li><li><a href="#method"><span lang="en">Порядок работы</span><span lang="ru">Порядок работы</span></a></li><li><a href="#record"><span lang="en">Что записать</span><span lang="ru">Что записать</span></a></li><li><a href="#limits"><span lang="en">Чего эта страница не утверждает</span><span lang="ru">Чего эта страница не утверждает</span></a></li><li><a href="#more"><span lang="en">Похожие руководства</span><span lang="ru">Похожие руководства</span></a></li></ul></details></aside>
+  <article class="doc-body">
+<nav class="crumbs" aria-label="Навигационная цепочка"><a href="../index.html">JVAR</a><span aria-hidden="true">/</span><a href="index.html">Руководства</a></nav>
+<h1>Один вопрос нескольким нейросетям: что говорят совпадения и расхождения</h1>
+<p class="hint"><a href="compare-answers-of-several-chatbots.html" hreflang="en" lang="en">Read in English</a></p>
+
+<p class="lede">Многие задают один и тот же вопрос ChatGPT, Claude, DeepSeek, GigaChat и Алисе и сравнивают ответы. Как способ найти, что нужно проверить, это разумно. Саму проверку это не заменяет.</p>
+<p class="readmeta"><span>Чтение — 3 мин</span><span>Опубликовано <time datetime="2026-12-19">19 декабря 2026</time></span><span><a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></span></p>
+
+<h2 id="idea">Зачем так делают</h2>
+<p>Разные модели обучены разными компаниями и отвечают по-разному, поэтому кажется естественным: где они сходятся, там и правда. Иногда так и есть. Но согласие моделей — слабый довод, и прежде чем на него опираться, стоит понять почему.</p>
+
+<h2 id="agree">Согласие — не доказательство</h2>
+<ul>
+<li><strong>Пересекающиеся данные.</strong> Модели учатся во многом на одних и тех же открытых текстах. Популярную ошибку, повторённую на множестве сайтов, могут усвоить все.</li>
+<li><strong>Один и тот же механизм.</strong> Любая языковая модель порождает вероятное продолжение текста; см. <a href="pochemu-neyroset-vydumyvaet.html">почему нейросеть выдумывает</a>. Каждая может выдать правдоподобную ссылку, а несколько — похожие правдоподобные ссылки: известный автор, подходящий журнал, вероятный год.</li>
+<li><strong>Вопрос подсказывает ответ.</strong> Если в вопросе уже заложено допущение («почему X повышает Y?»), его, скорее всего, примут все модели.</li>
+</ul>
+<p>Пять одинаковых ответов могут оказаться пятью копиями одной ошибки. Факт становится надёжным, когда вы нашли его в первоисточнике, а не когда его повторили несколько моделей.</p>
+
+<h2 id="disagree">Расхождение — сигнал</h2>
+<p>Где ответы расходятся, хотя бы один из них неверен, — и именно туда стоит смотреть в первую очередь. Особенно полезны расхождения в числе, единицах, формуле, номере стандарта или фамилии автора: они указывают места, где модели не уверены. Какой ответ верный, расхождение не говорит, и большинство здесь не критерий.</p>
+
+<h2 id="method">Порядок работы</h2>
+<ol>
+<li><strong>Задайте один и тот же вопрос, слово в слово,</strong> в каждом сервисе. Попросите источники с полными библиографическими данными.</li>
+<li><strong>Положите ответы рядом</strong> и выпишите утверждения: факты, числа, ссылки, формулы. Отметьте, где они совпадают и где расходятся.</li>
+<li><strong>Проверьте каждую ссылку,</strong> в том числе ту, что есть во всех ответах: найдите её в реестре или библиотечном каталоге и прочитайте (<a href="vydumannye-istochniki-chatgpt.html">выдуманный источник</a>, <a href="ssylka-bez-doi-elibrary-kiberleninka.html">ссылка без DOI</a>). Помните, что «в Crossref не найдено» не доказывает, что статьи нет (<a href="../verification.html">как проверяются источники</a>).</li>
+<li><strong>Каждый расчёт повторите сами</strong> в таблице или запустите код и прочитайте его (<a href="proverka-raschetov-chatgpt.html">проверка расчётов ИИ</a>, <a href="proverka-koda-python-ot-ii.html">проверка кода Python от ИИ</a>). Согласие моделей в числе — не пересчёт.</li>
+<li><strong>Проверьте, что источник говорит то, что ему приписано</strong> (<a href="proverka-tsitirovaniya-ii.html">говорит ли это источник</a>).</li>
+<li><strong>Оставьте только подтверждённое,</strong> со ссылкой на первоисточник.</li>
+</ol>
+<div class="req">
+<div>Все модели согласны, источник найден и прочитан</div><div>Использовать со ссылкой на источник.</div>
+<div>Все модели согласны, источника нет</div><div>Как факт не использовать. Согласие здесь ничего не добавляет.</div>
+<div>Модели расходятся</div><div>Проверить в первую очередь; решать по источнику или собственному расчёту, а не большинством.</div>
+<div>Одна модель добавила то, чего нет у других</div><div>Считать непроверенной подсказкой.</div>
+</div>
+
+<h2 id="record">Что записать</h2>
+<p>Для заявления об использовании ИИ запишите, какими сервисами пользовались, даты, режим (например, был ли включён поиск), что спрашивали и что сделали с ответами; см. <a href="zayavlenie-ob-ispolzovanii-ii.html">как написать заявление об использовании ИИ</a>. Сервисы обновляют модели, не меняя названий, поэтому дата важна. О GigaChat и YandexGPT подробнее — в руководстве <a href="gigachat-yandexgpt-v-nauke.html">GigaChat и YandexGPT в научной работе</a>. Прежде чем вставлять неопубликованные данные или чужой текст в несколько сервисов, прочитайте условия каждого об обработке данных: вы передаёте их несколько раз.</p>
+
+<h2 id="limits">Чего эта страница не утверждает</h2>
+<p>Этот сайт не измерял, какая из этих моделей точнее, и не ранжирует их. Возможности, режимы и условия сервисов меняются; сверяйтесь с их действующей справкой. Ни сравнение моделей, ни какой-либо другой инструмент не доказывает, кто написал текст; бесплатные проверки на <a href="../teachers.html">странице для преподавателей</a> смотрят на источники, числа и следы в тексте и описывают свои ограничения.</p>
+
+<h2 id="more">Похожие руководства</h2>
+<ul><li><a href="chatgpt-v-nauchnoy-rabote.html">ChatGPT в научной работе: где помогает, где ошибается и как проверить</a></li><li><a href="claude-v-nauchnoy-rabote.html">Claude в научной работе: для чего использовать и что проверять</a></li><li><a href="deepseek-v-nauchnoy-rabote.html">DeepSeek в научной работе: рассуждение на экране — не проверка</a></li><li><a href="gigachat-yandexgpt-v-nauke.html">GigaChat и YandexGPT в научной работе: что учесть</a></li><li><a href="prompty-dlya-nauchnoy-raboty.html">Промпты для научной работы: как спрашивать ИИ, чтобы ответ можно было проверить</a></li></ul>
+<p><a href="index.html">Все руководства</a></p>
+
+  </article>
+</main>
+<footer class="foot">
+  <span><span lang="en">JVAR is preparing its first issue. Founding organisation, ISSN and editorial board are in preparation.</span><span lang="ru">JVAR готовится к первому выпуску. Учредитель, ISSN и редколлегия в подготовке.</span></span>
+  <span><a href="../publishing.html"><span lang="en">Publishing policy</span><span lang="ru">Издательская политика</span></a> · <a href="../teachers.html"><span lang="en">For teachers</span><span lang="ru">Преподавателям</span></a> · <a href="../guides/"><span lang="en">Guides</span><span lang="ru">Руководства</span></a> · <span lang="en"><a href="../faq.html">Questions</a></span><span lang="ru"><a href="../voprosy.html">Вопросы</a></span> · <a href="https://github.com/roman-shmyrev/jvar/issues"><span lang="en">Report a problem</span><span lang="ru">Сообщить об ошибке</span></a> · <span lang="en">Content CC BY 4.0</span><span lang="ru">Материалы CC BY 4.0</span></span>
+</footer>
+</body>
+</html>

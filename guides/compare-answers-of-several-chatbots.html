@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en" data-lang="en" data-content-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asking several chatbots the same question: what agreement and disagreement tell you — JVAR</title>
+<meta name="title-en" content="Asking several chatbots the same question: what agreement and disagreement tell you — JVAR">
+<meta name="title-ru" content="Asking several chatbots the same question: what agreement and disagreement tell you — JVAR">
+<meta name="description" content="Asking ChatGPT, Claude, DeepSeek, GigaChat and Alice the same question is a useful habit, but agreement between them is not proof. Disagreement shows where to check. The check is always against the primary source or your own calculation.">
+<link rel="canonical" href="https://jvar.hornadamx.com/guides/compare-answers-of-several-chatbots.html">
+<meta property="og:site_name" content="JVAR — Journal of Verified AI Research">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jvar.hornadamx.com/guides/compare-answers-of-several-chatbots.html">
+<meta property="og:title" content="Asking several chatbots the same question: what agreement and disagreement tell you — JVAR">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://jvar.hornadamx.com/assets/og-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="JVAR, Journal of Verified AI Research: a verification report with each reference and calculation marked">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Asking ChatGPT, Claude, DeepSeek, GigaChat and Alice the same question is a useful habit, but agreement between them is not proof. Disagreement shows where to check. The check is always against the primary source or your own calculation.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/jvar.css?v=0.6.15">
+<script src="../assets/jvar.js?v=0.6.15" defer></script>
+<link rel="alternate" hreflang="en" href="https://jvar.hornadamx.com/guides/compare-answers-of-several-chatbots.html">
+<link rel="alternate" hreflang="ru" href="https://jvar.hornadamx.com/guides/sravnit-otvety-neskolkih-neyrosetey.html">
+<link rel="alternate" hreflang="x-default" href="https://jvar.hornadamx.com/guides/compare-answers-of-several-chatbots.html">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Asking several chatbots the same question: what agreement and disagreement tell you", "description": "Asking ChatGPT, Claude, DeepSeek, GigaChat and Alice the same question is a useful habit, but agreement between them is not proof. Disagreement shows where to check. The check is always against the primary source or your own calculation.", "inLanguage": "en", "datePublished": "2026-12-19", "dateModified": "2026-12-19", "url": "https://jvar.hornadamx.com/guides/compare-answers-of-several-chatbots.html", "isAccessibleForFree": true, "license": "https://creativecommons.org/licenses/by/4.0/", "publisher": {"@type": "Organization", "name": "JVAR — Journal of Verified AI Research", "url": "https://jvar.hornadamx.com/"}}</script>
+<script>window.goatcounter={path:function(){return location.pathname}}</script>
+<script data-goatcounter="https://jvar.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<a class="skip" href="#content"><span lang="en">Skip to content</span><span lang="ru">Перейти к содержанию</span></a>
+<header class="chart-head">
+  <a class="brand" href="../index.html"><span class="brand-mark">JVAR</span><span class="brand-name"><span lang="en">Journal of Verified AI Research</span><span lang="ru">Журнал проверенных ИИ-исследований</span></span></a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-aria-en="Open menu" data-aria-ru="Открыть меню" data-aria-en-open="Close menu" data-aria-ru-open="Закрыть меню"><svg viewBox="0 0 20 14" aria-hidden="true"><path d="M1 2 H19 M1 7 H19 M1 12 H19"/></svg><span lang="en">Journal sections</span><span lang="ru">Разделы журнала</span></button>
+  <nav class="channels" id="site-nav" data-aria-en="Journal sections" data-aria-ru="Разделы журнала" aria-label="Journal sections">
+    <a href="../policy.html"><span class="ch">CH01</span><span lang="en">AI policy</span><span lang="ru">Политика ИИ</span></a>
+    <a href="../authors.html"><span class="ch">CH02</span><span lang="en">For authors</span><span lang="ru">Авторам</span></a>
+    <a href="../verification.html"><span class="ch">CH03</span><span lang="en">Verification</span><span lang="ru">Проверка</span></a>
+    <a href="../editors.html"><span class="ch">CH04</span><span lang="en">Editors</span><span lang="ru">Редакция</span></a>
+    <a href="../submit.html"><span class="ch">CH05</span><span lang="en">Submit</span><span lang="ru">Подача</span></a>
+    <a href="../data.html"><span class="ch">CH06</span><span lang="en">Data processing</span><span lang="ru">Обработка данных</span></a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language / Язык"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="ru" aria-pressed="false">RU</button></div>
+</header>
+<main class="doc" id="content">
+  <aside class="doc-rail"><div class="ch-big">CH02</div><details class="toc" open><summary>On this page</summary><ul><li><a href="#idea"><span lang="en">Why people do it</span><span lang="ru">Why people do it</span></a></li><li><a href="#agree"><span lang="en">Agreement is not proof</span><span lang="ru">Agreement is not proof</span></a></li><li><a href="#disagree"><span lang="en">Disagreement is a signal</span><span lang="ru">Disagreement is a signal</span></a></li><li><a href="#method"><span lang="en">A method</span><span lang="ru">A method</span></a></li><li><a href="#record"><span lang="en">What to record</span><span lang="ru">What to record</span></a></li><li><a href="#limits"><span lang="en">What this page does not claim</span><span lang="ru">What this page does not claim</span></a></li><li><a href="#more"><span lang="en">Related guides</span><span lang="ru">Related guides</span></a></li></ul></details></aside>
+  <article class="doc-body">
+<nav class="crumbs" aria-label="Breadcrumbs"><a href="../index.html">JVAR</a><span aria-hidden="true">/</span><a href="index.html">Guides</a></nav>
+<h1>Asking several chatbots the same question: what agreement and disagreement tell you</h1>
+<p class="hint"><a href="sravnit-otvety-neskolkih-neyrosetey.html" hreflang="ru" lang="ru">Читать по-русски</a></p>
+
+<p class="lede">Many people put one question to ChatGPT, Claude, DeepSeek, GigaChat and Alice and compare the answers. The idea is sound as a way to find what needs checking. It does not replace the check itself.</p>
+<p class="readmeta"><span>3 min read</span><span>Published <time datetime="2026-12-19">19 December 2026</time></span><span><a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></span></p>
+
+<h2 id="idea">Why people do it</h2>
+<p>Different models are trained by different companies and answer in different ways, so it seems natural that where they agree, they are right. Sometimes they are. But agreement between models is a weak argument, and it is worth understanding why before relying on it.</p>
+
+<h2 id="agree">Agreement is not proof</h2>
+<ul>
+<li><strong>Overlapping training data.</strong> Models learn largely from overlapping public texts. A popular mistake repeated on many sites can be learned by all of them.</li>
+<li><strong>The same mechanism.</strong> All language models produce a likely continuation of the text; see <a href="why-ai-makes-things-up.html">why AI makes things up</a>. Each of them can produce a plausible reference, and several can produce similar plausible references: a well-known author, a fitting journal, a likely year.</li>
+<li><strong>The question steers the answer.</strong> A question that already contains an assumption (“why does X increase Y?”) tends to get answers that accept it from every model.</li>
+</ul>
+<p>So five identical answers can be five copies of one error. A fact becomes reliable when you have found it in a primary source, not when several models repeat it.</p>
+
+<h2 id="disagree">Disagreement is a signal</h2>
+<p>Where the answers differ, at least one of them is wrong, and this is exactly where to look first. Differences in a number, a unit, a formula, a standard number or an author's name are especially useful: they point to the places where models are uncertain. Disagreement does not tell you which answer is right, and the majority is not a criterion.</p>
+
+<h2 id="method">A method</h2>
+<ol>
+<li><strong>Ask the same question, word for word,</strong> in each service. Ask for sources with full bibliographic data.</li>
+<li><strong>Put the answers side by side</strong> and list the claims: facts, numbers, references, formulas. Mark where they agree and where they differ.</li>
+<li><strong>Check every reference</strong>, including those that appear in all answers: find it in a registry or library catalogue and read it (<a href="chatgpt-fake-references.html">a made-up reference</a>, <a href="reference-without-doi-elibrary.html">a reference without a DOI</a>). Remember that “not found in Crossref” does not prove a paper does not exist (<a href="../verification.html">how references are checked</a>).</li>
+<li><strong>Recompute every calculation</strong> yourself in a spreadsheet, or run the code and read it (<a href="verify-chatgpt-calculations.html">checking AI calculations</a>, <a href="check-ai-python-code.html">checking AI Python code</a>). Agreement of models on a number is not a recalculation.</li>
+<li><strong>Check that each source says what is claimed</strong> (<a href="check-ai-citation-claims.html">does the source say that</a>).</li>
+<li><strong>Keep only what you confirmed,</strong> cited to the primary source.</li>
+</ol>
+<div class="req">
+<div>All models agree, source found and read</div><div>Use, citing the source.</div>
+<div>All models agree, no source found</div><div>Do not use as a fact. Agreement adds nothing here.</div>
+<div>Models disagree</div><div>Check first; decide by the source or your own calculation, not by majority.</div>
+<div>One model adds something the others lack</div><div>Treat as an unchecked lead.</div>
+</div>
+
+<h2 id="record">What to record</h2>
+<p>For the AI-use statement, record which services you used, the dates, the mode (for example whether web search was on), what you asked and what you did with the answers; see <a href="ai-use-statement.html">how to write an AI-use statement</a>. Services update models without changing their names, so the date matters. For GigaChat and YandexGPT the details are in <a href="gigachat-yandexgpt-research.html">GigaChat and YandexGPT in research work</a>. Before pasting unpublished data or someone else's text into several services, read each one's terms on data: you are sharing it several times.</p>
+
+<h2 id="limits">What this page does not claim</h2>
+<p>This site has not measured which of these models is more accurate and does not rank them. Features, modes and terms of each service change; check their current help pages. Neither comparing models nor any other tool proves who wrote a text; the free checks on the <a href="../teachers.html">teachers' page</a> look at references, numbers and traces in the text, with stated limits.</p>
+
+<h2 id="more">Related guides</h2>
+<ul><li><a href="chatgpt-for-research.html">ChatGPT in research work: where it helps, where it errs, and how to check it</a></li><li><a href="claude-for-research.html">Claude in research work: what to use it for and what to check</a></li><li><a href="deepseek-for-research.html">DeepSeek in research work: reasoning on screen is not a check</a></li><li><a href="gigachat-yandexgpt-research.html">GigaChat and YandexGPT in research work: what to take into account</a></li><li><a href="prompts-for-research-checkable.html">Prompts for research work: how to ask AI so that the answer can be checked</a></li></ul>
+<p><a href="index.html">All guides</a></p>
+
+  </article>
+</main>
+<footer class="foot">
+  <span><span lang="en">JVAR is preparing its first issue. Founding organisation, ISSN and editorial board are in preparation.</span><span lang="ru">JVAR готовится к первому выпуску. Учредитель, ISSN и редколлегия в подготовке.</span></span>
+  <span><a href="../publishing.html"><span lang="en">Publishing policy</span><span lang="ru">Издательская политика</span></a> · <a href="../teachers.html"><span lang="en">For teachers</span><span lang="ru">Преподавателям</span></a> · <a href="../guides/"><span lang="en">Guides</span><span lang="ru">Руководства</span></a> · <span lang="en"><a href="../faq.html">Questions</a></span><span lang="ru"><a href="../voprosy.html">Вопросы</a></span> · <a href="https://github.com/roman-shmyrev/jvar/issues"><span lang="en">Report a problem</span><span lang="ru">Сообщить об ошибке</span></a> · <span lang="en">Content CC BY 4.0</span><span lang="ru">Материалы CC BY 4.0</span></span>
+</footer>
+</body>
+</html>

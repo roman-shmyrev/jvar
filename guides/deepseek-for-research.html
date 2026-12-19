@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en" data-lang="en" data-content-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DeepSeek in research work: reasoning on screen is not a check — JVAR</title>
+<meta name="title-en" content="DeepSeek in research work: reasoning on screen is not a check — JVAR">
+<meta name="title-ru" content="DeepSeek in research work: reasoning on screen is not a check — JVAR">
+<meta name="description" content="DeepSeek can show its reasoning before answering, but the shown reasoning can contain the same invented reference or wrong arithmetic. What to check, how to disclose it, what its privacy policy says about where data goes, and what running the model locally changes.">
+<link rel="canonical" href="https://jvar.hornadamx.com/guides/deepseek-for-research.html">
+<meta property="og:site_name" content="JVAR — Journal of Verified AI Research">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jvar.hornadamx.com/guides/deepseek-for-research.html">
+<meta property="og:title" content="DeepSeek in research work: reasoning on screen is not a check — JVAR">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://jvar.hornadamx.com/assets/og-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="JVAR, Journal of Verified AI Research: a verification report with each reference and calculation marked">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="DeepSeek can show its reasoning before answering, but the shown reasoning can contain the same invented reference or wrong arithmetic. What to check, how to disclose it, what its privacy policy says about where data goes, and what running the model locally changes.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/jvar.css?v=0.6.15">
+<script src="../assets/jvar.js?v=0.6.15" defer></script>
+<link rel="alternate" hreflang="en" href="https://jvar.hornadamx.com/guides/deepseek-for-research.html">
+<link rel="alternate" hreflang="ru" href="https://jvar.hornadamx.com/guides/deepseek-v-nauchnoy-rabote.html">
+<link rel="alternate" hreflang="x-default" href="https://jvar.hornadamx.com/guides/deepseek-for-research.html">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "DeepSeek in research work: reasoning on screen is not a check", "description": "DeepSeek can show its reasoning before answering, but the shown reasoning can contain the same invented reference or wrong arithmetic. What to check, how to disclose it, what its privacy policy says about where data goes, and what running the model locally changes.", "inLanguage": "en", "datePublished": "2026-12-19", "dateModified": "2026-12-19", "url": "https://jvar.hornadamx.com/guides/deepseek-for-research.html", "isAccessibleForFree": true, "license": "https://creativecommons.org/licenses/by/4.0/", "publisher": {"@type": "Organization", "name": "JVAR — Journal of Verified AI Research", "url": "https://jvar.hornadamx.com/"}}</script>
+<script>window.goatcounter={path:function(){return location.pathname}}</script>
+<script data-goatcounter="https://jvar.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<a class="skip" href="#content"><span lang="en">Skip to content</span><span lang="ru">Перейти к содержанию</span></a>
+<header class="chart-head">
+  <a class="brand" href="../index.html"><span class="brand-mark">JVAR</span><span class="brand-name"><span lang="en">Journal of Verified AI Research</span><span lang="ru">Журнал проверенных ИИ-исследований</span></span></a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-aria-en="Open menu" data-aria-ru="Открыть меню" data-aria-en-open="Close menu" data-aria-ru-open="Закрыть меню"><svg viewBox="0 0 20 14" aria-hidden="true"><path d="M1 2 H19 M1 7 H19 M1 12 H19"/></svg><span lang="en">Journal sections</span><span lang="ru">Разделы журнала</span></button>
+  <nav class="channels" id="site-nav" data-aria-en="Journal sections" data-aria-ru="Разделы журнала" aria-label="Journal sections">
+    <a href="../policy.html"><span class="ch">CH01</span><span lang="en">AI policy</span><span lang="ru">Политика ИИ</span></a>
+    <a href="../authors.html"><span class="ch">CH02</span><span lang="en">For authors</span><span lang="ru">Авторам</span></a>
+    <a href="../verification.html"><span class="ch">CH03</span><span lang="en">Verification</span><span lang="ru">Проверка</span></a>
+    <a href="../editors.html"><span class="ch">CH04</span><span lang="en">Editors</span><span lang="ru">Редакция</span></a>
+    <a href="../submit.html"><span class="ch">CH05</span><span lang="en">Submit</span><span lang="ru">Подача</span></a>
+    <a href="../data.html"><span class="ch">CH06</span><span lang="en">Data processing</span><span lang="ru">Обработка данных</span></a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language / Язык"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="ru" aria-pressed="false">RU</button></div>
+</header>
+<main class="doc" id="content">
+  <aside class="doc-rail"><div class="ch-big">CH02</div><details class="toc" open><summary>On this page</summary><ul><li><a href="#helps"><span lang="en">Where it helps</span><span lang="ru">Where it helps</span></a></li><li><a href="#reasoning"><span lang="en">Shown reasoning is not a check</span><span lang="ru">Shown reasoning is not a check</span></a></li><li><a href="#check"><span lang="en">How to check</span><span lang="ru">How to check</span></a></li><li><a href="#disclose"><span lang="en">How to disclose</span><span lang="ru">How to disclose</span></a></li><li><a href="#data"><span lang="en">Data and terms</span><span lang="ru">Data and terms</span></a></li><li><a href="#local"><span lang="en">Running it locally</span><span lang="ru">Running it locally</span></a></li><li><a href="#more"><span lang="en">Related guides</span><span lang="ru">Related guides</span></a></li></ul></details></aside>
+  <article class="doc-body">
+<nav class="crumbs" aria-label="Breadcrumbs"><a href="../index.html">JVAR</a><span aria-hidden="true">/</span><a href="index.html">Guides</a></nav>
+<h1>DeepSeek in research work: reasoning on screen is not a check</h1>
+<p class="hint"><a href="deepseek-v-nauchnoy-rabote.html" hreflang="ru" lang="ru">Читать по-русски</a></p>
+
+<p class="lede">DeepSeek is a chatbot and a family of language models from the Chinese company of the same name. In a paper or a thesis it follows the same rules as any other model: disclose how it was used, and check every reference and every number it produced.</p>
+<p class="readmeta"><span>4 min read</span><span>Published <time datetime="2026-12-19">19 December 2026</time></span><span><a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></span></p>
+
+<h2 id="helps">Where it helps</h2>
+<p>The uses are the same as for other chatbots: an outline of a section, clearer wording, a first draft of code, an explanation of a method to be confirmed in a textbook. This site has not measured whether DeepSeek does any of this better or worse than other models and makes no claim about it.</p>
+
+<h2 id="reasoning">Shown reasoning is not a check</h2>
+<p>In some modes DeepSeek, like several other chatbots, writes out a chain of reasoning before the final answer. It looks like working shown in an exam, and it is tempting to treat it as proof that the answer was checked. It is not.</p>
+<ul>
+<li>The reasoning is produced by the same model in the same way as the answer. If the model “remembers” a reference that does not exist, the reasoning will contain the same reference.</li>
+<li>Arithmetic in the reasoning is written as text, not computed. A wrong intermediate step can look as careful as a right one, and a right final number can follow from a wrong step.</li>
+<li>The reasoning can say “I checked this” or “let me verify”. That sentence is text too; nothing outside the model was consulted unless a tool such as web search or code execution was actually used and its result is visible.</li>
+</ul>
+<p>Read the reasoning as a way to see what the model assumed: units, which equation, which value of a constant. That is useful for finding the error. It does not replace checking; see <a href="why-ai-makes-things-up.html">why chatbots invent references and numbers</a>.</p>
+
+<h2 id="check">How to check</h2>
+<ol>
+<li>Find every reference in a registry and compare title, first author, year and journal; see <a href="chatgpt-fake-references.html">how to tell whether a reference was made up</a> and the <a href="../verification.html">reference check</a> on this site.</li>
+<li>Open each source and confirm that it says what the text claims; see <a href="check-ai-citation-claims.html">does the source say that</a>.</li>
+<li>Recalculate every number from the inputs yourself, or with code you ran; see <a href="verify-chatgpt-calculations.html">checking AI calculations</a>.</li>
+<li>Check units and constants used in the reasoning against a reliable source.</li>
+<li>Run any code it wrote and test it on a case with a known answer; see <a href="check-ai-python-code.html">checking Python code written by AI</a>.</li>
+</ol>
+
+<h2 id="disclose">How to disclose</h2>
+<p>Name the model as the service shows it, the dates, whether you used the web chat, the API or a copy run on your own computer, whether a reasoning mode or web search was on, what the model did and what you checked. See <a href="ai-use-statement.html">how to write an AI-use statement</a>. JVAR's <a href="../policy.html">AI policy</a> applies to every model in the same way.</p>
+
+<h2 id="data">Data and terms</h2>
+<p>Read DeepSeek's current <a href="https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html">privacy policy</a> before pasting anything unpublished. In the version we opened (last update stated on the page: 10 February 2026), it says that personal data is collected, processed and stored in the People's Republic of China, lists user input (prompts, uploads, chat history) among the data collected, and says that personal data is used to train and improve its technology, with a right to opt out of training described among user rights. Terms can change; check the version in force when you use the service, and the rules of your university or employer on transferring data abroad.</p>
+<p>Never paste a manuscript you are reviewing or students' papers into a chatbot; see <a href="unpublished-work-in-chatbots.html">what is safe to paste into a chatbot</a>.</p>
+
+<h2 id="local">Running it locally</h2>
+<p>DeepSeek publishes the weights of many of its models; its <a href="https://huggingface.co/deepseek-ai">official page on Hugging Face</a> lists them. A model run on your own computer or your institution's server does not send your text to the company: the data stays where the model runs. This changes the privacy question, not the accuracy question.</p>
+<ul>
+<li>Large models need hardware most people do not have; smaller versions that fit on an ordinary computer usually answer less well.</li>
+<li>A local model invents references and makes arithmetic mistakes too, and without web search it cannot look anything up.</li>
+<li>Check the licence of the model you download, and download it only from the official page.</li>
+</ul>
+
+<h2 id="more">Related guides</h2>
+<ul><li><a href="why-ai-makes-things-up.html">Why chatbots invent references and numbers, and what follows for checking</a></li><li><a href="verify-chatgpt-calculations.html">Can you trust ChatGPT&#x27;s calculations? How to check numbers and code from AI</a></li><li><a href="chatgpt-fake-references.html">How to tell whether ChatGPT made up a reference</a></li><li><a href="gigachat-yandexgpt-research.html">GigaChat and YandexGPT in research work: what to take into account</a></li><li><a href="unpublished-work-in-chatbots.html">Unpublished work in a chatbot: what is safe to paste and what is not</a></li></ul>
+<p><a href="index.html">All guides</a></p>
+
+  </article>
+</main>
+<footer class="foot">
+  <span><span lang="en">JVAR is preparing its first issue. Founding organisation, ISSN and editorial board are in preparation.</span><span lang="ru">JVAR готовится к первому выпуску. Учредитель, ISSN и редколлегия в подготовке.</span></span>
+  <span><a href="../publishing.html"><span lang="en">Publishing policy</span><span lang="ru">Издательская политика</span></a> · <a href="../teachers.html"><span lang="en">For teachers</span><span lang="ru">Преподавателям</span></a> · <a href="../guides/"><span lang="en">Guides</span><span lang="ru">Руководства</span></a> · <span lang="en"><a href="../faq.html">Questions</a></span><span lang="ru"><a href="../voprosy.html">Вопросы</a></span> · <a href="https://github.com/roman-shmyrev/jvar/issues"><span lang="en">Report a problem</span><span lang="ru">Сообщить об ошибке</span></a> · <span lang="en">Content CC BY 4.0</span><span lang="ru">Материалы CC BY 4.0</span></span>
+</footer>
+</body>
+</html>

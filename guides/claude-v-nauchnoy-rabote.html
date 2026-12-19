@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ru" data-lang="ru" data-content-lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude в научной работе: для чего использовать и что проверять — JVAR</title>
+<meta name="title-en" content="Claude в научной работе: для чего использовать и что проверять — JVAR">
+<meta name="title-ru" content="Claude в научной работе: для чего использовать и что проверять — JVAR">
+<meta name="description" content="Claude (Anthropic) — такой же чат-бот, как другие: помогает со структурой, формулировками и кодом, но тоже выдумывает источники и ошибается в расчётах. Как проверять и раскрывать его использование, что читать об обработке данных и как JVAR применяет его в первичной рецензии.">
+<link rel="canonical" href="https://jvar.hornadamx.com/guides/claude-v-nauchnoy-rabote.html">
+<meta property="og:site_name" content="JVAR — Journal of Verified AI Research">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jvar.hornadamx.com/guides/claude-v-nauchnoy-rabote.html">
+<meta property="og:title" content="Claude в научной работе: для чего использовать и что проверять — JVAR">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:image" content="https://jvar.hornadamx.com/assets/og-ru.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="JVAR, Journal of Verified AI Research: a verification report with each reference and calculation marked">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Claude (Anthropic) — такой же чат-бот, как другие: помогает со структурой, формулировками и кодом, но тоже выдумывает источники и ошибается в расчётах. Как проверять и раскрывать его использование, что читать об обработке данных и как JVAR применяет его в первичной рецензии.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/jvar.css?v=0.6.15">
+<script src="../assets/jvar.js?v=0.6.15" defer></script>
+<link rel="alternate" hreflang="en" href="https://jvar.hornadamx.com/guides/claude-for-research.html">
+<link rel="alternate" hreflang="ru" href="https://jvar.hornadamx.com/guides/claude-v-nauchnoy-rabote.html">
+<link rel="alternate" hreflang="x-default" href="https://jvar.hornadamx.com/guides/claude-for-research.html">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Claude в научной работе: для чего использовать и что проверять", "description": "Claude (Anthropic) — такой же чат-бот, как другие: помогает со структурой, формулировками и кодом, но тоже выдумывает источники и ошибается в расчётах. Как проверять и раскрывать его использование, что читать об обработке данных и как JVAR применяет его в первичной рецензии.", "inLanguage": "ru", "datePublished": "2026-12-19", "dateModified": "2026-12-19", "url": "https://jvar.hornadamx.com/guides/claude-v-nauchnoy-rabote.html", "isAccessibleForFree": true, "license": "https://creativecommons.org/licenses/by/4.0/", "publisher": {"@type": "Organization", "name": "JVAR — Journal of Verified AI Research", "url": "https://jvar.hornadamx.com/"}}</script>
+<script>window.goatcounter={path:function(){return location.pathname}}</script>
+<script data-goatcounter="https://jvar.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<a class="skip" href="#content"><span lang="en">Skip to content</span><span lang="ru">Перейти к содержанию</span></a>
+<header class="chart-head">
+  <a class="brand" href="../index.html"><span class="brand-mark">JVAR</span><span class="brand-name"><span lang="en">Journal of Verified AI Research</span><span lang="ru">Журнал проверенных ИИ-исследований</span></span></a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-aria-en="Open menu" data-aria-ru="Открыть меню" data-aria-en-open="Close menu" data-aria-ru-open="Закрыть меню"><svg viewBox="0 0 20 14" aria-hidden="true"><path d="M1 2 H19 M1 7 H19 M1 12 H19"/></svg><span lang="en">Journal sections</span><span lang="ru">Разделы журнала</span></button>
+  <nav class="channels" id="site-nav" data-aria-en="Journal sections" data-aria-ru="Разделы журнала" aria-label="Journal sections">
+    <a href="../policy.html"><span class="ch">CH01</span><span lang="en">AI policy</span><span lang="ru">Политика ИИ</span></a>
+    <a href="../authors.html"><span class="ch">CH02</span><span lang="en">For authors</span><span lang="ru">Авторам</span></a>
+    <a href="../verification.html"><span class="ch">CH03</span><span lang="en">Verification</span><span lang="ru">Проверка</span></a>
+    <a href="../editors.html"><span class="ch">CH04</span><span lang="en">Editors</span><span lang="ru">Редакция</span></a>
+    <a href="../submit.html"><span class="ch">CH05</span><span lang="en">Submit</span><span lang="ru">Подача</span></a>
+    <a href="../data.html"><span class="ch">CH06</span><span lang="en">Data processing</span><span lang="ru">Обработка данных</span></a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language / Язык"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="ru" aria-pressed="false">RU</button></div>
+</header>
+<main class="doc" id="content">
+  <aside class="doc-rail"><div class="ch-big">CH02</div><details class="toc" open><summary>На этой странице</summary><ul><li><a href="#helps"><span lang="en">Где помогает</span><span lang="ru">Где помогает</span></a></li><li><a href="#errs"><span lang="en">Где ошибается</span><span lang="ru">Где ошибается</span></a></li><li><a href="#modes"><span lang="en">Режимы, важные для проверки</span><span lang="ru">Режимы, важные для проверки</span></a></li><li><a href="#check"><span lang="en">Как проверить</span><span lang="ru">Как проверить</span></a></li><li><a href="#disclose"><span lang="en">Как раскрыть</span><span lang="ru">Как раскрыть</span></a></li><li><a href="#data"><span lang="en">Данные и условия</span><span lang="ru">Данные и условия</span></a></li><li><a href="#jvar"><span lang="en">Как JVAR использует Claude</span><span lang="ru">Как JVAR использует Claude</span></a></li><li><a href="#more"><span lang="en">Похожие руководства</span><span lang="ru">Похожие руководства</span></a></li></ul></details></aside>
+  <article class="doc-body">
+<nav class="crumbs" aria-label="Навигационная цепочка"><a href="../index.html">JVAR</a><span aria-hidden="true">/</span><a href="index.html">Руководства</a></nav>
+<h1>Claude в научной работе: для чего использовать и что проверять</h1>
+<p class="hint"><a href="claude-for-research.html" hreflang="en" lang="en">Read in English</a></p>
+
+<p class="lede">Claude — чат-бот компании Anthropic. В статье или ВКР с ним нужно обращаться так же, как с ChatGPT, GigaChat или любой другой моделью: сказать, как он использовался, и проверить то, что он выдал. Источники он выдумывает и в арифметике ошибается, как и другие языковые модели.</p>
+<p class="readmeta"><span>Чтение — 4 мин</span><span>Опубликовано <time datetime="2026-12-19">19 декабря 2026</time></span><span><a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></span></p>
+
+<h2 id="helps">Где помогает</h2>
+<ul>
+<li><strong>Структура и формулировки.</strong> План раздела, сокращённый абзац, более ясный английский. Читайте каждую правку: гладкая фраза может говорить не то, что вы имели в виду.</li>
+<li><strong>Чтение длинных текстов.</strong> Краткое изложение документа, который вы дали, перечень допущений метода. Сверьте изложение с текстом, прежде чем на него опираться.</li>
+<li><strong>Черновики кода.</strong> Первая версия программы. Запустите её и испытайте на примере с известным ответом; см. <a href="proverka-koda-python-ot-ii.html">проверку кода Python, написанного ИИ</a>.</li>
+<li><strong>Критическое чтение собственного черновика.</strong> Где рассуждение слабое, где число не сходится; см. <a href="ii-retsenziya-svoey-stati.html">ИИ-рецензию своей статьи</a>.</li>
+</ul>
+
+<h2 id="errs">Где ошибается</h2>
+<ul>
+<li><strong>Источники</strong>, похожие на настоящие и не существующие, или настоящий DOI, приписанный не той статье; см. <a href="vydumannye-istochniki-chatgpt.html">как понять, не выдуман ли источник</a>.</li>
+<li><strong>Утверждения об источнике</strong>, которых в нём нет; см. <a href="proverka-tsitirovaniya-ii.html">говорит ли это источник</a>.</li>
+<li><strong>Числа</strong>, посчитанные моделью «в уме» и записанные словами.</li>
+<li><strong>Знания до определённой даты.</strong> Без поиска в интернете модель не знает новых статей и изменившихся правил.</li>
+</ul>
+<p>Как часто Claude допускает такие ошибки, этот сайт не измерял и с другими моделями его не сравнивал. Обстоятельный, хорошо построенный ответ — ещё не проверенный ответ; см. <a href="pochemu-neyroset-vydumyvaet.html">почему нейросеть выдумывает источники и числа</a>.</p>
+
+<h2 id="modes">Режимы, важные для проверки</h2>
+<p>Что доступно, зависит от учётной записи и настроек и со временем меняется; уточняйте по действующей справке сервиса. Поиск в интернете, чтение загруженных файлов и запуск кода меняют то, что нужно проверять:</p>
+<div class="req">
+<div>Поиск в интернете</div><div>Откройте каждую ссылку из ответа и найдите место, подтверждающее утверждение.</div>
+<div>Загруженные файлы</div><div>Сверьте с самим файлом каждое значение, которое извлекла модель.</div>
+<div>Запуск кода</div><div>Был ли код на самом деле запущен, должно быть видно в чате — вместе с кодом и результатом. Число, написанное без запуска кода, — догадка.</div>
+</div>
+
+<h2 id="check">Как проверить</h2>
+<ol>
+<li>Найдите каждый источник в реестре и сверьте название, первого автора и год; см. <a href="proverka-spiska-literatury-doi.html">как проверить список литературы</a>. <a href="../verification.html">Проверка источников</a> на этом сайте делает это для DOI.</li>
+<li>Откройте каждый источник и убедитесь, что он говорит то, что ему приписывает текст.</li>
+<li>Пересчитайте каждое число сами или кодом, который запустили; см. <a href="proverka-raschetov-chatgpt.html">проверку расчётов ИИ</a>.</li>
+<li>Уберите следы чата; см. <a href="sledy-chatgpt-v-tekste.html">следы чат-бота в тексте</a>.</li>
+</ol>
+
+<h2 id="disclose">Как раскрыть</h2>
+<p>Назовите модель так, как её показывает сервис, даты, режим, что она делала и что вы проверили. Пример: «Claude (Anthropic; 1–5 декабря 2026 г.) сократил обсуждение и написал черновик программы для графиков; автор сверил каждую правку с результатами, запустил программу и проверил все источники». См. <a href="zayavlenie-ob-ispolzovanii-ii.html">как написать заявление об использовании ИИ</a>.</p>
+
+<h2 id="data">Данные и условия</h2>
+<p>Могут ли ваши чаты использоваться для обучения моделей, зависит от действующих условий Anthropic, вида учётной записи и ваших настроек. Страница центра конфиденциальности Anthropic <a href="https://privacy.claude.com/en/articles/10023580-is-my-data-used-for-model-training">«Is my data used for model training?»</a> (на английском) описывает выбор для личных учётных записей и исключения из него. Прочитайте действующую редакцию, прежде чем вставлять неопубликованную работу; см. <a href="neopublikovannaya-rabota-v-neyroseti.html">что можно вставлять в чат-бот</a>.</p>
+
+<h2 id="jvar">Как JVAR использует Claude</h2>
+<p>JVAR применяет Claude для первичной рецензии рукописей — это сказано на <a href="../verification.html">странице о проверке</a> и в <a href="../policy.html">политике по ИИ</a>. Рецензия пишется в сеансе редакции дважды, каждый раз отдельным агентом, который видит только рукопись, находки автоматической проверки и инструкцию. Её рекомендация носит совещательный характер: редактор читает рецензию, может не согласиться и принимает решение сам.</p>
+<p>Саму рецензию проверяет программа: каждая цитата из неё ищется в рукописи, а каждый расчёт рецензента записан выражением, и вычисляет его программа, а не ИИ. Так видно, что процитированное место существует, а арифметика верна; справедливо ли замечание, решает редактор. Журнал опирается на эти проверки именно потому, что модель может ошибаться.</p>
+
+<h2 id="more">Похожие руководства</h2>
+<ul><li><a href="ii-retsenziya-svoey-stati.html">Можно ли попросить ИИ отрецензировать свою статью до подачи: что он находит и что пропускает</a></li><li><a href="proverka-tsitirovaniya-ii.html">Говорит ли это источник: проверка цитирования в тексте от ИИ</a></li><li><a href="proverka-raschetov-chatgpt.html">Можно ли доверять расчётам ChatGPT: как проверить числа и код, полученные от ИИ</a></li><li><a href="otchet-o-proverke-stati.html">Отчёт о проверке статьи: что в нём есть и как его читать</a></li><li><a href="neopublikovannaya-rabota-v-neyroseti.html">Неопубликованная работа в нейросети: что можно вставлять в чат-бот, а что нельзя</a></li></ul>
+<p><a href="index.html">Все руководства</a></p>
+
+  </article>
+</main>
+<footer class="foot">
+  <span><span lang="en">JVAR is preparing its first issue. Founding organisation, ISSN and editorial board are in preparation.</span><span lang="ru">JVAR готовится к первому выпуску. Учредитель, ISSN и редколлегия в подготовке.</span></span>
+  <span><a href="../publishing.html"><span lang="en">Publishing policy</span><span lang="ru">Издательская политика</span></a> · <a href="../teachers.html"><span lang="en">For teachers</span><span lang="ru">Преподавателям</span></a> · <a href="../guides/"><span lang="en">Guides</span><span lang="ru">Руководства</span></a> · <span lang="en"><a href="../faq.html">Questions</a></span><span lang="ru"><a href="../voprosy.html">Вопросы</a></span> · <a href="https://github.com/roman-shmyrev/jvar/issues"><span lang="en">Report a problem</span><span lang="ru">Сообщить об ошибке</span></a> · <span lang="en">Content CC BY 4.0</span><span lang="ru">Материалы CC BY 4.0</span></span>
+</footer>
+</body>
+</html>

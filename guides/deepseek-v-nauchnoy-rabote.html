@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ru" data-lang="ru" data-content-lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DeepSeek в научной работе: рассуждение на экране — не проверка — JVAR</title>
+<meta name="title-en" content="DeepSeek в научной работе: рассуждение на экране — не проверка — JVAR">
+<meta name="title-ru" content="DeepSeek в научной работе: рассуждение на экране — не проверка — JVAR">
+<meta name="description" content="DeepSeek умеет показывать рассуждение перед ответом, но в этом рассуждении бывают тот же выдуманный источник и та же неверная арифметика. Что проверить, как раскрыть использование, что говорит его политика конфиденциальности о данных и что меняет запуск модели на своём компьютере.">
+<link rel="canonical" href="https://jvar.hornadamx.com/guides/deepseek-v-nauchnoy-rabote.html">
+<meta property="og:site_name" content="JVAR — Journal of Verified AI Research">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jvar.hornadamx.com/guides/deepseek-v-nauchnoy-rabote.html">
+<meta property="og:title" content="DeepSeek в научной работе: рассуждение на экране — не проверка — JVAR">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:image" content="https://jvar.hornadamx.com/assets/og-ru.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="JVAR, Journal of Verified AI Research: a verification report with each reference and calculation marked">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="DeepSeek умеет показывать рассуждение перед ответом, но в этом рассуждении бывают тот же выдуманный источник и та же неверная арифметика. Что проверить, как раскрыть использование, что говорит его политика конфиденциальности о данных и что меняет запуск модели на своём компьютере.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/jvar.css?v=0.6.15">
+<script src="../assets/jvar.js?v=0.6.15" defer></script>
+<link rel="alternate" hreflang="en" href="https://jvar.hornadamx.com/guides/deepseek-for-research.html">
+<link rel="alternate" hreflang="ru" href="https://jvar.hornadamx.com/guides/deepseek-v-nauchnoy-rabote.html">
+<link rel="alternate" hreflang="x-default" href="https://jvar.hornadamx.com/guides/deepseek-for-research.html">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "DeepSeek в научной работе: рассуждение на экране — не проверка", "description": "DeepSeek умеет показывать рассуждение перед ответом, но в этом рассуждении бывают тот же выдуманный источник и та же неверная арифметика. Что проверить, как раскрыть использование, что говорит его политика конфиденциальности о данных и что меняет запуск модели на своём компьютере.", "inLanguage": "ru", "datePublished": "2026-12-19", "dateModified": "2026-12-19", "url": "https://jvar.hornadamx.com/guides/deepseek-v-nauchnoy-rabote.html", "isAccessibleForFree": true, "license": "https://creativecommons.org/licenses/by/4.0/", "publisher": {"@type": "Organization", "name": "JVAR — Journal of Verified AI Research", "url": "https://jvar.hornadamx.com/"}}</script>
+<script>window.goatcounter={path:function(){return location.pathname}}</script>
+<script data-goatcounter="https://jvar.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<a class="skip" href="#content"><span lang="en">Skip to content</span><span lang="ru">Перейти к содержанию</span></a>
+<header class="chart-head">
+  <a class="brand" href="../index.html"><span class="brand-mark">JVAR</span><span class="brand-name"><span lang="en">Journal of Verified AI Research</span><span lang="ru">Журнал проверенных ИИ-исследований</span></span></a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-aria-en="Open menu" data-aria-ru="Открыть меню" data-aria-en-open="Close menu" data-aria-ru-open="Закрыть меню"><svg viewBox="0 0 20 14" aria-hidden="true"><path d="M1 2 H19 M1 7 H19 M1 12 H19"/></svg><span lang="en">Journal sections</span><span lang="ru">Разделы журнала</span></button>
+  <nav class="channels" id="site-nav" data-aria-en="Journal sections" data-aria-ru="Разделы журнала" aria-label="Journal sections">
+    <a href="../policy.html"><span class="ch">CH01</span><span lang="en">AI policy</span><span lang="ru">Политика ИИ</span></a>
+    <a href="../authors.html"><span class="ch">CH02</span><span lang="en">For authors</span><span lang="ru">Авторам</span></a>
+    <a href="../verification.html"><span class="ch">CH03</span><span lang="en">Verification</span><span lang="ru">Проверка</span></a>
+    <a href="../editors.html"><span class="ch">CH04</span><span lang="en">Editors</span><span lang="ru">Редакция</span></a>
+    <a href="../submit.html"><span class="ch">CH05</span><span lang="en">Submit</span><span lang="ru">Подача</span></a>
+    <a href="../data.html"><span class="ch">CH06</span><span lang="en">Data processing</span><span lang="ru">Обработка данных</span></a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language / Язык"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="ru" aria-pressed="false">RU</button></div>
+</header>
+<main class="doc" id="content">
+  <aside class="doc-rail"><div class="ch-big">CH02</div><details class="toc" open><summary>На этой странице</summary><ul><li><a href="#helps"><span lang="en">Где помогает</span><span lang="ru">Где помогает</span></a></li><li><a href="#reasoning"><span lang="en">Рассуждение на экране — не проверка</span><span lang="ru">Рассуждение на экране — не проверка</span></a></li><li><a href="#check"><span lang="en">Как проверить</span><span lang="ru">Как проверить</span></a></li><li><a href="#disclose"><span lang="en">Как раскрыть</span><span lang="ru">Как раскрыть</span></a></li><li><a href="#data"><span lang="en">Данные и условия</span><span lang="ru">Данные и условия</span></a></li><li><a href="#local"><span lang="en">Запуск на своём компьютере</span><span lang="ru">Запуск на своём компьютере</span></a></li><li><a href="#more"><span lang="en">Похожие руководства</span><span lang="ru">Похожие руководства</span></a></li></ul></details></aside>
+  <article class="doc-body">
+<nav class="crumbs" aria-label="Навигационная цепочка"><a href="../index.html">JVAR</a><span aria-hidden="true">/</span><a href="index.html">Руководства</a></nav>
+<h1>DeepSeek в научной работе: рассуждение на экране — не проверка</h1>
+<p class="hint"><a href="deepseek-for-research.html" hreflang="en" lang="en">Read in English</a></p>
+
+<p class="lede">DeepSeek — чат-бот и семейство языковых моделей одноимённой китайской компании. В статье или ВКР для него действуют те же правила, что для любой модели: раскрыть, как он использовался, и проверить каждый источник и каждое число, которые он выдал.</p>
+<p class="readmeta"><span>Чтение — 4 мин</span><span>Опубликовано <time datetime="2026-12-19">19 декабря 2026</time></span><span><a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></span></p>
+
+<h2 id="helps">Где помогает</h2>
+<p>Применения те же, что у других чат-ботов: план раздела, более ясные формулировки, черновик кода, объяснение метода, которое затем сверяется с учебником. Лучше или хуже других моделей DeepSeek с этим справляется, этот сайт не измерял и ничего об этом не утверждает.</p>
+
+<h2 id="reasoning">Рассуждение на экране — не проверка</h2>
+<p>В некоторых режимах DeepSeek, как и ряд других чат-ботов, выписывает цепочку рассуждений перед окончательным ответом. Это похоже на решение, расписанное на экзамене, и его соблазнительно принять за доказательство того, что ответ проверен. Это не так.</p>
+<ul>
+<li>Рассуждение порождает та же модель и тем же способом, что и ответ. Если модель «помнит» несуществующий источник, тот же источник окажется и в рассуждении.</li>
+<li>Арифметика в рассуждении написана словами, а не вычислена. Неверный промежуточный шаг выглядит так же тщательно, как верный, а верное итоговое число может вытекать из неверного шага.</li>
+<li>В рассуждении может стоять «я проверил» или «давайте проверим». Эта фраза — тоже текст: ничего вне модели не привлекалось, если только на самом деле не использовался инструмент вроде поиска в интернете или запуска кода и его результат не виден.</li>
+</ul>
+<p>Читайте рассуждение, чтобы понять, что модель приняла за исходное: единицы, уравнение, значение константы. Это помогает найти ошибку, но проверку не заменяет; см. <a href="pochemu-neyroset-vydumyvaet.html">почему нейросеть выдумывает источники и числа</a>.</p>
+
+<h2 id="check">Как проверить</h2>
+<ol>
+<li>Найдите каждый источник в реестре и сверьте название, первого автора, год и журнал; см. <a href="vydumannye-istochniki-chatgpt.html">как понять, не выдуман ли источник</a> и <a href="../verification.html">проверку источников</a> на этом сайте.</li>
+<li>Откройте каждый источник и убедитесь, что он говорит то, что утверждает текст; см. <a href="proverka-tsitirovaniya-ii.html">говорит ли это источник</a>.</li>
+<li>Пересчитайте каждое число по исходным данным сами или кодом, который запустили; см. <a href="proverka-raschetov-chatgpt.html">проверку расчётов ИИ</a>.</li>
+<li>Сверьте единицы и константы из рассуждения с надёжным источником.</li>
+<li>Запустите написанный им код и испытайте на примере с известным ответом; см. <a href="proverka-koda-python-ot-ii.html">проверку кода Python, написанного ИИ</a>.</li>
+</ol>
+
+<h2 id="disclose">Как раскрыть</h2>
+<p>Назовите модель так, как её показывает сервис, даты, способ работы (веб-чат, API или копия на своём компьютере), был ли включён режим рассуждения или поиск, что делала модель и что проверили вы. См. <a href="zayavlenie-ob-ispolzovanii-ii.html">как написать заявление об использовании ИИ</a>. <a href="../policy.html">Политика JVAR по ИИ</a> одинаково относится к любой модели.</p>
+
+<h2 id="data">Данные и условия</h2>
+<p>Прежде чем вставлять что-либо неопубликованное, прочитайте действующую <a href="https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html">политику конфиденциальности DeepSeek</a> (на английском). В открытой нами редакции (дата последнего обновления на странице — 10 февраля 2026 г.) сказано, что персональные данные собираются, обрабатываются и хранятся в Китайской Народной Республике; к собираемым данным отнесены вводимые пользователем запросы, загруженные файлы и история чатов; персональные данные используются для обучения и улучшения технологий, а среди прав пользователя названо право отказаться от использования данных для обучения. Условия меняются: сверяйтесь с редакцией, действующей в момент использования, и с правилами своего вуза или работодателя о передаче данных за рубеж.</p>
+<p>Рукопись, которую вы рецензируете, и работы студентов в чат-бот не вставляйте никогда; см. <a href="neopublikovannaya-rabota-v-neyroseti.html">что можно вставлять в чат-бот</a>.</p>
+
+<h2 id="local">Запуск на своём компьютере</h2>
+<p>DeepSeek публикует веса многих своих моделей; они перечислены на его <a href="https://huggingface.co/deepseek-ai">официальной странице на Hugging Face</a>. Модель, запущенная на вашем компьютере или сервере вашей организации, не отправляет текст компании: данные остаются там, где работает модель. Это меняет ответ на вопрос о конфиденциальности, но не о точности.</p>
+<ul>
+<li>Большим моделям нужно оборудование, которого у большинства нет; меньшие версии, умещающиеся на обычном компьютере, обычно отвечают хуже.</li>
+<li>Локальная модель тоже выдумывает источники и ошибается в арифметике, а без поиска в интернете ничего не может уточнить.</li>
+<li>Проверьте лицензию модели и скачивайте её только с официальной страницы.</li>
+</ul>
+
+<h2 id="more">Похожие руководства</h2>
+<ul><li><a href="pochemu-neyroset-vydumyvaet.html">Почему нейросеть выдумывает источники и цифры и что из этого следует для проверки</a></li><li><a href="proverka-raschetov-chatgpt.html">Можно ли доверять расчётам ChatGPT: как проверить числа и код, полученные от ИИ</a></li><li><a href="vydumannye-istochniki-chatgpt.html">Как проверить, не выдумал ли ChatGPT источник</a></li><li><a href="gigachat-yandexgpt-v-nauke.html">GigaChat и YandexGPT в научной работе: что учесть</a></li><li><a href="neopublikovannaya-rabota-v-neyroseti.html">Неопубликованная работа в нейросети: что можно вставлять в чат-бот, а что нельзя</a></li></ul>
+<p><a href="index.html">Все руководства</a></p>
+
+  </article>
+</main>
+<footer class="foot">
+  <span><span lang="en">JVAR is preparing its first issue. Founding organisation, ISSN and editorial board are in preparation.</span><span lang="ru">JVAR готовится к первому выпуску. Учредитель, ISSN и редколлегия в подготовке.</span></span>
+  <span><a href="../publishing.html"><span lang="en">Publishing policy</span><span lang="ru">Издательская политика</span></a> · <a href="../teachers.html"><span lang="en">For teachers</span><span lang="ru">Преподавателям</span></a> · <a href="../guides/"><span lang="en">Guides</span><span lang="ru">Руководства</span></a> · <span lang="en"><a href="../faq.html">Questions</a></span><span lang="ru"><a href="../voprosy.html">Вопросы</a></span> · <a href="https://github.com/roman-shmyrev/jvar/issues"><span lang="en">Report a problem</span><span lang="ru">Сообщить об ошибке</span></a> · <span lang="en">Content CC BY 4.0</span><span lang="ru">Материалы CC BY 4.0</span></span>
+</footer>
+</body>
+</html>

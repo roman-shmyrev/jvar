@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en" data-lang="en" data-content-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A chatbot cited a Russian article without a DOI: how to check it in eLIBRARY.ru and CyberLeninka — JVAR</title>
+<meta name="title-en" content="A chatbot cited a Russian article without a DOI: how to check it in eLIBRARY.ru and CyberLeninka — JVAR">
+<meta name="title-ru" content="A chatbot cited a Russian article without a DOI: how to check it in eLIBRARY.ru and CyberLeninka — JVAR">
+<meta name="description" content="Many Russian journal articles have no DOI, so a missing DOI proves nothing either way. How to check such a reference by hand: eLIBRARY.ru, CyberLeninka, the journal's own archive, and the signs of an invented reference.">
+<link rel="canonical" href="https://jvar.hornadamx.com/guides/reference-without-doi-elibrary.html">
+<meta property="og:site_name" content="JVAR — Journal of Verified AI Research">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jvar.hornadamx.com/guides/reference-without-doi-elibrary.html">
+<meta property="og:title" content="A chatbot cited a Russian article without a DOI: how to check it in eLIBRARY.ru and CyberLeninka — JVAR">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://jvar.hornadamx.com/assets/og-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="JVAR, Journal of Verified AI Research: a verification report with each reference and calculation marked">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Many Russian journal articles have no DOI, so a missing DOI proves nothing either way. How to check such a reference by hand: eLIBRARY.ru, CyberLeninka, the journal&#x27;s own archive, and the signs of an invented reference.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/jvar.css?v=0.6.15">
+<script src="../assets/jvar.js?v=0.6.15" defer></script>
+<link rel="alternate" hreflang="en" href="https://jvar.hornadamx.com/guides/reference-without-doi-elibrary.html">
+<link rel="alternate" hreflang="ru" href="https://jvar.hornadamx.com/guides/ssylka-bez-doi-elibrary-kiberleninka.html">
+<link rel="alternate" hreflang="x-default" href="https://jvar.hornadamx.com/guides/reference-without-doi-elibrary.html">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "A chatbot cited a Russian article without a DOI: how to check it in eLIBRARY.ru and CyberLeninka", "description": "Many Russian journal articles have no DOI, so a missing DOI proves nothing either way. How to check such a reference by hand: eLIBRARY.ru, CyberLeninka, the journal's own archive, and the signs of an invented reference.", "inLanguage": "en", "datePublished": "2026-12-19", "dateModified": "2026-12-19", "url": "https://jvar.hornadamx.com/guides/reference-without-doi-elibrary.html", "isAccessibleForFree": true, "license": "https://creativecommons.org/licenses/by/4.0/", "publisher": {"@type": "Organization", "name": "JVAR — Journal of Verified AI Research", "url": "https://jvar.hornadamx.com/"}}</script>
+<script>window.goatcounter={path:function(){return location.pathname}}</script>
+<script data-goatcounter="https://jvar.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<a class="skip" href="#content"><span lang="en">Skip to content</span><span lang="ru">Перейти к содержанию</span></a>
+<header class="chart-head">
+  <a class="brand" href="../index.html"><span class="brand-mark">JVAR</span><span class="brand-name"><span lang="en">Journal of Verified AI Research</span><span lang="ru">Журнал проверенных ИИ-исследований</span></span></a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-aria-en="Open menu" data-aria-ru="Открыть меню" data-aria-en-open="Close menu" data-aria-ru-open="Закрыть меню"><svg viewBox="0 0 20 14" aria-hidden="true"><path d="M1 2 H19 M1 7 H19 M1 12 H19"/></svg><span lang="en">Journal sections</span><span lang="ru">Разделы журнала</span></button>
+  <nav class="channels" id="site-nav" data-aria-en="Journal sections" data-aria-ru="Разделы журнала" aria-label="Journal sections">
+    <a href="../policy.html"><span class="ch">CH01</span><span lang="en">AI policy</span><span lang="ru">Политика ИИ</span></a>
+    <a href="../authors.html"><span class="ch">CH02</span><span lang="en">For authors</span><span lang="ru">Авторам</span></a>
+    <a href="../verification.html"><span class="ch">CH03</span><span lang="en">Verification</span><span lang="ru">Проверка</span></a>
+    <a href="../editors.html"><span class="ch">CH04</span><span lang="en">Editors</span><span lang="ru">Редакция</span></a>
+    <a href="../submit.html"><span class="ch">CH05</span><span lang="en">Submit</span><span lang="ru">Подача</span></a>
+    <a href="../data.html"><span class="ch">CH06</span><span lang="en">Data processing</span><span lang="ru">Обработка данных</span></a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language / Язык"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="ru" aria-pressed="false">RU</button></div>
+</header>
+<main class="doc" id="content">
+  <aside class="doc-rail"><div class="ch-big">CH02</div><details class="toc" open><summary>On this page</summary><ul><li><a href="#why"><span lang="en">Why a DOI is not the test</span><span lang="ru">Why a DOI is not the test</span></a></li><li><a href="#elibrary"><span lang="en">eLIBRARY.ru</span><span lang="ru">eLIBRARY.ru</span></a></li><li><a href="#cyberleninka"><span lang="en">CyberLeninka and the journal's archive</span><span lang="ru">CyberLeninka and the journal's archive</span></a></li><li><a href="#fields"><span lang="en">What to compare</span><span lang="ru">What to compare</span></a></li><li><a href="#signs"><span lang="en">Signs of an invented reference</span><span lang="ru">Signs of an invented reference</span></a></li><li><a href="#record"><span lang="en">What to write down</span><span lang="ru">What to write down</span></a></li><li><a href="#more"><span lang="en">Related guides</span><span lang="ru">Related guides</span></a></li></ul></details></aside>
+  <article class="doc-body">
+<nav class="crumbs" aria-label="Breadcrumbs"><a href="../index.html">JVAR</a><span aria-hidden="true">/</span><a href="index.html">Guides</a></nav>
+<h1>A chatbot cited a Russian article without a DOI: how to check it in eLIBRARY.ru and CyberLeninka</h1>
+<p class="hint"><a href="ssylka-bez-doi-elibrary-kiberleninka.html" hreflang="ru" lang="ru">Читать по-русски</a></p>
+
+<p class="lede">A chatbot suggests a reference: a Russian journal, a plausible title, an author, a year, pages, and no DOI. Such a reference may be perfectly real, or it may be invented. A DOI lookup cannot settle it; a manual check in Russian sources can.</p>
+<p class="readmeta"><span>4 min read</span><span>Published <time datetime="2026-12-19">19 December 2026</time></span><span><a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></span></p>
+
+<h2 id="why">Why a DOI is not the test</h2>
+<p>Not every Russian journal assigns DOIs, and some began to do so only from a certain year, so older issues have none. A real article may therefore have no DOI at all. And a DOI that is not found in Crossref may still exist with another registration agency. So “no DOI” and “not in Crossref” are not evidence of a fake, just as a DOI is not proof that the reference is correct: it may lead to a different paper.</p>
+<p>The JVAR check described on the <a href="../verification.html">verification page</a> compares references that have a DOI with the registries (Crossref, then the DOI system and DataCite); a reference without a DOI goes to “manual check needed”. A missing record is reported only as “not found in Crossref”, never as “the DOI does not exist”. This guide is about that manual check.</p>
+
+<h2 id="elibrary">eLIBRARY.ru</h2>
+<p>eLIBRARY.ru, the Russian scientific electronic library, holds records of articles from a large number of Russian journals; it is also the platform of the Russian Science Citation Index (RSCI, РИНЦ). Search it by the exact title first, then by the author's surname and a few keywords. A record usually shows the journal, year, volume or issue, and pages; for many articles the full text is available, sometimes only after registration. If the site asks for a robot check, pass it yourself in the browser.</p>
+<p>If the title is not found, try shorter fragments: a chatbot may have slightly reworded a real title. If even the author's other papers do not include anything similar, that is a warning sign.</p>
+
+<h2 id="cyberleninka">CyberLeninka and the journal's archive</h2>
+<p>CyberLeninka publishes open full texts of articles from journals that agreed to place them there. If the article is there, you can read it and check not only that it exists but also that it says what the chatbot attributes to it.</p>
+<p>The most reliable source is the journal's own site. Find the archive, open the issue of the stated year and number, and look at the table of contents. If the journal has no online archive, a library catalogue may list the issue.</p>
+
+<h2 id="fields">What to compare</h2>
+<div class="req">
+<div>Journal</div><div>It exists, under exactly this name; it was published in the stated year (journals are founded, renamed and closed).</div>
+<div>Issue</div><div>The volume and number exist for that year; the article appears in the table of contents of that issue.</div>
+<div>Pages</div><div>The page range matches the table of contents and fits the size of the issue.</div>
+<div>Authors</div><div>The first author and the co-authors match; the author works in this field, as their other papers show.</div>
+<div>Content</div><div>The article says what the text attributes to it; see <a href="check-ai-citation-claims.html">does the source say that?</a></div>
+</div>
+
+<h2 id="signs">Signs of an invented reference</h2>
+<ul>
+<li>A plausible title on the exact topic of your paper, which no database finds even in fragments.</li>
+<li>A real journal, but the wrong year, volume or number, or pages that belong to another article in that issue.</li>
+<li>A real researcher who never wrote such a paper, or who works in a different field.</li>
+<li>A real article with altered details: different co-authors, a different year, a title “improved” by the chatbot.</li>
+<li>A DOI added to an article from a journal that does not assign DOIs, or a DOI that leads to another paper.</li>
+</ul>
+<p>Why this happens is explained in <a href="why-ai-makes-things-up.html">why chatbots invent references</a>; how to tell a made-up reference in general, in <a href="chatgpt-fake-references.html">how to tell whether ChatGPT made up a reference</a>.</p>
+
+<h2 id="record">What to write down</h2>
+<ol>
+<li>Where you found the article (eLIBRARY.ru record, CyberLeninka, the journal archive) and when.</li>
+<li>Which fields you corrected compared with what the chatbot gave.</li>
+<li>If the article was not found anywhere, do not cite it. Look for a real source yourself; see <a href="find-literature-with-ai.html">finding literature with AI</a>.</li>
+</ol>
+<p>Cite only what you have read. A reference you could not find is not “unconfirmed”: it is a reference you cannot use.</p>
+
+<h2 id="more">Related guides</h2>
+<ul><li><a href="chatgpt-fake-references.html">How to tell whether ChatGPT made up a reference</a></li><li><a href="check-references-doi.html">How to check a reference list and its DOIs</a></li><li><a href="find-literature-with-ai.html">How to find scientific literature with AI without getting invented references</a></li><li><a href="check-ai-citation-claims.html">Does the source say that? Checking citations written by AI</a></li><li><a href="check-gost-standards-cited-by-ai.html">A chatbot cited a GOST, SanPiN or TR TS: how to check that the standard exists and is in force</a></li></ul>
+<p><a href="index.html">All guides</a></p>
+
+  </article>
+</main>
+<footer class="foot">
+  <span><span lang="en">JVAR is preparing its first issue. Founding organisation, ISSN and editorial board are in preparation.</span><span lang="ru">JVAR готовится к первому выпуску. Учредитель, ISSN и редколлегия в подготовке.</span></span>
+  <span><a href="../publishing.html"><span lang="en">Publishing policy</span><span lang="ru">Издательская политика</span></a> · <a href="../teachers.html"><span lang="en">For teachers</span><span lang="ru">Преподавателям</span></a> · <a href="../guides/"><span lang="en">Guides</span><span lang="ru">Руководства</span></a> · <span lang="en"><a href="../faq.html">Questions</a></span><span lang="ru"><a href="../voprosy.html">Вопросы</a></span> · <a href="https://github.com/roman-shmyrev/jvar/issues"><span lang="en">Report a problem</span><span lang="ru">Сообщить об ошибке</span></a> · <span lang="en">Content CC BY 4.0</span><span lang="ru">Материалы CC BY 4.0</span></span>
+</footer>
+</body>
+</html>

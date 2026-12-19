@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ru" data-lang="ru" data-content-lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Нейросеть сослалась на ГОСТ, СанПиН или ТР ТС: как проверить, что документ существует и действует — JVAR</title>
+<meta name="title-en" content="Нейросеть сослалась на ГОСТ, СанПиН или ТР ТС: как проверить, что документ существует и действует — JVAR">
+<meta name="title-ru" content="Нейросеть сослалась на ГОСТ, СанПиН или ТР ТС: как проверить, что документ существует и действует — JVAR">
+<meta name="description" content="Чат-боты уверенно ссылаются на ГОСТы и технические регламенты ЕАЭС, но номер, название, год или приведённая норма могут быть неверны. Как проверить документ, его статус и сам пункт, на который сослался текст.">
+<link rel="canonical" href="https://jvar.hornadamx.com/guides/proverka-gost-sanpin-ot-neyroseti.html">
+<meta property="og:site_name" content="JVAR — Journal of Verified AI Research">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jvar.hornadamx.com/guides/proverka-gost-sanpin-ot-neyroseti.html">
+<meta property="og:title" content="Нейросеть сослалась на ГОСТ, СанПиН или ТР ТС: как проверить, что документ существует и действует — JVAR">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:image" content="https://jvar.hornadamx.com/assets/og-ru.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="JVAR, Journal of Verified AI Research: a verification report with each reference and calculation marked">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Чат-боты уверенно ссылаются на ГОСТы и технические регламенты ЕАЭС, но номер, название, год или приведённая норма могут быть неверны. Как проверить документ, его статус и сам пункт, на который сослался текст.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/jvar.css?v=0.6.15">
+<script src="../assets/jvar.js?v=0.6.15" defer></script>
+<link rel="alternate" hreflang="en" href="https://jvar.hornadamx.com/guides/check-gost-standards-cited-by-ai.html">
+<link rel="alternate" hreflang="ru" href="https://jvar.hornadamx.com/guides/proverka-gost-sanpin-ot-neyroseti.html">
+<link rel="alternate" hreflang="x-default" href="https://jvar.hornadamx.com/guides/check-gost-standards-cited-by-ai.html">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Нейросеть сослалась на ГОСТ, СанПиН или ТР ТС: как проверить, что документ существует и действует", "description": "Чат-боты уверенно ссылаются на ГОСТы и технические регламенты ЕАЭС, но номер, название, год или приведённая норма могут быть неверны. Как проверить документ, его статус и сам пункт, на который сослался текст.", "inLanguage": "ru", "datePublished": "2026-12-19", "dateModified": "2026-12-19", "url": "https://jvar.hornadamx.com/guides/proverka-gost-sanpin-ot-neyroseti.html", "isAccessibleForFree": true, "license": "https://creativecommons.org/licenses/by/4.0/", "publisher": {"@type": "Organization", "name": "JVAR — Journal of Verified AI Research", "url": "https://jvar.hornadamx.com/"}}</script>
+<script>window.goatcounter={path:function(){return location.pathname}}</script>
+<script data-goatcounter="https://jvar.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<a class="skip" href="#content"><span lang="en">Skip to content</span><span lang="ru">Перейти к содержанию</span></a>
+<header class="chart-head">
+  <a class="brand" href="../index.html"><span class="brand-mark">JVAR</span><span class="brand-name"><span lang="en">Journal of Verified AI Research</span><span lang="ru">Журнал проверенных ИИ-исследований</span></span></a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-aria-en="Open menu" data-aria-ru="Открыть меню" data-aria-en-open="Close menu" data-aria-ru-open="Закрыть меню"><svg viewBox="0 0 20 14" aria-hidden="true"><path d="M1 2 H19 M1 7 H19 M1 12 H19"/></svg><span lang="en">Journal sections</span><span lang="ru">Разделы журнала</span></button>
+  <nav class="channels" id="site-nav" data-aria-en="Journal sections" data-aria-ru="Разделы журнала" aria-label="Journal sections">
+    <a href="../policy.html"><span class="ch">CH01</span><span lang="en">AI policy</span><span lang="ru">Политика ИИ</span></a>
+    <a href="../authors.html"><span class="ch">CH02</span><span lang="en">For authors</span><span lang="ru">Авторам</span></a>
+    <a href="../verification.html"><span class="ch">CH03</span><span lang="en">Verification</span><span lang="ru">Проверка</span></a>
+    <a href="../editors.html"><span class="ch">CH04</span><span lang="en">Editors</span><span lang="ru">Редакция</span></a>
+    <a href="../submit.html"><span class="ch">CH05</span><span lang="en">Submit</span><span lang="ru">Подача</span></a>
+    <a href="../data.html"><span class="ch">CH06</span><span lang="en">Data processing</span><span lang="ru">Обработка данных</span></a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language / Язык"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="ru" aria-pressed="false">RU</button></div>
+</header>
+<main class="doc" id="content">
+  <aside class="doc-rail"><div class="ch-big">CH02</div><details class="toc" open><summary>На этой странице</summary><ul><li><a href="#what"><span lang="en">На что ссылаются</span><span lang="ru">На что ссылаются</span></a></li><li><a href="#where"><span lang="en">Где проверить</span><span lang="ru">Где проверить</span></a></li><li><a href="#status"><span lang="en">Действует ли документ</span><span lang="ru">Действует ли документ</span></a></li><li><a href="#errors"><span lang="en">Типичные ошибки</span><span lang="ru">Типичные ошибки</span></a></li><li><a href="#clause"><span lang="en">Сверить пункт и таблицу</span><span lang="ru">Сверить пункт и таблицу</span></a></li><li><a href="#steps"><span lang="en">По шагам</span><span lang="ru">По шагам</span></a></li><li><a href="#more"><span lang="en">Похожие руководства</span><span lang="ru">Похожие руководства</span></a></li></ul></details></aside>
+  <article class="doc-body">
+<nav class="crumbs" aria-label="Навигационная цепочка"><a href="../index.html">JVAR</a><span aria-hidden="true">/</span><a href="index.html">Руководства</a></nav>
+<h1>Нейросеть сослалась на ГОСТ, СанПиН или ТР ТС: как проверить, что документ существует и действует</h1>
+<p class="hint"><a href="check-gost-standards-cited-by-ai.html" hreflang="en" lang="en">Read in English</a></p>
+
+<p class="lede">В ВКР и статьях по пищевой технологии чат-бот охотно пишет «согласно ГОСТ …» или «норма по ТР ТС … составляет …». Ссылка на нормативный документ выглядит весомо — именно поэтому её нужно проверить: номер, название, статус и прежде всего тот пункт, на который ссылается текст.</p>
+<p class="readmeta"><span>Чтение — 3 мин</span><span>Опубликовано <time datetime="2026-12-19">19 декабря 2026</time></span><span><a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></span></p>
+
+<h2 id="what">На что ссылаются</h2>
+<ul>
+<li><strong>ГОСТ</strong> (межгосударственные стандарты) и <strong>ГОСТ Р</strong> (национальные стандарты России): методы анализа, технические условия на продукцию, термины.</li>
+<li><strong>ТР ТС</strong> — технические регламенты Таможенного союза (ЕАЭС), например ТР ТС 021/2011 «О безопасности пищевой продукции» и ТР ТС 022/2011 «Пищевая продукция в части её маркировки».</li>
+<li><strong>СанПиН</strong> (санитарные правила и нормы) и <strong>МУ/МУК</strong> (методические указания).</li>
+</ul>
+<p>У каждого документа есть номер, название, дата и статус. Чат-бот может ошибиться в любом из них.</p>
+
+<h2 id="where">Где проверить</h2>
+<div class="req">
+<div>ГОСТ, ГОСТ Р</div><div><a href="https://protect.gost.ru/">Официальный портал Росстандарта</a> со стандартами: разделы ГОСТ, ГОСТ Р, ПНСТ и изменения к ним. Ещё один официальный источник — основной сайт агентства rst.gov.ru.</div>
+<div>ТР ТС</div><div><a href="https://docs.eaeunion.org/">Правовой портал Евразийского экономического союза</a>: поиск документов и отбор по направлению, в том числе «Техническое регулирование». Там же текст регламента и решения, которыми он изменялся.</div>
+<div>Все виды</div><div>Справочные правовые системы, например «Кодекс» / «Техэксперт» (docs.cntd.ru), обычно приводят текст документа вместе со статусом и тем, чем он заменён. Это удобно, но это не официальный издатель: важное подтверждайте по официальному источнику.</div>
+</div>
+<p>Некоторые из этих сайтов работают медленно или ограничивают автоматический доступ; в обычном браузере они открываются. Не полагайтесь на ответ чат-бота на вопрос «действует ли этот ГОСТ»: о недавних изменениях он может не знать.</p>
+
+<h2 id="status">Действует ли документ</h2>
+<p>Стандарт может быть заменён новым, отменён или действовать с изменениями. Технические регламенты изменяются решениями Евразийской экономической комиссии. Проверьте:</p>
+<ul>
+<li>статус на дату вашей работы (действует, заменён, отменён);</li>
+<li>если заменён — каким документом и перешло ли нужное вам требование туда без изменений;</li>
+<li>не изменили ли поправки тот пункт, на который вы ссылаетесь.</li>
+</ul>
+<p>Сослаться на заменённый стандарт иногда правильно — например, когда вы описываете, каким был метод во времена старого исследования. Тогда так и напишите.</p>
+
+<h2 id="errors">Типичные ошибки</h2>
+<ul>
+<li>Верный номер, но не тот год после тире: у одного стандарта бывает несколько редакций, и чат-бот называет год, который не совпадает ни с одной, или устаревший.</li>
+<li>Настоящий номер с названием другого стандарта.</li>
+<li>Отменённый или заменённый стандарт, приведённый как действующий.</li>
+<li>Выдуманный номер пункта или пункт, который существует, но говорит о другом.</li>
+<li>Норма показателя (допустимый уровень загрязнителя, массовая доля влаги, микробиологический показатель), которой в документе нет вовсе или которая относится к другой группе продукции.</li>
+</ul>
+
+<h2 id="clause">Сверить пункт и таблицу</h2>
+<p>Самая опасная ошибка — не неверный номер, а неверная норма. Если в тексте сказано «допустимый уровень X в продукте Y по ТР ТС … — Z», откройте документ, найдите приложение и таблицу для этой группы продукции и сверьте показатель, значение, единицу и сноски. Нормы часто зависят от категории продукта, а сноски добавляют условия. Число, которого вы не нашли в документе, не может стоять в работе как норма. См. также <a href="proverka-tsitirovaniya-ii.html">как проверить, что источник говорит то, что ему приписано</a>.</p>
+
+<h2 id="steps">По шагам</h2>
+<ol>
+<li>Выпишите полное обозначение: вид, номер, год, название.</li>
+<li>Найдите документ на официальном источнике; сверьте номер, год и название буква в букву.</li>
+<li>Проверьте статус на дату работы и изменения.</li>
+<li>Откройте пункт или таблицу, на которые ссылается текст; сверьте значение, единицу и условия.</li>
+<li>Запишите, какой редакцией пользовались и где проверяли; в ВКР внесите стандарт в список литературы так, как требует кафедра (см. <a href="oformlenie-spiska-literatury-gost-neyroset.html">оформление списка литературы по ГОСТ</a>).</li>
+</ol>
+<p>Проверка источников JVAR работает с DOI (<a href="../verification.html">как проверяются источники</a>); у стандартов DOI нет, поэтому им всегда нужна описанная здесь ручная проверка.</p>
+
+<h2 id="more">Похожие руководства</h2>
+<ul><li><a href="ssylka-bez-doi-elibrary-kiberleninka.html">Нейросеть дала ссылку на российскую статью без DOI: как проверить её в eLIBRARY.ru и КиберЛенинке</a></li><li><a href="proverka-tsitirovaniya-ii.html">Говорит ли это источник: проверка цитирования в тексте от ИИ</a></li><li><a href="vydumannye-istochniki-chatgpt.html">Как проверить, не выдумал ли ChatGPT источник</a></li><li><a href="energeticheskaya-tsennost-raschet.html">Расчёт энергетической ценности продукта: коэффициенты и как проверить этикетку</a></li><li><a href="samoproverka-vkr-pered-sdachey.html">Студентам: как проверить свою ВКР перед сдачей</a></li></ul>
+<p><a href="index.html">Все руководства</a></p>
+
+  </article>
+</main>
+<footer class="foot">
+  <span><span lang="en">JVAR is preparing its first issue. Founding organisation, ISSN and editorial board are in preparation.</span><span lang="ru">JVAR готовится к первому выпуску. Учредитель, ISSN и редколлегия в подготовке.</span></span>
+  <span><a href="../publishing.html"><span lang="en">Publishing policy</span><span lang="ru">Издательская политика</span></a> · <a href="../teachers.html"><span lang="en">For teachers</span><span lang="ru">Преподавателям</span></a> · <a href="../guides/"><span lang="en">Guides</span><span lang="ru">Руководства</span></a> · <span lang="en"><a href="../faq.html">Questions</a></span><span lang="ru"><a href="../voprosy.html">Вопросы</a></span> · <a href="https://github.com/roman-shmyrev/jvar/issues"><span lang="en">Report a problem</span><span lang="ru">Сообщить об ошибке</span></a> · <span lang="en">Content CC BY 4.0</span><span lang="ru">Материалы CC BY 4.0</span></span>
+</footer>
+</body>
+</html>

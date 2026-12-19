@@ -92,6 +92,18 @@ JVAR does not ask whether authors used AI; it asks them to disclose exactly how 
 - [AI agents in research: what to record and disclose when AI searched, calculated and wrote code](https://jvar.hornadamx.com/guides/ai-agents-in-research.html)
 - [Data invented by AI: how to tell a real table from a plausible one](https://jvar.hornadamx.com/guides/detect-ai-fabricated-data.html)
 - [A table compiled by AI from published papers: how to check the extracted values](https://jvar.hornadamx.com/guides/ai-data-extraction-tables.html)
+- [ChatGPT in research work: where it helps, where it errs, and how to check it](https://jvar.hornadamx.com/guides/chatgpt-for-research.html)
+- [Claude in research work: what to use it for and what to check](https://jvar.hornadamx.com/guides/claude-for-research.html)
+- [DeepSeek in research work: reasoning on screen is not a check](https://jvar.hornadamx.com/guides/deepseek-for-research.html)
+- [Unpublished work in a chatbot: what is safe to paste and what is not](https://jvar.hornadamx.com/guides/unpublished-work-in-chatbots.html)
+- [Checking a GigaChat answer before it goes into coursework or a thesis](https://jvar.hornadamx.com/guides/check-gigachat-answer.html)
+- [Links under an AI answer in Alice and Yandex search: how to check them](https://jvar.hornadamx.com/guides/yandex-alice-neuro-sources.html)
+- [Asking several chatbots the same question: what agreement and disagreement tell you](https://jvar.hornadamx.com/guides/compare-answers-of-several-chatbots.html)
+- [A chatbot cited a Russian article without a DOI: how to check it in eLIBRARY.ru and CyberLeninka](https://jvar.hornadamx.com/guides/reference-without-doi-elibrary.html)
+- [A chatbot cited a GOST, SanPiN or TR TS: how to check that the standard exists and is in force](https://jvar.hornadamx.com/guides/check-gost-standards-cited-by-ai.html)
+- [Formatting a reference list to GOST with a chatbot: what it does well and what it breaks](https://jvar.hornadamx.com/guides/russian-reference-style-gost-ai.html)
+- [A chatbot cited a Russian dissertation: how to check that it exists](https://jvar.hornadamx.com/guides/check-dissertation-reference.html)
+- [A chatbot cited a patent: how to check the number, the holder and whether it is in force](https://jvar.hornadamx.com/guides/check-patent-cited-by-ai.html)
 
 ## Optional
 - [Topics for authors](https://jvar.hornadamx.com/topics.html): 120 research topics in scope

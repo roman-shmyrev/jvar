@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en" data-lang="en" data-content-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChatGPT in research work: where it helps, where it errs, and how to check it — JVAR</title>
+<meta name="title-en" content="ChatGPT in research work: where it helps, where it errs, and how to check it — JVAR">
+<meta name="title-ru" content="ChatGPT in research work: where it helps, where it errs, and how to check it — JVAR">
+<meta name="description" content="ChatGPT (OpenAI) can help with structure, wording, code drafts and explaining methods, but it can invent references, misstate what a paper says and get numbers wrong. Which modes matter for checking, how to check and disclose, and what to read about data.">
+<link rel="canonical" href="https://jvar.hornadamx.com/guides/chatgpt-for-research.html">
+<meta property="og:site_name" content="JVAR — Journal of Verified AI Research">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jvar.hornadamx.com/guides/chatgpt-for-research.html">
+<meta property="og:title" content="ChatGPT in research work: where it helps, where it errs, and how to check it — JVAR">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://jvar.hornadamx.com/assets/og-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="JVAR, Journal of Verified AI Research: a verification report with each reference and calculation marked">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="ChatGPT (OpenAI) can help with structure, wording, code drafts and explaining methods, but it can invent references, misstate what a paper says and get numbers wrong. Which modes matter for checking, how to check and disclose, and what to read about data.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/jvar.css?v=0.6.15">
+<script src="../assets/jvar.js?v=0.6.15" defer></script>
+<link rel="alternate" hreflang="en" href="https://jvar.hornadamx.com/guides/chatgpt-for-research.html">
+<link rel="alternate" hreflang="ru" href="https://jvar.hornadamx.com/guides/chatgpt-v-nauchnoy-rabote.html">
+<link rel="alternate" hreflang="x-default" href="https://jvar.hornadamx.com/guides/chatgpt-for-research.html">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "ChatGPT in research work: where it helps, where it errs, and how to check it", "description": "ChatGPT (OpenAI) can help with structure, wording, code drafts and explaining methods, but it can invent references, misstate what a paper says and get numbers wrong. Which modes matter for checking, how to check and disclose, and what to read about data.", "inLanguage": "en", "datePublished": "2026-12-19", "dateModified": "2026-12-19", "url": "https://jvar.hornadamx.com/guides/chatgpt-for-research.html", "isAccessibleForFree": true, "license": "https://creativecommons.org/licenses/by/4.0/", "publisher": {"@type": "Organization", "name": "JVAR — Journal of Verified AI Research", "url": "https://jvar.hornadamx.com/"}}</script>
+<script>window.goatcounter={path:function(){return location.pathname}}</script>
+<script data-goatcounter="https://jvar.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<a class="skip" href="#content"><span lang="en">Skip to content</span><span lang="ru">Перейти к содержанию</span></a>
+<header class="chart-head">
+  <a class="brand" href="../index.html"><span class="brand-mark">JVAR</span><span class="brand-name"><span lang="en">Journal of Verified AI Research</span><span lang="ru">Журнал проверенных ИИ-исследований</span></span></a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-aria-en="Open menu" data-aria-ru="Открыть меню" data-aria-en-open="Close menu" data-aria-ru-open="Закрыть меню"><svg viewBox="0 0 20 14" aria-hidden="true"><path d="M1 2 H19 M1 7 H19 M1 12 H19"/></svg><span lang="en">Journal sections</span><span lang="ru">Разделы журнала</span></button>
+  <nav class="channels" id="site-nav" data-aria-en="Journal sections" data-aria-ru="Разделы журнала" aria-label="Journal sections">
+    <a href="../policy.html"><span class="ch">CH01</span><span lang="en">AI policy</span><span lang="ru">Политика ИИ</span></a>
+    <a href="../authors.html"><span class="ch">CH02</span><span lang="en">For authors</span><span lang="ru">Авторам</span></a>
+    <a href="../verification.html"><span class="ch">CH03</span><span lang="en">Verification</span><span lang="ru">Проверка</span></a>
+    <a href="../editors.html"><span class="ch">CH04</span><span lang="en">Editors</span><span lang="ru">Редакция</span></a>
+    <a href="../submit.html"><span class="ch">CH05</span><span lang="en">Submit</span><span lang="ru">Подача</span></a>
+    <a href="../data.html"><span class="ch">CH06</span><span lang="en">Data processing</span><span lang="ru">Обработка данных</span></a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language / Язык"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="ru" aria-pressed="false">RU</button></div>
+</header>
+<main class="doc" id="content">
+  <aside class="doc-rail"><div class="ch-big">CH02</div><details class="toc" open><summary>On this page</summary><ul><li><a href="#helps"><span lang="en">Where it helps</span><span lang="ru">Where it helps</span></a></li><li><a href="#errs"><span lang="en">Where it errs</span><span lang="ru">Where it errs</span></a></li><li><a href="#modes"><span lang="en">Modes that matter for checking</span><span lang="ru">Modes that matter for checking</span></a></li><li><a href="#check"><span lang="en">How to check</span><span lang="ru">How to check</span></a></li><li><a href="#disclose"><span lang="en">How to disclose</span><span lang="ru">How to disclose</span></a></li><li><a href="#data"><span lang="en">Data and terms</span><span lang="ru">Data and terms</span></a></li><li><a href="#more"><span lang="en">Related guides</span><span lang="ru">Related guides</span></a></li></ul></details></aside>
+  <article class="doc-body">
+<nav class="crumbs" aria-label="Breadcrumbs"><a href="../index.html">JVAR</a><span aria-hidden="true">/</span><a href="index.html">Guides</a></nav>
+<h1>ChatGPT in research work: where it helps, where it errs, and how to check it</h1>
+<p class="hint"><a href="chatgpt-v-nauchnoy-rabote.html" hreflang="ru" lang="ru">Читать по-русски</a></p>
+
+<p class="lede">ChatGPT, the chatbot of OpenAI, is the AI tool most students and researchers try first. It is useful for some parts of research work and unreliable for others. The rule is the same as for any model: the person who signs the paper is responsible for every reference, number and claim in it.</p>
+<p class="readmeta"><span>4 min read</span><span>Published <time datetime="2026-12-19">19 December 2026</time></span><span><a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></span></p>
+
+<h2 id="helps">Where it helps</h2>
+<ul>
+<li><strong>Structure.</strong> A draft outline of an introduction or a discussion, a list of points a methods section usually covers. You then fill it with your own content.</li>
+<li><strong>Wording.</strong> Shortening a paragraph, making a sentence clearer, checking grammar in English. Read the result: an edit can change the meaning of a careful statement.</li>
+<li><strong>Code drafts.</strong> A first version of a script to fit a model, plot data or convert units. Code can be run and tested, which makes it one of the easier outputs to check; see <a href="check-ai-python-code.html">checking Python code written by AI</a>.</li>
+<li><strong>Explaining methods.</strong> What a statistical test assumes, what a term means, how two approaches differ. Treat the explanation as a starting point and confirm it in a textbook or a paper.</li>
+</ul>
+
+<h2 id="errs">Where it errs</h2>
+<p>A language model writes the most likely continuation of a text. That is why it can produce something that looks right and is not; see <a href="why-ai-makes-things-up.html">why chatbots invent references and numbers</a>. The typical problems:</p>
+<ul>
+<li><strong>References.</strong> Plausible authors, titles, journals and DOIs that do not exist, or exist but belong to another paper; see <a href="chatgpt-fake-references.html">how to tell whether ChatGPT made up a reference</a>.</li>
+<li><strong>What a paper says.</strong> Even a real source can be cited for a result it does not contain; see <a href="check-ai-citation-claims.html">checking citations written by AI</a>.</li>
+<li><strong>Numbers.</strong> Arithmetic, unit conversions and statistics written as text can be wrong while looking confident.</li>
+<li><strong>Outdated knowledge.</strong> A model is trained on texts up to some date. Without web search it does not know newer papers, retractions or changed rules.</li>
+</ul>
+<p>This site has not measured how often ChatGPT makes these errors, nor compared it with other models, and makes no claim about either.</p>
+
+<h2 id="modes">Modes that matter for checking</h2>
+<p>What the chat can do depends on the plan and settings, and changes over time; check the service's current help pages. Three capabilities change what you need to check:</p>
+<div class="req">
+<div>Web search</div><div>The answer may show links to the pages it used. A link makes checking easier, but open it: the page may not say what the answer claims.</div>
+<div>File upload</div><div>The model can read a paper or a table you give it. It can still misread a number or attribute a sentence to the wrong place; compare every value it extracts with the file.</div>
+<div>Running code</div><div>In some modes the chat can run code and show the code and its output. Whether code was actually run should be visible in the chat. A number typed in the answer without code being run is the model's guess, however precise it looks.</div>
+</div>
+
+<h2 id="check">How to check</h2>
+<ol>
+<li>Find every reference in a registry by its DOI or title, and compare title, first author, year and journal; see <a href="check-references-doi.html">how to check a reference list</a>.</li>
+<li>Open each source and find the passage that supports the claim.</li>
+<li>Recalculate every number from the stated inputs, yourself or with code you have run; see <a href="verify-chatgpt-calculations.html">can you trust ChatGPT's calculations</a>.</li>
+<li>Remove traces of the chat: phrases addressed to you, placeholders in square brackets, Markdown asterisks; see <a href="chatgpt-traces-in-text.html">traces ChatGPT leaves in a text</a>.</li>
+<li>Keep the chat history or export it. It shows later what the model did and what you changed.</li>
+</ol>
+<p>The free <a href="../verification.html">reference check</a> on this site looks DOIs up in registries; a DOI not found there is reported as not found, not as fake.</p>
+
+<h2 id="disclose">How to disclose</h2>
+<p>Name the model as the service shows it, the date of use, the mode (web search, files, code), what it did, and what you checked yourself. An example: “ChatGPT (OpenAI; used 2–9 December 2026, web search on) suggested the outline of the introduction and a first version of the fitting script; the author rewrote the text, ran and tested the script, and found and read every cited source.” See <a href="ai-use-statement.html">how to write an AI-use statement</a> and <a href="how-to-cite-chatgpt.html">how to cite ChatGPT</a>. JVAR's <a href="../policy.html">AI policy</a> asks for the same.</p>
+
+<h2 id="data">Data and terms</h2>
+<p>What happens to what you type depends on OpenAI's current terms and privacy policy and on the kind of account: personal, business and API accounts can have different terms. OpenAI's <a href="https://help.openai.com/en/articles/7730893-data-controls-faq">data controls FAQ</a> describes a setting that stops your chats from being used to improve models. Read the current terms and check your settings before pasting unpublished results; never paste a manuscript you are reviewing or students' papers. See <a href="unpublished-work-in-chatbots.html">what is safe to paste into a chatbot</a>.</p>
+
+<h2 id="more">Related guides</h2>
+<ul><li><a href="chatgpt-fake-references.html">How to tell whether ChatGPT made up a reference</a></li><li><a href="verify-chatgpt-calculations.html">Can you trust ChatGPT&#x27;s calculations? How to check numbers and code from AI</a></li><li><a href="ai-use-statement.html">How to write an AI-use statement for a research paper</a></li><li><a href="how-to-cite-chatgpt.html">How to cite ChatGPT in a paper or thesis, and when not to</a></li><li><a href="unpublished-work-in-chatbots.html">Unpublished work in a chatbot: what is safe to paste and what is not</a></li></ul>
+<p><a href="index.html">All guides</a></p>
+
+  </article>
+</main>
+<footer class="foot">
+  <span><span lang="en">JVAR is preparing its first issue. Founding organisation, ISSN and editorial board are in preparation.</span><span lang="ru">JVAR готовится к первому выпуску. Учредитель, ISSN и редколлегия в подготовке.</span></span>
+  <span><a href="../publishing.html"><span lang="en">Publishing policy</span><span lang="ru">Издательская политика</span></a> · <a href="../teachers.html"><span lang="en">For teachers</span><span lang="ru">Преподавателям</span></a> · <a href="../guides/"><span lang="en">Guides</span><span lang="ru">Руководства</span></a> · <span lang="en"><a href="../faq.html">Questions</a></span><span lang="ru"><a href="../voprosy.html">Вопросы</a></span> · <a href="https://github.com/roman-shmyrev/jvar/issues"><span lang="en">Report a problem</span><span lang="ru">Сообщить об ошибке</span></a> · <span lang="en">Content CC BY 4.0</span><span lang="ru">Материалы CC BY 4.0</span></span>
+</footer>
+</body>
+</html>
