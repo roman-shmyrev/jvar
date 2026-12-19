@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en" data-lang="en" data-content-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A chatbot cited a textbook or monograph: how to check the book, its ISBN and the edition — JVAR</title>
+<meta name="title-en" content="A chatbot cited a textbook or monograph: how to check the book, its ISBN and the edition — JVAR">
+<meta name="title-ru" content="A chatbot cited a textbook or monograph: how to check the book, its ISBN and the edition — JVAR">
+<meta name="description" content="Books rarely have DOIs, so a reference to a textbook or monograph must be checked by hand: the ISBN and its check digit, library catalogues, the publisher's site, and the edition you actually read.">
+<link rel="canonical" href="https://jvar.hornadamx.com/guides/check-book-cited-by-ai.html">
+<meta property="og:site_name" content="JVAR — Journal of Verified AI Research">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jvar.hornadamx.com/guides/check-book-cited-by-ai.html">
+<meta property="og:title" content="A chatbot cited a textbook or monograph: how to check the book, its ISBN and the edition — JVAR">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://jvar.hornadamx.com/assets/og-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="JVAR, Journal of Verified AI Research: a verification report with each reference and calculation marked">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Books rarely have DOIs, so a reference to a textbook or monograph must be checked by hand: the ISBN and its check digit, library catalogues, the publisher&#x27;s site, and the edition you actually read.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/jvar.css?v=0.6.15">
+<script src="../assets/jvar.js?v=0.6.15" defer></script>
+<link rel="alternate" hreflang="en" href="https://jvar.hornadamx.com/guides/check-book-cited-by-ai.html">
+<link rel="alternate" hreflang="ru" href="https://jvar.hornadamx.com/guides/proverka-knigi-ot-neyroseti.html">
+<link rel="alternate" hreflang="x-default" href="https://jvar.hornadamx.com/guides/check-book-cited-by-ai.html">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "A chatbot cited a textbook or monograph: how to check the book, its ISBN and the edition", "description": "Books rarely have DOIs, so a reference to a textbook or monograph must be checked by hand: the ISBN and its check digit, library catalogues, the publisher's site, and the edition you actually read.", "inLanguage": "en", "datePublished": "2026-12-19", "dateModified": "2026-12-19", "url": "https://jvar.hornadamx.com/guides/check-book-cited-by-ai.html", "isAccessibleForFree": true, "license": "https://creativecommons.org/licenses/by/4.0/", "publisher": {"@type": "Organization", "name": "JVAR — Journal of Verified AI Research", "url": "https://jvar.hornadamx.com/"}}</script>
+<script>window.goatcounter={path:function(){return location.pathname}}</script>
+<script data-goatcounter="https://jvar.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<a class="skip" href="#content"><span lang="en">Skip to content</span><span lang="ru">Перейти к содержанию</span></a>
+<header class="chart-head">
+  <a class="brand" href="../index.html"><span class="brand-mark">JVAR</span><span class="brand-name"><span lang="en">Journal of Verified AI Research</span><span lang="ru">Журнал проверенных ИИ-исследований</span></span></a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-aria-en="Open menu" data-aria-ru="Открыть меню" data-aria-en-open="Close menu" data-aria-ru-open="Закрыть меню"><svg viewBox="0 0 20 14" aria-hidden="true"><path d="M1 2 H19 M1 7 H19 M1 12 H19"/></svg><span lang="en">Journal sections</span><span lang="ru">Разделы журнала</span></button>
+  <nav class="channels" id="site-nav" data-aria-en="Journal sections" data-aria-ru="Разделы журнала" aria-label="Journal sections">
+    <a href="../policy.html"><span class="ch">CH01</span><span lang="en">AI policy</span><span lang="ru">Политика ИИ</span></a>
+    <a href="../authors.html"><span class="ch">CH02</span><span lang="en">For authors</span><span lang="ru">Авторам</span></a>
+    <a href="../verification.html"><span class="ch">CH03</span><span lang="en">Verification</span><span lang="ru">Проверка</span></a>
+    <a href="../editors.html"><span class="ch">CH04</span><span lang="en">Editors</span><span lang="ru">Редакция</span></a>
+    <a href="../submit.html"><span class="ch">CH05</span><span lang="en">Submit</span><span lang="ru">Подача</span></a>
+    <a href="../data.html"><span class="ch">CH06</span><span lang="en">Data processing</span><span lang="ru">Обработка данных</span></a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language / Язык"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="ru" aria-pressed="false">RU</button></div>
+</header>
+<main class="doc" id="content">
+  <aside class="doc-rail"><div class="ch-big">CH02</div><details class="toc" open><summary>On this page</summary><ul><li><a href="#why"><span lang="en">Why books are easy to invent</span><span lang="ru">Why books are easy to invent</span></a></li><li><a href="#isbn"><span lang="en">The ISBN and its check digit</span><span lang="ru">The ISBN and its check digit</span></a></li><li><a href="#where"><span lang="en">Where to check</span><span lang="ru">Where to check</span></a></li><li><a href="#fields"><span lang="en">What to compare</span><span lang="ru">What to compare</span></a></li><li><a href="#edition"><span lang="en">Editions differ</span><span lang="ru">Editions differ</span></a></li><li><a href="#steps"><span lang="en">Step by step</span><span lang="ru">Step by step</span></a></li><li><a href="#more"><span lang="en">Related guides</span><span lang="ru">Related guides</span></a></li></ul></details></aside>
+  <article class="doc-body">
+<nav class="crumbs" aria-label="Breadcrumbs"><a href="../index.html">JVAR</a><span aria-hidden="true">/</span><a href="index.html">Guides</a></nav>
+<h1>A chatbot cited a textbook or monograph: how to check the book, its ISBN and the edition</h1>
+<p class="hint"><a href="proverka-knigi-ot-neyroseti.html" hreflang="ru" lang="ru">Читать по-русски</a></p>
+
+<p class="lede">“Ivanov I. I. Food technology: a textbook. Moscow, 2015. 384 p.” (an invented example). A chatbot produces such references in a correct-looking format, sometimes with an ISBN. A book reference is easy to make plausible and hard to check at a glance, so it has to be checked against a catalogue.</p>
+<p class="readmeta"><span>4 min read</span><span>Published <time datetime="2026-12-19">19 December 2026</time></span><span><a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></span></p>
+
+<h2 id="why">Why books are easy to invent</h2>
+<p>Most books, especially Russian textbooks, have no DOI, so a DOI lookup does not help. A chatbot knows the names of real authors in a field and the typical shape of titles, and can combine them into a book that does not exist: a real author, a likely title, a real publisher, a year when the author was active. It can also change the details of a real book: a different year, a different edition, the wrong number of pages.</p>
+
+<h2 id="isbn">The ISBN and its check digit</h2>
+<p>An ISBN (International Standard Book Number) of 13 digits ends with a check digit. To verify it, multiply the first twelve digits alternately by 1 and 3, starting with 1, and add the products. The check digit is the number that brings this sum up to the next multiple of 10 (that is, 10 minus the remainder of the sum divided by 10, and 0 if the remainder is 0). For example, for 978-0-306-40615-? the sum is 93, the remainder is 3, so the check digit is 7. Older books have 10-digit ISBNs with a different rule: the ten digits, check digit included, are multiplied by 10, 9, … 1, and the sum must be divisible by 11; the letter X in the last place stands for 10.</p>
+<p>A wrong check digit means the number is mistyped or invented. A correct check digit proves only that the number is well formed: it may belong to another book or to none. So always look the ISBN up. In a printed Russian book the ISBN is on the back of the title page, together with the publication details.</p>
+
+<h2 id="where">Where to check</h2>
+<div class="req">
+<div>Russian books</div><div>The <a href="https://search.rsl.ru/">electronic catalogue of the Russian State Library</a>: search by ISBN, by title or by author. The Russian State Library and the National Library of Russia receive legal deposit copies of Russian publications. The catalogue of the National Library of Russia (nlr.ru) did not open for automated access when this guide was written; in the browser it can be used the same way.</div>
+<div>Foreign books</div><div><a href="https://search.worldcat.org/">WorldCat</a>, the union catalogue of libraries worldwide run by OCLC: search by ISBN or title; a record shows the editions and which libraries hold them.</div>
+<div>The publisher</div><div>The publisher's own site and catalogue, which often list all editions of a textbook with ISBN and pages. Your university library catalogue shows whether you can actually get the book.</div>
+</div>
+
+<h2 id="fields">What to compare</h2>
+<div class="req">
+<div>Authors</div><div>All authors or the editor, in the right order; “edited by” is not the same as “author”.</div>
+<div>Title</div><div>The exact title and subtitle (“textbook”, “study guide”, “monograph”).</div>
+<div>Edition</div><div>The number of the edition and whether it is revised or enlarged.</div>
+<div>Imprint</div><div>City, publisher, year. A book reissued by another publisher is a different edition.</div>
+<div>Pages</div><div>The total number of pages, and for a quotation, the page where it is.</div>
+</div>
+
+<h2 id="edition">Editions differ</h2>
+<p>A new edition of a textbook may have new chapters, other figures and other page numbers. A page number taken from one edition and attached to another leads the reader nowhere. Cite the edition you read, and quote pages from it. If you found a fact in a book, also check that the book says it; a chatbot may attach a real book to a statement it does not contain. See <a href="check-ai-citation-claims.html">does the source say that?</a></p>
+
+<h2 id="steps">Step by step</h2>
+<ol>
+<li>If an ISBN is given, check its check digit; then search the catalogue by ISBN.</li>
+<li>Search by title and author as well; a catalogue record must match all fields.</li>
+<li>If nothing is found, look at the author's other works: if no similar book exists, do not cite it.</li>
+<li>Get the book (library, publisher, electronic library of your university) and read the part you cite.</li>
+<li>Format the reference from the catalogue record, not from the chatbot's answer; see <a href="russian-reference-style-gost-ai.html">formatting a reference list to GOST</a>.</li>
+</ol>
+<p>The JVAR reference check works with DOIs (<a href="../verification.html">how references are checked</a>); a book without a DOI goes to the manual check described here. For journal articles without a DOI, see <a href="reference-without-doi-elibrary.html">checking a Russian article without a DOI</a>.</p>
+
+<h2 id="more">Related guides</h2>
+<ul><li><a href="reference-without-doi-elibrary.html">A chatbot cited a Russian article without a DOI: how to check it in eLIBRARY.ru and CyberLeninka</a></li><li><a href="chatgpt-fake-references.html">How to tell whether ChatGPT made up a reference</a></li><li><a href="russian-reference-style-gost-ai.html">Formatting a reference list to GOST with a chatbot: what it does well and what it breaks</a></li><li><a href="check-dissertation-reference.html">A chatbot cited a Russian dissertation: how to check that it exists</a></li><li><a href="check-ai-citation-claims.html">Does the source say that? Checking citations written by AI</a></li></ul>
+<p><a href="index.html">All guides</a></p>
+
+  </article>
+</main>
+<footer class="foot">
+  <span><span lang="en">JVAR is preparing its first issue. Founding organisation, ISSN and editorial board are in preparation.</span><span lang="ru">JVAR готовится к первому выпуску. Учредитель, ISSN и редколлегия в подготовке.</span></span>
+  <span><a href="../publishing.html"><span lang="en">Publishing policy</span><span lang="ru">Издательская политика</span></a> · <a href="../teachers.html"><span lang="en">For teachers</span><span lang="ru">Преподавателям</span></a> · <a href="../guides/"><span lang="en">Guides</span><span lang="ru">Руководства</span></a> · <span lang="en"><a href="../faq.html">Questions</a></span><span lang="ru"><a href="../voprosy.html">Вопросы</a></span> · <a href="https://github.com/roman-shmyrev/jvar/issues"><span lang="en">Report a problem</span><span lang="ru">Сообщить об ошибке</span></a> · <span lang="en">Content CC BY 4.0</span><span lang="ru">Материалы CC BY 4.0</span></span>
+</footer>
+</body>
+</html>

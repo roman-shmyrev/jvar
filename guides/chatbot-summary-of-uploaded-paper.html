@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en" data-lang="en" data-content-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asking a chatbot to summarise an uploaded paper: typical errors and how to check the summary — JVAR</title>
+<meta name="title-en" content="Asking a chatbot to summarise an uploaded paper: typical errors and how to check the summary — JVAR">
+<meta name="title-ru" content="Asking a chatbot to summarise an uploaded paper: typical errors and how to check the summary — JVAR">
+<meta name="description" content="Uploading a PDF and asking for a summary saves time, but the summary can take numbers from the wrong table, merge conditions, overstate the conclusions and drop the limitations. How to check it against the paper, and what to know about licences before uploading a full text.">
+<link rel="canonical" href="https://jvar.hornadamx.com/guides/chatbot-summary-of-uploaded-paper.html">
+<meta property="og:site_name" content="JVAR — Journal of Verified AI Research">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jvar.hornadamx.com/guides/chatbot-summary-of-uploaded-paper.html">
+<meta property="og:title" content="Asking a chatbot to summarise an uploaded paper: typical errors and how to check the summary — JVAR">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://jvar.hornadamx.com/assets/og-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="JVAR, Journal of Verified AI Research: a verification report with each reference and calculation marked">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Uploading a PDF and asking for a summary saves time, but the summary can take numbers from the wrong table, merge conditions, overstate the conclusions and drop the limitations. How to check it against the paper, and what to know about licences before uploading a full text.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/jvar.css?v=0.6.15">
+<script src="../assets/jvar.js?v=0.6.15" defer></script>
+<link rel="alternate" hreflang="en" href="https://jvar.hornadamx.com/guides/chatbot-summary-of-uploaded-paper.html">
+<link rel="alternate" hreflang="ru" href="https://jvar.hornadamx.com/guides/pereskaz-stati-neyrosetyu.html">
+<link rel="alternate" hreflang="x-default" href="https://jvar.hornadamx.com/guides/chatbot-summary-of-uploaded-paper.html">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Asking a chatbot to summarise an uploaded paper: typical errors and how to check the summary", "description": "Uploading a PDF and asking for a summary saves time, but the summary can take numbers from the wrong table, merge conditions, overstate the conclusions and drop the limitations. How to check it against the paper, and what to know about licences before uploading a full text.", "inLanguage": "en", "datePublished": "2026-12-19", "dateModified": "2026-12-19", "url": "https://jvar.hornadamx.com/guides/chatbot-summary-of-uploaded-paper.html", "isAccessibleForFree": true, "license": "https://creativecommons.org/licenses/by/4.0/", "publisher": {"@type": "Organization", "name": "JVAR — Journal of Verified AI Research", "url": "https://jvar.hornadamx.com/"}}</script>
+<script>window.goatcounter={path:function(){return location.pathname}}</script>
+<script data-goatcounter="https://jvar.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<a class="skip" href="#content"><span lang="en">Skip to content</span><span lang="ru">Перейти к содержанию</span></a>
+<header class="chart-head">
+  <a class="brand" href="../index.html"><span class="brand-mark">JVAR</span><span class="brand-name"><span lang="en">Journal of Verified AI Research</span><span lang="ru">Журнал проверенных ИИ-исследований</span></span></a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-aria-en="Open menu" data-aria-ru="Открыть меню" data-aria-en-open="Close menu" data-aria-ru-open="Закрыть меню"><svg viewBox="0 0 20 14" aria-hidden="true"><path d="M1 2 H19 M1 7 H19 M1 12 H19"/></svg><span lang="en">Journal sections</span><span lang="ru">Разделы журнала</span></button>
+  <nav class="channels" id="site-nav" data-aria-en="Journal sections" data-aria-ru="Разделы журнала" aria-label="Journal sections">
+    <a href="../policy.html"><span class="ch">CH01</span><span lang="en">AI policy</span><span lang="ru">Политика ИИ</span></a>
+    <a href="../authors.html"><span class="ch">CH02</span><span lang="en">For authors</span><span lang="ru">Авторам</span></a>
+    <a href="../verification.html"><span class="ch">CH03</span><span lang="en">Verification</span><span lang="ru">Проверка</span></a>
+    <a href="../editors.html"><span class="ch">CH04</span><span lang="en">Editors</span><span lang="ru">Редакция</span></a>
+    <a href="../submit.html"><span class="ch">CH05</span><span lang="en">Submit</span><span lang="ru">Подача</span></a>
+    <a href="../data.html"><span class="ch">CH06</span><span lang="en">Data processing</span><span lang="ru">Обработка данных</span></a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language / Язык"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="ru" aria-pressed="false">RU</button></div>
+</header>
+<main class="doc" id="content">
+  <aside class="doc-rail"><div class="ch-big">CH02</div><details class="toc" open><summary>On this page</summary><ul><li><a href="#errors"><span lang="en">Typical errors</span><span lang="ru">Typical errors</span></a></li><li><a href="#pdf"><span lang="en">When the PDF itself is the problem</span><span lang="ru">When the PDF itself is the problem</span></a></li><li><a href="#check"><span lang="en">How to check a summary</span><span lang="ru">How to check a summary</span></a></li><li><a href="#ask"><span lang="en">How to ask</span><span lang="ru">How to ask</span></a></li><li><a href="#licence"><span lang="en">Licences and uploading full texts</span><span lang="ru">Licences and uploading full texts</span></a></li><li><a href="#cite"><span lang="en">What to cite</span><span lang="ru">What to cite</span></a></li><li><a href="#more"><span lang="en">Related guides</span><span lang="ru">Related guides</span></a></li></ul></details></aside>
+  <article class="doc-body">
+<nav class="crumbs" aria-label="Breadcrumbs"><a href="../index.html">JVAR</a><span aria-hidden="true">/</span><a href="index.html">Guides</a></nav>
+<h1>Asking a chatbot to summarise an uploaded paper: typical errors and how to check the summary</h1>
+<p class="hint"><a href="pereskaz-stati-neyrosetyu.html" hreflang="ru" lang="ru">Читать по-русски</a></p>
+
+<p class="lede">You upload a PDF, ask “what did they find?”, and get a neat half-page answer. For deciding whether a paper is worth reading, this is useful. For writing about the paper, the summary is a draft that has to be checked against the paper itself, number by number.</p>
+<p class="readmeta"><span>3 min read</span><span>Published <time datetime="2026-12-19">19 December 2026</time></span><span><a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></span></p>
+
+<h2 id="errors">Typical errors</h2>
+<ul>
+<li><strong>A number from the wrong place.</strong> The value comes from another table, another sample, another treatment or another time point; or a value from the introduction, where the authors cite someone else's work, is presented as their own result.</li>
+<li><strong>Merged conditions.</strong> Results obtained at two temperatures, two concentrations or in two products are combined into one statement that is true of neither.</li>
+<li><strong>Conclusions stronger than the paper.</strong> “May contribute to” becomes “improves”, an association becomes a cause, a result in vitro becomes a health effect.</li>
+<li><strong>Omitted limitations.</strong> The small sample, the single batch, the model system, the absence of a control: the paper states them, the summary does not.</li>
+<li><strong>Misread tables and figures.</strong> Rows and columns are confused, units are lost (mg/100 g and mg/g), mean ± SD is read as a range, significance letters are ignored; values read from a graph are guessed rather than measured.</li>
+<li><strong>Filled gaps.</strong> If the paper does not report something, the summary may supply a plausible value anyway, without saying that it was not in the text.</li>
+</ul>
+
+<h2 id="pdf">When the PDF itself is the problem</h2>
+<p>A scanned PDF has no text layer: the service must recognise the text from images, and numbers, decimal separators, Greek letters and subscripts are where recognition fails first. Two-column layouts, tables broken across pages, footnotes and formulas can be read in the wrong order. If the text cannot be selected and copied in an ordinary PDF viewer, assume that the chatbot saw a degraded version. How much of a long file a service reads, and whether it reads figures at all, depends on the service; check its current help.</p>
+
+<h2 id="check">How to check a summary</h2>
+<ol>
+<li><strong>Compare with the abstract.</strong> The authors' own abstract is the shortest statement of what they claim. If the summary claims more, or something different, find out why.</li>
+<li><strong>Trace every number.</strong> For each value you intend to use, find the table, the row, the column and the units in the paper. Note the sample size and the conditions next to it.</li>
+<li><strong>Read the limitations</strong> (often at the end of the discussion) and the methods for the sample and design. Add what the summary left out.</li>
+<li><strong>Check the verbs.</strong> “Showed”, “suggested”, “was associated with” mean different things; keep the authors' strength of claim.</li>
+<li>If you are building a table from several papers, follow <a href="ai-data-extraction-tables.html">a table compiled by AI from published papers</a>; for statements about what a source says, <a href="check-ai-citation-claims.html">does the source say that?</a></li>
+</ol>
+
+<h2 id="ask">How to ask</h2>
+<p>Ask for answers with a location: “for each result, give the table or figure number and quote the sentence”. A quotation can be found in the paper in seconds; a paraphrase cannot. Ask separately for the limitations stated by the authors and for what the paper does not report. This does not make the summary correct, but it makes it checkable.</p>
+
+<h2 id="licence">Licences and uploading full texts</h2>
+<p>Before uploading a full text, look at its licence. Many open-access papers are published under a Creative Commons licence such as <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>, which allows copying and adapting with attribution. A paper you read through a subscription is different: the publisher's terms of use or your institution's licence may restrict what you may do with the file, including uploading it to outside services. The licence is usually stated on the article page or in the PDF; the terms of access are on the publisher's site or with your library. If in doubt, ask the library. Unpublished manuscripts are a separate matter, covered in <a href="unpublished-work-in-chatbots.html">unpublished work in a chatbot</a>.</p>
+
+<h2 id="cite">What to cite</h2>
+<p>Cite the paper, and only after you have read the parts you rely on. A chatbot's summary is not a source and is not cited in place of the paper. If the summaries shaped your review, mention it in the AI-use statement.</p>
+
+<h2 id="more">Related guides</h2>
+<ul><li><a href="check-ai-citation-claims.html">Does the source say that? Checking citations written by AI</a></li><li><a href="ai-data-extraction-tables.html">A table compiled by AI from published papers: how to check the extracted values</a></li><li><a href="unpublished-work-in-chatbots.html">Unpublished work in a chatbot: what is safe to paste and what is not</a></li><li><a href="ai-deep-research-report.html">A “deep research” report from a chatbot: how to check a long answer with many links</a></li><li><a href="find-literature-with-ai.html">How to find scientific literature with AI without getting invented references</a></li></ul>
+<p><a href="index.html">All guides</a></p>
+
+  </article>
+</main>
+<footer class="foot">
+  <span><span lang="en">JVAR is preparing its first issue. Founding organisation, ISSN and editorial board are in preparation.</span><span lang="ru">JVAR готовится к первому выпуску. Учредитель, ISSN и редколлегия в подготовке.</span></span>
+  <span><a href="../publishing.html"><span lang="en">Publishing policy</span><span lang="ru">Издательская политика</span></a> · <a href="../teachers.html"><span lang="en">For teachers</span><span lang="ru">Преподавателям</span></a> · <a href="../guides/"><span lang="en">Guides</span><span lang="ru">Руководства</span></a> · <span lang="en"><a href="../faq.html">Questions</a></span><span lang="ru"><a href="../voprosy.html">Вопросы</a></span> · <a href="https://github.com/roman-shmyrev/jvar/issues"><span lang="en">Report a problem</span><span lang="ru">Сообщить об ошибке</span></a> · <span lang="en">Content CC BY 4.0</span><span lang="ru">Материалы CC BY 4.0</span></span>
+</footer>
+</body>
+</html>

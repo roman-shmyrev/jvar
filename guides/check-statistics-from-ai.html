@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en" data-lang="en" data-content-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A chatbot gave production, consumption or market figures: how to check them at Rosstat and FAOSTAT — JVAR</title>
+<meta name="title-en" content="A chatbot gave production, consumption or market figures: how to check them at Rosstat and FAOSTAT — JVAR">
+<meta name="title-ru" content="A chatbot gave production, consumption or market figures: how to check them at Rosstat and FAOSTAT — JVAR">
+<meta name="description" content="The introduction of a thesis often opens with “production of X in Russia reached …”. If the figure came from a chatbot, check it against official statistics: the year, the unit, the territory, and whether it is a fact or a forecast.">
+<link rel="canonical" href="https://jvar.hornadamx.com/guides/check-statistics-from-ai.html">
+<meta property="og:site_name" content="JVAR — Journal of Verified AI Research">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jvar.hornadamx.com/guides/check-statistics-from-ai.html">
+<meta property="og:title" content="A chatbot gave production, consumption or market figures: how to check them at Rosstat and FAOSTAT — JVAR">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://jvar.hornadamx.com/assets/og-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="JVAR, Journal of Verified AI Research: a verification report with each reference and calculation marked">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="The introduction of a thesis often opens with “production of X in Russia reached …”. If the figure came from a chatbot, check it against official statistics: the year, the unit, the territory, and whether it is a fact or a forecast.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/jvar.css?v=0.6.15">
+<script src="../assets/jvar.js?v=0.6.15" defer></script>
+<link rel="alternate" hreflang="en" href="https://jvar.hornadamx.com/guides/check-statistics-from-ai.html">
+<link rel="alternate" hreflang="ru" href="https://jvar.hornadamx.com/guides/statistika-ot-neyroseti-rosstat.html">
+<link rel="alternate" hreflang="x-default" href="https://jvar.hornadamx.com/guides/check-statistics-from-ai.html">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "A chatbot gave production, consumption or market figures: how to check them at Rosstat and FAOSTAT", "description": "The introduction of a thesis often opens with “production of X in Russia reached …”. If the figure came from a chatbot, check it against official statistics: the year, the unit, the territory, and whether it is a fact or a forecast.", "inLanguage": "en", "datePublished": "2026-12-19", "dateModified": "2026-12-19", "url": "https://jvar.hornadamx.com/guides/check-statistics-from-ai.html", "isAccessibleForFree": true, "license": "https://creativecommons.org/licenses/by/4.0/", "publisher": {"@type": "Organization", "name": "JVAR — Journal of Verified AI Research", "url": "https://jvar.hornadamx.com/"}}</script>
+<script>window.goatcounter={path:function(){return location.pathname}}</script>
+<script data-goatcounter="https://jvar.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<a class="skip" href="#content"><span lang="en">Skip to content</span><span lang="ru">Перейти к содержанию</span></a>
+<header class="chart-head">
+  <a class="brand" href="../index.html"><span class="brand-mark">JVAR</span><span class="brand-name"><span lang="en">Journal of Verified AI Research</span><span lang="ru">Журнал проверенных ИИ-исследований</span></span></a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-aria-en="Open menu" data-aria-ru="Открыть меню" data-aria-en-open="Close menu" data-aria-ru-open="Закрыть меню"><svg viewBox="0 0 20 14" aria-hidden="true"><path d="M1 2 H19 M1 7 H19 M1 12 H19"/></svg><span lang="en">Journal sections</span><span lang="ru">Разделы журнала</span></button>
+  <nav class="channels" id="site-nav" data-aria-en="Journal sections" data-aria-ru="Разделы журнала" aria-label="Journal sections">
+    <a href="../policy.html"><span class="ch">CH01</span><span lang="en">AI policy</span><span lang="ru">Политика ИИ</span></a>
+    <a href="../authors.html"><span class="ch">CH02</span><span lang="en">For authors</span><span lang="ru">Авторам</span></a>
+    <a href="../verification.html"><span class="ch">CH03</span><span lang="en">Verification</span><span lang="ru">Проверка</span></a>
+    <a href="../editors.html"><span class="ch">CH04</span><span lang="en">Editors</span><span lang="ru">Редакция</span></a>
+    <a href="../submit.html"><span class="ch">CH05</span><span lang="en">Submit</span><span lang="ru">Подача</span></a>
+    <a href="../data.html"><span class="ch">CH06</span><span lang="en">Data processing</span><span lang="ru">Обработка данных</span></a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language / Язык"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="ru" aria-pressed="false">RU</button></div>
+</header>
+<main class="doc" id="content">
+  <aside class="doc-rail"><div class="ch-big">CH02</div><details class="toc" open><summary>On this page</summary><ul><li><a href="#why"><span lang="en">Why the figure needs checking</span><span lang="ru">Why the figure needs checking</span></a></li><li><a href="#where"><span lang="en">Where to check</span><span lang="ru">Where to check</span></a></li><li><a href="#errors"><span lang="en">Typical errors</span><span lang="ru">Typical errors</span></a></li><li><a href="#market"><span lang="en">Market reports and press releases</span><span lang="ru">Market reports and press releases</span></a></li><li><a href="#cite"><span lang="en">How to cite</span><span lang="ru">How to cite</span></a></li><li><a href="#steps"><span lang="en">Step by step</span><span lang="ru">Step by step</span></a></li><li><a href="#more"><span lang="en">Related guides</span><span lang="ru">Related guides</span></a></li></ul></details></aside>
+  <article class="doc-body">
+<nav class="crumbs" aria-label="Breadcrumbs"><a href="../index.html">JVAR</a><span aria-hidden="true">/</span><a href="index.html">Guides</a></nav>
+<h1>A chatbot gave production, consumption or market figures: how to check them at Rosstat and FAOSTAT</h1>
+<p class="hint"><a href="statistika-ot-neyroseti-rosstat.html" hreflang="ru" lang="ru">Читать по-русски</a></p>
+
+<p class="lede">“In 2023 Russia produced … thousand tonnes of …, and consumption per person was …”. Sentences like this open many introductions to theses and papers, and a chatbot writes them easily. A figure about the real world must come from a source that a reader can open and find the same number in.</p>
+<p class="readmeta"><span>3 min read</span><span>Published <time datetime="2026-12-19">19 December 2026</time></span><span><a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></span></p>
+
+<h2 id="why">Why the figure needs checking</h2>
+<p>A chatbot does not look the number up unless it is connected to search, and even then it may take it from a secondary page. The figure may be from another year, for another unit, for another territory, or simply a plausible number. The fact that it sounds precise says nothing about where it came from.</p>
+
+<h2 id="where">Where to check</h2>
+<div class="req">
+<div>Russia</div><div>The <a href="https://rosstat.gov.ru/">Federal State Statistics Service (Rosstat)</a> publishes official statistics, including statistical yearbooks and data on agriculture, food production and household consumption. Regional figures are published by the regional offices of Rosstat.</div>
+<div>Russia, indicators</div><div>EMISS, the unified interdepartmental statistical information system (fedstat.ru), gathers official indicators from various agencies in one place. It did not open for automated access when this guide was written; in the browser it can be searched by indicator, period and territory.</div>
+<div>International</div><div><a href="https://www.fao.org/faostat/en/">FAOSTAT</a>, the statistical database of the Food and Agriculture Organization of the United Nations, has data on production, trade and food balances by country and year.</div>
+</div>
+<p>Each source has its own methods and revisions, so figures from Rosstat and FAOSTAT for the same product and year may differ. That is not an error in itself; it is a reason to state which source you used and not to mix them in one series.</p>
+
+<h2 id="errors">Typical errors</h2>
+<ul>
+<li><strong>Wrong year.</strong> A figure for an earlier year presented as the latest, or a year for which data have not yet been published.</li>
+<li><strong>Units.</strong> Tonnes and thousand tonnes, roubles and million roubles, kilograms per person per year and per month.</li>
+<li><strong>Territory.</strong> A figure for one region given for the whole country, or for the world given for Russia.</li>
+<li><strong>Product definition.</strong> “Milk” as raw milk produced on farms or as drinking milk from dairies; “meat” in live weight or in slaughter weight.</li>
+<li><strong>Preliminary and final data.</strong> Statistics are revised; a preliminary estimate and the final figure for the same year may differ.</li>
+<li><strong>A forecast given as a fact.</strong> “The market will reach …” turned into “the market amounts to …”.</li>
+</ul>
+
+<h2 id="market">Market reports and press releases</h2>
+<p>Many figures that circulate online come from commercial market reports, retold in press releases and news. The report itself is usually paid, its method is not disclosed, and the figure in the news may be rounded or taken out of context. Such a figure is not official statistics. If you use it, say whose estimate it is and when it was made, and prefer an official figure where one exists.</p>
+
+<h2 id="cite">How to cite</h2>
+<p>Cite the table, not the site in general: the publication or database, the name of the table or indicator, the territory, the year of the data and the date of access. If you calculated something from the data (a growth rate, a share, consumption per person), say so and show the calculation, so that it can be repeated. A figure you could not find in any official source should not be in the work. See also <a href="check-ai-citation-claims.html">does the source say that?</a></p>
+
+<h2 id="steps">Step by step</h2>
+<ol>
+<li>Write down the chatbot's statement in full: indicator, value, unit, territory, year.</li>
+<li>Find the indicator at Rosstat, in EMISS or in FAOSTAT; match the definition of the product and the territory.</li>
+<li>Check the year and whether the data are preliminary or final.</li>
+<li>Take the value from the table, with its unit, and cite the table and the date of access.</li>
+<li>If the figure is a forecast or a market estimate, say so and name whose it is.</li>
+</ol>
+<p>The JVAR reference check works with DOIs (<a href="../verification.html">how references are checked</a>); statistical tables usually have none, so they need the manual check described here. More sources of data for computational work are listed in <a href="open-data-food-science.html">open data sources for food science</a>.</p>
+
+<h2 id="more">Related guides</h2>
+<ul><li><a href="open-data-food-science.html">Open data sources for computational work in food science and nutrition</a></li><li><a href="check-ai-citation-claims.html">Does the source say that? Checking citations written by AI</a></li><li><a href="chatgpt-fake-references.html">How to tell whether ChatGPT made up a reference</a></li><li><a href="check-law-cited-by-ai.html">A chatbot cited a law, decree or ministry order: how to check the number, the date and the current version</a></li><li><a href="chatgpt-for-research.html">ChatGPT in research work: where it helps, where it errs, and how to check it</a></li></ul>
+<p><a href="index.html">All guides</a></p>
+
+  </article>
+</main>
+<footer class="foot">
+  <span><span lang="en">JVAR is preparing its first issue. Founding organisation, ISSN and editorial board are in preparation.</span><span lang="ru">JVAR готовится к первому выпуску. Учредитель, ISSN и редколлегия в подготовке.</span></span>
+  <span><a href="../publishing.html"><span lang="en">Publishing policy</span><span lang="ru">Издательская политика</span></a> · <a href="../teachers.html"><span lang="en">For teachers</span><span lang="ru">Преподавателям</span></a> · <a href="../guides/"><span lang="en">Guides</span><span lang="ru">Руководства</span></a> · <span lang="en"><a href="../faq.html">Questions</a></span><span lang="ru"><a href="../voprosy.html">Вопросы</a></span> · <a href="https://github.com/roman-shmyrev/jvar/issues"><span lang="en">Report a problem</span><span lang="ru">Сообщить об ошибке</span></a> · <span lang="en">Content CC BY 4.0</span><span lang="ru">Материалы CC BY 4.0</span></span>
+</footer>
+</body>
+</html>

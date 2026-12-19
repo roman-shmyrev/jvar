@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ru" data-lang="ru" data-content-lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>«Глубокое исследование» нейросети: как проверить длинный отчёт со множеством ссылок — JVAR</title>
+<meta name="title-en" content="«Глубокое исследование» нейросети: как проверить длинный отчёт со множеством ссылок — JVAR">
+<meta name="title-ru" content="«Глубокое исследование» нейросети: как проверить длинный отчёт со множеством ссылок — JVAR">
+<meta name="description" content="Исследовательские режимы чат-ботов несколько минут ищут в сети и выдают длинный отчёт с десятками ссылок. Выглядит основательно, но каждое утверждение по-прежнему требует источника. Что не так в таких отчётах и как проверить то, что вы берёте в работу.">
+<link rel="canonical" href="https://jvar.hornadamx.com/guides/glubokoe-issledovanie-neyroset.html">
+<meta property="og:site_name" content="JVAR — Journal of Verified AI Research">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jvar.hornadamx.com/guides/glubokoe-issledovanie-neyroset.html">
+<meta property="og:title" content="«Глубокое исследование» нейросети: как проверить длинный отчёт со множеством ссылок — JVAR">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:image" content="https://jvar.hornadamx.com/assets/og-ru.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="JVAR, Journal of Verified AI Research: a verification report with each reference and calculation marked">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Исследовательские режимы чат-ботов несколько минут ищут в сети и выдают длинный отчёт с десятками ссылок. Выглядит основательно, но каждое утверждение по-прежнему требует источника. Что не так в таких отчётах и как проверить то, что вы берёте в работу.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/jvar.css?v=0.6.15">
+<script src="../assets/jvar.js?v=0.6.15" defer></script>
+<link rel="alternate" hreflang="en" href="https://jvar.hornadamx.com/guides/ai-deep-research-report.html">
+<link rel="alternate" hreflang="ru" href="https://jvar.hornadamx.com/guides/glubokoe-issledovanie-neyroset.html">
+<link rel="alternate" hreflang="x-default" href="https://jvar.hornadamx.com/guides/ai-deep-research-report.html">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "«Глубокое исследование» нейросети: как проверить длинный отчёт со множеством ссылок", "description": "Исследовательские режимы чат-ботов несколько минут ищут в сети и выдают длинный отчёт с десятками ссылок. Выглядит основательно, но каждое утверждение по-прежнему требует источника. Что не так в таких отчётах и как проверить то, что вы берёте в работу.", "inLanguage": "ru", "datePublished": "2026-12-19", "dateModified": "2026-12-19", "url": "https://jvar.hornadamx.com/guides/glubokoe-issledovanie-neyroset.html", "isAccessibleForFree": true, "license": "https://creativecommons.org/licenses/by/4.0/", "publisher": {"@type": "Organization", "name": "JVAR — Journal of Verified AI Research", "url": "https://jvar.hornadamx.com/"}}</script>
+<script>window.goatcounter={path:function(){return location.pathname}}</script>
+<script data-goatcounter="https://jvar.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<a class="skip" href="#content"><span lang="en">Skip to content</span><span lang="ru">Перейти к содержанию</span></a>
+<header class="chart-head">
+  <a class="brand" href="../index.html"><span class="brand-mark">JVAR</span><span class="brand-name"><span lang="en">Journal of Verified AI Research</span><span lang="ru">Журнал проверенных ИИ-исследований</span></span></a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-aria-en="Open menu" data-aria-ru="Открыть меню" data-aria-en-open="Close menu" data-aria-ru-open="Закрыть меню"><svg viewBox="0 0 20 14" aria-hidden="true"><path d="M1 2 H19 M1 7 H19 M1 12 H19"/></svg><span lang="en">Journal sections</span><span lang="ru">Разделы журнала</span></button>
+  <nav class="channels" id="site-nav" data-aria-en="Journal sections" data-aria-ru="Разделы журнала" aria-label="Journal sections">
+    <a href="../policy.html"><span class="ch">CH01</span><span lang="en">AI policy</span><span lang="ru">Политика ИИ</span></a>
+    <a href="../authors.html"><span class="ch">CH02</span><span lang="en">For authors</span><span lang="ru">Авторам</span></a>
+    <a href="../verification.html"><span class="ch">CH03</span><span lang="en">Verification</span><span lang="ru">Проверка</span></a>
+    <a href="../editors.html"><span class="ch">CH04</span><span lang="en">Editors</span><span lang="ru">Редакция</span></a>
+    <a href="../submit.html"><span class="ch">CH05</span><span lang="en">Submit</span><span lang="ru">Подача</span></a>
+    <a href="../data.html"><span class="ch">CH06</span><span lang="en">Data processing</span><span lang="ru">Обработка данных</span></a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language / Язык"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="ru" aria-pressed="false">RU</button></div>
+</header>
+<main class="doc" id="content">
+  <aside class="doc-rail"><div class="ch-big">CH02</div><details class="toc" open><summary>На этой странице</summary><ul><li><a href="#what"><span lang="en">Что делают такие режимы</span><span lang="ru">Что делают такие режимы</span></a></li><li><a href="#looks"><span lang="en">Почему отчёт выглядит надёжным</span><span lang="ru">Почему отчёт выглядит надёжным</span></a></li><li><a href="#wrong"><span lang="en">Что идёт не так</span><span lang="ru">Что идёт не так</span></a></li><li><a href="#sample"><span lang="en">Что проверять</span><span lang="ru">Что проверять</span></a></li><li><a href="#how"><span lang="en">Как проверить одно утверждение</span><span lang="ru">Как проверить одно утверждение</span></a></li><li><a href="#use"><span lang="en">Как пользоваться отчётом</span><span lang="ru">Как пользоваться отчётом</span></a></li><li><a href="#more"><span lang="en">Похожие руководства</span><span lang="ru">Похожие руководства</span></a></li></ul></details></aside>
+  <article class="doc-body">
+<nav class="crumbs" aria-label="Навигационная цепочка"><a href="../index.html">JVAR</a><span aria-hidden="true">/</span><a href="index.html">Руководства</a></nav>
+<h1>«Глубокое исследование» нейросети: как проверить длинный отчёт со множеством ссылок</h1>
+<p class="hint"><a href="ai-deep-research-report.html" hreflang="en" lang="en">Read in English</a></p>
+
+<p class="lede">У нескольких чат-ботов есть режим, который несколько минут ищет в сети, читает десятки страниц и выдаёт длинный отчёт с разделами, таблицами и ссылкой почти после каждой фразы. Такой отчёт — хорошая карта темы. Но источником он не является, и ссылки под ним не доказывают, что каждая фраза верна.</p>
+<p class="readmeta"><span>Чтение — 4 мин</span><span>Опубликовано <time datetime="2026-12-19">19 декабря 2026</time></span><span><a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></span></p>
+
+<h2 id="what">Что делают такие режимы</h2>
+<p>Названия у разных сервисов разные, отличаются и подробности: сколько длится поиск, к каким сайтам есть доступ, читаются ли полные тексты или только фрагменты, открываются ли платные статьи. Всё это меняется, поэтому сверяйтесь с текущей справкой своего сервиса, а не с тем, что было верно год назад. Общее у всех одно: модель планирует запросы, открывает страницы, делает заметки, а потом пишет пересказ своими словами и прикрепляет ссылки на страницы, которыми пользовалась.</p>
+
+<h2 id="looks">Почему отчёт выглядит надёжным</h2>
+<p>Несколько страниц с заголовками, таблицами и сорока ссылками производят впечатление работы тщательного помощника. Но ссылку ставит та же модель, что написала фразу. Она могла прочитать страницу верно, могла неверно, а могла прикрепить ссылку к фразе, взятой с другой страницы или из собственных общих знаний. Число ссылок говорит о том, сколько искали, а не о том, сколько проверили.</p>
+
+<h2 id="wrong">Что идёт не так</h2>
+<ul>
+<li><strong>На странице этого нет.</strong> Ссылка открывается, страница по теме, но нужного числа или утверждения на ней нет — или оно есть с другим значением, для другой выборки, при других условиях.</li>
+<li><strong>Надёжные и ненадёжные источники вперемешку.</strong> Обзор в рецензируемом журнале, буклет производителя, новостная заметка и анонимный блог получают одинаковую маленькую ссылку, и отчёт редко объясняет, где что.</li>
+<li><strong>Пересказ вместо первоисточника.</strong> Цифра взята из новости, пересказавшей исследование, иногда неточно; само исследование не указано.</li>
+<li><strong>Устаревшие данные.</strong> Старая редакция стандарта, прежняя норма, давно уточнённая оценка стоят рядом с новыми, без даты.</li>
+<li><strong>Сглаженные противоречия.</strong> Там, где источники расходятся, отчёт может выбрать одно значение или «усреднить» их словами и подать итог как установленный факт.</li>
+<li><strong>Выдуманные и искажённые ссылки.</strong> В списке литературы такого отчёта по-прежнему встречаются неверные записи; см. <a href="vydumannye-istochniki-chatgpt.html">как понять, не выдумал ли ChatGPT источник</a>.</li>
+</ul>
+
+<h2 id="sample">Что проверять</h2>
+<p>Соблазнительно открыть пять случайных ссылок, убедиться, что всё в порядке, и поверить остальному. Так не получится: отчёт может быть верен в общем фоне и ошибаться как раз в той цифре, которая вам нужна. Правило проще: <strong>проверяется каждое утверждение, которое попадает в вашу работу</strong>, и только они. Если фраза из отчёта становится фразой курсовой, диссертации или статьи, её источник нужно найти и прочитать. Фон, по которому вы лишь ориентировались, так проверять не обязательно — но и в текст он попадать не должен.</p>
+
+<h2 id="how">Как проверить одно утверждение</h2>
+<ol>
+<li>Откройте ссылку и найдите место, которое подтверждает фразу. Не нашли — утверждение не подтверждено, как бы правдоподобно оно ни звучало.</li>
+<li>Посмотрите, что это за источник. Для научных результатов найдите исходную статью; журнал проверьте так, как описано в руководстве <a href="kak-proverit-zhurnal.html">как проверить журнал</a>.</li>
+<li>Сверьте подробности: значение, единицы, выборку, условия, год. В пересказе число часто сохраняется, а условие теряется.</li>
+<li>Проверьте дату. Для стандартов, норм и статистики найдите действующую редакцию на официальном сайте.</li>
+<li>Оцените, так ли категорично говорит источник, как отчёт; см. <a href="proverka-tsitirovaniya-ii.html">говорит ли это источник</a>.</li>
+</ol>
+
+<h2 id="use">Как пользоваться отчётом</h2>
+<p>Относитесь к отчёту как к списку зацепок: названия ключевых работ, термины для поиска, организации, которые публикуют данные. Дальше работайте с самими источниками, как описано в руководстве <a href="poisk-literatury-s-ii.html">поиск литературы с ИИ</a>. Ссылайтесь на прочитанные статьи, а не на отчёт. Если отчёт повлиял на работу, скажите об этом в заявлении об использовании ИИ.</p>
+<p>Проверки JVAR, описанные на <a href="../verification.html">странице о проверке</a>, сверяют ссылки с реестрами DOI; проверка того, что источники подтверждают утверждения, значится там как разрабатываемая. Найденная в реестре запись не показывает, что в работе сказано то, что ей приписано, — эта часть остаётся за вами.</p>
+
+<h2 id="more">Похожие руководства</h2>
+<ul><li><a href="proverka-tsitirovaniya-ii.html">Говорит ли это источник: проверка цитирования в тексте от ИИ</a></li><li><a href="poisk-literatury-s-ii.html">Как искать научную литературу с помощью ИИ и не получить выдуманных ссылок</a></li><li><a href="vydumannye-istochniki-chatgpt.html">Как проверить, не выдумал ли ChatGPT источник</a></li><li><a href="sravnit-otvety-neskolkih-neyrosetey.html">Один вопрос нескольким нейросетям: что говорят совпадения и расхождения</a></li><li><a href="pochemu-neyroset-vydumyvaet.html">Почему нейросеть выдумывает источники и цифры и что из этого следует для проверки</a></li></ul>
+<p><a href="index.html">Все руководства</a></p>
+
+  </article>
+</main>
+<footer class="foot">
+  <span><span lang="en">JVAR is preparing its first issue. Founding organisation, ISSN and editorial board are in preparation.</span><span lang="ru">JVAR готовится к первому выпуску. Учредитель, ISSN и редколлегия в подготовке.</span></span>
+  <span><a href="../publishing.html"><span lang="en">Publishing policy</span><span lang="ru">Издательская политика</span></a> · <a href="../teachers.html"><span lang="en">For teachers</span><span lang="ru">Преподавателям</span></a> · <a href="../guides/"><span lang="en">Guides</span><span lang="ru">Руководства</span></a> · <span lang="en"><a href="../faq.html">Questions</a></span><span lang="ru"><a href="../voprosy.html">Вопросы</a></span> · <a href="https://github.com/roman-shmyrev/jvar/issues"><span lang="en">Report a problem</span><span lang="ru">Сообщить об ошибке</span></a> · <span lang="en">Content CC BY 4.0</span><span lang="ru">Материалы CC BY 4.0</span></span>
+</footer>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en" data-lang="en" data-content-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A “deep research” report from a chatbot: how to check a long answer with many links — JVAR</title>
+<meta name="title-en" content="A “deep research” report from a chatbot: how to check a long answer with many links — JVAR">
+<meta name="title-ru" content="A “deep research” report from a chatbot: how to check a long answer with many links — JVAR">
+<meta name="description" content="Research modes of chatbots search the web for a while and return a long report with dozens of links. It looks thorough, but every claim still needs its source. What goes wrong in such reports and how to check the part you actually use.">
+<link rel="canonical" href="https://jvar.hornadamx.com/guides/ai-deep-research-report.html">
+<meta property="og:site_name" content="JVAR — Journal of Verified AI Research">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jvar.hornadamx.com/guides/ai-deep-research-report.html">
+<meta property="og:title" content="A “deep research” report from a chatbot: how to check a long answer with many links — JVAR">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://jvar.hornadamx.com/assets/og-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="JVAR, Journal of Verified AI Research: a verification report with each reference and calculation marked">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Research modes of chatbots search the web for a while and return a long report with dozens of links. It looks thorough, but every claim still needs its source. What goes wrong in such reports and how to check the part you actually use.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/jvar.css?v=0.6.15">
+<script src="../assets/jvar.js?v=0.6.15" defer></script>
+<link rel="alternate" hreflang="en" href="https://jvar.hornadamx.com/guides/ai-deep-research-report.html">
+<link rel="alternate" hreflang="ru" href="https://jvar.hornadamx.com/guides/glubokoe-issledovanie-neyroset.html">
+<link rel="alternate" hreflang="x-default" href="https://jvar.hornadamx.com/guides/ai-deep-research-report.html">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "A “deep research” report from a chatbot: how to check a long answer with many links", "description": "Research modes of chatbots search the web for a while and return a long report with dozens of links. It looks thorough, but every claim still needs its source. What goes wrong in such reports and how to check the part you actually use.", "inLanguage": "en", "datePublished": "2026-12-19", "dateModified": "2026-12-19", "url": "https://jvar.hornadamx.com/guides/ai-deep-research-report.html", "isAccessibleForFree": true, "license": "https://creativecommons.org/licenses/by/4.0/", "publisher": {"@type": "Organization", "name": "JVAR — Journal of Verified AI Research", "url": "https://jvar.hornadamx.com/"}}</script>
+<script>window.goatcounter={path:function(){return location.pathname}}</script>
+<script data-goatcounter="https://jvar.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<a class="skip" href="#content"><span lang="en">Skip to content</span><span lang="ru">Перейти к содержанию</span></a>
+<header class="chart-head">
+  <a class="brand" href="../index.html"><span class="brand-mark">JVAR</span><span class="brand-name"><span lang="en">Journal of Verified AI Research</span><span lang="ru">Журнал проверенных ИИ-исследований</span></span></a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-aria-en="Open menu" data-aria-ru="Открыть меню" data-aria-en-open="Close menu" data-aria-ru-open="Закрыть меню"><svg viewBox="0 0 20 14" aria-hidden="true"><path d="M1 2 H19 M1 7 H19 M1 12 H19"/></svg><span lang="en">Journal sections</span><span lang="ru">Разделы журнала</span></button>
+  <nav class="channels" id="site-nav" data-aria-en="Journal sections" data-aria-ru="Разделы журнала" aria-label="Journal sections">
+    <a href="../policy.html"><span class="ch">CH01</span><span lang="en">AI policy</span><span lang="ru">Политика ИИ</span></a>
+    <a href="../authors.html"><span class="ch">CH02</span><span lang="en">For authors</span><span lang="ru">Авторам</span></a>
+    <a href="../verification.html"><span class="ch">CH03</span><span lang="en">Verification</span><span lang="ru">Проверка</span></a>
+    <a href="../editors.html"><span class="ch">CH04</span><span lang="en">Editors</span><span lang="ru">Редакция</span></a>
+    <a href="../submit.html"><span class="ch">CH05</span><span lang="en">Submit</span><span lang="ru">Подача</span></a>
+    <a href="../data.html"><span class="ch">CH06</span><span lang="en">Data processing</span><span lang="ru">Обработка данных</span></a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language / Язык"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="ru" aria-pressed="false">RU</button></div>
+</header>
+<main class="doc" id="content">
+  <aside class="doc-rail"><div class="ch-big">CH02</div><details class="toc" open><summary>On this page</summary><ul><li><a href="#what"><span lang="en">What these modes do</span><span lang="ru">What these modes do</span></a></li><li><a href="#looks"><span lang="en">Why it looks reliable</span><span lang="ru">Why it looks reliable</span></a></li><li><a href="#wrong"><span lang="en">What goes wrong</span><span lang="ru">What goes wrong</span></a></li><li><a href="#sample"><span lang="en">Which claims to check</span><span lang="ru">Which claims to check</span></a></li><li><a href="#how"><span lang="en">How to check one claim</span><span lang="ru">How to check one claim</span></a></li><li><a href="#use"><span lang="en">How to use the report</span><span lang="ru">How to use the report</span></a></li><li><a href="#more"><span lang="en">Related guides</span><span lang="ru">Related guides</span></a></li></ul></details></aside>
+  <article class="doc-body">
+<nav class="crumbs" aria-label="Breadcrumbs"><a href="../index.html">JVAR</a><span aria-hidden="true">/</span><a href="index.html">Guides</a></nav>
+<h1>A “deep research” report from a chatbot: how to check a long answer with many links</h1>
+<p class="hint"><a href="glubokoe-issledovanie-neyroset.html" hreflang="ru" lang="ru">Читать по-русски</a></p>
+
+<p class="lede">Several chatbots have a mode that spends minutes searching the web, reads many pages and returns a long structured report with a link after almost every sentence. Such a report is a good map of a topic. It is not a source, and the links under it do not show that each sentence is true.</p>
+<p class="readmeta"><span>4 min read</span><span>Published <time datetime="2026-12-19">19 December 2026</time></span><span><a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></span></p>
+
+<h2 id="what">What these modes do</h2>
+<p>The names differ between services, and so do the details: how long the search runs, which sites it can reach, whether it reads full texts or only fragments, whether it can open paywalled articles. These details change, so check the current help of the service you use rather than relying on what was true a year ago. What they have in common: the model plans searches, opens pages, takes notes and then writes a summary in its own words, attaching links to the pages it used.</p>
+
+<h2 id="looks">Why it looks reliable</h2>
+<p>A report of several pages with headings, tables and forty links looks like the work of a careful assistant. But the link is put there by the same model that wrote the sentence. The model may have read the page correctly, or misread it, or attached the link to a sentence that came from another page or from its own general knowledge. The number of links says how much was searched, not how much was checked.</p>
+
+<h2 id="wrong">What goes wrong</h2>
+<ul>
+<li><strong>The page does not say it.</strong> The link opens, the page is on the topic, but the number or the claim is not there, or it is there with a different value, a different sample or a different condition.</li>
+<li><strong>Reliable and unreliable sources side by side.</strong> A review in a peer-reviewed journal, a manufacturer's brochure, a news article and an anonymous blog get the same small link. The report rarely tells you which is which.</li>
+<li><strong>A secondary source instead of the primary one.</strong> A figure is cited from a news story that retold a study, sometimes inaccurately; the study itself is not linked.</li>
+<li><strong>Outdated data.</strong> An old version of a standard, an old regulatory limit or a superseded estimate appears next to newer ones without a date.</li>
+<li><strong>Smoothed-over disagreement.</strong> Where sources contradict each other, the report may pick one value or average them in words and present the result as settled.</li>
+<li><strong>Invented or altered references.</strong> In the list of literature such modes give, real-looking references can still be wrong; see <a href="chatgpt-fake-references.html">how to tell whether ChatGPT made up a reference</a>.</li>
+</ul>
+
+<h2 id="sample">Which claims to check</h2>
+<p>A tempting shortcut is to open five random links, find that they look fine, and trust the rest. That does not work: a report can be right in the general background and wrong in exactly the number you need. The rule is simpler: <strong>check every claim that goes into your work</strong>, and only those. If a sentence of the report becomes a sentence of your thesis or paper, its source must be found and read. Background you only use to orient yourself does not need the same treatment, but it should not appear in your text either.</p>
+
+<h2 id="how">How to check one claim</h2>
+<ol>
+<li>Open the link and find the exact place that supports the sentence. If you cannot find it, the claim is unsupported, however plausible.</li>
+<li>Check what kind of source it is. For research results, find the original article; check the journal as described in <a href="how-to-check-a-journal.html">how to check a journal</a>.</li>
+<li>Compare the details: the value, units, sample, conditions, year. A summary often keeps the number and loses the condition.</li>
+<li>Check the date. For standards, regulations and statistics, find the current version on the official site.</li>
+<li>Decide whether the source says it as strongly as the report does; see <a href="check-ai-citation-claims.html">does the source say that?</a></li>
+</ol>
+
+<h2 id="use">How to use the report</h2>
+<p>Treat the report as a list of leads: names of key papers, terms to search for, organisations that publish data. Then work from the sources themselves, as described in <a href="find-literature-with-ai.html">finding literature with AI</a>. Cite the papers you read, not the report. If the report shaped your work, say so in the AI-use statement.</p>
+<p>The JVAR checks described on the <a href="../verification.html">verification page</a> compare references with DOI registries; checking that sources support the claims is listed there as in development. Finding a reference in a registry does not show that it says what the text attributes to it: that part is yours.</p>
+
+<h2 id="more">Related guides</h2>
+<ul><li><a href="check-ai-citation-claims.html">Does the source say that? Checking citations written by AI</a></li><li><a href="find-literature-with-ai.html">How to find scientific literature with AI without getting invented references</a></li><li><a href="chatgpt-fake-references.html">How to tell whether ChatGPT made up a reference</a></li><li><a href="compare-answers-of-several-chatbots.html">Asking several chatbots the same question: what agreement and disagreement tell you</a></li><li><a href="why-ai-makes-things-up.html">Why chatbots invent references and numbers, and what follows for checking</a></li></ul>
+<p><a href="index.html">All guides</a></p>
+
+  </article>
+</main>
+<footer class="foot">
+  <span><span lang="en">JVAR is preparing its first issue. Founding organisation, ISSN and editorial board are in preparation.</span><span lang="ru">JVAR готовится к первому выпуску. Учредитель, ISSN и редколлегия в подготовке.</span></span>
+  <span><a href="../publishing.html"><span lang="en">Publishing policy</span><span lang="ru">Издательская политика</span></a> · <a href="../teachers.html"><span lang="en">For teachers</span><span lang="ru">Преподавателям</span></a> · <a href="../guides/"><span lang="en">Guides</span><span lang="ru">Руководства</span></a> · <span lang="en"><a href="../faq.html">Questions</a></span><span lang="ru"><a href="../voprosy.html">Вопросы</a></span> · <a href="https://github.com/roman-shmyrev/jvar/issues"><span lang="en">Report a problem</span><span lang="ru">Сообщить об ошибке</span></a> · <span lang="en">Content CC BY 4.0</span><span lang="ru">Материалы CC BY 4.0</span></span>
+</footer>
+</body>
+</html>

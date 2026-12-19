@@ -104,6 +104,18 @@ JVAR does not ask whether authors used AI; it asks them to disclose exactly how 
 - [Formatting a reference list to GOST with a chatbot: what it does well and what it breaks](https://jvar.hornadamx.com/guides/russian-reference-style-gost-ai.html)
 - [A chatbot cited a Russian dissertation: how to check that it exists](https://jvar.hornadamx.com/guides/check-dissertation-reference.html)
 - [A chatbot cited a patent: how to check the number, the holder and whether it is in force](https://jvar.hornadamx.com/guides/check-patent-cited-by-ai.html)
+- [Perplexity and other answer engines in research: a numbered source is not a confirmation](https://jvar.hornadamx.com/guides/perplexity-for-research.html)
+- [Google Gemini in research work: sources, connected services and what to check](https://jvar.hornadamx.com/guides/gemini-for-research.html)
+- [Microsoft Copilot in research work: checking edits in Word and formulas in Excel](https://jvar.hornadamx.com/guides/copilot-for-research.html)
+- [Running a language model on your own computer: what it changes for research work and what it does not](https://jvar.hornadamx.com/guides/run-language-model-locally.html)
+- [A “deep research” report from a chatbot: how to check a long answer with many links](https://jvar.hornadamx.com/guides/ai-deep-research-report.html)
+- [Asking a chatbot to summarise an uploaded paper: typical errors and how to check the summary](https://jvar.hornadamx.com/guides/chatbot-summary-of-uploaded-paper.html)
+- [A chatbot says a journal is in the VAK list, Scopus or Web of Science: how to check it](https://jvar.hornadamx.com/guides/check-journal-vak-scopus-list.html)
+- [A chatbot names a scientist or quotes an expert: how to check the person and the quote](https://jvar.hornadamx.com/guides/check-scientist-named-by-ai.html)
+- [A chatbot gave the protein, fat or vitamin content of a food: how to check it against composition tables](https://jvar.hornadamx.com/guides/check-food-composition-from-ai.html)
+- [A chatbot gave production, consumption or market figures: how to check them at Rosstat and FAOSTAT](https://jvar.hornadamx.com/guides/check-statistics-from-ai.html)
+- [A chatbot cited a law, decree or ministry order: how to check the number, the date and the current version](https://jvar.hornadamx.com/guides/check-law-cited-by-ai.html)
+- [A chatbot cited a textbook or monograph: how to check the book, its ISBN and the edition](https://jvar.hornadamx.com/guides/check-book-cited-by-ai.html)
 
 ## Optional
 - [Topics for authors](https://jvar.hornadamx.com/topics.html): 120 research topics in scope

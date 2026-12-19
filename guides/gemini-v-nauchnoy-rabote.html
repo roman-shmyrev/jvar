@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ru" data-lang="ru" data-content-lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Google Gemini в научной работе: источники, подключённые сервисы и что проверять — JVAR</title>
+<meta name="title-en" content="Google Gemini в научной работе: источники, подключённые сервисы и что проверять — JVAR">
+<meta name="title-ru" content="Google Gemini в научной работе: источники, подключённые сервисы и что проверять — JVAR">
+<meta name="description" content="Gemini, чат-бот Google, может показывать связанные источники и, если их подключить, читать ваши документы и почту Google. Что это меняет для проверки, что остаётся как у любого чат-бота, как раскрыть использование и где Google описывает, что происходит с вашими чатами.">
+<link rel="canonical" href="https://jvar.hornadamx.com/guides/gemini-v-nauchnoy-rabote.html">
+<meta property="og:site_name" content="JVAR — Journal of Verified AI Research">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jvar.hornadamx.com/guides/gemini-v-nauchnoy-rabote.html">
+<meta property="og:title" content="Google Gemini в научной работе: источники, подключённые сервисы и что проверять — JVAR">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:image" content="https://jvar.hornadamx.com/assets/og-ru.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="JVAR, Journal of Verified AI Research: a verification report with each reference and calculation marked">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Gemini, чат-бот Google, может показывать связанные источники и, если их подключить, читать ваши документы и почту Google. Что это меняет для проверки, что остаётся как у любого чат-бота, как раскрыть использование и где Google описывает, что происходит с вашими чатами.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/jvar.css?v=0.6.15">
+<script src="../assets/jvar.js?v=0.6.15" defer></script>
+<link rel="alternate" hreflang="en" href="https://jvar.hornadamx.com/guides/gemini-for-research.html">
+<link rel="alternate" hreflang="ru" href="https://jvar.hornadamx.com/guides/gemini-v-nauchnoy-rabote.html">
+<link rel="alternate" hreflang="x-default" href="https://jvar.hornadamx.com/guides/gemini-for-research.html">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Google Gemini в научной работе: источники, подключённые сервисы и что проверять", "description": "Gemini, чат-бот Google, может показывать связанные источники и, если их подключить, читать ваши документы и почту Google. Что это меняет для проверки, что остаётся как у любого чат-бота, как раскрыть использование и где Google описывает, что происходит с вашими чатами.", "inLanguage": "ru", "datePublished": "2026-12-19", "dateModified": "2026-12-19", "url": "https://jvar.hornadamx.com/guides/gemini-v-nauchnoy-rabote.html", "isAccessibleForFree": true, "license": "https://creativecommons.org/licenses/by/4.0/", "publisher": {"@type": "Organization", "name": "JVAR — Journal of Verified AI Research", "url": "https://jvar.hornadamx.com/"}}</script>
+<script>window.goatcounter={path:function(){return location.pathname}}</script>
+<script data-goatcounter="https://jvar.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<a class="skip" href="#content"><span lang="en">Skip to content</span><span lang="ru">Перейти к содержанию</span></a>
+<header class="chart-head">
+  <a class="brand" href="../index.html"><span class="brand-mark">JVAR</span><span class="brand-name"><span lang="en">Journal of Verified AI Research</span><span lang="ru">Журнал проверенных ИИ-исследований</span></span></a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-aria-en="Open menu" data-aria-ru="Открыть меню" data-aria-en-open="Close menu" data-aria-ru-open="Закрыть меню"><svg viewBox="0 0 20 14" aria-hidden="true"><path d="M1 2 H19 M1 7 H19 M1 12 H19"/></svg><span lang="en">Journal sections</span><span lang="ru">Разделы журнала</span></button>
+  <nav class="channels" id="site-nav" data-aria-en="Journal sections" data-aria-ru="Разделы журнала" aria-label="Journal sections">
+    <a href="../policy.html"><span class="ch">CH01</span><span lang="en">AI policy</span><span lang="ru">Политика ИИ</span></a>
+    <a href="../authors.html"><span class="ch">CH02</span><span lang="en">For authors</span><span lang="ru">Авторам</span></a>
+    <a href="../verification.html"><span class="ch">CH03</span><span lang="en">Verification</span><span lang="ru">Проверка</span></a>
+    <a href="../editors.html"><span class="ch">CH04</span><span lang="en">Editors</span><span lang="ru">Редакция</span></a>
+    <a href="../submit.html"><span class="ch">CH05</span><span lang="en">Submit</span><span lang="ru">Подача</span></a>
+    <a href="../data.html"><span class="ch">CH06</span><span lang="en">Data processing</span><span lang="ru">Обработка данных</span></a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language / Язык"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="ru" aria-pressed="false">RU</button></div>
+</header>
+<main class="doc" id="content">
+  <aside class="doc-rail"><div class="ch-big">CH02</div><details class="toc" open><summary>На этой странице</summary><ul><li><a href="#same"><span lang="en">Что общее с любым чат-ботом</span><span lang="ru">Что общее с любым чат-ботом</span></a></li><li><a href="#sources"><span lang="en">Кнопка «Источники»</span><span lang="ru">Кнопка «Источники»</span></a></li><li><a href="#connected"><span lang="en">Подключённые сервисы</span><span lang="ru">Подключённые сервисы</span></a></li><li><a href="#check"><span lang="en">Как проверить</span><span lang="ru">Как проверить</span></a></li><li><a href="#disclose"><span lang="en">Как раскрыть</span><span lang="ru">Как раскрыть</span></a></li><li><a href="#data"><span lang="en">Данные и условия</span><span lang="ru">Данные и условия</span></a></li><li><a href="#more"><span lang="en">Похожие руководства</span><span lang="ru">Похожие руководства</span></a></li></ul></details></aside>
+  <article class="doc-body">
+<nav class="crumbs" aria-label="Навигационная цепочка"><a href="../index.html">JVAR</a><span aria-hidden="true">/</span><a href="index.html">Руководства</a></nav>
+<h1>Google Gemini в научной работе: источники, подключённые сервисы и что проверять</h1>
+<p class="hint"><a href="gemini-for-research.html" hreflang="en" lang="en">Read in English</a></p>
+
+<p class="lede">Gemini — чат-бот Google. В научной работе его используют так же, как другие чат-боты: план текста, формулировки, черновики кода, объяснение методов. Общие советы — в статье <a href="chatgpt-v-nauchnoy-rabote.html">ChatGPT в научной работе</a>, и к Gemini они применимы без изменений; здесь — только то, что касается именно его.</p>
+<p class="readmeta"><span>Чтение — 4 мин</span><span>Опубликовано <time datetime="2026-12-19">19 декабря 2026</time></span><span><a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></span></p>
+
+<h2 id="same">Что общее с любым чат-ботом</h2>
+<p>Gemini — языковая модель, поэтому может выдумать источник, сослаться на настоящую статью ради результата, которого в ней нет, и уверенно ошибиться в числах; см. <a href="pochemu-neyroset-vydumyvaet.html">почему нейросеть выдумывает источники и числа</a>. Как часто это случается с Gemini, этот сайт не измерял и с другими моделями его не сравнивает. За каждый источник, число и утверждение отвечает тот, кто подписывает работу.</p>
+
+<h2 id="sources">Кнопка «Источники»</h2>
+<p>В справке Google <a href="https://support.google.com/gemini/answer/14143489">о связанных источниках</a> (на английском) сказано, что под ответом или внутри него может появиться кнопка источников, открывающая панель со ссылками; что источники есть не у каждого ответа; что ссылки могут вести на общедоступные страницы, загруженные вами файлы и — если вы их подключили — на ваши документы и письма Google. Отсюда два вывода:</p>
+<ul>
+<li>Ответ без кнопки источников не дал вам ни одной ссылки; считайте каждый факт в нём непроверенным.</li>
+<li>Ответ со ссылками тоже нужно проверять: ссылка связана с темой, а это не то же самое, что подтверждение конкретной фразы. Откройте её и найдите фразу; см. <a href="proverka-tsitirovaniya-ii.html">проверку цитирования, написанного ИИ</a>.</li>
+</ul>
+
+<h2 id="connected">Подключённые сервисы</h2>
+<p>Gemini может работать с другими сервисами Google, если вы это разрешите: в справке описаны подключаемые приложения и доступ к вашим документам и почте. Что именно подключается, зависит от учётной записи и со временем меняется; уточняйте по действующей справке. Для научной работы это значит:</p>
+<ul>
+<li>Ответ может опираться на ваши собственные заметки или на черновик коллеги, к которому у вас есть доступ. Ваш черновик — не независимое подтверждение того, что в нём написано.</li>
+<li>Пересказ файла с вашего Диска — всё равно пересказ, написанный моделью. Сверьте с файлом каждое названное число.</li>
+<li>Подключив папку с неопубликованными данными, работами студентов или рукописью на рецензии, вы даёте сервису к ним доступ. Решайте это до подключения, а не после; см. <a href="neopublikovannaya-rabota-v-neyroseti.html">что можно вставлять в чат-бот</a>.</li>
+</ul>
+
+<h2 id="check">Как проверить</h2>
+<ol>
+<li>Найдите каждый источник в реестре по DOI или названию и сверьте название, первого автора, год и журнал; см. <a href="vydumannye-istochniki-chatgpt.html">как понять, не выдуман ли источник</a>.</li>
+<li>Откройте каждый источник и найдите место, которое подтверждает утверждение.</li>
+<li>Пересчитайте каждое число по исходным данным — сами или кодом, который запустили; см. <a href="proverka-raschetov-chatgpt.html">можно ли доверять расчётам нейросети</a>.</li>
+<li>Если Gemini правил текст в Google Документах или таблицу в Google Таблицах, сравните результат с оригиналом, прежде чем принять: при «улучшении» могут измениться числа, единицы и ссылки.</li>
+<li>Сохраните чат или выгрузите его.</li>
+</ol>
+<p>Бесплатная <a href="../verification.html">проверка источников</a> на этом сайте ищет DOI в реестрах; DOI, которого там нет, отмечается как ненайденный, а не как поддельный.</p>
+
+<h2 id="disclose">Как раскрыть</h2>
+<p>Назовите модель так, как её показывает сервис, даты, использовались ли файлы и подключённые сервисы, что она делала и что вы проверили. Пример: «Gemini (Google; 1–4 декабря 2026 г., с загруженными PDF цитируемых статей) составил черновые пересказы пяти статей; автор сверил каждый пересказ и каждое значение с исходными статьями». <a href="../policy.html">Политика JVAR по ИИ</a> требует назвать каждую модель или инструмент с версией, их роль и то, что автор проверил лично; см. <a href="zayavlenie-ob-ispolzovanii-ii.html">как написать заявление об использовании ИИ</a>.</p>
+
+<h2 id="data">Данные и условия</h2>
+<p>Что происходит с чатами Gemini, Google описывает в <a href="https://support.google.com/gemini/answer/13594961">центре конфиденциальности приложений Gemini</a>. На момент написания там, среди прочего, сказано, что часть чатов читают обученные рецензенты, и советуется не вводить конфиденциальные сведения; там же перечислены настройки истории, использования чатов для обучения и подключённых приложений. Сроки хранения и настройки меняются; читайте действующую страницу. У учётных записей, которыми управляет вуз или компания, условия могут быть другими и задаются организацией; спросите свою IT-службу.</p>
+
+<h2 id="more">Похожие руководства</h2>
+<ul><li><a href="chatgpt-v-nauchnoy-rabote.html">ChatGPT в научной работе: где помогает, где ошибается и как проверить</a></li><li><a href="proverka-tsitirovaniya-ii.html">Говорит ли это источник: проверка цитирования в тексте от ИИ</a></li><li><a href="vydumannye-istochniki-chatgpt.html">Как проверить, не выдумал ли ChatGPT источник</a></li><li><a href="zayavlenie-ob-ispolzovanii-ii.html">Как написать заявление об использовании ИИ в научной статье</a></li><li><a href="neopublikovannaya-rabota-v-neyroseti.html">Неопубликованная работа в нейросети: что можно вставлять в чат-бот, а что нельзя</a></li></ul>
+<p><a href="index.html">Все руководства</a></p>
+
+  </article>
+</main>
+<footer class="foot">
+  <span><span lang="en">JVAR is preparing its first issue. Founding organisation, ISSN and editorial board are in preparation.</span><span lang="ru">JVAR готовится к первому выпуску. Учредитель, ISSN и редколлегия в подготовке.</span></span>
+  <span><a href="../publishing.html"><span lang="en">Publishing policy</span><span lang="ru">Издательская политика</span></a> · <a href="../teachers.html"><span lang="en">For teachers</span><span lang="ru">Преподавателям</span></a> · <a href="../guides/"><span lang="en">Guides</span><span lang="ru">Руководства</span></a> · <span lang="en"><a href="../faq.html">Questions</a></span><span lang="ru"><a href="../voprosy.html">Вопросы</a></span> · <a href="https://github.com/roman-shmyrev/jvar/issues"><span lang="en">Report a problem</span><span lang="ru">Сообщить об ошибке</span></a> · <span lang="en">Content CC BY 4.0</span><span lang="ru">Материалы CC BY 4.0</span></span>
+</footer>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en" data-lang="en" data-content-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Running a language model on your own computer: what it changes for research work and what it does not — JVAR</title>
+<meta name="title-en" content="Running a language model on your own computer: what it changes for research work and what it does not — JVAR">
+<meta name="title-ru" content="Running a language model on your own computer: what it changes for research work and what it does not — JVAR">
+<meta name="description" content="Open-weight models such as Qwen, Llama, Mistral or DeepSeek can run on your own computer or a university server, so the text you give them does not leave it. That helps with manuscripts and students' papers. It does not stop the model from inventing references and numbers. Licences, where to download, and what to disclose.">
+<link rel="canonical" href="https://jvar.hornadamx.com/guides/run-language-model-locally.html">
+<meta property="og:site_name" content="JVAR — Journal of Verified AI Research">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jvar.hornadamx.com/guides/run-language-model-locally.html">
+<meta property="og:title" content="Running a language model on your own computer: what it changes for research work and what it does not — JVAR">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://jvar.hornadamx.com/assets/og-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="JVAR, Journal of Verified AI Research: a verification report with each reference and calculation marked">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Open-weight models such as Qwen, Llama, Mistral or DeepSeek can run on your own computer or a university server, so the text you give them does not leave it. That helps with manuscripts and students&#x27; papers. It does not stop the model from inventing references and numbers. Licences, where to download, and what to disclose.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/jvar.css?v=0.6.15">
+<script src="../assets/jvar.js?v=0.6.15" defer></script>
+<link rel="alternate" hreflang="en" href="https://jvar.hornadamx.com/guides/run-language-model-locally.html">
+<link rel="alternate" hreflang="ru" href="https://jvar.hornadamx.com/guides/lokalnaya-neyroset-dlya-nauki.html">
+<link rel="alternate" hreflang="x-default" href="https://jvar.hornadamx.com/guides/run-language-model-locally.html">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Running a language model on your own computer: what it changes for research work and what it does not", "description": "Open-weight models such as Qwen, Llama, Mistral or DeepSeek can run on your own computer or a university server, so the text you give them does not leave it. That helps with manuscripts and students' papers. It does not stop the model from inventing references and numbers. Licences, where to download, and what to disclose.", "inLanguage": "en", "datePublished": "2026-12-19", "dateModified": "2026-12-19", "url": "https://jvar.hornadamx.com/guides/run-language-model-locally.html", "isAccessibleForFree": true, "license": "https://creativecommons.org/licenses/by/4.0/", "publisher": {"@type": "Organization", "name": "JVAR — Journal of Verified AI Research", "url": "https://jvar.hornadamx.com/"}}</script>
+<script>window.goatcounter={path:function(){return location.pathname}}</script>
+<script data-goatcounter="https://jvar.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<a class="skip" href="#content"><span lang="en">Skip to content</span><span lang="ru">Перейти к содержанию</span></a>
+<header class="chart-head">
+  <a class="brand" href="../index.html"><span class="brand-mark">JVAR</span><span class="brand-name"><span lang="en">Journal of Verified AI Research</span><span lang="ru">Журнал проверенных ИИ-исследований</span></span></a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-aria-en="Open menu" data-aria-ru="Открыть меню" data-aria-en-open="Close menu" data-aria-ru-open="Закрыть меню"><svg viewBox="0 0 20 14" aria-hidden="true"><path d="M1 2 H19 M1 7 H19 M1 12 H19"/></svg><span lang="en">Journal sections</span><span lang="ru">Разделы журнала</span></button>
+  <nav class="channels" id="site-nav" data-aria-en="Journal sections" data-aria-ru="Разделы журнала" aria-label="Journal sections">
+    <a href="../policy.html"><span class="ch">CH01</span><span lang="en">AI policy</span><span lang="ru">Политика ИИ</span></a>
+    <a href="../authors.html"><span class="ch">CH02</span><span lang="en">For authors</span><span lang="ru">Авторам</span></a>
+    <a href="../verification.html"><span class="ch">CH03</span><span lang="en">Verification</span><span lang="ru">Проверка</span></a>
+    <a href="../editors.html"><span class="ch">CH04</span><span lang="en">Editors</span><span lang="ru">Редакция</span></a>
+    <a href="../submit.html"><span class="ch">CH05</span><span lang="en">Submit</span><span lang="ru">Подача</span></a>
+    <a href="../data.html"><span class="ch">CH06</span><span lang="en">Data processing</span><span lang="ru">Обработка данных</span></a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language / Язык"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="ru" aria-pressed="false">RU</button></div>
+</header>
+<main class="doc" id="content">
+  <aside class="doc-rail"><div class="ch-big">CH02</div><details class="toc" open><summary>On this page</summary><ul><li><a href="#what"><span lang="en">What a local model is</span><span lang="ru">What a local model is</span></a></li><li><a href="#changes"><span lang="en">What it changes</span><span lang="ru">What it changes</span></a></li><li><a href="#not"><span lang="en">What it does not change</span><span lang="ru">What it does not change</span></a></li><li><a href="#licence"><span lang="en">Licences</span><span lang="ru">Licences</span></a></li><li><a href="#download"><span lang="en">Where to download</span><span lang="ru">Where to download</span></a></li><li><a href="#disclose"><span lang="en">How to disclose</span><span lang="ru">How to disclose</span></a></li><li><a href="#more"><span lang="en">Related guides</span><span lang="ru">Related guides</span></a></li></ul></details></aside>
+  <article class="doc-body">
+<nav class="crumbs" aria-label="Breadcrumbs"><a href="../index.html">JVAR</a><span aria-hidden="true">/</span><a href="index.html">Guides</a></nav>
+<h1>Running a language model on your own computer: what it changes for research work and what it does not</h1>
+<p class="hint"><a href="lokalnaya-neyroset-dlya-nauki.html" hreflang="ru" lang="ru">Читать по-русски</a></p>
+
+<p class="lede">Some developers publish the weights of their models — the files that make up the trained model. Such open-weight models, for example from the Qwen, Llama, Mistral and DeepSeek families, can be run on your own computer or on a university server, without sending text to anyone. This solves one problem well and leaves the others as they were.</p>
+<p class="readmeta"><span>4 min read</span><span>Published <time datetime="2026-12-19">19 December 2026</time></span><span><a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></span></p>
+
+<h2 id="what">What a local model is</h2>
+<p>You download the model's files once and run them with a program on your own machine. Programs made for this include <a href="https://ollama.com">Ollama</a> and <a href="https://lmstudio.ai">LM Studio</a>. Both also offer cloud services, so make sure the model you chose actually runs on your machine and not on someone else's server; what each program does and on what terms, check on its site. Models come in different sizes; a large one needs more memory and a more powerful computer. A university server can run a model for a whole department, and then the data stays inside the university.</p>
+
+<h2 id="changes">What it changes</h2>
+<ul>
+<li><strong>The text stays with you.</strong> Unpublished results, a manuscript, students' theses with their names: with a model running locally they are not sent to an outside company. This is the main reason to use one; see <a href="unpublished-work-in-chatbots.html">what is safe to paste into a chatbot</a> and <a href="check-papers-without-upload-privacy.html">checking student papers without uploading them</a>.</li>
+<li><strong>The model does not change by itself.</strong> A downloaded file stays the same until you replace it, so you can name exactly which model you used and run it again later.</li>
+<li><strong>No outside terms on your text.</strong> What happens to the text is decided by you or by your university, not by a service's privacy policy.</li>
+</ul>
+<p>A manuscript you are reviewing is still confidential under the journal's rules, even locally: read the journal's policy on reviewers and AI; see <a href="peer-reviewers-using-ai.html">can peer reviewers use AI</a>.</p>
+
+<h2 id="not">What it does not change</h2>
+<ul>
+<li><strong>It still invents.</strong> A local model is the same kind of language model: it can produce plausible references that do not exist and numbers that are wrong; see <a href="why-ai-makes-things-up.html">why chatbots invent references and numbers</a>.</li>
+<li><strong>Size matters.</strong> It is generally observed that smaller models make more mistakes of this kind than larger ones; a model small enough to run on an ordinary laptop should be checked with particular care. This site has not measured any local model and makes no claim about how any of them compares with a service in the cloud.</li>
+<li><strong>Usually no web search.</strong> Unless you set it up, a local model has no access to the internet and knows only what it was trained on, up to some date.</li>
+</ul>
+<p>So the checks are the same as for any chatbot: look every reference up by DOI or title, open the source and find the passage, recalculate every number; see <a href="chatgpt-for-research.html">ChatGPT in research work</a> for the list. The free <a href="../verification.html">reference check</a> on this site looks DOIs up in registries; a DOI not found there is reported as not found, not as fake.</p>
+
+<h2 id="licence">Licences</h2>
+<p>“Open weights” does not mean one common licence. Some models are released under permissive licences, others under the developer's own licence with conditions on use, and some require accepting the licence before download: Meta's page for Llama models, for example, states that to access them you must accept the licence terms and the acceptable use policy. Read the licence of the exact model you use, especially if a university wants to run it for many users or in a paid service.</p>
+
+<h2 id="download">Where to download</h2>
+<p>Download a model only from the developer's official page or the developer's official organisation on a model hub, for example <a href="https://huggingface.co/Qwen">Qwen</a>, <a href="https://huggingface.co/meta-llama">Llama</a>, <a href="https://huggingface.co/mistralai">Mistral</a> and <a href="https://huggingface.co/deepseek-ai">DeepSeek</a> on Hugging Face. Copies re-uploaded by others may be altered or mislabelled. Ask the IT department before installing programs on a university computer.</p>
+
+<h2 id="disclose">How to disclose</h2>
+<p>Name the model and its size as the developer gives them, the exact variant or file, the program used to run it, where it ran (your computer, a university server), the dates, what it did and what you checked. An example: “The draft summaries of the cited papers were produced with an open-weight model [name, size and variant as given by the developer], run locally with [program] on the author's computer on 10–12 December 2026; the author compared every summary and value with the original papers.” JVAR's <a href="../policy.html">AI policy</a> asks for the name and version of every model or tool, its role, and what the author verified personally; see <a href="ai-use-statement.html">how to write an AI-use statement</a>.</p>
+
+<h2 id="more">Related guides</h2>
+<ul><li><a href="unpublished-work-in-chatbots.html">Unpublished work in a chatbot: what is safe to paste and what is not</a></li><li><a href="check-papers-without-upload-privacy.html">Checking student papers without uploading them: personal data and privacy</a></li><li><a href="deepseek-for-research.html">DeepSeek in research work: reasoning on screen is not a check</a></li><li><a href="why-ai-makes-things-up.html">Why chatbots invent references and numbers, and what follows for checking</a></li><li><a href="ai-use-statement.html">How to write an AI-use statement for a research paper</a></li></ul>
+<p><a href="index.html">All guides</a></p>
+
+  </article>
+</main>
+<footer class="foot">
+  <span><span lang="en">JVAR is preparing its first issue. Founding organisation, ISSN and editorial board are in preparation.</span><span lang="ru">JVAR готовится к первому выпуску. Учредитель, ISSN и редколлегия в подготовке.</span></span>
+  <span><a href="../publishing.html"><span lang="en">Publishing policy</span><span lang="ru">Издательская политика</span></a> · <a href="../teachers.html"><span lang="en">For teachers</span><span lang="ru">Преподавателям</span></a> · <a href="../guides/"><span lang="en">Guides</span><span lang="ru">Руководства</span></a> · <span lang="en"><a href="../faq.html">Questions</a></span><span lang="ru"><a href="../voprosy.html">Вопросы</a></span> · <a href="https://github.com/roman-shmyrev/jvar/issues"><span lang="en">Report a problem</span><span lang="ru">Сообщить об ошибке</span></a> · <span lang="en">Content CC BY 4.0</span><span lang="ru">Материалы CC BY 4.0</span></span>
+</footer>
+</body>
+</html>

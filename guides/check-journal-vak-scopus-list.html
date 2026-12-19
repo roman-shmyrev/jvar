@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en" data-lang="en" data-content-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A chatbot says a journal is in the VAK list, Scopus or Web of Science: how to check it — JVAR</title>
+<meta name="title-en" content="A chatbot says a journal is in the VAK list, Scopus or Web of Science: how to check it — JVAR">
+<meta name="title-ru" content="A chatbot says a journal is in the VAK list, Scopus or Web of Science: how to check it — JVAR">
+<meta name="description" content="Chatbots often get journal indexing wrong or out of date. How to check a journal in the official sources: the VAK list, the Scopus source list, the Web of Science Master Journal List and the Russian White List; what to compare (ISSN, years, specialties) and how to spot title doubles and hijacked journals.">
+<link rel="canonical" href="https://jvar.hornadamx.com/guides/check-journal-vak-scopus-list.html">
+<meta property="og:site_name" content="JVAR — Journal of Verified AI Research">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jvar.hornadamx.com/guides/check-journal-vak-scopus-list.html">
+<meta property="og:title" content="A chatbot says a journal is in the VAK list, Scopus or Web of Science: how to check it — JVAR">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://jvar.hornadamx.com/assets/og-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="JVAR, Journal of Verified AI Research: a verification report with each reference and calculation marked">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Chatbots often get journal indexing wrong or out of date. How to check a journal in the official sources: the VAK list, the Scopus source list, the Web of Science Master Journal List and the Russian White List; what to compare (ISSN, years, specialties) and how to spot title doubles and hijacked journals.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/jvar.css?v=0.6.15">
+<script src="../assets/jvar.js?v=0.6.15" defer></script>
+<link rel="alternate" hreflang="en" href="https://jvar.hornadamx.com/guides/check-journal-vak-scopus-list.html">
+<link rel="alternate" hreflang="ru" href="https://jvar.hornadamx.com/guides/proverka-zhurnala-vak-scopus-belyy-spisok.html">
+<link rel="alternate" hreflang="x-default" href="https://jvar.hornadamx.com/guides/check-journal-vak-scopus-list.html">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "A chatbot says a journal is in the VAK list, Scopus or Web of Science: how to check it", "description": "Chatbots often get journal indexing wrong or out of date. How to check a journal in the official sources: the VAK list, the Scopus source list, the Web of Science Master Journal List and the Russian White List; what to compare (ISSN, years, specialties) and how to spot title doubles and hijacked journals.", "inLanguage": "en", "datePublished": "2026-12-19", "dateModified": "2026-12-19", "url": "https://jvar.hornadamx.com/guides/check-journal-vak-scopus-list.html", "isAccessibleForFree": true, "license": "https://creativecommons.org/licenses/by/4.0/", "publisher": {"@type": "Organization", "name": "JVAR — Journal of Verified AI Research", "url": "https://jvar.hornadamx.com/"}}</script>
+<script>window.goatcounter={path:function(){return location.pathname}}</script>
+<script data-goatcounter="https://jvar.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<a class="skip" href="#content"><span lang="en">Skip to content</span><span lang="ru">Перейти к содержанию</span></a>
+<header class="chart-head">
+  <a class="brand" href="../index.html"><span class="brand-mark">JVAR</span><span class="brand-name"><span lang="en">Journal of Verified AI Research</span><span lang="ru">Журнал проверенных ИИ-исследований</span></span></a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-aria-en="Open menu" data-aria-ru="Открыть меню" data-aria-en-open="Close menu" data-aria-ru-open="Закрыть меню"><svg viewBox="0 0 20 14" aria-hidden="true"><path d="M1 2 H19 M1 7 H19 M1 12 H19"/></svg><span lang="en">Journal sections</span><span lang="ru">Разделы журнала</span></button>
+  <nav class="channels" id="site-nav" data-aria-en="Journal sections" data-aria-ru="Разделы журнала" aria-label="Journal sections">
+    <a href="../policy.html"><span class="ch">CH01</span><span lang="en">AI policy</span><span lang="ru">Политика ИИ</span></a>
+    <a href="../authors.html"><span class="ch">CH02</span><span lang="en">For authors</span><span lang="ru">Авторам</span></a>
+    <a href="../verification.html"><span class="ch">CH03</span><span lang="en">Verification</span><span lang="ru">Проверка</span></a>
+    <a href="../editors.html"><span class="ch">CH04</span><span lang="en">Editors</span><span lang="ru">Редакция</span></a>
+    <a href="../submit.html"><span class="ch">CH05</span><span lang="en">Submit</span><span lang="ru">Подача</span></a>
+    <a href="../data.html"><span class="ch">CH06</span><span lang="en">Data processing</span><span lang="ru">Обработка данных</span></a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language / Язык"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="ru" aria-pressed="false">RU</button></div>
+</header>
+<main class="doc" id="content">
+  <aside class="doc-rail"><div class="ch-big">CH02</div><details class="toc" open><summary>On this page</summary><ul><li><a href="#why"><span lang="en">Why not to trust the answer</span><span lang="ru">Why not to trust the answer</span></a></li><li><a href="#issn"><span lang="en">Start with the ISSN</span><span lang="ru">Start with the ISSN</span></a></li><li><a href="#sources"><span lang="en">Where to check</span><span lang="ru">Where to check</span></a></li><li><a href="#details"><span lang="en">What to compare</span><span lang="ru">What to compare</span></a></li><li><a href="#doubles"><span lang="en">Doubles and hijacked journals</span><span lang="ru">Doubles and hijacked journals</span></a></li><li><a href="#record"><span lang="en">What to write down</span><span lang="ru">What to write down</span></a></li><li><a href="#more"><span lang="en">Related guides</span><span lang="ru">Related guides</span></a></li></ul></details></aside>
+  <article class="doc-body">
+<nav class="crumbs" aria-label="Breadcrumbs"><a href="../index.html">JVAR</a><span aria-hidden="true">/</span><a href="index.html">Guides</a></nav>
+<h1>A chatbot says a journal is in the VAK list, Scopus or Web of Science: how to check it</h1>
+<p class="hint"><a href="proverka-zhurnala-vak-scopus-belyy-spisok.html" hreflang="ru" lang="ru">Читать по-русски</a></p>
+
+<p class="lede">“This journal is indexed in Scopus and included in the VAK list” is the kind of answer a chatbot gives confidently and often wrongly. For a dissertation or a performance report the answer matters, and it can be checked in a few minutes in the official sources.</p>
+<p class="readmeta"><span>3 min read</span><span>Published <time datetime="2026-12-19">19 December 2026</time></span><span><a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></span></p>
+
+<h2 id="why">Why not to trust the answer</h2>
+<p>The lists change: journals are added, removed, discontinued, renamed. A model learned from texts of some past moment and may not know of later changes. It may also confuse journals with similar titles, repeat a claim from the journal's own advertising, or simply guess. Even a chatbot that searches the web may quote an old page. Whatever the answer, it is a lead, not a fact.</p>
+
+<h2 id="issn">Start with the ISSN</h2>
+<p>A title is not an identifier: many journals have similar or identical names. Take the ISSN (print) and eISSN (online) from the journal's own site or from an issue, and check them in the ISSN Portal of the ISSN International Centre. All further checks are made by ISSN and title together.</p>
+
+<h2 id="sources">Where to check</h2>
+<ul>
+<li><strong>VAK list.</strong> The list of peer-reviewed journals of the Higher Attestation Commission (Перечень ВАК) is published on the VAK site. Use the current version of the list from the site, not a copy on a third-party page.</li>
+<li><strong>Scopus.</strong> Elsevier publishes the Scopus source title list as an Excel file on the <a href="https://www.elsevier.com/products/scopus/content/content-policy-and-selection" rel="noopener">content policy and selection page</a>; the page states that the file includes discontinued sources and is updated monthly. Sources can also be searched on the Scopus site.</li>
+<li><strong>Web of Science.</strong> The <a href="https://mjl.clarivate.com/home" rel="noopener">Master Journal List</a> by Clarivate shows which journals are covered and in which collections.</li>
+<li><strong>The White List.</strong> The Unified State List of Scientific Publications (the “White List”) is published on the <a href="https://journalrank.rcsi.science/ru/" rel="noopener">site of the Russian Center for Scientific Information</a>.</li>
+</ul>
+<p>Other sites that repeat these lists may be convenient, but they can be out of date. The decision is made on the official source.</p>
+
+<h2 id="details">What to compare</h2>
+<div class="req">
+<div>ISSN</div><div>The ISSN or eISSN in the list matches the journal you mean, not a journal with a similar title.</div>
+<div>Years</div><div>The journal was in the list at the time your paper was or will be published. Inclusion from a certain date, or discontinuation, matters more than “is it in the list today”.</div>
+<div>Specialties</div><div>For the VAK list, look at the scientific specialties listed for the journal: being in the list is not the same as being in it for your specialty.</div>
+<div>Collection</div><div>For Web of Science, note which collection; for Scopus, whether the source is active or discontinued.</div>
+<div>Rules</div><div>What a given list means for a defence or a report is set by the current regulations and by your dissertation council or institution; ask them, not a chatbot.</div>
+</div>
+
+<h2 id="doubles">Doubles and hijacked journals</h2>
+<p>A hijacked journal is a fake site that copies the name and ISSN of a real journal and collects publication fees. A chatbot will happily confirm that such a “journal” is indexed, because the real one is. Signs: the site address differs from the one given in the official list or in the publisher's records, the journal promises publication in days, the contact address is a free mailbox. Open the journal's site from the official list or the publisher's page, not from a search result or an email. More signs of an unreliable journal are in <a href="how-to-check-a-journal.html">how to check a journal before submitting</a>.</p>
+
+<h2 id="record">What to write down</h2>
+<ol>
+<li>The source you checked, the date, and the ISSN you checked by.</li>
+<li>For the VAK list, the specialties and dates shown; for Scopus and Web of Science, the status and collection.</li>
+<li>If the chatbot was wrong, do not argue with it: use the official record.</li>
+</ol>
+<p>The same caution applies when a chatbot cites an article “from a VAK journal”: the article itself must first be found; see <a href="reference-without-doi-elibrary.html">a Russian article without a DOI</a>.</p>
+
+<h2 id="more">Related guides</h2>
+<ul><li><a href="how-to-check-a-journal.html">How to check a journal before submitting and avoid predatory ones</a></li><li><a href="reference-without-doi-elibrary.html">A chatbot cited a Russian article without a DOI: how to check it in eLIBRARY.ru and CyberLeninka</a></li><li><a href="check-dissertation-reference.html">A chatbot cited a Russian dissertation: how to check that it exists</a></li><li><a href="check-scientist-named-by-ai.html">A chatbot names a scientist or quotes an expert: how to check the person and the quote</a></li><li><a href="why-ai-makes-things-up.html">Why chatbots invent references and numbers, and what follows for checking</a></li></ul>
+<p><a href="index.html">All guides</a></p>
+
+  </article>
+</main>
+<footer class="foot">
+  <span><span lang="en">JVAR is preparing its first issue. Founding organisation, ISSN and editorial board are in preparation.</span><span lang="ru">JVAR готовится к первому выпуску. Учредитель, ISSN и редколлегия в подготовке.</span></span>
+  <span><a href="../publishing.html"><span lang="en">Publishing policy</span><span lang="ru">Издательская политика</span></a> · <a href="../teachers.html"><span lang="en">For teachers</span><span lang="ru">Преподавателям</span></a> · <a href="../guides/"><span lang="en">Guides</span><span lang="ru">Руководства</span></a> · <span lang="en"><a href="../faq.html">Questions</a></span><span lang="ru"><a href="../voprosy.html">Вопросы</a></span> · <a href="https://github.com/roman-shmyrev/jvar/issues"><span lang="en">Report a problem</span><span lang="ru">Сообщить об ошибке</span></a> · <span lang="en">Content CC BY 4.0</span><span lang="ru">Материалы CC BY 4.0</span></span>
+</footer>
+</body>
+</html>

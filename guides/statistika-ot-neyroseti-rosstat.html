@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ru" data-lang="ru" data-content-lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Нейросеть привела цифры производства, потребления или рынка: как проверить их в Росстате и FAOSTAT — JVAR</title>
+<meta name="title-en" content="Нейросеть привела цифры производства, потребления или рынка: как проверить их в Росстате и FAOSTAT — JVAR">
+<meta name="title-ru" content="Нейросеть привела цифры производства, потребления или рынка: как проверить их в Росстате и FAOSTAT — JVAR">
+<meta name="description" content="Введение ВКР часто начинается словами «производство X в России достигло …». Если цифра получена от чат-бота, сверьте её с официальной статистикой: год, единицу, территорию — и факт это или прогноз.">
+<link rel="canonical" href="https://jvar.hornadamx.com/guides/statistika-ot-neyroseti-rosstat.html">
+<meta property="og:site_name" content="JVAR — Journal of Verified AI Research">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jvar.hornadamx.com/guides/statistika-ot-neyroseti-rosstat.html">
+<meta property="og:title" content="Нейросеть привела цифры производства, потребления или рынка: как проверить их в Росстате и FAOSTAT — JVAR">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:image" content="https://jvar.hornadamx.com/assets/og-ru.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="JVAR, Journal of Verified AI Research: a verification report with each reference and calculation marked">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Введение ВКР часто начинается словами «производство X в России достигло …». Если цифра получена от чат-бота, сверьте её с официальной статистикой: год, единицу, территорию — и факт это или прогноз.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/jvar.css?v=0.6.15">
+<script src="../assets/jvar.js?v=0.6.15" defer></script>
+<link rel="alternate" hreflang="en" href="https://jvar.hornadamx.com/guides/check-statistics-from-ai.html">
+<link rel="alternate" hreflang="ru" href="https://jvar.hornadamx.com/guides/statistika-ot-neyroseti-rosstat.html">
+<link rel="alternate" hreflang="x-default" href="https://jvar.hornadamx.com/guides/check-statistics-from-ai.html">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Нейросеть привела цифры производства, потребления или рынка: как проверить их в Росстате и FAOSTAT", "description": "Введение ВКР часто начинается словами «производство X в России достигло …». Если цифра получена от чат-бота, сверьте её с официальной статистикой: год, единицу, территорию — и факт это или прогноз.", "inLanguage": "ru", "datePublished": "2026-12-19", "dateModified": "2026-12-19", "url": "https://jvar.hornadamx.com/guides/statistika-ot-neyroseti-rosstat.html", "isAccessibleForFree": true, "license": "https://creativecommons.org/licenses/by/4.0/", "publisher": {"@type": "Organization", "name": "JVAR — Journal of Verified AI Research", "url": "https://jvar.hornadamx.com/"}}</script>
+<script>window.goatcounter={path:function(){return location.pathname}}</script>
+<script data-goatcounter="https://jvar.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<a class="skip" href="#content"><span lang="en">Skip to content</span><span lang="ru">Перейти к содержанию</span></a>
+<header class="chart-head">
+  <a class="brand" href="../index.html"><span class="brand-mark">JVAR</span><span class="brand-name"><span lang="en">Journal of Verified AI Research</span><span lang="ru">Журнал проверенных ИИ-исследований</span></span></a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-aria-en="Open menu" data-aria-ru="Открыть меню" data-aria-en-open="Close menu" data-aria-ru-open="Закрыть меню"><svg viewBox="0 0 20 14" aria-hidden="true"><path d="M1 2 H19 M1 7 H19 M1 12 H19"/></svg><span lang="en">Journal sections</span><span lang="ru">Разделы журнала</span></button>
+  <nav class="channels" id="site-nav" data-aria-en="Journal sections" data-aria-ru="Разделы журнала" aria-label="Journal sections">
+    <a href="../policy.html"><span class="ch">CH01</span><span lang="en">AI policy</span><span lang="ru">Политика ИИ</span></a>
+    <a href="../authors.html"><span class="ch">CH02</span><span lang="en">For authors</span><span lang="ru">Авторам</span></a>
+    <a href="../verification.html"><span class="ch">CH03</span><span lang="en">Verification</span><span lang="ru">Проверка</span></a>
+    <a href="../editors.html"><span class="ch">CH04</span><span lang="en">Editors</span><span lang="ru">Редакция</span></a>
+    <a href="../submit.html"><span class="ch">CH05</span><span lang="en">Submit</span><span lang="ru">Подача</span></a>
+    <a href="../data.html"><span class="ch">CH06</span><span lang="en">Data processing</span><span lang="ru">Обработка данных</span></a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language / Язык"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="ru" aria-pressed="false">RU</button></div>
+</header>
+<main class="doc" id="content">
+  <aside class="doc-rail"><div class="ch-big">CH02</div><details class="toc" open><summary>На этой странице</summary><ul><li><a href="#why"><span lang="en">Почему цифру надо проверить</span><span lang="ru">Почему цифру надо проверить</span></a></li><li><a href="#where"><span lang="en">Где проверить</span><span lang="ru">Где проверить</span></a></li><li><a href="#errors"><span lang="en">Типичные ошибки</span><span lang="ru">Типичные ошибки</span></a></li><li><a href="#market"><span lang="en">Обзоры рынка и пресс-релизы</span><span lang="ru">Обзоры рынка и пресс-релизы</span></a></li><li><a href="#cite"><span lang="en">Как ссылаться</span><span lang="ru">Как ссылаться</span></a></li><li><a href="#steps"><span lang="en">По шагам</span><span lang="ru">По шагам</span></a></li><li><a href="#more"><span lang="en">Похожие руководства</span><span lang="ru">Похожие руководства</span></a></li></ul></details></aside>
+  <article class="doc-body">
+<nav class="crumbs" aria-label="Навигационная цепочка"><a href="../index.html">JVAR</a><span aria-hidden="true">/</span><a href="index.html">Руководства</a></nav>
+<h1>Нейросеть привела цифры производства, потребления или рынка: как проверить их в Росстате и FAOSTAT</h1>
+<p class="hint"><a href="check-statistics-from-ai.html" hreflang="en" lang="en">Read in English</a></p>
+
+<p class="lede">«В 2023 году в России произведено … тыс. т …, а потребление на душу населения составило …». Такими фразами открываются многие введения к ВКР и статьям, и чат-бот пишет их легко. Но цифра о реальном мире должна прийти из источника, который читатель может открыть и найти там то же число.</p>
+<p class="readmeta"><span>Чтение — 3 мин</span><span>Опубликовано <time datetime="2026-12-19">19 декабря 2026</time></span><span><a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></span></p>
+
+<h2 id="why">Почему цифру надо проверить</h2>
+<p>Чат-бот не ищет число, если он не подключён к поиску, а подключённый может взять его со вторичной страницы. Цифра может относиться к другому году, стоять в других единицах, описывать другую территорию — или быть просто правдоподобной. То, что она звучит точно, ничего не говорит о её происхождении.</p>
+
+<h2 id="where">Где проверить</h2>
+<div class="req">
+<div>Россия</div><div><a href="https://rosstat.gov.ru/">Федеральная служба государственной статистики (Росстат)</a> публикует официальную статистику, в том числе статистические ежегодники и данные о сельском хозяйстве, производстве пищевых продуктов и потреблении домохозяйств. Данные по регионам публикуют территориальные органы Росстата.</div>
+<div>Россия, показатели</div><div>ЕМИСС — единая межведомственная информационно-статистическая система (fedstat.ru) — собирает официальные показатели разных ведомств в одном месте. Когда писалось это руководство, сайт не открылся для автоматического доступа; в обычном браузере в нём ищут по показателю, периоду и территории.</div>
+<div>Мир</div><div><a href="https://www.fao.org/faostat/en/">FAOSTAT</a> — статистическая база Продовольственной и сельскохозяйственной организации ООН (ФАО): производство, торговля и продовольственные балансы по странам и годам.</div>
+</div>
+<p>У каждого источника свои методы и свои уточнения данных, поэтому цифры Росстата и FAOSTAT по одному продукту за один год могут различаться. Само по себе это не ошибка — это повод назвать, каким источником вы пользовались, и не смешивать их в одном ряду.</p>
+
+<h2 id="errors">Типичные ошибки</h2>
+<ul>
+<li><strong>Не тот год.</strong> Цифра за прошлые годы подана как последняя — или назван год, данные за который ещё не опубликованы.</li>
+<li><strong>Единицы.</strong> Тонны и тысячи тонн, рубли и миллионы рублей, килограммы на человека в год и в месяц.</li>
+<li><strong>Территория.</strong> Цифра по одному региону выдана за всю страну, мировая — за российскую.</li>
+<li><strong>Что считается продуктом.</strong> «Молоко» — сырое молоко, полученное в хозяйствах, или питьевое молоко молокозаводов; «мясо» — в живой массе или в убойной.</li>
+<li><strong>Предварительные и окончательные данные.</strong> Статистику уточняют; предварительная оценка и окончательная цифра за один и тот же год могут различаться.</li>
+<li><strong>Прогноз вместо факта.</strong> «Рынок достигнет …» превращается в «рынок составляет …».</li>
+</ul>
+
+<h2 id="market">Обзоры рынка и пресс-релизы</h2>
+<p>Многие цифры, которые ходят по сети, взяты из коммерческих обзоров рынка и пересказаны в пресс-релизах и новостях. Сам обзор обычно платный, метод не раскрыт, а цифра в новости может быть округлена или вырвана из контекста. Это не официальная статистика. Если вы её используете, напишите, чья это оценка и когда она сделана, а где есть официальная цифра — берите её.</p>
+
+<h2 id="cite">Как ссылаться</h2>
+<p>Ссылайтесь на таблицу, а не на сайт вообще: издание или базу, название таблицы или показателя, территорию, год данных и дату обращения. Если вы что-то рассчитали по данным (темп роста, долю, потребление на душу), так и напишите и покажите расчёт, чтобы его можно было повторить. Цифре, которую не удалось найти ни в одном официальном источнике, в работе не место. См. также <a href="proverka-tsitirovaniya-ii.html">говорит ли это источник</a>.</p>
+
+<h2 id="steps">По шагам</h2>
+<ol>
+<li>Выпишите утверждение чат-бота целиком: показатель, значение, единицу, территорию, год.</li>
+<li>Найдите показатель в Росстате, ЕМИСС или FAOSTAT; сверьте, что считается продуктом и какая территория.</li>
+<li>Проверьте год и то, предварительные это данные или окончательные.</li>
+<li>Берите значение из таблицы вместе с единицей и указывайте таблицу и дату обращения.</li>
+<li>Если цифра — прогноз или оценка рынка, так и напишите и назовите, чья она.</li>
+</ol>
+<p>Проверка источников JVAR работает с DOI (<a href="../verification.html">как проверяются источники</a>); у статистических таблиц его обычно нет, поэтому им нужна описанная здесь ручная проверка. Другие источники данных для расчётных работ — в руководстве <a href="otkrytye-dannye-pishchevaya-nauka.html">открытые данные для пищевой науки</a>.</p>
+
+<h2 id="more">Похожие руководства</h2>
+<ul><li><a href="otkrytye-dannye-pishchevaya-nauka.html">Открытые данные для расчётных работ в пищевой науке и нутрициологии</a></li><li><a href="proverka-tsitirovaniya-ii.html">Говорит ли это источник: проверка цитирования в тексте от ИИ</a></li><li><a href="vydumannye-istochniki-chatgpt.html">Как проверить, не выдумал ли ChatGPT источник</a></li><li><a href="proverka-zakonov-i-prikazov-ot-neyroseti.html">Нейросеть сослалась на закон, постановление или приказ: как проверить номер, дату и действующую редакцию</a></li><li><a href="chatgpt-v-nauchnoy-rabote.html">ChatGPT в научной работе: где помогает, где ошибается и как проверить</a></li></ul>
+<p><a href="index.html">Все руководства</a></p>
+
+  </article>
+</main>
+<footer class="foot">
+  <span><span lang="en">JVAR is preparing its first issue. Founding organisation, ISSN and editorial board are in preparation.</span><span lang="ru">JVAR готовится к первому выпуску. Учредитель, ISSN и редколлегия в подготовке.</span></span>
+  <span><a href="../publishing.html"><span lang="en">Publishing policy</span><span lang="ru">Издательская политика</span></a> · <a href="../teachers.html"><span lang="en">For teachers</span><span lang="ru">Преподавателям</span></a> · <a href="../guides/"><span lang="en">Guides</span><span lang="ru">Руководства</span></a> · <span lang="en"><a href="../faq.html">Questions</a></span><span lang="ru"><a href="../voprosy.html">Вопросы</a></span> · <a href="https://github.com/roman-shmyrev/jvar/issues"><span lang="en">Report a problem</span><span lang="ru">Сообщить об ошибке</span></a> · <span lang="en">Content CC BY 4.0</span><span lang="ru">Материалы CC BY 4.0</span></span>
+</footer>
+</body>
+</html>

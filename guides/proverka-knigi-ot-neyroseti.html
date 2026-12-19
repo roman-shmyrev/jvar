@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ru" data-lang="ru" data-content-lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Нейросеть сослалась на учебник или монографию: как проверить книгу, её ISBN и издание — JVAR</title>
+<meta name="title-en" content="Нейросеть сослалась на учебник или монографию: как проверить книгу, её ISBN и издание — JVAR">
+<meta name="title-ru" content="Нейросеть сослалась на учебник или монографию: как проверить книгу, её ISBN и издание — JVAR">
+<meta name="description" content="У книг редко бывает DOI, поэтому ссылку на учебник или монографию проверяют вручную: ISBN и его контрольная цифра, каталоги библиотек, сайт издательства — и то издание, которое вы действительно читали.">
+<link rel="canonical" href="https://jvar.hornadamx.com/guides/proverka-knigi-ot-neyroseti.html">
+<meta property="og:site_name" content="JVAR — Journal of Verified AI Research">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jvar.hornadamx.com/guides/proverka-knigi-ot-neyroseti.html">
+<meta property="og:title" content="Нейросеть сослалась на учебник или монографию: как проверить книгу, её ISBN и издание — JVAR">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:image" content="https://jvar.hornadamx.com/assets/og-ru.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="JVAR, Journal of Verified AI Research: a verification report with each reference and calculation marked">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="У книг редко бывает DOI, поэтому ссылку на учебник или монографию проверяют вручную: ISBN и его контрольная цифра, каталоги библиотек, сайт издательства — и то издание, которое вы действительно читали.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/jvar.css?v=0.6.15">
+<script src="../assets/jvar.js?v=0.6.15" defer></script>
+<link rel="alternate" hreflang="en" href="https://jvar.hornadamx.com/guides/check-book-cited-by-ai.html">
+<link rel="alternate" hreflang="ru" href="https://jvar.hornadamx.com/guides/proverka-knigi-ot-neyroseti.html">
+<link rel="alternate" hreflang="x-default" href="https://jvar.hornadamx.com/guides/check-book-cited-by-ai.html">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Нейросеть сослалась на учебник или монографию: как проверить книгу, её ISBN и издание", "description": "У книг редко бывает DOI, поэтому ссылку на учебник или монографию проверяют вручную: ISBN и его контрольная цифра, каталоги библиотек, сайт издательства — и то издание, которое вы действительно читали.", "inLanguage": "ru", "datePublished": "2026-12-19", "dateModified": "2026-12-19", "url": "https://jvar.hornadamx.com/guides/proverka-knigi-ot-neyroseti.html", "isAccessibleForFree": true, "license": "https://creativecommons.org/licenses/by/4.0/", "publisher": {"@type": "Organization", "name": "JVAR — Journal of Verified AI Research", "url": "https://jvar.hornadamx.com/"}}</script>
+<script>window.goatcounter={path:function(){return location.pathname}}</script>
+<script data-goatcounter="https://jvar.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<a class="skip" href="#content"><span lang="en">Skip to content</span><span lang="ru">Перейти к содержанию</span></a>
+<header class="chart-head">
+  <a class="brand" href="../index.html"><span class="brand-mark">JVAR</span><span class="brand-name"><span lang="en">Journal of Verified AI Research</span><span lang="ru">Журнал проверенных ИИ-исследований</span></span></a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-aria-en="Open menu" data-aria-ru="Открыть меню" data-aria-en-open="Close menu" data-aria-ru-open="Закрыть меню"><svg viewBox="0 0 20 14" aria-hidden="true"><path d="M1 2 H19 M1 7 H19 M1 12 H19"/></svg><span lang="en">Journal sections</span><span lang="ru">Разделы журнала</span></button>
+  <nav class="channels" id="site-nav" data-aria-en="Journal sections" data-aria-ru="Разделы журнала" aria-label="Journal sections">
+    <a href="../policy.html"><span class="ch">CH01</span><span lang="en">AI policy</span><span lang="ru">Политика ИИ</span></a>
+    <a href="../authors.html"><span class="ch">CH02</span><span lang="en">For authors</span><span lang="ru">Авторам</span></a>
+    <a href="../verification.html"><span class="ch">CH03</span><span lang="en">Verification</span><span lang="ru">Проверка</span></a>
+    <a href="../editors.html"><span class="ch">CH04</span><span lang="en">Editors</span><span lang="ru">Редакция</span></a>
+    <a href="../submit.html"><span class="ch">CH05</span><span lang="en">Submit</span><span lang="ru">Подача</span></a>
+    <a href="../data.html"><span class="ch">CH06</span><span lang="en">Data processing</span><span lang="ru">Обработка данных</span></a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language / Язык"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="ru" aria-pressed="false">RU</button></div>
+</header>
+<main class="doc" id="content">
+  <aside class="doc-rail"><div class="ch-big">CH02</div><details class="toc" open><summary>На этой странице</summary><ul><li><a href="#why"><span lang="en">Почему книгу легко выдумать</span><span lang="ru">Почему книгу легко выдумать</span></a></li><li><a href="#isbn"><span lang="en">ISBN и контрольная цифра</span><span lang="ru">ISBN и контрольная цифра</span></a></li><li><a href="#where"><span lang="en">Где проверить</span><span lang="ru">Где проверить</span></a></li><li><a href="#fields"><span lang="en">Что сверить</span><span lang="ru">Что сверить</span></a></li><li><a href="#edition"><span lang="en">Издания различаются</span><span lang="ru">Издания различаются</span></a></li><li><a href="#steps"><span lang="en">По шагам</span><span lang="ru">По шагам</span></a></li><li><a href="#more"><span lang="en">Похожие руководства</span><span lang="ru">Похожие руководства</span></a></li></ul></details></aside>
+  <article class="doc-body">
+<nav class="crumbs" aria-label="Навигационная цепочка"><a href="../index.html">JVAR</a><span aria-hidden="true">/</span><a href="index.html">Руководства</a></nav>
+<h1>Нейросеть сослалась на учебник или монографию: как проверить книгу, её ISBN и издание</h1>
+<p class="hint"><a href="check-book-cited-by-ai.html" hreflang="en" lang="en">Read in English</a></p>
+
+<p class="lede">«Иванов И. И. Технология пищевых производств : учебник. — М., 2015. — 384 с.» (условный пример). Чат-бот выдаёт такие ссылки в правильном с виду оформлении, иногда даже с ISBN. Ссылку на книгу легко сделать правдоподобной и трудно проверить на глаз — поэтому её нужно сверить с каталогом.</p>
+<p class="readmeta"><span>Чтение — 4 мин</span><span>Опубликовано <time datetime="2026-12-19">19 декабря 2026</time></span><span><a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></span></p>
+
+<h2 id="why">Почему книгу легко выдумать</h2>
+<p>У большинства книг, особенно российских учебников, DOI нет, и поиск по DOI не помогает. Чат-бот знает фамилии настоящих авторов в области и то, как обычно звучат названия, и может сложить из них несуществующую книгу: реальный автор, вероятное название, настоящее издательство, год, когда автор работал. А может изменить подробности настоящей книги: другой год, другое издание, не то число страниц.</p>
+
+<h2 id="isbn">ISBN и контрольная цифра</h2>
+<p>ISBN (международный стандартный книжный номер) из 13 цифр заканчивается контрольной цифрой. Чтобы её проверить, умножьте первые двенадцать цифр поочерёдно на 1 и на 3, начиная с 1, и сложите произведения. Контрольная цифра — это число, которое дополняет сумму до ближайшего кратного 10 (то есть 10 минус остаток от деления суммы на 10, а если остаток 0, то 0). Например, для 978-0-306-40615-? сумма равна 93, остаток 3, значит, контрольная цифра — 7. У старых книг ISBN из 10 цифр, и правило другое: все десять цифр вместе с контрольной умножают на 10, 9, … 1, и сумма должна делиться на 11; буква X на последнем месте означает 10.</p>
+<p>Неверная контрольная цифра значит, что номер набран с ошибкой или выдуман. Верная доказывает лишь, что номер правильно построен: он может принадлежать другой книге или никакой. Поэтому ISBN всегда ищут в каталоге. В печатной российской книге ISBN стоит на обороте титульного листа вместе с выходными сведениями.</p>
+
+<h2 id="where">Где проверить</h2>
+<div class="req">
+<div>Российские книги</div><div><a href="https://search.rsl.ru/">Электронный каталог Российской государственной библиотеки</a>: поиск по ISBN, названию или автору. РГБ и Российская национальная библиотека получают обязательный экземпляр российских изданий. Каталог РНБ (nlr.ru) не открылся для автоматического доступа, когда писалось это руководство; в обычном браузере им пользуются так же.</div>
+<div>Зарубежные книги</div><div><a href="https://search.worldcat.org/">WorldCat</a> — сводный каталог библиотек мира, который ведёт OCLC: поиск по ISBN или названию; в записи видны издания и библиотеки, где они есть.</div>
+<div>Издательство</div><div>Сайт и каталог самого издательства — там часто перечислены все издания учебника с ISBN и числом страниц. Каталог вашей вузовской библиотеки покажет, можно ли книгу получить.</div>
+</div>
+
+<h2 id="fields">Что сверить</h2>
+<div class="req">
+<div>Авторы</div><div>Все авторы или редактор, в верном порядке; «под редакцией» — не то же самое, что «автор».</div>
+<div>Название</div><div>Точное название и сведения о виде издания («учебник», «учебное пособие», «монография»).</div>
+<div>Издание</div><div>Номер издания и пометка «переработанное», «дополненное».</div>
+<div>Выходные данные</div><div>Город, издательство, год. Книга, переизданная другим издательством, — другое издание.</div>
+<div>Страницы</div><div>Общее число страниц, а для цитаты — страница, где она стоит.</div>
+</div>
+
+<h2 id="edition">Издания различаются</h2>
+<p>В новом издании учебника могут появиться новые главы, другие рисунки и другая нумерация страниц. Номер страницы из одного издания, приставленный к другому, никуда читателя не приведёт. Ссылайтесь на то издание, которое читали, и страницы указывайте по нему. Если вы взяли из книги факт, проверьте и то, что книга это говорит: чат-бот может приставить настоящую книгу к утверждению, которого в ней нет. См. <a href="proverka-tsitirovaniya-ii.html">говорит ли это источник</a>.</p>
+
+<h2 id="steps">По шагам</h2>
+<ol>
+<li>Если ISBN указан, проверьте контрольную цифру, затем найдите номер в каталоге.</li>
+<li>Поищите и по названию с автором: запись в каталоге должна совпасть по всем полям.</li>
+<li>Если ничего не нашлось, посмотрите другие работы автора: если похожей книги нет, не ссылайтесь на неё.</li>
+<li>Достаньте книгу (библиотека, издательство, электронная библиотека вуза) и прочитайте ту часть, на которую ссылаетесь.</li>
+<li>Оформляйте ссылку по записи в каталоге, а не по ответу чат-бота; см. <a href="oformlenie-spiska-literatury-gost-neyroset.html">оформление списка литературы по ГОСТ</a>.</li>
+</ol>
+<p>Проверка источников JVAR работает с DOI (<a href="../verification.html">как проверяются источники</a>); книга без DOI получает итог «требуется ручная проверка» — то есть ту проверку, что описана здесь. Как проверить статью без DOI — в руководстве <a href="ssylka-bez-doi-elibrary-kiberleninka.html">ссылка без DOI: eLIBRARY.ru и КиберЛенинка</a>.</p>
+
+<h2 id="more">Похожие руководства</h2>
+<ul><li><a href="ssylka-bez-doi-elibrary-kiberleninka.html">Нейросеть дала ссылку на российскую статью без DOI: как проверить её в eLIBRARY.ru и КиберЛенинке</a></li><li><a href="vydumannye-istochniki-chatgpt.html">Как проверить, не выдумал ли ChatGPT источник</a></li><li><a href="oformlenie-spiska-literatury-gost-neyroset.html">Оформление списка литературы по ГОСТ с помощью нейросети: что она делает хорошо и что портит</a></li><li><a href="proverka-ssylki-na-dissertatsiyu.html">Нейросеть сослалась на диссертацию: как проверить, что она существует</a></li><li><a href="proverka-tsitirovaniya-ii.html">Говорит ли это источник: проверка цитирования в тексте от ИИ</a></li></ul>
+<p><a href="index.html">Все руководства</a></p>
+
+  </article>
+</main>
+<footer class="foot">
+  <span><span lang="en">JVAR is preparing its first issue. Founding organisation, ISSN and editorial board are in preparation.</span><span lang="ru">JVAR готовится к первому выпуску. Учредитель, ISSN и редколлегия в подготовке.</span></span>
+  <span><a href="../publishing.html"><span lang="en">Publishing policy</span><span lang="ru">Издательская политика</span></a> · <a href="../teachers.html"><span lang="en">For teachers</span><span lang="ru">Преподавателям</span></a> · <a href="../guides/"><span lang="en">Guides</span><span lang="ru">Руководства</span></a> · <span lang="en"><a href="../faq.html">Questions</a></span><span lang="ru"><a href="../voprosy.html">Вопросы</a></span> · <a href="https://github.com/roman-shmyrev/jvar/issues"><span lang="en">Report a problem</span><span lang="ru">Сообщить об ошибке</span></a> · <span lang="en">Content CC BY 4.0</span><span lang="ru">Материалы CC BY 4.0</span></span>
+</footer>
+</body>
+</html>

@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en" data-lang="en" data-content-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Microsoft Copilot in research work: checking edits in Word and formulas in Excel — JVAR</title>
+<meta name="title-en" content="Microsoft Copilot in research work: checking edits in Word and formulas in Excel — JVAR">
+<meta name="title-ru" content="Microsoft Copilot in research work: checking edits in Word and formulas in Excel — JVAR">
+<meta name="description" content="Copilot is Microsoft's chatbot and, where an organisation enables it, an assistant inside Word and Excel. When it “improves” a manuscript it can change numbers, units and references; when it writes a formula it can pick the wrong range. How to compare versions, test formulas and find out which data terms apply.">
+<link rel="canonical" href="https://jvar.hornadamx.com/guides/copilot-for-research.html">
+<meta property="og:site_name" content="JVAR — Journal of Verified AI Research">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jvar.hornadamx.com/guides/copilot-for-research.html">
+<meta property="og:title" content="Microsoft Copilot in research work: checking edits in Word and formulas in Excel — JVAR">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://jvar.hornadamx.com/assets/og-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="JVAR, Journal of Verified AI Research: a verification report with each reference and calculation marked">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Copilot is Microsoft&#x27;s chatbot and, where an organisation enables it, an assistant inside Word and Excel. When it “improves” a manuscript it can change numbers, units and references; when it writes a formula it can pick the wrong range. How to compare versions, test formulas and find out which data terms apply.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/jvar.css?v=0.6.15">
+<script src="../assets/jvar.js?v=0.6.15" defer></script>
+<link rel="alternate" hreflang="en" href="https://jvar.hornadamx.com/guides/copilot-for-research.html">
+<link rel="alternate" hreflang="ru" href="https://jvar.hornadamx.com/guides/copilot-v-nauchnoy-rabote.html">
+<link rel="alternate" hreflang="x-default" href="https://jvar.hornadamx.com/guides/copilot-for-research.html">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Microsoft Copilot in research work: checking edits in Word and formulas in Excel", "description": "Copilot is Microsoft's chatbot and, where an organisation enables it, an assistant inside Word and Excel. When it “improves” a manuscript it can change numbers, units and references; when it writes a formula it can pick the wrong range. How to compare versions, test formulas and find out which data terms apply.", "inLanguage": "en", "datePublished": "2026-12-19", "dateModified": "2026-12-19", "url": "https://jvar.hornadamx.com/guides/copilot-for-research.html", "isAccessibleForFree": true, "license": "https://creativecommons.org/licenses/by/4.0/", "publisher": {"@type": "Organization", "name": "JVAR — Journal of Verified AI Research", "url": "https://jvar.hornadamx.com/"}}</script>
+<script>window.goatcounter={path:function(){return location.pathname}}</script>
+<script data-goatcounter="https://jvar.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<a class="skip" href="#content"><span lang="en">Skip to content</span><span lang="ru">Перейти к содержанию</span></a>
+<header class="chart-head">
+  <a class="brand" href="../index.html"><span class="brand-mark">JVAR</span><span class="brand-name"><span lang="en">Journal of Verified AI Research</span><span lang="ru">Журнал проверенных ИИ-исследований</span></span></a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-aria-en="Open menu" data-aria-ru="Открыть меню" data-aria-en-open="Close menu" data-aria-ru-open="Закрыть меню"><svg viewBox="0 0 20 14" aria-hidden="true"><path d="M1 2 H19 M1 7 H19 M1 12 H19"/></svg><span lang="en">Journal sections</span><span lang="ru">Разделы журнала</span></button>
+  <nav class="channels" id="site-nav" data-aria-en="Journal sections" data-aria-ru="Разделы журнала" aria-label="Journal sections">
+    <a href="../policy.html"><span class="ch">CH01</span><span lang="en">AI policy</span><span lang="ru">Политика ИИ</span></a>
+    <a href="../authors.html"><span class="ch">CH02</span><span lang="en">For authors</span><span lang="ru">Авторам</span></a>
+    <a href="../verification.html"><span class="ch">CH03</span><span lang="en">Verification</span><span lang="ru">Проверка</span></a>
+    <a href="../editors.html"><span class="ch">CH04</span><span lang="en">Editors</span><span lang="ru">Редакция</span></a>
+    <a href="../submit.html"><span class="ch">CH05</span><span lang="en">Submit</span><span lang="ru">Подача</span></a>
+    <a href="../data.html"><span class="ch">CH06</span><span lang="en">Data processing</span><span lang="ru">Обработка данных</span></a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language / Язык"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="ru" aria-pressed="false">RU</button></div>
+</header>
+<main class="doc" id="content">
+  <aside class="doc-rail"><div class="ch-big">CH02</div><details class="toc" open><summary>On this page</summary><ul><li><a href="#what"><span lang="en">Two kinds of Copilot</span><span lang="ru">Two kinds of Copilot</span></a></li><li><a href="#word"><span lang="en">Edits in Word</span><span lang="ru">Edits in Word</span></a></li><li><a href="#excel"><span lang="en">Formulas in Excel</span><span lang="ru">Formulas in Excel</span></a></li><li><a href="#chat"><span lang="en">The chat</span><span lang="ru">The chat</span></a></li><li><a href="#disclose"><span lang="en">How to disclose</span><span lang="ru">How to disclose</span></a></li><li><a href="#data"><span lang="en">Data and accounts</span><span lang="ru">Data and accounts</span></a></li><li><a href="#more"><span lang="en">Related guides</span><span lang="ru">Related guides</span></a></li></ul></details></aside>
+  <article class="doc-body">
+<nav class="crumbs" aria-label="Breadcrumbs"><a href="../index.html">JVAR</a><span aria-hidden="true">/</span><a href="index.html">Guides</a></nav>
+<h1>Microsoft Copilot in research work: checking edits in Word and formulas in Excel</h1>
+<p class="hint"><a href="copilot-v-nauchnoy-rabote.html" hreflang="ru" lang="ru">Читать по-русски</a></p>
+
+<p class="lede">The name Copilot covers Microsoft's chatbot and an assistant inside Word, Excel and other Microsoft programs. In research work the second matters most, because it edits the very files you submit: the manuscript and the calculation table.</p>
+<p class="readmeta"><span>4 min read</span><span>Published <time datetime="2026-12-19">19 December 2026</time></span><span><a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></span></p>
+
+<h2 id="what">Two kinds of Copilot</h2>
+<ul>
+<li><strong>The chat.</strong> A chatbot like others, with web search. Everything in <a href="chatgpt-for-research.html">ChatGPT in research work</a> applies: it can invent references and get numbers wrong.</li>
+<li><strong>Copilot in Word and Excel.</strong> Whether it is available, and what it can do, depends on the licence, the account and the organisation's settings, and changes over time; check the current Microsoft help.</li>
+</ul>
+<p>This site has not measured how often Copilot makes mistakes and does not compare it with other models.</p>
+
+<h2 id="word">Edits in Word</h2>
+<p>When asked to shorten, rewrite or “improve” a passage, a language model rewrites it as a whole. Along with the style it can change:</p>
+<ul>
+<li>numbers and their precision (0.052 becomes 0.05, “about 5%” becomes “5%”);</li>
+<li>units and symbols (kJ/mol and J/mol, °C and K, mg/100 g and mg/g);</li>
+<li>hedges (“may indicate” becomes “shows”);</li>
+<li>references: an author–year citation moved to another sentence, merged or dropped.</li>
+</ul>
+<p>Do not read the new text alone; compare it with the old one. Keep a copy of the file before the edit, then use Word's own comparison: on the Review tab choose Compare and select the original and the revised document. Word builds a third document with all differences marked and leaves both files unchanged; see Microsoft's help on <a href="https://support.microsoft.com/en-us/office/compare-and-merge-two-versions-of-a-document-f5059749-a797-4db7-a8fb-b3b27eb8b87e">comparing two versions of a document</a> (menu names may differ between versions of Word). Go through every marked number, unit and citation. The same applies to translation; see <a href="translate-paper-with-ai.html">translating a paper with AI</a>.</p>
+
+<h2 id="excel">Formulas in Excel</h2>
+<p>A formula written by AI is easier to check than a number in a chat, because you can test it. Check:</p>
+<ol>
+<li><strong>The range.</strong> Does it cover all rows, without the header and without the totals row? A range that stops one row short gives a plausible wrong answer.</li>
+<li><strong>Absolute and relative references.</strong> When the formula is filled down, constants (a temperature, a gas constant, a mass) must stay fixed: $B$1, not B1.</li>
+<li><strong>Units inside the formula.</strong> Degrees Celsius versus kelvin in an Arrhenius term, per cent versus a fraction, J versus kJ; see <a href="activation-energy-units.html">activation energy: units and common errors</a>.</li>
+<li><strong>The function itself.</strong> Sample or population standard deviation, one- or two-tailed test, natural or decimal logarithm.</li>
+<li><strong>A known answer.</strong> Put in values for which you know the result — a textbook example or a hand calculation — and see whether the formula returns it.</li>
+</ol>
+<p>More on this in <a href="check-spreadsheet-calculations.html">how to check the spreadsheet calculations behind a paper</a> and <a href="recalculate-p-value-excel.html">recalculating a p-value in Excel</a>.</p>
+
+<h2 id="chat">The chat</h2>
+<p>If the chat answer shows links, open them and find the sentence; a link is not a confirmation. Look every reference up by DOI or title; the free <a href="../verification.html">reference check</a> on this site looks DOIs up in registries and reports a DOI not found there as not found, not as fake.</p>
+
+<h2 id="disclose">How to disclose</h2>
+<p>Name the tool as Microsoft shows it, where it was used (chat, Word, Excel), the dates, what it did and how you checked it. An example: “Microsoft Copilot in Word was used on 8 December 2026 to shorten the discussion; the author compared the edited text with the original using Word's document comparison and restored two changed values. Excel formulas suggested by Copilot were tested on the worked example from the cited textbook.” JVAR's <a href="../policy.html">AI policy</a> asks for the name and version of every tool, its role, and what the author verified personally, and the calculation files are submitted with the paper; see <a href="ai-use-statement.html">how to write an AI-use statement</a>.</p>
+
+<h2 id="data">Data and accounts</h2>
+<p>Microsoft's <a href="https://support.microsoft.com/en-us/topic/privacy-faq-for-microsoft-copilot-27b3a435-8dc9-4b55-9a4b-58eeb9647a7f">privacy FAQ for Copilot</a> describes a setting that lets a user with a personal account stop conversations being used for model training, and treats organisational work or school accounts separately. If you use Copilot through a university or company account, the terms are set by the organisation's agreement and settings; ask your IT department before putting unpublished data, a manuscript under review or students' papers into it. See <a href="unpublished-work-in-chatbots.html">what is safe to paste into a chatbot</a>.</p>
+
+<h2 id="more">Related guides</h2>
+<ul><li><a href="check-spreadsheet-calculations.html">How to check the spreadsheet calculations behind a paper</a></li><li><a href="translate-paper-with-ai.html">Translating a research paper with AI: how not to change the meaning</a></li><li><a href="verify-chatgpt-calculations.html">Can you trust ChatGPT&#x27;s calculations? How to check numbers and code from AI</a></li><li><a href="ai-use-statement.html">How to write an AI-use statement for a research paper</a></li><li><a href="unpublished-work-in-chatbots.html">Unpublished work in a chatbot: what is safe to paste and what is not</a></li></ul>
+<p><a href="index.html">All guides</a></p>
+
+  </article>
+</main>
+<footer class="foot">
+  <span><span lang="en">JVAR is preparing its first issue. Founding organisation, ISSN and editorial board are in preparation.</span><span lang="ru">JVAR готовится к первому выпуску. Учредитель, ISSN и редколлегия в подготовке.</span></span>
+  <span><a href="../publishing.html"><span lang="en">Publishing policy</span><span lang="ru">Издательская политика</span></a> · <a href="../teachers.html"><span lang="en">For teachers</span><span lang="ru">Преподавателям</span></a> · <a href="../guides/"><span lang="en">Guides</span><span lang="ru">Руководства</span></a> · <span lang="en"><a href="../faq.html">Questions</a></span><span lang="ru"><a href="../voprosy.html">Вопросы</a></span> · <a href="https://github.com/roman-shmyrev/jvar/issues"><span lang="en">Report a problem</span><span lang="ru">Сообщить об ошибке</span></a> · <span lang="en">Content CC BY 4.0</span><span lang="ru">Материалы CC BY 4.0</span></span>
+</footer>
+</body>
+</html>
