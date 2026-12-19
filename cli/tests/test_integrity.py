@@ -263,3 +263,12 @@ def test_differs_says_how_far():
     assert "opposite sign" in notes[1][0] and "знак противоположный" in notes[1][1]
     assert "off by 11 %" in notes[2][0]
     assert "off by 10 times" in notes[3][0] and "в 10 раз" in notes[3][1]
+
+
+def test_quote_with_cielab_star_before_a_full_stop():
+    """0.6.60: "ΔE*." in the text and a quote ending in "ΔE*" (end-to-end editorial trial, 18.12.2026)."""
+    from jvar_verify import evidence
+    text = "the zero- level kinetic model best fit the change in a* and ΔE*. The multi-response kinetics"
+    assert evidence.quote_found("the zero- level kinetic model best fit the change in a* and ΔE*", text)
+    assert evidence.quote_found("best fit the change in **a*** and ΔE*", text)
+    assert not evidence.quote_found("best fit the change in L* and ΔE*", text)

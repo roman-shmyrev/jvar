@@ -84,3 +84,19 @@ def test_pdf_blocks_carried_over_a_page_are_joined():
     assert not _continues(long.strip(), "2 Методы оценки пожарного риска и результаты расчёта для здания", True)
     assert _continues("ГЛАВА 2. МЕТОДЫ ОЦЕНКИ ПОЖАРНОГО РИСКА И РЕЗУЛЬТАТЫ", "РАСЧЁТА ДЛЯ ЗДАНИЯ", False)
     assert not _continues("Введение ........ 3", "глава", False)
+
+
+def test_heading_in_one_pdf_block_with_its_paragraph():
+    """0.6.60: Word puts a heading and its paragraph in one PDF block; the reference list and the
+    AI-use statement were not found in a PDF saved from Word (end-to-end editorial trial, 18.12.2026)."""
+    from jvar_verify.extract import _split_block
+    body, bold = ("Cambria", 11.0), ("Calibri-Bold", 13.0)
+    assert _split_block([("Список литературы ", bold), ("Labuza TP, Riboh D (1982) Theory and ", body),
+                         ("application of Arrhenius kinetics.", body)]) == [
+        "Список литературы ", "Labuza TP, Riboh D (1982) Theory and  application of Arrhenius kinetics."]
+    # a bold word or a formula inside a paragraph does not split it; a line without letters is glued
+    assert len(_split_block([("Текст абзаца продолжается", body), ("12,5 ± 0,3", None), ("и дальше.", body)])) == 1
+    assert len(_split_block([("Обычный текст", body), ("Cambria Math строка", ("CambriaMath", 11.0)),
+                             ("конец абзаца.", body)])) == 1
+    # one style only
+    assert _split_block([("Одна строка", body)]) == ["Одна строка"]

@@ -2,6 +2,19 @@
 
 All notable changes to jvar-verify. Dates are UTC.
 
+## 0.6.60 — 2026-12-18
+
+Found in an end-to-end editorial trial: two manuscripts saved as PDF (a published paper, and the Russian test manuscript saved from Word), each reviewed twice by separate Claude stand-ins that saw only `--print-review-prompt` (not the API), and the report built with `--ai-review-file`.
+
+### Fixed
+- PDF (`extract`, the command line): Word puts a heading and the paragraph under it into one block, which was read as one paragraph ("Список литературы Labuza TP …"). The section search then missed the reference list, the AI-use statement and most other sections of a PDF saved from Word, and the report said "reference list not found" and "AI-use statement not found" for a manuscript that has both. A run of lines in bold or in a larger size than the rest of the block, up to 200 characters, is now a paragraph of its own. The teachers' page read the same PDFs correctly already (it splits on the font).
+- AI review: a quote ending in a CIELAB name ("… a* and ΔE*") was reported as not found when the text has "ΔE*." — the markdown clean-up dropped a lone "*" before a full stop in the text but not at the end of the quote. Markdown marks are now removed alike from both.
+
+### Checked
+- 36 PDFs on the editor's disk (published papers, preprints, Russian journals, a pilot handout), before and after: no section lost in any; 51 sections found that were not (introduction, methods, conclusions, AI-use statements, author contributions).
+- All 27 saved AI reviews (synthetic manuscripts, the three published papers, these trials): every quote found except the one that quotes the planted hidden text.
+- The trial itself: the Russian manuscript, both reviews found all six planted errors, every quote found, both recalculations that disagree show the gap (9.7 % and 11 %). The published paper: both reviews repeated the main known findings (no AI-use statement, outside the scope, references that do not support the statements, the inverted reading of a low activation energy, rate ratios taken from a rejected model); the buffer pH (5.1 by its composition, 6.5 stated) was found by neither, so in all runs since 0.6.58 it was found once in five. A single review misses such findings; two reviews make it likelier, and the editor reading the methods remains necessary.
+
 ## 0.6.59 — 2026-12-18
 
 AI review: a recalculation that differs says how far it is from the printed value.

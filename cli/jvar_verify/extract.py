@@ -156,24 +156,78 @@ def _from_pdf(path: Path) -> Manuscript:
     lines: list[str] = []
     for page in doc:
         first = True
-        for block in page.get_text("blocks"):
-            if block[6] != 0:                      # an image block
+        for block in page.get_text("dict")["blocks"]:
+            if block.get("type", 0) != 0:          # an image block
                 continue
-            txt = re.sub(r"\s+", " ", block[4]).strip()
-            # drop bare line numbers / page numbers
-            if not txt or re.fullmatch(r"[\d\s\-–—]+", txt):
-                continue
-            if lines and _continues(lines[-1], txt, first):
-                prev = lines[-1]
-                lines[-1] = (prev[:-1] + txt if re.search(r"[A-Za-zА-Яа-яЁё]-$", prev) and txt[:1].islower()
-                             else prev + " " + txt)
-            else:
-                lines.append(txt)
-            first = False
+            rows = [("".join(sp["text"] for sp in ln["spans"]), _style(ln["spans"])) for ln in block["lines"]]
+            for part in _split_block(rows):
+                txt = re.sub(r"\s+", " ", part).strip()
+                # drop bare line numbers / page numbers
+                if not txt or re.fullmatch(r"[\d\s\-–—]+", txt):
+                    continue
+                if lines and _continues(lines[-1], txt, first):
+                    prev = lines[-1]
+                    lines[-1] = (prev[:-1] + txt if re.search(r"[A-Za-zА-Яа-яЁё]-$", prev) and txt[:1].islower()
+                                 else prev + " " + txt)
+                else:
+                    lines.append(txt)
+                first = False
     return Manuscript(path, lines)
 
 
 _END = re.compile(r"[.!?:;»\")]$")
+
+
+def _style(spans: list) -> tuple[str, float] | None:
+    """The font and size of most letters on a line; None when the line has no letters."""
+    count: dict[tuple[str, float], int] = {}
+    for sp in spans:
+        n = len(re.sub(r"[^A-Za-zА-Яа-яЁё]", "", sp.get("text", "")))
+        if n:
+            key = (sp.get("font", ""), round(float(sp.get("size", 0)), 1))
+            count[key] = count.get(key, 0) + n
+    return max(count, key=count.get) if count else None
+
+
+def _split_block(rows: list[tuple[str, tuple[str, float] | None]]) -> list[str]:
+    """Split a PDF block where a heading sits on top of its paragraph.
+
+    Word often puts a heading and the paragraph under it into one block; read as one
+    line, "Список литературы Labuza TP …" hid the reference list and the AI-use
+    statement from the section search (18.12.2026). A run of lines in bold or in a
+    larger size than the rest of the block, at most 200 characters, is a paragraph of
+    its own; everything else in the block stays together.
+    """
+    runs: list[list] = []                      # [style, [texts]]
+    for text, style in rows:
+        if not text.strip():
+            continue
+        if runs and (style is None or runs[-1][0] is None or style == runs[-1][0]):
+            runs[-1][1].append(text)
+            runs[-1][0] = runs[-1][0] or style
+        else:
+            runs.append([style, [text]])
+    if len(runs) < 2:
+        return [" ".join(t for r in runs for t in r[1])]
+    body = min(r[0][1] for r in runs if r[0])
+
+    def heading(r) -> bool:
+        font, size = r[0] or ("", body)
+        return len(" ".join(r[1])) <= 200 and (size > body + 0.5 or bool(re.search(r"bold|black|heavy|semibold", font, re.I)))
+
+    parts: list[str] = []
+    glue = False                               # may the next run join the last part?
+    for r in runs:
+        text = " ".join(r[1])
+        if heading(r):
+            parts.append(text)
+            glue = False
+        elif glue:
+            parts[-1] += " " + text
+        else:
+            parts.append(text)
+            glue = True
+    return parts
 
 
 def _continues(prev: str, txt: str, page_start: bool) -> bool:

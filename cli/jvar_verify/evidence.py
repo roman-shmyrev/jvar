@@ -22,7 +22,9 @@ _DASH = str.maketrans({"–": "-", "—": "-", "−": "-", "‑": "-", "“": '"
 
 def _norm(s: str) -> str:
     s = lookalike.fold(s).translate(_DASH).lower()
-    s = re.sub(r"[*_`]{1,3}(?=\S)|(?<=\S)[*_`]{2,3}", "", s)
+    # markdown marks go on both sides alike; a lone "*" in CIELAB names (a*, ΔE*) was dropped
+    # in the text before a full stop but kept at the end of a quote (18.12.2026)
+    s = re.sub(r"[*_`]", "", s)
     return re.sub(r"[\s|]+", "", s).replace('"', "").replace("'", "")
 
 
