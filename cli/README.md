@@ -6,6 +6,7 @@ What it checks:
 
 - **References.** Finds the DOI in each entry, looks it up in Crossref, then in the DOI system and DataCite, and compares the title, first author and year. A DOI that Crossref does not have is never reported as non-existent. A missing field is not a discrepancy; a field that could not be read reliably sends the entry to manual check.
 - **In-text citations.** Every citation must match an entry in the list, and every entry must be cited.
+- **Reported numbers.** Recalculates p-values from the test statistics and degrees of freedom printed in the text, adds up the totals in tables, and refits activation energies from printed rate constants. With the `calc` extra it recalculates attached Excel workbooks. What cannot be recalculated goes to manual check.
 - **Disclosure and structure.** Presence of the AI-use statement and required sections. Presence is not proof of completeness: these items always say that a manual check is required.
 
 What it does not check: co-authors, journal, volume and pages; the scientific content of the work.
