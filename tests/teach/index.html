@@ -8,12 +8,12 @@
 <p id="sum">Идёт проверка…</p>
 <ul id="res"></ul>
 <pre id="log"></pre>
-<script src="../../assets/teach.js?v=0.6.16"></script>
+<script src="../../assets/teach.js?v=0.6.17"></script>
 <script>
 const log = (...a) => { document.getElementById("log").textContent += a.join(" ") + "\n"; };
 const sent = [], res = [], t0 = performance.now(), got = {};
 const check = (name, ok, detail) => { res.push(ok); document.getElementById("res").insertAdjacentHTML("beforeend", `<li class="${ok ? "ok" : "no"}">${ok ? "пройден" : "НЕ пройден"}: ${name}${ok ? "" : " — " + detail}</li>`); };
-const w = new Worker("../../assets/teach-worker.js?v=0.6.16", { type: "module" });
+const w = new Worker("../../assets/teach-worker.js?v=0.6.17", { type: "module" });
 const names = ["ivanov", "petrov", "sidorova"];
 w.onmessage = async (e) => {
   const m = e.data, t = ((performance.now() - t0) / 1000).toFixed(1) + " с";
@@ -50,6 +50,11 @@ w.onmessage = async (e) => {
     check("PDF: те же следы чат-бота, что в Word", JSON.stringify(bp.ai_signs.map((s) => s.kind)) === JSON.stringify(b.ai_signs.map((s) => s.kind)), JSON.stringify(bp.ai_signs.map((s) => s.kind)));
     check("PDF: те же заголовки, что в Word", JSON.stringify(bp.composition.headings) === JSON.stringify(b.composition.headings), JSON.stringify(bp.composition.headings));
     check("PDF: название работы", bp.title === b.title && sp.title === c.title, `${bp.title} | ${sp.title}`);
+    // a broken font map of a PDF: the same cases as verify/tests/test_pdffont.py
+    const T0 = "ВВЕДЕНИЕ. Сушка яблок при разных температурах меняет цвет и вкус. Объём воды определяли высушиванием; ещё три пробы оставили. ".repeat(8);
+    const shift = (t, d, yo) => Array.from(t, (ch) => yo[ch] ? String.fromCharCode(yo[ch]) : /[А-я]/.test(ch) ? String.fromCharCode(ch.charCodeAt(0) - d) : ch).join("");
+    const bad1 = shift(T0, 0x1D6, { "Ё": 0x22C, "ё": 0x27A }), bad2 = shift(T0, 0x3C, { "Ё": 0x3C6, "ё": 0x414 }), U = window.JVARTeach.unshift;
+    check("PDF со сдвинутыми буквами восстановлен, обычный русский и английский текст не тронут", [bad1, bad2].every((x) => U(x) && U(x)(x) === T0 && U(T0 + x)(T0 + x) === T0 + T0) && U(T0) === null && U("Drying of apples, β-carotene. ".repeat(30)) === null, String(U(bad1) && U(bad1)(bad1)).slice(0, 80));
     w.postMessage({ type: "open", key: "ivanov", keys: names, common: [] });
   }
   if (m.type === "open" && m.ask) {   // made-up answers: the sources are not asked in this test

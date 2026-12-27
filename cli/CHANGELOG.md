@@ -2,6 +2,29 @@
 
 All notable changes to jvar-verify. Dates are UTC.
 
+## 0.6.61 — 2026-12-26
+
+The style estimate ("reads like AI") has a new model, and Russian PDFs with a broken font map are read.
+
+### Changed
+- Style estimate: the model is trained on 739 theses of 2016-2021 by people (was 57), introductions of journal articles and 342 AI passages of theses. The features are the same; the asset and the figures shown on the page are new. The rule for shipping was written before any figure was seen (`detector/README.md`). Shipped model of 0.6.60 -> this one, on texts neither had seen:
+  - share of AI text in mixed works of 4,000 words (123 theses, 738 works): mean error 6.9 -> 3.6 points, within 10 points 72 % -> 92 %;
+  - 36 AI thesis sections on new topics, by three Claude models: 88 % -> 97 % of the text marked;
+  - 18 AI passages told to imitate a given student (Claude Haiku and Sonnet): 48 % -> 71 % (Sonnet 11 % -> 44 %);
+  - 123 theses by people: 0.87 % -> 0.93 % of words; with 148 more, seen before, 0.8 % of the words of 271 theses, none at 15 %, the highest 11 %;
+  - 273 pieces of journal introductions: 3.3 % -> 2.0 % of words; the 227 pieces used before: 1.3 % -> 1.7 %.
+- An earlier candidate of the same day, without introductions in its training, failed one condition of the rule (introductions marked 2.9 %) and was not shipped.
+
+### Not tested
+- AI text rewritten by a person by hand; chatbots other than Claude on the new test sets; works of 1,200 words are less exact (mean error 5 points, within 10 points 82 %).
+
+### Fixed
+- PDF with a broken font map (`pdffont.py`; the same rule on the page for teachers, `teach.js`): such a file looks right on screen, but every Russian letter of its text layer is shifted by the same number ("ȼȼȿȾȿɇɂȿ" for "ВВЕДЕНИЕ"). The letters are now put back. Before, no reference list, no AI-use statement, no matching passages and no style estimate came out of such a file ("only Russian text").
+
+### Checked
+- One such thesis of 2019 on the page, before and after: 0 sources and no style estimate; now 49 sources, a style estimate, and 53 words with Latin letters put in place of Russian ones, which had been hidden.
+- The rule leaves alone ordinary Russian, Ukrainian, Greek, English with Greek symbols, and phonetic transcription (`tests/test_pdffont.py`).
+
 ## 0.6.60 — 2026-12-18
 
 Found in an end-to-end editorial trial: two manuscripts saved as PDF (a published paper, and the Russian test manuscript saved from Word), each reviewed twice by separate Claude stand-ins that saw only `--print-review-prompt` (not the API), and the report built with `--ai-review-file`.

@@ -6,8 +6,8 @@ words above a fixed threshold. Features: sentence and word statistics, endings, 
 of words reduced to their endings, sentence openings (all hashed). Punctuation marks are not a feature block of
 their own: they give away how a file was made (PDF, Word), not who wrote it.
 
-Trained in detector/ (README there) on Russian abstracts of 2012-2021 and half of 113 graduation theses of
-2016-2017 (people), and on texts of Claude, YandexGPT, GigaChat and an OpenAI model (AI). Every figure in ERRORS was
+Trained in detector/ (README there) on Russian abstracts of 2012-2021, introductions of articles of 2016-2021 and
+739 graduation theses of 2016-2021 (people), and on texts of Claude, YandexGPT, GigaChat and an OpenAI model (AI). Every figure in ERRORS was
 measured on works, topics and requests the shipped model has not seen; it was not retrained afterwards.
 
 What it cannot do: text of a person and an AI alternating sentence by sentence is overestimated; AI text rewritten
@@ -127,21 +127,21 @@ WINDOW = 150         # words per scored window
 STEP = 50
 MIN_WORDS = 120
 
-# measured by detector/measure.py with this very model on data it has not seen (detector/report2.json)
+# measured by detector/judge6.py and short6.py with this very model on data it has not seen (detector/report6.json)
 ERRORS = {
-    "human_words_marked": 0.008,             # 148 theses of 2016-2017: 56 food/biology/chemistry, 92 of ten other fields
-    "human_works_over_15": 0,                # of the same 148; the highest share 14 %
-    "human_introductions_marked": 0.014,     # 215 pieces of journal introductions; 5 of them at 15 % or more
-    "mixed_error_points": 3.0,               # mean |shown - true|, 336 works of up to 4,000 words with 0-100 % AI text
-    "mixed_within_10_points": 0.95,
-    "mixed_short_error_points": 4.7,         # the same, works of 1,200 words
-    "mixed_other_fields_error_points": 7.4,  # 552 works in economics, law, teaching, engineering...: shown too low
-    "mixed_other_fields_within_15_points": 0.90,
-    "ai_thesis_text_marked": 0.98,           # 54 sections by Claude models, new topics and requests
-    "ai_other_fields_text_marked": 0.87,     # 16 sections on economics, law, teaching, history
-    "ai_imitating_a_student_marked": 0.45,   # 12 passages by the strongest model told to copy a given student
+    "human_words_marked": 0.008,             # 271 theses of 2016-2021: 117 food/biology/chemistry, 154 of other fields
+    "human_works_over_15": 0,                # of the same 271; the highest share 11 %
+    "human_introductions_marked": 0.019,     # 500 pieces of journal introductions; 15 of them at 15 % or more
+    "mixed_error_points": 3.5,               # mean |shown - true|, 366 works of up to 4,000 words with 0-100 % AI text
+    "mixed_within_10_points": 0.92,
+    "mixed_short_error_points": 5.2,         # works of 1,200 words, all fields
+    "mixed_other_fields_error_points": 3.6,  # 372 works in economics, law, teaching, engineering...
+    "mixed_other_fields_within_15_points": 0.99,
+    "ai_thesis_text_marked": 0.97,           # 36 sections by three Claude models, new topics, all fields
+    "ai_other_fields_text_marked": 0.95,     # 18 of these 36 sections: law, accounting, teaching, literature, engineering
+    "ai_imitating_a_student_marked": 0.71,   # 18 passages by Claude Haiku (98 %) and Sonnet (44 %) told to copy a student
 }
-MARGIN = 0.15        # 99 % of the mixed works of the training fields and 90 % of other fields were within it
+MARGIN = 0.15        # 99 % of the mixed works were within it
 
 
 def _model() -> dict:

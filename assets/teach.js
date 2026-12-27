@@ -102,6 +102,25 @@
   }
 
   // ------------------------------------------------------------------ PDF: text layer read with pdf.js, paragraphs rebuilt
+  // a broken font map: every Russian letter shifted by the same number ("ȼȼȿȾȿɇɂȿ" for "ВВЕДЕНИЕ"); the same rule as
+  // verify/jvar_verify/pdffont.py, change both. Returns a function that puts the letters back, or null.
+  function unshift(text) {
+    const letters = (text.match(/\p{L}/gu) || []).length;
+    for (const [d, lo, hi, extra] of [[0x1D6, 0x23A, 0x27A, { 0x22C: "Ё", 0x27A: "ё" }], [0x3C, 0x3D4, 0x414, { 0x3C6: "Ё", 0x414: "ё" }]]) {
+      let n = 0, all = 0, common = 0;
+      for (const ch of text) {
+        const c = ch.codePointAt(0);
+        if (c < lo || c >= hi) continue;
+        all++;
+        if (c < 0x400) n++;
+        if ("оеаинтОЕАИНТ".includes(String.fromCharCode(c + d))) common++;
+      }
+      if (n < 200 || n < 0.05 * letters || common <= 0.35 * all) continue;
+      const put = (w) => Array.from(w, (ch) => { const c = ch.codePointAt(0); return extra[c] || (c >= lo && c < hi ? String.fromCharCode(c + d) : ch); }).join("");
+      return hi < 0x400 ? put : (t) => t.replace(/[\p{L}\u03F6]+/gu, (w) => /[Ж-я]/.test(w) ? w : put(w));
+    }
+    return null;
+  }
   async function pdfText(file) {
     const letters = (t) => (t.match(/[A-Za-zА-Яа-яЁё]/g) || []).length;
     const pdfjs = await import(PDFJS + "pdf.min.mjs");
@@ -110,8 +129,11 @@
     const paras = [];
     let cur = "", prev = null, chars = 0;
     const end = () => { if (cur.trim()) paras.push(cur.trim()); cur = ""; };
-    for (let n = 1; n <= doc.numPages; n++) {
-      const tc = await (await doc.getPage(n)).getTextContent();
+    const pages = [];
+    for (let n = 1; n <= doc.numPages; n++) pages.push(await (await doc.getPage(n)).getTextContent());
+    const fix = unshift(pages.map((p) => p.items.map((it) => it.str || "").join("")).join(""));
+    if (fix) for (const p of pages) for (const it of p.items) if (it.str) it.str = fix(it.str);
+    for (const tc of pages) {
       // lines: items on one baseline
       const lines = [];
       for (const it of tc.items) {
@@ -585,8 +607,8 @@
       sty = `<p><strong>${L(`AI-like style: ${approx(st.share)}`, `Похоже на ИИ по стилю: ${approx(st.share)}`)}</strong> ${L(`of the text (${st.flagged_words} of ${st.words} words)${st.share >= 0.15 ? `, probably between ${Math.round(st.range[0] * 100)} and ${Math.round(st.range[1] * 100)} %` : ""}.`, `текста (${st.flagged_words} из ${st.words} слов)${st.share >= 0.15 ? `, вероятнее всего от ${Math.round(st.range[0] * 100)} до ${Math.round(st.range[1] * 100)} %` : ""}.`)} ${lvl}</p>`
         + (fl.length ? `<details class="t-more" id="t-${w.key}-sty"><summary>${L(`Pieces that read like AI (${fl.length})`, `Фрагменты, похожие на текст ИИ (${fl.length})`)}</summary>${fl.map((f) => `${f.paragraph != null ? `<p class="t-where">${at(f)}</p>` : ""}<blockquote>${esc(f.text)}</blockquote>`).join("")}</details>` : "") + byPart(st);
     }
-    const how = L("How the style estimate is made: a small model compares the style of the text, 150 words at a time, with texts by people (abstracts of Russian articles published before 2022 and theses of 2016–2017) and by AI (Claude, ChatGPT, YandexGPT Alice, GigaChat). The figure is the share of words in passages that read like AI. How accurate it is, on works the model had not seen. Real theses with AI sections put in, so that the true share is known: in food science, biology and chemistry the figure was off by 3 points on average, and by no more than 10 in 95 of 100 works; in short works (1,200 words) by 5 points; in other fields (economics, law, teaching, engineering) by 7 points, and there it is usually too low. Works written by people: in 148 theses of 2016–2017 it marked 0.8 % of the words, and no thesis reached 15 % (the highest was 14 %). Where it fails: AI text written to imitate one particular student was marked only by half (12 passages); if a person and an AI alternate sentence by sentence, the figure is too high; separate short passages by people are sometimes marked whole (5 of 215 introductions of articles). AI text rewritten by a person by hand, and new chatbots, were not tested. Do not decide on this figure alone.",
-      "Как получена оценка по стилю: небольшая модель сравнивает стиль текста, по 150 слов за раз, с текстами людей (аннотации русских статей, опубликованных до 2022 года, и дипломы 2016–2017 годов) и ИИ (Claude, ChatGPT, YandexGPT — Алиса, GigaChat). Цифра — доля слов во фрагментах, похожих на текст ИИ. Насколько она точна — на работах, которых модель не видела. Настоящие дипломы, куда вставлены куски ИИ, поэтому верная доля известна: в пищевой науке, биологии и химии цифра ошибалась в среднем на 3 пункта и не больше чем на 10 в 95 работах из 100; в коротких работах (1200 слов) — на 5 пунктов; в других областях (экономика, право, педагогика, техника) — на 7 пунктов, и там она обычно занижена. Работы людей: в 148 дипломах 2016–2017 годов она отметила 0,8 % слов, и ни один диплом не набрал 15 % (наибольшая доля — 14 %). Где она подводит: текст ИИ, написанный в подражание конкретному студенту, отмечался лишь наполовину (12 фрагментов); если человек и ИИ чередуются через предложение, цифра завышена; отдельные короткие тексты людей иногда отмечаются целиком (5 из 215 введений статей). Не проверялись текст ИИ, переписанный человеком вручную, и новые чат-боты. Не принимайте решение только по этой цифре.");
+    const how = L("How the style estimate is made: a small model compares the style of the text, 150 words at a time, with texts by people (abstracts and introductions of Russian articles published before 2022 and theses of 2016–2021) and by AI (Claude, ChatGPT, YandexGPT Alice, GigaChat). The figure is the share of words in passages that read like AI. How accurate it is, on works the model had not seen. Real theses with AI sections put in, so that the true share is known: the figure was off by 4 points on average, and by no more than 10 in 92 of 100 works, in food science, biology and chemistry as in other fields (economics, law, teaching, engineering); in short works (1,200 words) by 5 points. Works written by people: in 271 theses of 2016–2021 it marked 0.8 % of the words, and no thesis reached 15 % (the highest was 11 %). Where it fails: AI text written to imitate one particular student was marked by 71 % (18 passages), and that of the strongest model by half (5 passages); if a person and an AI alternate sentence by sentence, the figure is too high; separate short passages by people are sometimes marked whole (15 of 500 pieces of article introductions). AI text rewritten by a person by hand, and new chatbots, were not tested. Do not decide on this figure alone.",
+      "Как получена оценка по стилю: небольшая модель сравнивает стиль текста, по 150 слов за раз, с текстами людей (аннотации и введения русских статей, опубликованных до 2022 года, и дипломы 2016–2021 годов) и ИИ (Claude, ChatGPT, YandexGPT — Алиса, GigaChat). Цифра — доля слов во фрагментах, похожих на текст ИИ. Насколько она точна — на работах, которых модель не видела. Настоящие дипломы, куда вставлены куски ИИ, поэтому верная доля известна: цифра ошибалась в среднем на 4 пункта и не больше чем на 10 в 92 работах из 100 — и в пищевой науке, биологии и химии, и в других областях (экономика, право, педагогика, техника); в коротких работах (1200 слов) — на 5 пунктов. Работы людей: в 271 дипломе 2016–2021 годов она отметила 0,8 % слов, и ни один диплом не набрал 15 % (наибольшая доля — 11 %). Где она подводит: текст ИИ, написанный в подражание конкретному студенту, отмечался на 71 % (18 фрагментов), а у самой сильной модели — наполовину (5 фрагментов); если человек и ИИ чередуются через предложение, цифра завышена; отдельные короткие тексты людей иногда отмечаются целиком (15 из 500 фрагментов введений статей). Не проверялись текст ИИ, переписанный человеком вручную, и новые чат-боты. Не принимайте решение только по этой цифре.");
     return `<div class="t-est" id="t-${w.key}-est"><h4>${L("Estimates — they can be wrong", "Оценки — могут ошибаться")}</h4>${sty}${sim}<p class="t-how">${how}</p></div>`;
   }
 
@@ -723,6 +745,6 @@ ${openBlock(w)}
       .observe(document.documentElement, { attributes: true, attributeFilter: ["data-lang"] });
     renderFiles();
   }
-  window.JVARTeach = { pdfText };   // for the browser test (tests/teach/)
+  window.JVARTeach = { pdfText, unshift };   // for the browser test (tests/teach/)
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();

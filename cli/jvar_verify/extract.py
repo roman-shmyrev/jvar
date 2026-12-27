@@ -5,6 +5,8 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from . import pdffont
+
 
 @dataclass
 class Manuscript:
@@ -154,9 +156,14 @@ def _from_pdf(path: Path) -> Manuscript:
 
     doc = pymupdf.open(str(path))
     lines: list[str] = []
-    for page in doc:
+    pages = [page.get_text("dict")["blocks"] for page in doc]
+    spans = [sp for blocks in pages for b in blocks for ln in b.get("lines", ()) for sp in ln["spans"]]
+    table = pdffont.shift_map("".join(sp["text"] for sp in spans))    # a broken font map: letters shifted
+    for sp in spans if table else ():
+        sp["text"] = pdffont.unshift(sp["text"], table)
+    for blocks in pages:
         first = True
-        for block in page.get_text("dict")["blocks"]:
+        for block in blocks:
             if block.get("type", 0) != 0:          # an image block
                 continue
             rows = [("".join(sp["text"] for sp in ln["spans"]), _style(ln["spans"])) for ln in block["lines"]]
