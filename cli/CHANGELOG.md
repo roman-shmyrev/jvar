@@ -2,6 +2,29 @@
 
 All notable changes to jvar-verify. Dates are UTC.
 
+## 0.6.63 — 2026-12-28
+
+The check of printed totals in tables, rewritten where it raised false alarms.
+
+### Why
+- On 724 papers not seen before, 0.6.62 reported 31 tables with a total that does not agree; 8 were real, 23 false.
+
+### Changed
+- Reading the table: a header row of levels ("0 | 10 | 20") is no longer added; "1,283" is read as thousands when the table shows that commas mean that; numbers in brackets are not taken for a column of names; two numbers run together in one cell are not read; columns of SD, SEM, RSD and p are left out.
+- Which rows are parts: "Subtotal" rows and shares printed between amounts are left out; "Total (excluding ...)" is followed; subtotals inside subtotals are recognised; energy is added when it is a cost like the other rows.
+- Whether the row is a sum: rates, means, ranges, items counted in several rows and sums far above the total go to manual check.
+- A sum below the printed total is now reported when the other columns of the same row do add up.
+- Differences that rounding in steps explains (at most 0.1 % of the total, or 0.5 % for large numbers rounded to tens or more) go to manual check.
+
+### Measured
+- First form of the new rules, frozen, on the same 724 papers: 16 tables reported, 9 real, 6 false, 1 undecided. Three real ones that 0.6.62 reported were held back, four others were found.
+- The rules were changed again, frozen, and run on a further 1032 papers not seen before (353 with a total): 31 tables reported, 21 real, 9 false, 1 undecided. 0.6.62 on the same papers: 36 tables, 17 real, 18 false, 1 undecided.
+- The last changes were made after that run. On its papers they remove 6 of the 9 false alarms and bring back a real disagreement the frozen version had held back; these papers are now a tuned sample as well.
+- Each disagreement was read once, by the AI model that wrote the code.
+
+### Not tested
+- The last changes on papers not seen before; how many real disagreements stay unreported; submitted manuscripts.
+
 ## 0.6.62 — 2026-12-27
 
 False alarms of three checks, found on papers the rules had not been tuned on.

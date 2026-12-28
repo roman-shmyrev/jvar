@@ -264,3 +264,146 @@ def test_components_listed_again_by_class():
 def test_repeated_row_labels_are_two_tables_in_one():
     item = _one([["Meal", "Fat, g"], ["Breakfast", "10"], ["Breakfast", "12"], ["Lunch", "20"], ["Lunch", "24"], ["Total", "36"]])
     assert item.status == INFO and "labels repeat" in item.note
+
+
+# ---- 0.6.63: shapes met in the tuning half of the fourth run, synthetic tables
+def test_header_row_of_levels_is_not_added():
+    # "Ingredient" is merged down over "0 | 10 | 20": the levels are a header, not a component
+    item = _one([["Ingredient", "Powder, %", "Powder, %", "Powder, %"], ["Ingredient", "0", "10", "20"],
+                 ["Flour", "80", "70", "60"], ["Powder", "0", "10", "20"], ["Sugar", "20", "20", "20"], ["Total", "100", "100", "100"]])
+    assert item.status == PASS and "3 components" in item.note
+
+
+def test_thousands_with_a_comma():
+    item = _one([["Food", "Outbreaks", "Cases"], ["Fish", "50", "1,283"], ["Meat", "21", "248"], ["Eggs", "1", "24"], ["Total", "72", "1,555"]])
+    assert item.status == PASS and "All agree" in item.note
+    # decimal commas stay decimal
+    item = _one([["Состав, %", "A"], ["Белок", "1,283"], ["Жир", "2,5"], ["Вода", "96,217"], ["Итого", "100,0"]])
+    assert item.status == PASS
+    assert T._plain_thousands([["", "A"], ["x", "0,125"], ["y", "12"]])[1][1] == "0,125"
+    assert T._plain_thousands([["", "A"], ["x", "1,505,625"], ["y", "2,16"]]) == [["", "A"], ["x", "1505625"], ["y", "2,16"]]
+
+
+def test_subtotals_inside_subtotals():
+    rows = [["Ingredient, %", "A", "B"], ["Meat", "70.0", "70.0"], ["Additives", "30.0", "30.0"], ["Salt", "2.0", "3.0"],
+            ["Plant powder", "28.0", "27.0"], ["Pea", "20.0", "7.0"], ["Bean", "8.0", "20.0"], ["Total", "100.0", "100.0"]]
+    item = _one(rows)
+    assert item.status == INFO and "subtotals" in item.note
+
+
+def test_total_of_the_group_rows_alone():
+    # the acids do not add up to their classes (minor ones are not listed), the classes add up to the total
+    item = _one([["Fatty acid, %", "A", "B"], ["C16:0", "20.0", "21.0"], ["SFA", "26.0", "27.0"], ["C18:1", "30.0", "31.0"],
+                 ["MUFA", "33.0", "33.0"], ["C18:2", "39.0", "38.0"], ["PUFA", "41.0", "40.0"], ["Total", "100.0", "100.0"]])
+    assert item.status == PASS
+
+
+def test_total_excluding_a_row():
+    item = _one([["Amino acid", "A"], ["Histidine", "31.1"], ["Leucine", "64.0"], ["Lysine", "69.0"],
+                 ["Total (excluding histidine)", "133.0"], ])
+    assert item is not None and item.status == PASS
+
+
+def test_total_that_is_no_sum_of_the_rows_goes_to_manual_check():
+    # shares add up to 100, the total is the amount of all fatty acids per 100 g
+    item = _one([["Acid", "CON", "TRT"], ["C16:0", "40.0", "41.0"], ["C18:1", "35.0", "33.0"], ["C18:2", "25.0", "26.0"],
+                 ["Total (g/100 g)", "61.3", "62.9"]])
+    assert item.status == INFO and "Do not agree" not in item.note
+
+
+def test_error_is_reported_next_to_a_column_of_means():
+    item = _one([["Farm", "Cows", "Samples", "Mean age"], ["A", "30", "12", "3.1"], ["B", "45", "20", "4.4"], ["C", "25", "18", "5.0"],
+                 ["Total", "100", "46", "4.2"]])
+    assert item.status == WARN and "Samples: sum 50, printed 46" in item.note and "Mean age: sum" not in item.note
+
+
+def test_a_sum_below_the_total_is_reported_when_the_other_columns_agree():
+    rows = [["Oxide, %", "A", "B", "C"], ["SiO2", "60.0", "50.0", "55.0"], ["CaO", "30.0", "44.0", "40.0"], ["MgO", "9.0", "6.0", "5.0"],
+            ["Total", "100.0", "100.0", "100.0"]]
+    item = _one(rows)
+    assert item.status == WARN and "A: sum 99, printed 100" in item.note
+    rows[2][2] = "43.0"  # now one of three agrees: minor components may be unlisted
+    assert _one(rows).status == INFO
+
+
+def test_a_little_more_than_rounding():
+    item = _one([["Acid, mg/g", "A"], ["Leu", "250.02"], ["Lys", "250.01"], ["Val", "250.01"], ["Total", "750.05"]])
+    assert item.status == PASS
+    item = _one([["Acid, mg/g", "A"], ["Leu", "250.02"], ["Lys", "250.01"], ["Val", "250.07"], ["Total", "750.07"]])
+    assert item.status == INFO and "rounding in steps" in item.note and "250" not in item.label
+
+
+def test_classes_listed_after_the_components():
+    item = _one([["Amino acid", "mg/g", "%"], ["Asp", "60.0", "30.0"], ["Lys", "40.0", "20.0"], ["Leu", "100.0", "50.0"],
+                 ["Acidic", "60.0", "30.0"], ["Basic", "40.0", "20.0"], ["Hydrophilic", "100.0", "50.0"], ["Total", "200.0", "100.0"]])
+    assert item.status == INFO and "subtotals" in item.note
+
+
+# ---- shapes met in the test half of the fourth run
+def test_ratio_inside_a_word_is_not_a_ratio():
+    rows = [["Way", "Concentration, mg/L", "Mass, t"], ["Landfill", "50.0", "20"], ["Incineration", "30.0", "30"], ["Other", "20.0", "10"],
+            ["Total", "100.0", "60"]]
+    assert _one(rows).status == PASS and "3 components" in _one(rows).note
+    rows[1][1] = "53.0"
+    assert _one(rows).status == WARN
+
+
+def test_subtotal_rows_are_not_added():
+    assert _one([["Kind", "Outbreaks"], ["Yes", "42"], ["No", "115"], ["Subtotal", "157"], ["Unknown", "245"], ["Total", "402"]]).status == PASS
+
+
+def test_energy_as_a_cost_is_added_when_the_sum_then_agrees():
+    assert _one([["Item", "EUR"], ["Energy", "300"], ["Labour", "500"], ["Water", "200"], ["Total", "1000"]]).status == PASS
+
+
+def test_several_answers_per_respondent_are_not_a_sum():
+    item = _one([["Symptom", "No. (%)"], ["Vomiting", "406 (65.5)"], ["Diarrhea", "410 (66.1)"], ["Jaundice", "165 (26.6)"], ["Total", "620 (100.0)"]])
+    assert item.status == INFO and "several rows" in item.note
+    # counts that add up to more than the total while the shares add up to 100 stay a disagreement
+    item = _one([["Year", "n (%)"], ["2021", "54 (50.0)"], ["2022", "30 (30.0)"], ["2023", "20 (20.0)"], ["Total", "100 (100.0)"]])
+    assert item.status == WARN
+
+
+def test_percent_of_positive_samples_is_a_rate():
+    item = _one([["Product", "Tested", "Percent of disqualified samples"], ["Meat", "100", "7.75%"], ["Poultry", "100", "15.66%"], ["Total", "200", "11.70%"]])
+    assert item.status != WARN
+
+
+def test_large_whole_numbers_rounded_to_three_digits():
+    item = _one([["Stage", "Waste, kg"], ["Intake", "68.0"], ["Preparation", "2010"], ["Assembly", "10,400"], ["Despatch", "905"], ["Total", "13,337"]])
+    assert item.status == INFO and "rounding in steps" in item.note
+
+
+# ---- shapes met in the fifth run
+def test_rounded_whole_numbers_do_not_hide_a_large_error():
+    rows = [["Ingredient", "kcal A", "kcal B"], ["Casein", "800", "800"], ["Starch", "1600", "1660"], ["Sucrose", "1000", "1000"], ["Oil", "600", "600"], ["Total", "4000", "4000"]]
+    assert _one(rows).status == WARN
+
+
+def test_residual_sd_column_is_not_added():
+    assert _one([["Acid", "Control", "RSD1"], ["Arg", "0.67", "0.06"], ["Cys", "0.15", "0.05"], ["His", "1.32", "0.12"], ["Sum", "2.14", "0.15"]]).status == PASS
+
+
+def test_numbers_in_brackets_are_not_a_column_of_names():
+    item = _one([["Source", "All No.", "All (%)", "Type A No.", "Type A (%)"], ["Food", "200", "(44)", "146", "(45)"], ["Beef", "126", "(63)", "124", "(85)"],
+                 ["Fruit", "74", "(37)", "22", "(15)"], ["Person", "87", "(19)", "54", "(17)"], ["Unknown", "169", "(37)", "125", "(38)"], ["Total", "456", "(100)", "325", "(100)"]])
+    assert item.status != WARN and "subtotals" in item.note
+
+
+def test_shares_between_amounts_are_not_added():
+    rows = [["Region", "Flour", "Share of flour", "Oil", "Share of oil", "Total"], ["Urban", "101683", "50.9", "15815", "10.9", "117498"], ["Rural", "77073", "46.6", "15906", "11.4", "92979"]]
+    assert _one(rows).status == PASS
+    rows = [["Acid", "A", "B"], ["Ser", "76.36", "52.26"], ["Gly", "27.76", "39.60"], ["Glu", "144.67", "219.12"], ["Hydrophobic (%)", "55.55", "64.99"], ["Total", "248.79", "310.98"]]
+    assert _one(rows).status == PASS
+
+
+def test_two_numbers_run_together_are_not_read():
+    rows = [["Ingredient", "A", "B"], ["Maize", "60", "59.20"], ["Soy", "39.5", "39.50"], ["Salt, pollen", "0.50", "0.500.80"], ["Total", "100", "100"]]
+    assert _one(rows).status != WARN
+
+
+def test_no_agreement_adds_every_section():
+    head = lambda t: [t] * 3  # noqa: E731
+    item = _one([["Item", "A", "B"], head("Umami"), ["Asp", "10", "12"], ["Glu", "30", "35"], head("Sweet"), ["Ser", "50", "55"], ["Gly", "60", "61"],
+                 head("Bitter"), ["His", "20", "21"], ["Tyr", "25", "24"], ["Total", "190", "200"]])
+    assert "from 6 components" in item.note
