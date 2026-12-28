@@ -265,3 +265,37 @@ def test_peleg_constants_are_not_rate_constants():
              ["k2", "0.83", "0.75", "0.81"], ["Ea/R", "6099", "", ""]]
     chk, items = _items("Hydration was described with the Peleg model.", [table])
     assert len(items) == 2 and all(i.status == INFO and "Peleg" in i.note for i in items)
+
+
+# ---- false alarms of the held-out samples (0.6.62)
+def _arrhenius_rows(ea_cell, extra_head=(), extra=()):
+    import math
+    ks = [f"{math.exp(20 - 60000 / 8.314 / t):.5g}" for t in (277, 283, 289, 295)]
+    return [["T (K)", "k (1/day)", "Ea (J/mol)", *extra_head]] + [[str(t), k, ea_cell, *extra] for t, k in zip((277, 283, 289, 295), ks)]
+
+
+def test_thousands_comma_in_joules():
+    from jvar_verify import kinetics
+    item = kinetics.check("", [_arrhenius_rows("60,000 ± 863")]).items[0]
+    assert item.status == "pass", item.note
+
+
+def test_a_table_with_references_is_not_one_series():
+    from jvar_verify import kinetics
+    rows = _arrhenius_rows("25,000", ("Ref.",), ("[12]",))
+    item = kinetics.check("", [rows]).items[0]
+    assert item.status == "info" and "references" in item.note
+
+
+def test_ea_under_a_two_row_header():
+    from jvar_verify import kinetics
+    rows = _arrhenius_rows("60,000 ± 863")
+    table = [["T (K)", "k (1/day)", "Arrhenius model"], *rows]
+    assert kinetics.check("", [table]).items[0].status == "pass"
+
+
+def test_the_ends_of_a_range_are_not_the_value_of_a_series():
+    from jvar_verify import kinetics
+    rows = [r[:2] for r in _arrhenius_rows("")]
+    item = kinetics.check("The Ea values varied from 26,058 J/mol to 131,842 J/mol.", [rows]).items[0]  # 26.058 = 60 / 2.303
+    assert item.status == "info", item.note

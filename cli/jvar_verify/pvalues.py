@@ -9,7 +9,8 @@ What it does:
   4. flags a decision change when the reported and the recalculated p lie on different sides of 0.05.
 
 What it does not do: judge whether the test suits the data, check means, standard deviations or letters of
-significance, or read results that give no statistic or no degrees of freedom. A result it cannot read is
+significance, undo an adjustment for multiple comparisons (a p that may be adjusted goes to manual check), or
+read results that give no statistic or no degrees of freedom. A result it cannot read is
 left out, never counted as correct. A disagreement is a reason to look, not proof of an error: one of the
 three numbers may be mistyped, or the test may differ from the one named.
 
@@ -163,6 +164,15 @@ _SAMPLE_SIZE = re.compile(r"sample\s+size|margin\s+of\s+error|confidence\s+(?:le
                           r"prevalence|объ[её]м\w*\s+выборк|доверительн|погрешност", re.I)
 
 
+# p adjusted for multiple comparisons is printed next to an unadjusted statistic: the pair need not agree
+_ADJUSTED = re.compile(r"bonferroni|\bholm\b|tukey|\bdunn\b|\bdunn[’']s|dunnett|[sš]id[aá]k|scheff[eé]|games[-–—\s]+howell|hochberg|benjamini|"
+                       r"newman[-–—\s]+keuls|false\s+discovery|multiple\s+(?:comparison|testing)|post[-–—\s]?hoc|"
+                       r"множественн\w+\s+сравнен|апостериорн|бонферрони|тьюки|холма", re.I)
+# an adjustment raises p, by at most about the number of comparisons; Holm leaves the last one as it is
+_ADJUST_RANGE = (1.5, 100.0)
+_PERMUTATION = re.compile(r"permanova|permutation|\badonis\b|\banosim\b|перестановочн", re.I)
+
+
 def _pad(new: str, old: str) -> str:
     return new + " " * (len(old) - len(new))
 
@@ -281,7 +291,14 @@ def check(text: str) -> Check | None:
     states_one_tailed = bool(_ONE_TAILED.search(flat))
     chk = Check("pvalues", "p-values recalculated from the reported test statistics")
     decisions = 0
+    names_adjustment = bool(_ADJUSTED.search(flat))
     for r in results:
+        if r["test"] == "F" and r["half"] == 0.5 and r["value"] > r["df2"] and r["df2"] % 1:
+            # "F(2, 2.985) = 59": a whole-number F above a fractional second df; the two are probably in each other's place
+            chk.add(INFO, r["shown"], "The value of F and the second degrees of freedom look as if they were printed in each other's place; "
+                    "not recalculated, check by hand.", MANUAL,
+                    "Значение F и вторые степени свободы, похоже, напечатаны одно на месте другого; не пересчитано, проверьте вручную.")
+            continue
         lo, hi = _range(r)
         tail_en, tail_ru = _TAIL[r["test"]]
         calc_en = f"Recalculated p ({tail_en}, with the rounding of the printed statistic): {_rng(lo, hi)}."
@@ -300,6 +317,24 @@ def check(text: str) -> Check | None:
                     "of freedom (Welch, Greenhouse–Geisser and the like) is named next to the result; check it by hand.", MANUAL,
                     calc_ru + " С напечатанным p не совпадает, но рядом с результатом названа поправка, меняющая степени свободы "
                     "(Уэлча, Гринхауса–Гейссера и т. п.); проверьте вручную.")
+            continue
+        if _PERMUTATION.search(near):
+            chk.add(INFO, r["shown"], calc_en + " Does not agree with the reported p, but a permutation test is named next to the result: its p "
+                    "is not taken from the F distribution. Check by hand.", MANUAL,
+                    calc_ru + " С заявленным p не совпадает, но рядом с результатом назван перестановочный тест: его p берётся не из "
+                    "распределения F. Проверьте вручную.")
+            continue
+        if (names_adjustment and r["test"] in ("t", "z", "r", "chi2") and r["prel"] == "=" and lo > 0
+                and (r["p"] >= _ADJUST_RANGE[0] * hi or r["p"] >= 1) and (r["p"] <= _ADJUST_RANGE[1] * lo)):
+            times = r["p"] / ((lo + hi) / 2)
+            shown_times = f"{times:.1f}" if times < 10 else f"{times:.0f}"
+            capped = " (or more: an adjusted p stops at 1)" if r["p"] >= 1 else ""
+            capped_ru = " (или больше: p с поправкой не бывает выше 1)" if r["p"] >= 1 else ""
+            chk.add(INFO, r["shown"], calc_en + f" The reported p is {shown_times} times larger{capped}. The text names post hoc tests or an "
+                    "adjustment for multiple comparisons, which raises p and leaves the statistic as it is. Check by hand whether this "
+                    "p is adjusted.", MANUAL,
+                    calc_ru + f" Заявленное p больше в {_ru(shown_times)} раза{capped_ru}. В тексте названы апостериорные сравнения или "
+                    "поправка на множественные сравнения: она увеличивает p, а статистику не меняет. Проверьте вручную, с поправкой ли это p.")
             continue
         if one and _ONE_TAILED.search(flat[max(0, r["at"] - 200):r["at"] + len(r["shown"]) + 60]):
             chk.add(PASS, r["shown"], calc_en + " Agrees with the reported p for a one-tailed test, which is stated next to the result.",

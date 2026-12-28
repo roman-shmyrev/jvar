@@ -46,6 +46,9 @@ _EA_VALUE = re.compile(r"(?:\bE\s*_?a\b|activation\s+energ\w*|энерги\w*\s+
 # "Wild-type (Ea = 49.42)" is a label, and "160–180" a range of temperatures, not a point
 _DATA_START = re.compile(r"^\s*[(~≈<>]?\s*[-+−‒–]?\s*(?:\d|[.,]\d)")
 _RANGE = re.compile(r"\d\s*[–—-]\s*\d+(?:[.,]\d+)?\s*(?:°|℃|K\b|$)")
+_SPAN = re.compile(r"\b(?:varied|vary|varies|ranged?|ranging|between)\b|варьир\w+|в\s+(?:пределах|диапазоне)|составля\w+\s+от", re.I)
+# a compilation of published values has a column of references: its rows are different studies, not one series
+_REF_HEAD = re.compile(r"^\s*(?:refs?\.?|references?|sources?|literature|citations?|источник\w*|литература|ссылк\w*)\s*$", re.I)
 _UNIT_J = {"kj": 1000.0, "j": 1.0, "kcal": 4184.0, "cal": 4.184, "кдж": 1000.0, "дж": 1.0, "ккал": 4184.0, "кал": 4.184}
 
 
@@ -243,10 +246,20 @@ def _transpose(table: list[list[str]]) -> list[list[str]]:
     return [[(r[j] if j < len(r) else "") for r in table] for j in range(w)]
 
 
+def _one_head(table: list[list[str]]) -> list[list[str]]:
+    """Two header rows as one: "Arrhenius model | Arrhenius model" over "R2 | Ea (J/mol)", the first cell repeated."""
+    while (len(table) > 2 and _cell(table[0], 0).strip() and _cell(table[0], 0).strip() == _cell(table[1], 0).strip()
+           and not any(data_number(c) for c in table[1])):
+        w = max(len(table[0]), len(table[1]))
+        table = [[" ".join(dict.fromkeys(x for x in (_cell(table[0], j).strip(), _cell(table[1], j).strip()) if x)) for j in range(w)]] + table[2:]
+    return table
+
+
 def series_from_table(table: list[list[str]]) -> tuple[list[dict], list[tuple[float, str]]]:
     """Temperature/rate-constant series and reported Ea values (J/mol, source text) found in one table."""
     found: list[dict] = []
     reported: list[tuple[float, str]] = []
+    table = _one_head(table)
     for orient in ("row", "col"):
         temps, ks = None, []
         for o, head, cells in _lines(table):
@@ -268,6 +281,8 @@ def series_from_table(table: list[list[str]]) -> tuple[list[dict], list[tuple[fl
                     f = _unit_factor(head) or _unit_factor(c)
                     if f is None and _EA_OVER_R.search(_clean(head)):
                         f = R_GAS  # "Ea/R | 6099 | [K]": the slope in kelvin (its only unit), Ea = 6099 K × 8.314 J/(mol·K)
+                    if f:
+                        v = parse_number(_thousands(cc[at.end():] if at else _UNIT.sub(" ", cc), f))
                     if v and f and v[0] > 0:
                         reported.append((v[0] * f, _clean(f"{head}: {c}").strip()))
                         break  # first value of an Ea line; the rest are usually its interval or R²
@@ -282,6 +297,11 @@ def series_from_table(table: list[list[str]]) -> tuple[list[dict], list[tuple[fl
             if found:
                 break
     return found, reported
+
+
+def _thousands(s: str, factor: float) -> str:
+    """'118,544' in J/mol or cal/mol is 118 544: read with a decimal comma it would be an energy below 1 kJ/mol."""
+    return re.sub(r"(?<![\d.,])(\d{1,3}),(\d{3})(?![\d.,])", r"\1\2", s) if factor in (1.0, 4.184) else s
 
 
 def reported_in_text(text: str) -> list[tuple[float, str]]:
@@ -306,7 +326,7 @@ def reported_in_text(text: str) -> list[tuple[float, str]]:
             if "±" in tail.group(1):
                 parts = [tail.group(1).split("±")[0]]
             for p in parts:
-                v = parse_number(p)
+                v = parse_number(_thousands(p, f))
                 if v and v[0] > 0 and not abs(v[0] * f - R_GAS) < 0.01:  # "R = 8.314 J/mol(·K)" is the gas constant
                     out.append((v[0] * f, (m.group(0) + win[:u.end()]).strip()[:160]))
     return out
@@ -418,6 +438,7 @@ def check(text: str, tables: list[list[list[str]]]) -> Check | None:
     any_series = False
     for ti, table in enumerate(tables, 1):
         series, table_reported = [], []
+        compiled = any(_REF_HEAD.match(c or "") for r in table[:2] for c in r)
         for group, sub in split_groups(table):
             ser, rep_ = series_from_table(sub)
             for x in ser:
@@ -495,6 +516,12 @@ def check(text: str, tables: list[list[list[str]]]) -> Check | None:
                 chk.add(PASS, label, calc_en + f" Agrees with the value reported {where_en}: {match[0][1]}.", CHECKED,
                         calc_ru + f" Совпадает со значением, заявленным {where_ru}: {match[0][1]}.", label_ru)
                 continue
+            if compiled:
+                chk.add(INFO, label, calc_en + " The table has a column of references, so its rows may come from different studies and need "
+                        "not form one series; not compared with a reported value. Check by hand.", MANUAL,
+                        calc_ru + " В таблице есть столбец с источниками: строки могут быть из разных работ и не составлять одну серию; "
+                        "с заявленным значением не сравнивается. Проверьте вручную.", label_ru)
+                continue
             vals = ", ".join(f"{_kj(r[0])}" for r in reported[:6])
             note_en = calc_en + f" Reported {where_en}: {vals} kJ/mol (as printed: {reported[0][1]}). None agrees with the recalculation."
             note_ru = calc_ru + f" Заявлено {where_ru}: {_ru(vals)} кДж/моль (как напечатано: {reported[0][1]}). Ни одно не совпадает с пересчётом."
@@ -507,6 +534,9 @@ def check(text: str, tables: list[list[list[str]]]) -> Check | None:
                         "получена напечатанная Ea.", label_ru)
                 continue
             hints = {h for r in reported for h in explain(r[0], fit)}
+            if not table_reported and all(_SPAN.search(r[1]) for r in reported):
+                # "Ea varied from 27 to 132 kJ/mol": the ends of a range; only a slip of the unit (J, kJ) shows through them
+                hints = {h for h in hints if "unit is" in h[0]}
             if hints:
                 note_en += " Possible explanation: " + "; ".join(sorted(h[0] for h in hints)) + "."
                 note_ru += " Возможное объяснение: " + "; ".join(sorted(h[1] for h in hints)) + "."

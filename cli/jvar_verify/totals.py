@@ -124,6 +124,39 @@ def _agrees(ln: dict) -> bool:
     return (not ln["unread"] or ln["only_dashes"]) and abs(s - ln["total"][0]) <= tol
 
 
+def _subtotal_sets(vals: list[tuple[float, float]], total: tuple[float, float]) -> set[frozenset[int]]:
+    """Choices of rows that, read as sums of the rows right below them ("Bacterial" over the species), make the total
+    come out. A choice counts only with a row of two or more parts. Many small numbers fit by chance, so one column
+    proves nothing: the caller asks for the same rows in two columns."""
+    n = len(vals)
+    if n > 60:
+        return set()
+    kids = []  # kids[i]: ends j such that row i is the sum of rows i+1..j-1
+    for i in range(n):
+        s = h = 0.0
+        ends = []
+        for j in range(i + 1, n):
+            s, h = s + vals[j][0], h + vals[j][1]
+            if vals[i][0] > 0 and abs(s - vals[i][0]) <= h + vals[i][1] + 1e-9:
+                ends.append(j + 1)
+        kids.append(ends)
+    states: list[set] = [set() for _ in range(n + 1)]
+    states[0].add((0.0, 0.0, frozenset(), False))
+    count = 0
+    for i in range(n):
+        for s, h, rows, real in states[i]:
+            s2, h2 = round(s + vals[i][0], 9), round(h + vals[i][1], 9)
+            if s2 - h2 > total[0] + total[1]:
+                continue
+            states[i + 1].add((s2, h2, rows, real))
+            for e in kids[i]:
+                states[e].add((s2, h2, rows | {i}, real or e - i > 2))
+            count += 1 + len(kids[i])
+        if count > 50000:
+            return set()
+    return {rows for s, h, rows, real in states[n] if real and abs(s - total[0]) <= h + total[1] + 1e-9}
+
+
 def _lines_for(table, nhead, row, segment, numeric, text_cols, drop_groups=False) -> list[dict]:
     """The totals of one total row, re-added from the rows of one segment."""
     out = []
@@ -137,6 +170,8 @@ def _lines_for(table, nhead, row, segment, numeric, text_cols, drop_groups=False
         comps = [r for r in comps if not _GROUP.match(r[0])]
     if len(comps) < 2:
         return out
+    labels = [re.sub(r"\s+", " ", r[0]).strip().lower() for r in comps]
+    repeated = 2 * sum(labels.count(x) > 1 for x in labels) >= len(labels)
     for j in range(lab, len(row)):
         if any(lab <= k < j for k in text_cols):
             break
@@ -162,7 +197,7 @@ def _lines_for(table, nhead, row, segment, numeric, text_cols, drop_groups=False
                 vals.append(p)
         out.append({"total_label": row[0].strip(), "col": col, "total": tot, "vals": vals,
                     "unread": unread, "n": len(comps), "only_dashes": bool(zeros) and all(zeros),
-                    "nd": "nd" in zeros})
+                    "nd": "nd" in zeros, "repeated": repeated})
     return out
 
 
@@ -210,12 +245,35 @@ def check(tables: list[list[list[str]]]) -> Check | None:
             elif len(ln["vals"]) > 1 and abs(s / len(ln["vals"]) - ln["total"][0]) <= tol / len(ln["vals"]) + ln["total"][1]:
                 ln["mean"] = True  # the printed "total" is the mean of the rows, not their sum: not a sum to check
                 skipped.append(ln)
+            elif all(v >= 0 for v, _ in ln["vals"]) and max(v - h for v, h in ln["vals"]) > ln["total"][0] + ln["total"][1]:
+                ln["notsum"] = True  # one row alone exceeds the total: a mean, a share or a count, not a sum
+                skipped.append(ln)
             else:
                 bad.append(ln)
+        for x in [x for x in bad if len(x["vals"]) > 2 and abs(x["sum"] - 2 * x["total"][0]) <= x["tol"] + x["total"][1]]:
+            x["nested"] = True  # exactly twice the total: every component is listed again in a class ("saturated", "yes")
+            bad.remove(x)
+            skipped.append(x)
+        over = [x for x in bad if not x["unread"]]
+        if len(over) > 1:
+            sets = [_subtotal_sets(x["vals"], x["total"]) for x in over]
+            common = [r for r in set().union(*sets) if sum(r in g for g in sets) > 1]
+            for x, g in zip(over, sets):
+                if any(r in g for r in common):
+                    x["nested"] = True  # the same rows are sums of the rows below them in two or more columns
+                    bad.remove(x)
+                    skipped.append(x)
+        repeated = lines[0]["repeated"]
+        if bad and (repeated or any(x.get("notsum") or x.get("mean") for x in skipped)):
+            # the same row labels twice (two time points, two groups), or "Total" meaning the whole sample in another column
+            # (its mean, its share): what does not add up here is no sign of a mistake
+            for x in bad:
+                x["notsum"] = True
+            skipped, bad = skipped + bad, []
         label = f"Table {ti}: row '{lines[0]['total_label']}'"
         label_ru = f"Таблица {ti}: строка «{lines[0]['total_label']}»"
         n_comp = lines[0]["n"]
-        n_done = len(ok) + len(bad) + sum(1 for x in skipped if x.get("short") or x.get("mean"))  # "over" ones are in bad
+        n_done = len(ok) + len(bad) + sum(1 for x in skipped if x.get("short") or x.get("mean") or x.get("notsum") or x.get("nested"))  # "over" ones are in bad
         en = f"{n_done} of {len(lines)} totals re-added from {n_comp} components (with the rounding of every printed number)."
         ru = f"Пересчитано итогов: {n_done} из {len(lines)}, по {n_comp} составляющим (с учётом округления каждого числа)."
         if bad:
@@ -233,7 +291,7 @@ def check(tables: list[list[list[str]]]) -> Check | None:
         elif ok and len(ok) == len(lines):
             en += " All agree."
             ru += " Все совпадают."
-        dashed = [x for x in skipped if x.get("only_dashes") and not x.get("short") and not x.get("mean")]
+        dashed = [x for x in skipped if x.get("only_dashes") and not x.get("notsum") and not x.get("short") and not x.get("mean")]
         if dashed:
             det_en = "; ".join(f"{x['col']}: {_fmt(sum(v for v, _ in x['vals']))} against {_fmt(x['total'][0])}" for x in dashed[:6])
             det_ru = "; ".join(f"{x['col']}: {_ru(_fmt(sum(v for v, _ in x['vals'])))} при итоге {_ru(_fmt(x['total'][0]))}" for x in dashed[:6])
@@ -251,6 +309,18 @@ def check(tables: list[list[list[str]]]) -> Check | None:
         elif ok:
             en += f" Agree: {len(ok)}."
             ru += f" Совпадают: {len(ok)}."
+        nested = [x for x in skipped if x.get("nested")]
+        if nested:
+            names_ = ", ".join(x["col"] for x in nested[:6])
+            en += f" The sums agree only if some rows are read as subtotals of others ({names_}); check by hand that they are."
+            ru += f" Суммы сходятся, только если часть строк прочитать как промежуточные итоги других строк ({names_}); проверьте вручную, так ли это."
+        notsum = [x for x in skipped if x.get("notsum")]
+        if notsum:
+            names_ = ", ".join(x["col"] for x in notsum[:6])
+            en += (f" Not a sum of the listed rows, so not checked as one ({names_}): a row alone exceeds the printed total, the row "
+                   "labels repeat, or another column of the row is clearly no sum. The row probably holds means, shares or counts for the whole sample; if it should be a sum, a number is wrong.")
+            ru += (f" Не сумма перечисленных строк, поэтому как сумма не проверялось ({names_}): одна строка уже больше итога, подписи "
+                   "строк повторяются или другой столбец этой строки явно не сумма. Вероятно, в строке средние, доли или численность всей выборки; если это должна быть сумма, одно из чисел неверно.")
         shorts = [x for x in skipped if x.get("short")]
         if shorts:
             det_en = "; ".join(f"{x['col']}: sum {_fmt(x['sum'])}, printed {_fmt(x['total'][0])}" for x in shorts[:6])
@@ -260,7 +330,7 @@ def check(tables: list[list[list[str]]]) -> Check | None:
             ru += (f" Перечисленные строки дают меньше напечатанного итога ({det_ru}). Остаток могут составлять неперечисленные "
                    "минорные компоненты; если перечислены все, одно из чисел неверно.")
         skipped = [x for x in skipped if not x.get("short")]
-        unread = [x for x in skipped if not x.get("mean") and not x.get("only_dashes")]
+        unread = [x for x in skipped if not x.get("nested") and not x.get("notsum") and not x.get("mean") and not x.get("only_dashes")]
         means = [x for x in skipped if x.get("mean")]
         if unread:
             en += f" Not re-added because a component is missing or unreadable: {', '.join(x['col'] for x in unread[:6])}."
@@ -268,8 +338,8 @@ def check(tables: list[list[list[str]]]) -> Check | None:
         if means:
             en += f" The printed total equals the mean of the rows, not their sum, so it was not checked as a sum: {', '.join(x['col'] for x in means[:6])}."
             ru += f" Напечатанный итог равен среднему по строкам, а не сумме, поэтому как сумма не проверялся: {', '.join(x['col'] for x in means[:6])}."
-        status = WARN if bad else (INFO if shorts else (PASS if ok else INFO))
-        chk.add(status, label, en, CHECKED if (ok or bad) and not (shorts and not bad) else MANUAL, ru, label_ru)
+        status = WARN if bad else (INFO if shorts or notsum or nested else (PASS if ok else INFO))
+        chk.add(status, label, en, CHECKED if (ok or bad) and not ((shorts or notsum or nested) and not bad) else MANUAL, ru, label_ru)
     if not chk.items:
         return None
     n_ok, n_bad = (sum(i.status == s for i in chk.items) for s in (PASS, WARN))

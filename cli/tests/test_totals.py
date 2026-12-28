@@ -225,3 +225,42 @@ def test_rows_beside_dashes_that_exceed_the_total_disagree():
              ["Total", "100", "100"]]
     item = T.check([table]).items[0]
     assert item.status == WARN and "alone exceed the total" in item.note and "только увеличит" in item.note_ru
+
+
+# ---- false alarms of the held-out sample (0.6.62), synthetic tables of the same shapes
+def _one(table):
+    return T.check([table]).items[0]
+
+
+def test_total_row_of_means_is_not_a_sum():
+    item = _one([["Group", "Energy, kcal (mean)", "Protein, g (mean)"], ["Women", "1850", "61.2"], ["Men", "2310", "80.4"],
+                 ["Total", "2075", "70.6"]])
+    assert item.status == INFO and "Not a sum" in item.note and "Do not agree" not in item.note
+
+
+def test_a_mean_column_next_to_a_sum_clears_the_other_columns_but_is_not_a_pass():
+    item = _one([["Region", "n", "Mean score", "Range width"], ["A", "10", "3.1", "4"], ["B", "20", "4.4", "5"], ["C", "30", "5.2", "5"],
+                 ["Total", "60", "4.6", "7"]])
+    assert item.status == INFO and "Do not agree" not in item.note
+
+
+def test_subtotals_need_two_columns():
+    rows = [["Agent", "Outbreaks", "Cases"], ["Bacterial", "30", "410"], ["Salmonella", "18", "290"], ["Listeria", "12", "120"],
+            ["Viral", "11", "93"], ["Norovirus", "7", "60"], ["Hepatitis A", "4", "33"], ["Total", "41", "503"]]
+    item = _one(rows)
+    assert item.status == INFO and "subtotals" in item.note
+    # in one column a few small numbers fit by chance: a formulation that adds up to 101 stays a disagreement
+    one = _one([["Ingredient", "Diet, %"], ["Maize", "60.0"], ["Soybean", "38.0"], ["Salt", "1.0"], ["Lysine", "0.6"],
+                ["Premix", "0.4"], ["Oil", "1.0"], ["Total", "100.0"]])
+    assert one.status == WARN
+
+
+def test_components_listed_again_by_class():
+    item = _one([["Fatty acid", "Oil, %"], ["16:0", "11.0"], ["18:1", "25.0"], ["18:2", "64.0"], ["≤C16", "11.0"],
+                 [">C16", "89.0"], ["Total", "100.0"]])
+    assert item.status == INFO and "subtotals" in item.note
+
+
+def test_repeated_row_labels_are_two_tables_in_one():
+    item = _one([["Meal", "Fat, g"], ["Breakfast", "10"], ["Breakfast", "12"], ["Lunch", "20"], ["Lunch", "24"], ["Total", "36"]])
+    assert item.status == INFO and "labels repeat" in item.note

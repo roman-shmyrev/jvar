@@ -168,3 +168,28 @@ def test_truncated_p_is_explained():
     assert item.status == WARN and "cut off" in item.note and "0.757 printed as 0.75" in item.note
     assert "обрезано" in item.note_ru and "0,75)" in item.note_ru
     assert "cut off" not in P.check("F(3,34) = 1.10, p = 0.29").items[0].note  # recalculated 0.36
+
+
+# ---- false alarms of the held-out sample (0.6.62)
+def _item(text):
+    from jvar_verify import pvalues
+    return pvalues.check(text).items[0]
+
+
+def test_p_adjusted_for_multiple_comparisons_goes_to_manual_check():
+    said = "Post hoc comparisons used the Bonferroni correction. "
+    item = _item(said + "Liking was higher in group A (t(40) = 2.90, p = 0.036).")  # 0.0060 x 6
+    assert item.status == "info" and "adjust" in item.note
+    assert _item("Liking was higher in group A (t(40) = 2.90, p = 0.036).").status == "warn"  # no adjustment named
+    assert _item(said + "Liking was higher in group A (t(40) = 2.90, p = 0.001).").status == "warn"  # an adjustment only raises p
+    assert _item(said + "The effect was tested, F(2, 40) = 5.30, p = 0.09.").status == "warn"  # an omnibus F is not adjusted
+    assert _item(said + "The two did not differ (t(39) = 0.12, p = 1.00).").status == "info"  # an adjusted p stops at 1
+
+
+def test_swapped_f_and_df():
+    item = _item("The effect was significant, F(2, 2.985) = 59, p = 0.058.")
+    assert item.status == "info" and "place" in item.note
+
+
+def test_permutation_p_is_not_taken_from_f():
+    assert _item("PERMANOVA showed a difference (F(2, 27) = 1.90, p = 0.004).").status == "info"

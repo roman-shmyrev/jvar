@@ -2,6 +2,27 @@
 
 All notable changes to jvar-verify. Dates are UTC.
 
+## 0.6.62 — 2026-12-27
+
+False alarms of three checks, found on papers the rules had not been tuned on.
+
+### Why
+- 0.6.61 was run, frozen, on 351 open-access papers from journals not used before. Of 120 disagreements 69 were real, 48 false and 3 undecided. Earlier statements that no false alarm was left are true only of the papers used for tuning. Spreadsheets: 61 new workbooks, none reported as failing.
+
+### Changed
+- p-values: when the text names post hoc tests or an adjustment for multiple comparisons, a t, z, r or chi-square result whose printed p is 1.5 to 100 times larger than the recalculated one goes to manual check, with the factor. So do results next to the name of a permutation test, and results where F and the second degrees of freedom look swapped.
+- Totals: a row that holds means, shares or counts for the whole sample, a table with repeated row labels, and sums that agree only when some rows are read as subtotals go to manual check instead of being reported as disagreeing. Such a table is never reported as agreeing.
+- Activation energies: a table with a column of references is not compared as one series; "118,544" in J/mol or cal/mol is read as thousands; two header rows are read as one, so an activation energy under a merged heading is found; the ends of a stated range are not taken for the value of one series.
+
+### Measured
+- The 351 papers again (now a tuned sample): 1 of the 48 false alarms is left; 68 of the 69 real disagreements are still reported, 1 goes to manual check. On the older tuned papers 2 real disagreements (1 p-value, 1 total) go to manual check.
+- A second new sample, 328 papers, with the first form of these rules: 67 disagreements, 54 real, 9 false, 4 undecided (p-values 53 / 2 / 3, totals 1 / 5 / 1, activation energies 0 / 2 / 0). The rules for totals and activation energies were then changed once more.
+- A third new sample, 160 papers, totals only: 2 disagreements, 1 real, 1 false.
+- Each disagreement of the second and third samples was read once, by the AI model that wrote the code.
+
+### Not tested
+- The last changes to activation energies on papers not seen before; how many real disagreements the checks miss.
+
 ## 0.6.61 — 2026-12-26
 
 The style estimate ("reads like AI") has a new model, and Russian PDFs with a broken font map are read.
