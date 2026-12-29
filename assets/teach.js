@@ -106,17 +106,22 @@
   // verify/jvar_verify/pdffont.py, change both. Returns a function that puts the letters back, or null.
   function unshift(text) {
     const letters = (text.match(/\p{L}/gu) || []).length;
-    for (const [d, lo, hi, extra] of [[0x1D6, 0x23A, 0x27A, { 0x22C: "Ё", 0x27A: "ё" }], [0x3C, 0x3D4, 0x414, { 0x3C6: "Ё", 0x414: "ё" }]]) {
+    const ctl = Object.fromEntries([11, 12, ...Array.from({ length: 16 }, (_, i) => 15 + i)].map((c) => [c, String.fromCharCode(c + 29)]));   // ( ) , - . / digits : ;
+    for (const [d, lo, hi, least, extra] of [[0x1D6, 0x23A, 0x27A, 0.05, { 0x22C: "Ё", 0x27A: "ё" }], [0x3C, 0x3D4, 0x414, 0.05, { 0x3C6: "Ё", 0x414: "ё" }], [0x2C7, 0x149, 0x189, 0.01, ctl], [0x2C9, 0x147, 0x187, 0.01, ctl]]) {
       let n = 0, all = 0, common = 0;
+      const kinds = new Set();
       for (const ch of text) {
         const c = ch.codePointAt(0);
         if (c < lo || c >= hi) continue;
-        all++;
+        all++; kinds.add(c);
         if (c < 0x400) n++;
         if ("оеаинтОЕАИНТ".includes(String.fromCharCode(c + d))) common++;
       }
-      if (n < 200 || n < 0.05 * letters || common <= 0.35 * all) continue;
+      if (d === 0x2C7 && (text.match(/[\u0187\u0188]/g) || []).length < 0.01 * n) continue;
+      if (n < 200 || n < least * letters || kinds.size < 20 || common <= 0.35 * all
+        && !(d >= 0x2C7 && (text.match(/[А-яЁё][\u0147-\u0188]|[\u0147-\u0188][А-яЁё]/g) || []).length >= 100)) continue;
       const put = (w) => Array.from(w, (ch) => { const c = ch.codePointAt(0); return extra[c] || (c >= lo && c < hi ? String.fromCharCode(c + d) : ch); }).join("");
+      if (d >= 0x2C7) return (t) => t.replace(/[\x0B\x0C\x0F-\x1E]/g, (ch) => extra[ch.charCodeAt(0)] || ch).replace(/\S+/gu, (w) => (w.match(/[A-Za-z]/g) || []).length > (w.match(/[\u0147-\u0188]/g) || []).length ? w : put(w));
       return hi < 0x400 ? put : (t) => t.replace(/[\p{L}\u03F6]+/gu, (w) => /[Ж-я]/.test(w) ? w : put(w));
     }
     return null;

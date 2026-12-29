@@ -102,10 +102,13 @@ def body_index(paragraphs: list[str]) -> tuple[list[str], list[int]]:
     idx, pos = [], {}
     for p in body:
         start = pos.get(p, 0)
-        try:
-            i = paragraphs.index(p, start)
-        except ValueError:
-            i = paragraphs.index(p)
+        # a heading set in the line of its text ("Аннотация. В работе ...") is cut off by sections.split: such a
+        # paragraph is found by its tail. One that is not found at all keeps the place of the one before it.
+        i = next((i for i in range(start, len(paragraphs)) if paragraphs[i] == p), None)
+        if i is None:
+            i = next((i for i, q in enumerate(paragraphs) if q == p), None)
+        if i is None:
+            i = next((i for i, q in enumerate(paragraphs) if q.rstrip().endswith(p.strip())), idx[-1] if idx else 0)
         pos[p] = i + 1
         idx.append(i)
     return body, idx

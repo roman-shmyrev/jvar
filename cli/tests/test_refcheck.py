@@ -442,6 +442,31 @@ def test_a_tail_copied_with_the_doi(doi, trimmed):
     assert refcheck.trimmed_dois(doi) == trimmed
 
 
+@pytest.mark.parametrize("doi, first", [
+    ("10.1016/b978\u20130\u201312\u2013815251\u20135.00002\u20135", "10.1016/b978-0-12-815251-5.00002-5"),
+    ("10.1007/s00000\u2012020\u201300001\u22121/METRICS", "10.1007/s00000-020-00001-1/METRICS"),
+    ("10.1007/s00000-020-00001-1#citeas", "10.1007/s00000-020-00001-1"),
+    ("10.1007/s00000-020-00001-1?utm_source=x", "10.1007/s00000-020-00001-1"),
+])
+def test_dashes_and_tails_repaired(doi, first):
+    assert refcheck.repaired_dois(doi)[0] == first
+    assert refcheck.repaired_dois(doi)[-1] == first.replace("/METRICS", "")
+
+
+def test_a_dash_in_the_doi_is_a_hint_not_a_positive_result():
+    good = "10.1000/abc-1"
+    msg = {"DOI": good, "title": ["Drying of apples at three temperatures"], "author": [{"family": "Smith", "given": "J."}],
+           "issued": {"date-parts": [[2020]]}, "type": "journal-article"}
+
+    def fetch(url):
+        if "doiRA" in url:
+            return {"status": 200, "body": [{"DOI": "x", "status": "DOI does not exist"}]}
+        return {"status": 200, "body": {"message": msg}} if url == refcheck.crossref_url(good) else {"status": 404, "body": None}
+    r = refcheck.check_text("Smith J. Drying of apples at three temperatures. Foods. 2020;1:1. https://doi.org/10.1000/abc\u20131", fetch)["records"][0]
+    codes = [m["code"] for m in r["messages"]]
+    assert r["category"] == "manual" and "doi_dashes" in codes and "doi_trimmed_agree" in codes and "doi_trimmed" not in codes
+
+
 def test_the_trimmed_doi_is_tried_only_when_the_doi_does_not_exist():
     calls = []
 

@@ -469,7 +469,9 @@ def _tech(service: str, q: dict) -> dict:
 
 # a tail copied with the DOI from a publisher's page or from PubMed: "/full", "/S1", "/figures/6", a PubMed number
 # glued to the end ("10.18637/jss.v050.i12" + "25317082"). Only tried when the DOI as written does not exist.
-RX_DOI_PAGE_TAIL = re.compile(r"^(10\.[0-9]{4,9}/.+?)/(?:full|abstract|pdf|epdf|meta|html?|fulltext|s\d{1,2}|figures?/\d+|tables?/\d+)$", re.I)
+RX_DOI_PAGE_TAIL = re.compile(r"^(10\.[0-9]{4,9}/.+?)(?:/(?:full|abstract|pdf|epdf|meta|metrics|cover|html?|fulltext|s\d{1,2}|figures?/\d+|tables?/\d+)|[#?].*)$", re.I)
+# dashes a page has in place of the hyphens of a DOI ("10.1016/b978–0–12–815251–5.00002–5"), put there by typesetting
+RX_DOI_DASH = re.compile("[\u2010-\u2015\u2212]")
 
 
 def trimmed_dois(doi: str) -> list[str]:
@@ -485,6 +487,12 @@ def trimmed_dois(doi: str) -> list[str]:
         if m and m.group(1) not in out:
             out.append(m.group(1))
     return out
+
+
+def repaired_dois(doi: str) -> list[str]:
+    """What a DOI that does not exist may have been before typesetting or copying; most likely first."""
+    d = RX_DOI_DASH.sub("-", doi)
+    return ([d] if d != doi else []) + trimmed_dois(d)
 
 
 def lookup(doi: str, fetch: Callable[[str], dict], now: Callable[[], str] = _now) -> dict:
@@ -515,8 +523,8 @@ def lookup(doi: str, fetch: Callable[[str], dict], now: Callable[[], str] = _now
     if not agency:
         if "does not exist" in status:
             ev["outcome"] = "not_found"
-            # the same DOI without a tail copied from a web page: a hint for the reader, never a positive result
-            for cand in trimmed_dois(doi):
+            # the same DOI with hyphens for dashes or without a copied tail: a hint for the reader, never a positive result
+            for cand in repaired_dois(doi):
                 r = q("Crossref", crossref_url(cand))
                 if r["status"] == 200 and r.get("body"):
                     ev.update(trimmed=cand, recordUrl=crossref_url(cand), meta=meta_crossref(r["body"].get("message") or {}))
@@ -1128,7 +1136,7 @@ def classify(rec: dict) -> None:
         cat, head = "manual", _m("not_in_doi_system", "err")
         msgs.append(_m("cr_not_found"))
         if ev.get("trimmed"):
-            msgs.append(_m("doi_trimmed", "warn", doi=ev["trimmed"]))
+            msgs.append(_m("doi_dashes" if RX_DOI_DASH.search(rec["doi"]) else "doi_trimmed", "warn", doi=ev["trimmed"]))
             other = [k for k in CHECKED if st[k] != "match"]
             msgs.append(_m("doi_trimmed_differ", fields=other) if other else _m("doi_trimmed_agree", doi=ev["trimmed"]))
     elif out == "ra_inconsistent":

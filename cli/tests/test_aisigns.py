@@ -47,3 +47,12 @@ def test_ordinary_scientific_text_has_no_sign(text):
 def test_one_sign_per_kind_and_paragraph_with_place():
     found = aisigns.find(["Обычный абзац.", "Конечно! Вот текст. Надеюсь, это поможет."])
     assert [(s.kind, s.paragraph) for s in found] == [("chatbot_reply", 1)]
+
+
+def test_ai_named_as_a_tool_is_not_a_chatbot_speaking():
+    ok = ["Новые цифровые инструменты, такие как искусственный интеллект, машинное обучение, помогают технологу.",
+          "Технологии, как ИИ, меняют производство.", "Рассмотрим систему как языковая модель и как классификатор."]
+    bad = ["Как языковая модель, я не имею доступа к базам.", "Текст готов. Как искусственный интеллект, я не могу проверить источники.",
+           "Я, как языковая модель, не могу это подтвердить."]
+    assert not [p for p in ok if aisigns.find([p])]
+    assert all(aisigns.find([p]) for p in bad)

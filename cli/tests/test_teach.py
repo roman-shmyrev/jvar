@@ -103,3 +103,11 @@ def test_site_bundle_is_current():
     here = {str(p.relative_to(pkg.parent)).replace("\\", "/"): p.read_bytes()
             for p in pkg.rglob("*") if p.is_file() and "__pycache__" not in p.parts}
     assert packed == here, "run: python tools/build_teach_bundle.py"
+
+
+def test_heading_in_the_line_of_its_text():
+    """"Аннотация. В работе ..." is one paragraph in most journal PDFs; the check stopped with an error on them."""
+    text = "В работе представлены результаты изучения состава. " * 40
+    pars = ["Название статьи", "Аннотация. " + text.strip(), "Введение", ("Растительное сырьё содержит много калия. " * 40).strip()]
+    body, idx = teach.body_index(pars)
+    assert len(body) == len(idx) and all(pars[i].endswith(b) for b, i in zip(body, idx))

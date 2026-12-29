@@ -312,7 +312,9 @@
   }
   // a tail copied with the DOI from a publisher's page or from PubMed: "/full", "/S1", "/figures/6", a PubMed number
   // glued to the end ("10.18637/jss.v050.i12" + "25317082"). Only tried when the DOI as written does not exist.
-  var RX_DOI_PAGE_TAIL = /^(10\.[0-9]{4,9}\/.+?)\/(?:full|abstract|pdf|epdf|meta|html?|fulltext|s\d{1,2}|figures?\/\d+|tables?\/\d+)$/i;
+  var RX_DOI_PAGE_TAIL = /^(10\.[0-9]{4,9}\/.+?)(?:\/(?:full|abstract|pdf|epdf|meta|metrics|cover|html?|fulltext|s\d{1,2}|figures?\/\d+|tables?\/\d+)|[#?].*)$/i;
+  // dashes a page has in place of the hyphens of a DOI ("10.1016/b978–0–12–815251–5.00002–5"), put there by typesetting
+  var RX_DOI_DASH = /[\u2010-\u2015\u2212]/g;
   function trimmedDois(doi) {
     var m = RX_DOI_PAGE_TAIL.exec(doi);
     if (m) return [m[1]];
@@ -325,6 +327,11 @@
       if (mm && out.indexOf(mm[1]) < 0) out.push(mm[1]);
     });
     return out;
+  }
+  // What a DOI that does not exist may have been before typesetting or copying; most likely first.
+  function repairedDois(doi) {
+    var d = doi.replace(RX_DOI_DASH, "-");
+    return (d !== doi ? [d] : []).concat(trimmedDois(d));
   }
   function lookup(doi, fetchFn, now) {
     now = now || nowIso;
@@ -349,8 +356,8 @@
         if (!agency) {
           if (status.indexOf("does not exist") >= 0) {
             ev.outcome = "not_found";
-            // the same DOI without a tail copied from a web page: a hint for the reader, never a positive result
-            var cands = trimmedDois(doi);
+            // the same DOI with hyphens for dashes or without a copied tail: a hint for the reader, never a positive result
+            var cands = repairedDois(doi);
             var tryNext = function (i) {
               if (i >= cands.length) return ev;
               return q("Crossref", crossrefUrl(cands[i])).then(function (r) {
@@ -861,7 +868,7 @@
     else if (out === "not_found") {
       cat = "manual"; head = M("not_in_doi_system", "err"); msgs.push(M("cr_not_found"));
       if (ev.trimmed) {
-        msgs.push(M("doi_trimmed", "warn", { doi: ev.trimmed }));
+        msgs.push(M(rec.doi.search(RX_DOI_DASH) >= 0 ? "doi_dashes" : "doi_trimmed", "warn", { doi: ev.trimmed }));
         var other = CHECKED.filter(function (k) { return st[k] !== "match"; });
         msgs.push(other.length ? M("doi_trimmed_differ", "", { fields: other }) : M("doi_trimmed_agree", "", { doi: ev.trimmed }));
       }

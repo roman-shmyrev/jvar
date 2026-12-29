@@ -8,12 +8,12 @@
 <p id="sum">Идёт проверка…</p>
 <ul id="res"></ul>
 <pre id="log"></pre>
-<script src="../../assets/teach.js?v=0.6.17"></script>
+<script src="../../assets/teach.js?v=0.6.18"></script>
 <script>
 const log = (...a) => { document.getElementById("log").textContent += a.join(" ") + "\n"; };
 const sent = [], res = [], t0 = performance.now(), got = {};
 const check = (name, ok, detail) => { res.push(ok); document.getElementById("res").insertAdjacentHTML("beforeend", `<li class="${ok ? "ok" : "no"}">${ok ? "пройден" : "НЕ пройден"}: ${name}${ok ? "" : " — " + detail}</li>`); };
-const w = new Worker("../../assets/teach-worker.js?v=0.6.17", { type: "module" });
+const w = new Worker("../../assets/teach-worker.js?v=0.6.18", { type: "module" });
 const names = ["ivanov", "petrov", "sidorova"];
 w.onmessage = async (e) => {
   const m = e.data, t = ((performance.now() - t0) / 1000).toFixed(1) + " с";
@@ -55,6 +55,10 @@ w.onmessage = async (e) => {
     const shift = (t, d, yo) => Array.from(t, (ch) => yo[ch] ? String.fromCharCode(yo[ch]) : /[А-я]/.test(ch) ? String.fromCharCode(ch.charCodeAt(0) - d) : ch).join("");
     const bad1 = shift(T0, 0x1D6, { "Ё": 0x22C, "ё": 0x27A }), bad2 = shift(T0, 0x3C, { "Ё": 0x3C6, "ё": 0x414 }), U = window.JVARTeach.unshift;
     check("PDF со сдвинутыми буквами восстановлен, обычный русский и английский текст не тронут", [bad1, bad2].every((x) => U(x) && U(x)(x) === T0 && U(T0 + x)(T0 + x) === T0 + T0) && U(T0) === null && U("Drying of apples, β-carotene. ".repeat(30)) === null, String(U(bad1) && U(bad1)(bad1)).slice(0, 80));
+    const T3 = T0.replace(/ё/g, "е"), bad3 = Array.from(T3, (ch) => /[А-я]/.test(ch) ? String.fromCharCode(ch.charCodeAt(0) - 0x2C9) : ch === "," ? "\x0F" : ch === "." ? "\x11" : ch).join("");
+    const T4 = "Температура экстрагирования эфирного масла мяты: цвет, объем и масса мицеллы, режим обжарки. Российская Федерация, Москва, Воронеж. Щи, чай, шрот, юг, Животные, Самара, Тверь, ферма, хлеб, щи. ".repeat(12), rare = (d) => Array.from(T4, (ch) => "ямцжэбфшщчюхгРФМВСТЖЩ".includes(ch) ? String.fromCharCode(ch.charCodeAt(0) - d) : ch).join(""), bad4 = rare(0x2C9), bad5 = rare(0x2C7);
+    const cz = "Příliš žluťoučký kůň úpěl ďábelské ódy. Şeker ve gıda, ışık, Őry. ".repeat(60);
+    check("PDF со сдвигом U+02C9: восстановлен целиком и там, где сдвинуты редкие буквы; чешский и турецкий не тронуты", U(bad3) && U(bad3)(bad3) === T3 && U(bad4) && U(bad4)(bad4) === T4 && U(bad5) && U(bad5)(bad5) === T4 && U(cz) === null && U(T0 + cz) === null, String(U(bad4) && U(bad4)(bad4)).slice(0, 80));
     w.postMessage({ type: "open", key: "ivanov", keys: names, common: [] });
   }
   if (m.type === "open" && m.ask) {   // made-up answers: the sources are not asked in this test

@@ -2,6 +2,20 @@
 
 All notable changes to jvar-verify. Dates are UTC.
 
+## 0.6.65 — 2026-12-29
+
+### Fixed
+- The check for teachers stopped with an error on works where a heading stands in the line of its text ("Аннотация. В работе ..."), common in journal PDFs. Found while reading published articles of Russian journals.
+- "Такие инструменты, как искусственный интеллект, ..." is no longer taken for a chatbot speaking about itself.
+- PDFs whose Russian letters are shifted by U+02C9 or U+02C7 are read, also when only the rarer letters are shifted. Digits and common punctuation come out right too; quotation marks and long dashes do not yet. The same rule works in the browser check for teachers.
+
+### Added
+- A DOI printed with dashes in place of hyphens: when the DOI as printed does not exist, the one with hyphens is looked up and suggested. It stays a hint for manual check. "/METRICS", "/cover" and "#..." or "?..." at the end are tried without the tail as well.
+
+### Tested
+- 423 DOIs that do not exist as printed, from 320 reference lists of Russian journals: 200 are registered after repair, the program finds 199 of these.
+- 144 PDFs of one journal, 83 with this fault: all read. PDFs of nine other journals: one more with the fault, the rest unchanged.
+
 ## 0.6.64 — 2026-12-29
 
 Attached data are compared with random-number generators.
