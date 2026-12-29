@@ -20,6 +20,7 @@ TITLES = {
     "disclosure": ("Transparency and disclosure", "Прозрачность и раскрытие"),
     "structure": ("Manuscript structure", "Структура рукописи"),
     "reproducibility": ("Calculations reproduced and numbers traced", "Пересчёт расчётов и сверка чисел"),
+    "rng": ("Attached data compared with random-number generators", "Приложенные данные, сверенные с генераторами случайных чисел"),
     "kinetics": ("Activation energy recalculated from the rate constants", "Энергия активации, пересчитанная по константам скорости"),
     "pvalues": ("p-values recalculated from the test statistics", "p-значения, пересчитанные по статистикам критериев"),
     "totals": ("Printed totals re-added from their components", "Итоги в таблицах, пересчитанные по составляющим"),

@@ -6,7 +6,7 @@ What it checks:
 
 - **References.** Finds the DOI in each entry, looks it up in Crossref, then in the DOI system and DataCite, and compares the title, first author and year. A DOI that Crossref does not have is never reported as non-existent. A missing field is not a discrepancy; a field that could not be read reliably sends the entry to manual check.
 - **In-text citations.** Every citation must match an entry in the list, and every entry must be cited.
-- **Reported numbers.** Recalculates p-values from the test statistics and degrees of freedom printed in the text, adds up the totals in tables, and refits activation energies from printed rate constants. With the `calc` extra it recalculates attached Excel workbooks. What cannot be recalculated goes to manual check.
+- **Reported numbers.** Recalculates p-values from the test statistics and degrees of freedom printed in the text, adds up the totals in tables, and refits activation energies from printed rate constants. With the `calc` extra it recalculates attached Excel workbooks. What cannot be recalculated goes to manual check. The numbers in attached .xlsx and .csv files are also compared with common random-number generators at ordinary seeds.
 - **Disclosure and structure.** Presence of the AI-use statement and required sections. Presence is not proof of completeness: these items always say that a manual check is required.
 
 What it does not check: co-authors, journal, volume and pages; the scientific content of the work.
@@ -29,7 +29,7 @@ jvar-verify manuscript.docx --out report.html --json report.json
 
 Accepted formats: `.docx`, `.md`, `.txt`, and `.pdf` with the `pdf` extra. `--extra title_page.docx` adds a separate file with declarations. `--offline` skips the registry lookups. `--find-doi` searches Crossref by the text of each reference that has no DOI (that text is sent to Crossref) and suggests a DOI only when exactly one work found has the same title, first author and year; the reference stays a manual check.
 
-`--calc results.xlsx` (with the `calc` extra) recalculates every formula and compares it with the value saved in the file. "Calculation reproduced automatically" is reported only when every formula cell was recalculated and matched; functions the engine does not know, macros, cells without a saved value and error values are sent to manual check. `--calc script.py` runs a script only with `--allow-code`.
+`--calc results.xlsx` (with the `calc` extra) recalculates every formula and compares it with the value saved in the file. "Calculation reproduced automatically" is reported only when every formula cell was recalculated and matched; functions the engine does not know, macros, cells without a saved value and error values are sent to manual check. Columns and rows of eight or more typed numbers are compared with NumPy, Python, R, MATLAB `rand` and Excel VBA generators at 199 common seeds; a match means that the numbers were generated, not that anyone cheated, and no match does not show that they were measured. `--calc script.py` runs a script only with `--allow-code`.
 
 AI first-pass review (advisory; the editor decides) against the published checklist, in one of two ways:
 

@@ -2,6 +2,23 @@
 
 All notable changes to jvar-verify. Dates are UTC.
 
+## 0.6.64 — 2026-12-29
+
+Attached data are compared with random-number generators.
+
+### Added
+- `rng.py`: with `--calc`, columns and rows of typed numbers in .xlsx, .xlsm, .csv and .tsv files are compared, up to shift, scale and logarithm, with the first 1,000 numbers of NumPy (old and new), Python, R, MATLAB `rand` and Excel VBA generators at 199 common seeds. A match is reported when chance is ruled out over everything compared; sequences too short or too rounded are counted separately. Cells calculated with RAND, RANDBETWEEN or RANDARRAY are listed. Needs numpy, part of the `calc` extra.
+- The report says that a match shows how the numbers arose, not why, and prints the values of the file beside the recalculated ones.
+
+### Tested
+- Reference values printed by R, Python, NumPy, MATLAB and VBA.
+- 840 planted sequences: all found from 20 values when the SD is ten times the last printed place, from 12 when it is a hundred times; 6,000 control sequences: none reported.
+- Data files of 2,400 open-access papers on food and nutrition: 427 papers could be tested, 102,675 rows and columns, no match. A first form gave one false match on these files (one huge value widened the tolerance of the others); the rule was corrected and the whole run repeated.
+- A paper reported publicly by others: one column of 40 values found.
+
+### Not covered
+- Other generators and seeds, MATLAB `randn`, Stata, SPSS; numbers sorted, edited by hand or made up without a generator; tables inside Word and PDF files.
+
 ## 0.6.63 — 2026-12-28
 
 The check of printed totals in tables, rewritten where it raised false alarms.
