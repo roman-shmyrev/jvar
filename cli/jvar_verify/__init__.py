@@ -8,7 +8,7 @@ from pathlib import Path
 from . import checks, citations, extract, integrity, kinetics, pvalues, refs, repro, rng, sections, totals
 from .model import Check
 
-__version__ = "0.6.66"
+__version__ = "0.6.67"
 
 
 def _sha256(path: str | Path) -> str:

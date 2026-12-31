@@ -53,8 +53,9 @@ def compare(keys, source_keys, common_keys):
     srcs = [SOURCES[k] for k in source_keys if k in SOURCES]
     com = [SOURCES[k][1] for k in common_keys if k in SOURCES]
     pairs = teach.compare(works, srcs, com)
-    return json.dumps({"pairs": pairs, "shares": teach.shares(pairs),
-                       "files": teach.same_file(works, [PATHS[k] for k in common_keys if k in PATHS])}, ensure_ascii=False)
+    files = teach.same_file(works, [PATHS[k] for k in common_keys if k in PATHS])
+    asked = {k: teach.questions.make(WORKS[k], pairs, files) for k in keys if k in WORKS}
+    return json.dumps({"pairs": pairs, "shares": teach.shares(pairs), "files": files, "questions": asked}, ensure_ascii=False)
 
 OPEN = {}
 
@@ -88,7 +89,7 @@ async function init() {
   const micropip = py.pyimport("micropip");
   await micropip.install(["python-docx", "typing-extensions"]);
   post({ type: "progress", stage: "verify" });
-  const zip = await (await fetch(new URL("py/jvar_verify.zip?v=0.6.66", import.meta.url))).arrayBuffer();
+  const zip = await (await fetch(new URL("py/jvar_verify.zip?v=0.6.67", import.meta.url))).arrayBuffer();
   py.unpackArchive(zip, "zip", { extractDir: "/home/pyodide" });
   py.runPython(GLUE);
   const version = py.runPython("from jvar_verify import __version__; __version__");

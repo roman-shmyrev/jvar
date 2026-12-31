@@ -20,6 +20,7 @@ Per work:
                 every quote (signs, pieces, matching passages, misspellings) says which chapter and paragraph it is in
   word_file     what a .docx keeps about its making (wordfile.py): editing sessions, minutes, dates, names, styles and
                 links brought along from a chat; facts of the file, not a judgement
+  questions     questions for the talk with the student, each tied to a place in the work (questions.py)
   numbers       p-values and table totals, where the work has them
 Across works:   same_file(): works whose files grew out of one file (text from the same editing sessions);
                 similarity.py (matching passages between works and against the texts the teacher adds) and
@@ -35,7 +36,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from . import aisigns, aistyle, checks, citations, extract, lookalike, misspell, opensources, pvalues, refs, sections, similarity, totals, wordfile
+from . import aisigns, aistyle, checks, citations, extract, lookalike, misspell, opensources, pvalues, questions, refs, sections, similarity, totals, wordfile
 
 _CAPTION_TAB = re.compile(r"^\s*(?:таблица|табл\.|table)\s+[\dA-ZА-Я][\d.\-–]*", re.I)
 _CAPTION_FIG = re.compile(r"^\s*(?:рисунок|рис\.|figure|fig\.)\s+[\dA-ZА-Я][\d.\-–]*", re.I)
@@ -209,8 +210,13 @@ def analyse(path: str | Path, name: str | None = None, online: bool = True, fetc
     spell = misspell.find(body)
     for q in spell["pairs"]:
         q.update(loc(bidx[q["paragraph"]]))
+    asked = questions.content(ms.paragraphs, bidx, chapters, sec.get("conclusion", []), 
+                              {r.number: r.raw for r in ref_list if r.number} or {i: r.raw for i, r in enumerate(ref_list, 1)})
+    for q in asked:
+        if "paragraph" in q:
+            q.update(loc(q["paragraph"]))
     from dataclasses import asdict
-    return {
+    work = {
         "name": name or Path(path).name,
         "title": title_of(ms.paragraphs, Path(path).stem),
         "composition": composition(ms, sec, ref_list),
@@ -228,7 +234,10 @@ def analyse(path: str | Path, name: str | None = None, online: bool = True, fetc
         "word_file": {k: v for k, v in made.items() if not k.startswith("_")} if made else None,
         "_sessions": made["_sessions"] if made else {},
         "_paragraphs": ms.paragraphs,
+        "_content": asked,
     }
+    work["questions"] = questions.make(work)
+    return work
 
 
 def compare(works: list[dict], sources: list[tuple[str, list[str]]] | None = None,

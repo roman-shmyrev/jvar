@@ -46,7 +46,7 @@
   let worker = null, ready = null, pumping = false, compareDue = false, seq = 0;
   // every file the teacher added, with its state: queued, running, done, failed
   const items = { works: [], sources: [], common: [] };
-  const state = { results: [], matches: [], shares: {}, files: [], failed: [], checkedAt: "", sources: items.sources, open: {}, openKey: "", openRun: null };
+  const state = { results: [], matches: [], shares: {}, files: [], questions: {}, failed: [], checkedAt: "", sources: items.sources, open: {}, openKey: "", openRun: null };
   const PDFJS = "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/build/";
 
   // ------------------------------------------------------------------ files
@@ -318,9 +318,9 @@
       const keys = done("works"), src = done("sources"), com = done("common");
       if (keys.length > 1 || (keys.length && src.length)) {
         status("Comparing the papers…", "Сравниваю работы…");
-        try { const r = (await ask({ type: "compare", keys, sources: src, common: com })).matches; state.matches = r.pairs; state.shares = r.shares; state.files = r.files || []; }
-        catch (e) { state.matches = []; state.shares = {}; state.files = []; }
-      } else { state.matches = []; state.shares = {}; state.files = []; }
+        try { const r = (await ask({ type: "compare", keys, sources: src, common: com })).matches; state.matches = r.pairs; state.shares = r.shares; state.files = r.files || []; state.questions = r.questions || {}; }
+        catch (e) { state.matches = []; state.shares = {}; state.files = []; state.questions = {}; }
+      } else { state.matches = []; state.shares = {}; state.files = []; state.questions = {}; }
       sync(); render();
     }
     pumping = false;
@@ -617,6 +617,28 @@
       + `<p class="t-note">${L("These are records of the file, not a sign of guilt. One large session is common when a student puts finished chapters together; minutes are lost when a file is saved anew or sent through a messenger. Google Docs and LibreOffice keep no sessions.", "Это записи самого файла, а не признак вины. Один большой сеанс бывает, когда студент собирает готовые главы в один файл; минуты теряются, если файл сохранить заново или переслать через мессенджер. Google Документы и LibreOffice сеансов не хранят.")}</p>`;
   }
 
+  // questions for the talk, each tied to a place in the work; those that follow from the comparison come with it
+  const questionsOf = (w) => state.questions[w.key] || w.questions || [];
+  function questionBlock(w) {
+    const qs = questionsOf(w);
+    if (!qs.length) return "";
+    const item = (q) => `<li><p class="t-q">${L(esc(q.en), esc(q.ru))}</p>`
+      + (q.quote ? `<p class="t-where">${q.kind === "source" ? L(`source ${q.ref} in the list`, `источник ${q.ref} в списке`) : q.ref ? L(`reference ${q.ref}`, `источник ${q.ref}`) : q.kind === "letters" ? L("words with swapped letters", "слова с подменёнными буквами") : at(q)}</p><blockquote>${esc(q.quote)}</blockquote>` : "")
+      + `<p class="t-q-why">${L("Why ask:", "Почему этот вопрос:")} ${L(esc(q.why_en), esc(q.why_ru))}</p></li>`;
+    const group = (g, en, ru) => { const l = qs.filter((q) => q.group === g); return l.length ? `<li class="t-q-group"><p class="t-q-h">${L(en, ru)}</p><ol start="${qs.indexOf(l[0]) + 1}">${l.map(item).join("")}</ol></li>` : ""; };
+    return `<h4 id="t-${w.key}-ask">${L("Questions for the student", "Вопросы студенту")}</h4>`
+      + `<p class="t-note">${L("Chosen by fixed rules, without a language model: strike out the ones that miss and add your own. An honest author answers them easily; a wrong answer proves nothing by itself.", "Выбраны по правилам, без нейросети: лишние вычеркните, свои добавьте. Честному автору ответить нетрудно; неудачный ответ сам по себе ничего не доказывает.")}</p>`
+      + `<ul class="t-qs">${group("content", "About the work", "По содержанию")}${group("finding", "About what the check found", "По находкам проверки")}</ul>`
+      + `<p class="t-q-print"><button type="button" class="link-btn" data-ask="${w.key}">${L("Print the question sheet", "Распечатать лист с вопросами")}</button> <span class="t-where">${L("without the reasons, with room for answers", "без причин, с местом для ответов")}</span></p>`;
+  }
+  // the sheet alone: everything else on the page is hidden while it prints
+  function printQuestions(key) {
+    const card = $("t-" + key), root = document.documentElement;
+    card.classList.add("t-asked"); root.classList.add("t-ask-print");
+    window.addEventListener("afterprint", () => { card.classList.remove("t-asked"); root.classList.remove("t-ask-print"); }, { once: true });
+    window.print();
+  }
+
   // the style estimate chapter by chapter: where in the work the AI-like text is
   function byPart(st) {
     const b = st.by_part || [];
@@ -664,6 +686,7 @@
     const signs = w.ai_signs;
     return `<section class="t-work-card" id="t-${w.key}" tabindex="-1">
 <h3>${esc(calm(w.title))}</h3><p class="t-file">${esc(w.name)}</p>
+${questionsOf(w).length ? `<p class="t-jump"><a href="#t-${w.key}-ask">${L(`Questions for the student (${questionsOf(w).length})`, `Вопросы студенту (${questionsOf(w).length})`)}</a></p>` : ""}
 ${w.from_pdf ? `<p class="t-pdf">${L("Read from a PDF: tables, superscript citations and headings are recognised less reliably than in a Word file.", "Прочитано из PDF: таблицы, надстрочные ссылки и заголовки распознаются хуже, чем в файле Word.")}</p>` : ""}
 ${estimates(w)}
 <div class="t-grid">
@@ -693,6 +716,7 @@ ${ms.length || minor.length ? ms.concat(minor).map((m, k) => (k === ms.length &&
       + m.passages.map((p) => `<div class="t-passage">${at(p.mineAt) ? `<p class="t-where">${at(p.mineAt)}</p>` : ""}<blockquote>${esc(p.mine)}</blockquote><p class="t-where">${L(`${p.words} words${p.edited ? ", edited: endings or words differ" : ""}; in ${esc(m.other)}${at(p.theirsAt) ? `, ${at(p.theirsAt)}` : ""}:`, `${p.words} ${plural(p.words, "слово", "слова", "слов")}${p.edited ? ", с правками: окончания или слова отличаются" : ""}; в ${esc(m.other)}${at(p.theirsAt) ? `, ${at(p.theirsAt)}` : ""}:`)}</p><blockquote class="theirs">${esc(p.theirs)}</blockquote></div>`).join("") + `</details>`).join("")
       : `<p>${state.results.length > 1 || state.sources.length ? L("No passage of eight or more words in a row, nor an edited one of 15 or more, matches another work or comparison text (quotations in quotation marks are not counted).", "Ни один фрагмент из восьми и более слов подряд или правленый фрагмент от 15 слов не совпадает с другими работами и текстами для сравнения (цитаты в кавычках не считаются).") : L("Add more works or comparison texts to look for matching passages.", "Чтобы искать совпадения, добавьте ещё работы или тексты для сравнения.")}</p>`}
 ${openBlock(w)}
+<div class="t-ask">${questionBlock(w)}</div>
 </section>`;
   }
 
@@ -710,6 +734,7 @@ ${openBlock(w)}
       + fails + openPanel() + groupTable() + state.results.map(workBlock).join("");
     open.forEach((id) => { const d = id && document.getElementById(id); if (d) d.open = true; });
     $("t-print").addEventListener("click", () => window.print());
+    out.querySelectorAll("[data-ask]").forEach((b) => b.addEventListener("click", () => printQuestions(b.dataset.ask)));
     $("t-json").addEventListener("click", download);
     $("t-csv").addEventListener("click", downloadCsv);
     const go = $("t-open-go"), stop = $("t-open-stop");
@@ -755,7 +780,7 @@ ${openBlock(w)}
   }
 
   function download() {
-    const data = { tool: $("t-version").textContent, checked_at: new Date().toISOString(), works: state.results, matches: state.matches, match_shares: state.shares, same_file: state.files, open_sources: Object.fromEntries(state.results.filter((w) => state.open[w.key]).map((w) => [w.name, state.open[w.key]])), not_read: state.failed };
+    const data = { tool: $("t-version").textContent, checked_at: new Date().toISOString(), works: state.results, matches: state.matches, match_shares: state.shares, same_file: state.files, questions: Object.fromEntries(state.results.map((w) => [w.name, questionsOf(w)])), open_sources: Object.fromEntries(state.results.filter((w) => state.open[w.key]).map((w) => [w.name, state.open[w.key]])), not_read: state.failed };
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: "application/json" }));
     a.download = "jvar-teachers-" + new Date().toISOString().slice(0, 10) + ".json";

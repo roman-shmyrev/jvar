@@ -727,6 +727,16 @@ table.t-made tbody tr:last-child th { border-bottom: 0; }
 table.int.t-made { margin-bottom: 12px; }
 @media (max-width: 640px) { table.t-made tbody th { border-bottom: 0; padding-bottom: 0; width: auto; } }
 table.t-made td { overflow-wrap: anywhere; }
+.t-ask { margin-top: 28px; padding-top: 4px; border-top: 1px solid var(--line); }
+.t-qs { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 22px; }
+.t-qs ol { margin: 0; padding-left: 1.5em; display: grid; gap: 18px; }
+.t-qs ol > li::marker { font-variant-numeric: tabular-nums; color: var(--ink-soft); }
+.t-q-h { margin: 0 0 8px !important; font-size: 0.9rem; color: var(--ink-soft); }
+.t-q { margin: 0 0 4px !important; font-weight: 600; max-width: 70ch; }
+.t-qs .t-where { margin: 0 0 3px; }
+.t-q-why { margin: 5px 0 0 !important; font-size: 0.86rem; color: var(--ink-soft); }
+.t-q-print { margin: 18px 0 0; }
+.t-jump { margin: 2px 0 0; font-size: 0.9rem; }
 .t-spell { list-style: none; padding: 0; margin: 0 0 8px; display: grid; gap: 5px; }
 .t-spell .t-where { display: inline-block; min-width: 11rem; }
 .t-def { display: grid; grid-template-columns: minmax(9rem, max-content) 1fr; gap: 10px 24px; margin: 0; }
@@ -765,4 +775,10 @@ table.t-made td { overflow-wrap: anywhere; }
   .t-tool { border: 0; box-shadow: none; }
   .t-work-card { break-inside: auto; }
   .t-out ~ * { display: none; }
+  .t-q-print, .t-jump { display: none; }
+  .t-qs ol > li { break-inside: avoid; }
+  .t-ask-print body *:not(:has(.t-asked), .t-asked, .t-asked *), .t-ask-print .t-asked > *:not(h3, .t-file, .t-ask) { display: none !important; }
+  .t-ask-print .t-q-why, .t-ask-print .t-q-h, .t-ask-print .t-ask > .t-note { display: none; }
+  .t-ask-print .t-ask { border: 0; margin-top: 8px; }
+  .t-ask-print .t-qs ol > li { padding-bottom: 22mm; border-bottom: 1px solid var(--line-strong); }
 }

@@ -8,12 +8,12 @@
 <p id="sum">Идёт проверка…</p>
 <ul id="res"></ul>
 <pre id="log"></pre>
-<script src="../../assets/teach.js?v=0.6.19"></script>
+<script src="../../assets/teach.js?v=0.6.20"></script>
 <script>
 const log = (...a) => { document.getElementById("log").textContent += a.join(" ") + "\n"; };
 const sent = [], res = [], t0 = performance.now(), got = {};
 const check = (name, ok, detail) => { res.push(ok); document.getElementById("res").insertAdjacentHTML("beforeend", `<li class="${ok ? "ok" : "no"}">${ok ? "пройден" : "НЕ пройден"}: ${name}${ok ? "" : " — " + detail}</li>`); };
-const w = new Worker("../../assets/teach-worker.js?v=0.6.19", { type: "module" });
+const w = new Worker("../../assets/teach-worker.js?v=0.6.20", { type: "module" });
 const names = ["ivanov", "petrov", "sidorova"], twins = ["kopiya-1", "kopiya-2"];
 w.onmessage = async (e) => {
   const m = e.data, t = ((performance.now() - t0) / 1000).toFixed(1) + " с";
@@ -56,6 +56,7 @@ w.onmessage = async (e) => {
     check("подменённых букв и скрытых символов нет", [a, b, c].every((x) => x.lookalike && x.lookalike.mixed_words === 0 && x.lookalike.invisible === 0 && !x.lookalike.notable), JSON.stringify([a, b, c].map((x) => x.lookalike)));
     check("метка в ссылке названа: ChatGPT", b.ai_signs[1].bot === "ChatGPT" && !b.ai_signs[0].bot, JSON.stringify(b.ai_signs.map((s) => s.bot)));
     const bp = got["petrov-pdf"], sp = got["sidorova-pdf"];
+    check("вопросы студенту: к каждой работе, с причиной на двух языках", [b, c].every((w) => w.questions.length && w.questions.every((q) => q.en && q.ru && q.why_en && q.why_ru)), JSON.stringify([b, c].map((w) => w.questions.map((q) => q.kind))));
     check("PDF: список источников найден, 3 записи", bp.composition.references === 3 && sp.composition.references === 1, `${bp.composition.references} ${sp.composition.references}`);
     check("PDF: те же следы чат-бота, что в Word", JSON.stringify(bp.ai_signs.map((s) => s.kind)) === JSON.stringify(b.ai_signs.map((s) => s.kind)), JSON.stringify(bp.ai_signs.map((s) => s.kind)));
     check("PDF: те же заголовки, что в Word", JSON.stringify(bp.composition.headings) === JSON.stringify(b.composition.headings), JSON.stringify(bp.composition.headings));

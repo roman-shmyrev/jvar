@@ -2,6 +2,17 @@
 
 All notable changes to jvar-verify. Dates are UTC.
 
+## 0.6.67 — 2026-12-31
+
+Questions for the talk with the student.
+
+### Added
+- `questions.py`, part of the check for teachers (`questions`): up to four questions about the content (a statement from the conclusion, a figure without a reference, a definition, the source cited most often) and up to six that follow from the findings (one file with another work, a shared passage, a doubtful DOI, a trace of a chat, speed of writing, swapped letters, a wrong total or p-value, a passage that reads like AI). Each is tied to a quote and its place; the reason is given to the teacher, not put in the question. Fixed wording chosen by rules, no language model.
+- The page for teachers shows them under each work and prints a sheet for one student, without the reasons and with room for answers.
+
+### Limits
+- Read by the developer on about 70 theses fragments and articles, not tried in a real defence. The rules cannot judge which statement matters most for the subject; line breaks and formulas of a PDF sometimes spoil a quote.
+
 ## 0.6.66 — 2026-12-31
 
 What a Word file keeps about how it was made.
