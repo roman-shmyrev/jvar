@@ -116,6 +116,8 @@ JVAR does not ask whether authors used AI; it asks them to disclose exactly how 
 - [A chatbot gave production, consumption or market figures: how to check them at Rosstat and FAOSTAT](https://jvar.hornadamx.com/guides/check-statistics-from-ai.html)
 - [A chatbot cited a law, decree or ministry order: how to check the number, the date and the current version](https://jvar.hornadamx.com/guides/check-law-cited-by-ai.html)
 - [A chatbot cited a textbook or monograph: how to check the book, its ISBN and the edition](https://jvar.hornadamx.com/guides/check-book-cited-by-ai.html)
+- [What a Word file remembers about how a paper was written](https://jvar.hornadamx.com/guides/word-file-editing-history-student-paper.html)
+- [Questions for a defence when a check has found something: AI percentage, wrong DOI, matching text](https://jvar.hornadamx.com/guides/defence-questions-by-finding.html)
 
 ## Optional
 - [Topics for authors](https://jvar.hornadamx.com/topics.html): 120 research topics in scope
