@@ -2,6 +2,20 @@
 
 All notable changes to jvar-verify. Dates are UTC.
 
+## 0.6.66 — 2026-12-31
+
+What a Word file keeps about how it was made.
+
+### Added
+- `wordfile.py`, part of the check for teachers (`word_file`): editing sessions of the running text and the share of the largest one, minutes of editing, savings, dates, the author and who saved the file last. Facts of the file, with the innocent reasons beside them; no score is made of them.
+- Traces of chat pages the text itself does not show: the style names "ds-markdown-..." (DeepSeek) and "font-claude-..." (Claude), which stay in the file after the text is reformatted, and a chat assistant's tag in the target of a link whose visible text lacks it. "ng-star-inserted" (Gemini, but other sites too) is given as pasted from the web, not as a trace of a chat.
+- Works of a group whose files grew out of one file: at least 40 words of running text in each from the same editing sessions. A form given to the whole group is left out when it is added as common text.
+- The page for teachers shows all this under "How the file was made"; the table for Excel has three more columns.
+
+### Tested
+- Files made with Word 16: text pasted as HTML with the class names of the services, saved in several sessions, copied and continued by another writer, reformatted, inserted into a new file, and an unrelated file. The copy and the reformatted file are recognised, the unrelated file and the one with inserted text are not. The number of the paragraph mark was the same in unrelated files (it comes from the template) and is not used.
+- Not tested: works of real students, text copied by hand from the live pages of the services (their class names can change), Word for Mac and Word on the web.
+
 ## 0.6.65 — 2026-12-29
 
 ### Fixed

@@ -8,27 +8,37 @@
 <p id="sum">Идёт проверка…</p>
 <ul id="res"></ul>
 <pre id="log"></pre>
-<script src="../../assets/teach.js?v=0.6.18"></script>
+<script src="../../assets/teach.js?v=0.6.19"></script>
 <script>
 const log = (...a) => { document.getElementById("log").textContent += a.join(" ") + "\n"; };
 const sent = [], res = [], t0 = performance.now(), got = {};
 const check = (name, ok, detail) => { res.push(ok); document.getElementById("res").insertAdjacentHTML("beforeend", `<li class="${ok ? "ok" : "no"}">${ok ? "пройден" : "НЕ пройден"}: ${name}${ok ? "" : " — " + detail}</li>`); };
-const w = new Worker("../../assets/teach-worker.js?v=0.6.18", { type: "module" });
-const names = ["ivanov", "petrov", "sidorova"];
+const w = new Worker("../../assets/teach-worker.js?v=0.6.19", { type: "module" });
+const names = ["ivanov", "petrov", "sidorova"], twins = ["kopiya-1", "kopiya-2"];
 w.onmessage = async (e) => {
   const m = e.data, t = ((performance.now() - t0) / 1000).toFixed(1) + " с";
   if (m.type === "progress") log(t, m.stage);
   if (m.type === "error") { log(t, "ошибка", m.message); check("без ошибок", false, m.message); }
   if (m.type === "ready") {
     log(t, "jvar-verify", m.version);
-    for (const n of names) { const b = await (await fetch(n + ".docx")).arrayBuffer(); w.postMessage({ type: "analyse", key: n, name: n + ".docx", bytes: b, online: false }, [b]); }
+    for (const n of [...names, ...twins]) { const b = await (await fetch(n + ".docx")).arrayBuffer(); w.postMessage({ type: "analyse", key: n, name: n + ".docx", bytes: b, online: false }, [b]); }
     for (const n of ["petrov", "sidorova"]) {   // the PDF path of the page: pdf.js text, paragraphs rebuilt, read as .txt
       const t = await window.JVARTeach.pdfText(new File([await (await fetch(n + ".pdf")).blob()], n + ".pdf"));
       const b = new TextEncoder().encode(t).buffer;
       w.postMessage({ type: "analyse", key: n + "-pdf", name: n + ".pdf", bytes: b, as: "txt", online: false }, [b]);
     }
   }
-  if (m.type === "work") { got[m.key] = m.work; if (Object.keys(got).length === 5) w.postMessage({ type: "compare", keys: names }); }
+  if (m.type === "work") { got[m.key] = m.work; if (Object.keys(got).length === 7) w.postMessage({ type: "compare", keys: names }); }
+  if (m.type === "matches" && got.twins) {
+    const f = m.matches.files, [x, y] = twins.map((n) => got[n]);
+    check("две работы из одного файла найдены по сеансам правки", f.length === 1 && f[0].sessions === 2 && f[0].a === "kopiya-1.docx" && f[0].b === "kopiya-2.docx", JSON.stringify(f));
+    check("сеансы, автор и кто сохранил последним", x.word_file.sessions === 3 && y.word_file.author === "Студент (тест)" && y.word_file.last_saved_by === "Другой студент (тест)", JSON.stringify(y.word_file));
+    const sx = x.ai_signs.filter((s) => s.kind === "word_style"), sy = y.ai_signs.filter((s) => s.kind === "word_style");
+    check("стиль DeepSeek найден: с текстом и оставшийся без текста", sx.length === 1 && sx[0].bot === "DeepSeek" && sx[0].quote.startsWith("Пробы") && sy.length === 1 && sy[0].quote === "", JSON.stringify([sx, sy]));
+    check("у работ без сеансов и у PDF это не выдумано", got.ivanov.word_file.largest_session === null && got["petrov-pdf"].word_file === null && got.first.length === 0, JSON.stringify(got.first));
+    w.postMessage({ type: "open", key: "ivanov", keys: names, common: [] });
+    return;
+  }
   if (m.type === "matches") {
     log(t, "готово");
     const [a, b, c] = names.map((n) => got[n]);
@@ -59,7 +69,8 @@ w.onmessage = async (e) => {
     const T4 = "Температура экстрагирования эфирного масла мяты: цвет, объем и масса мицеллы, режим обжарки. Российская Федерация, Москва, Воронеж. Щи, чай, шрот, юг, Животные, Самара, Тверь, ферма, хлеб, щи. ".repeat(12), rare = (d) => Array.from(T4, (ch) => "ямцжэбфшщчюхгРФМВСТЖЩ".includes(ch) ? String.fromCharCode(ch.charCodeAt(0) - d) : ch).join(""), bad4 = rare(0x2C9), bad5 = rare(0x2C7);
     const cz = "Příliš žluťoučký kůň úpěl ďábelské ódy. Şeker ve gıda, ışık, Őry. ".repeat(60);
     check("PDF со сдвигом U+02C9: восстановлен целиком и там, где сдвинуты редкие буквы; чешский и турецкий не тронуты", U(bad3) && U(bad3)(bad3) === T3 && U(bad4) && U(bad4)(bad4) === T4 && U(bad5) && U(bad5)(bad5) === T4 && U(cz) === null && U(T0 + cz) === null, String(U(bad4) && U(bad4)(bad4)).slice(0, 80));
-    w.postMessage({ type: "open", key: "ivanov", keys: names, common: [] });
+    got.first = m.matches.files; got.twins = true;
+    w.postMessage({ type: "compare", keys: twins });
   }
   if (m.type === "open" && m.ask) {   // made-up answers: the sources are not asked in this test
     sent.push(decodeURIComponent(m.ask));

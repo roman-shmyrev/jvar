@@ -722,6 +722,11 @@ table.t-parts caption { caption-side: top; text-align: left; font-weight: 600; f
 table.int.t-parts > thead th, table.int.t-parts > tbody > tr > td { padding: 7px 12px; }
 table.t-parts td.t-n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 table.t-parts th:not(:first-child) { text-align: right; }
+table.t-made tbody th { text-align: left; font-weight: 400; font-size: inherit; color: var(--ink-soft); padding: 7px 12px; width: 40%; vertical-align: top; border-bottom: 1px solid var(--line); }
+table.t-made tbody tr:last-child th { border-bottom: 0; }
+table.int.t-made { margin-bottom: 12px; }
+@media (max-width: 640px) { table.t-made tbody th { border-bottom: 0; padding-bottom: 0; width: auto; } }
+table.t-made td { overflow-wrap: anywhere; }
 .t-spell { list-style: none; padding: 0; margin: 0 0 8px; display: grid; gap: 5px; }
 .t-spell .t-where { display: inline-block; min-width: 11rem; }
 .t-def { display: grid; grid-template-columns: minmax(9rem, max-content) 1fr; gap: 10px 24px; margin: 0; }

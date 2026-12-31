@@ -18,8 +18,11 @@ Per work:
                 break matching look like this, and so do the slips of people who spell badly
   parts         the chapters of the work (top-level headings) with their words and the share that reads like AI;
                 every quote (signs, pieces, matching passages, misspellings) says which chapter and paragraph it is in
+  word_file     what a .docx keeps about its making (wordfile.py): editing sessions, minutes, dates, names, styles and
+                links brought along from a chat; facts of the file, not a judgement
   numbers       p-values and table totals, where the work has them
-Across works:   similarity.py (matching passages between works and against the texts the teacher adds) and
+Across works:   same_file(): works whose files grew out of one file (text from the same editing sessions);
+                similarity.py (matching passages between works and against the texts the teacher adds) and
                 shares(): the part of each work found in any other work or comparison text
 On request:     opensources.py (open_search below): phrases of a work looked up in Wikipedia and in the full text of
                 scientific papers; only then do short phrases of a work leave the computer
@@ -32,7 +35,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from . import aisigns, aistyle, checks, citations, extract, lookalike, misspell, opensources, pvalues, refs, sections, similarity, totals
+from . import aisigns, aistyle, checks, citations, extract, lookalike, misspell, opensources, pvalues, refs, sections, similarity, totals, wordfile
 
 _CAPTION_TAB = re.compile(r"^\s*(?:таблица|табл\.|table)\s+[\dA-ZА-Я][\d.\-–]*", re.I)
 _CAPTION_FIG = re.compile(r"^\s*(?:рисунок|рис\.|figure|fig\.)\s+[\dA-ZА-Я][\d.\-–]*", re.I)
@@ -187,6 +190,10 @@ def analyse(path: str | Path, name: str | None = None, online: bool = True, fetc
     loc = lambda i: where(i, chapters, ms.paragraphs)  # noqa: E731
     signs = [{"kind": s.kind, "quote": s.quote, **loc(s.paragraph), **({"bot": b} if (b := bot(s.quote)) else {})}
              for s in aisigns.find(ms.paragraphs)]
+    made = wordfile.trace(path, bidx)
+    for s in (made.pop("signs") if made else []):
+        signs.append({**s, **(loc(s["paragraph"]) if s["paragraph"] is not None else {}),
+                      **({"bot": b} if not s.get("bot") and (b := bot(s["quote"])) else {})})
     style = aistyle.estimate(body)
     if style.get("applies"):
         for f in style["flagged"]:
@@ -218,6 +225,8 @@ def analyse(path: str | Path, name: str | None = None, online: bool = True, fetc
         "misspell": spell,
         "parts": [{"title": c["title"], "words": c["words"]} for c in chapters],
         "numbers": [asdict(c) for c in numbers],
+        "word_file": {k: v for k, v in made.items() if not k.startswith("_")} if made else None,
+        "_sessions": made["_sessions"] if made else {},
         "_paragraphs": ms.paragraphs,
     }
 
@@ -253,6 +262,12 @@ def compare(works: list[dict], sources: list[tuple[str, list[str]]] | None = Non
                                   "b": similarity.passage_text(b, p.b_start, p.b_end),
                                   "a_where": at(a, p.a_start), "b_where": at(b, p.b_start)} for p in m.passages]})
     return out
+
+
+def same_file(works: list[dict], common: list[str | Path] | None = None) -> list[dict]:
+    """Works whose files grew out of one file; `common`: paths of the forms given to the whole group."""
+    forms = [t["_sessions"] for p in (common or []) if (t := wordfile.trace(p))]
+    return wordfile.same_file([(w["name"], w["_sessions"]) for w in works], forms)
 
 
 def shares(pairs: list[dict]) -> dict[str, float]:

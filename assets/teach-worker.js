@@ -36,7 +36,7 @@ def xfetch(url, timeout=refcheck.TH["timeout_s"]):
     return {"status": r.status, "body": body, "ms": ms()}
 
 refcheck.time.sleep = lambda s: None   # no pause between requests in a worker: the registries are asked one by one anyway
-WORKS, SOURCES = {}, {}
+WORKS, SOURCES, PATHS = {}, {}, {}
 
 def analyse(key, path, name, online):
     w = teach.analyse(path, name=name, online=online, fetch=xfetch if online else None)
@@ -45,6 +45,7 @@ def analyse(key, path, name, online):
 
 def add_source(key, path, name):
     SOURCES[key] = (name, extract.load(path).paragraphs)
+    PATHS[key] = path
     return json.dumps({"name": name, "paragraphs": len(SOURCES[key][1])})
 
 def compare(keys, source_keys, common_keys):
@@ -52,7 +53,8 @@ def compare(keys, source_keys, common_keys):
     srcs = [SOURCES[k] for k in source_keys if k in SOURCES]
     com = [SOURCES[k][1] for k in common_keys if k in SOURCES]
     pairs = teach.compare(works, srcs, com)
-    return json.dumps({"pairs": pairs, "shares": teach.shares(pairs)}, ensure_ascii=False)
+    return json.dumps({"pairs": pairs, "shares": teach.shares(pairs),
+                       "files": teach.same_file(works, [PATHS[k] for k in common_keys if k in PATHS])}, ensure_ascii=False)
 
 OPEN = {}
 
@@ -75,7 +77,7 @@ def open_step(answer):
         return json.dumps({"result": e.value}, ensure_ascii=False)
 
 def forget(key):
-    WORKS.pop(key, None); SOURCES.pop(key, None)
+    WORKS.pop(key, None); SOURCES.pop(key, None); PATHS.pop(key, None)
 `;
 
 async function init() {
@@ -86,7 +88,7 @@ async function init() {
   const micropip = py.pyimport("micropip");
   await micropip.install(["python-docx", "typing-extensions"]);
   post({ type: "progress", stage: "verify" });
-  const zip = await (await fetch(new URL("py/jvar_verify.zip?v=0.6.54", import.meta.url))).arrayBuffer();
+  const zip = await (await fetch(new URL("py/jvar_verify.zip?v=0.6.66", import.meta.url))).arrayBuffer();
   py.unpackArchive(zip, "zip", { extractDir: "/home/pyodide" });
   py.runPython(GLUE);
   const version = py.runPython("from jvar_verify import __version__; __version__");

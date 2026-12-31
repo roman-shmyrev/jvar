@@ -19,6 +19,12 @@
     chat_marker: ["Chat assistant marker", "Метка чат-ассистента",
       "A tracking tag or citation token that a chat assistant adds to its answers (for example utm_source=chatgpt.com in a link). It stays when an answer is copied.",
       "Служебная метка, которую чат-ассистент добавляет к ответам (например, utm_source=chatgpt.com в ссылке). Она остаётся, когда ответ копируют."],
+    word_style: ["Style of a chat page in the Word file", "Стиль страницы чата в файле Word",
+      "Text copied from a chat page brings the name of its style into Word, and the name says which service it is. It stays after the text is reformatted. It shows that something was pasted from that chat, not how much of the work it is.",
+      "Текст, скопированный со страницы чата, приносит в Word название её стиля, а в названии — имя сервиса. Оно остаётся и после смены оформления. Это значит, что из чата что-то вставляли, но не говорит, какая часть работы оттуда."],
+    word_link: ["Chat assistant tag inside a link", "Метка чат-ассистента внутри ссылки",
+      "The address behind the link carries a tag a chat assistant adds. The visible text of the link does not show it.",
+      "В адресе, на который ведёт ссылка, есть метка чат-ассистента. В видимом тексте её нет."],
     chatbot_reply: ["Words addressed to a chat user", "Обращение чат-бота к пользователю",
       "A phrase a chat assistant says to the person asking (“Certainly! Here is…”, “I hope this helps”), not to the reader of a paper.",
       "Фраза, которую чат-ассистент говорит собеседнику («Конечно! Вот…», «Надеюсь, это поможет»), а не читателю работы."],
@@ -40,7 +46,7 @@
   let worker = null, ready = null, pumping = false, compareDue = false, seq = 0;
   // every file the teacher added, with its state: queued, running, done, failed
   const items = { works: [], sources: [], common: [] };
-  const state = { results: [], matches: [], shares: {}, failed: [], checkedAt: "", sources: items.sources, open: {}, openKey: "", openRun: null };
+  const state = { results: [], matches: [], shares: {}, files: [], failed: [], checkedAt: "", sources: items.sources, open: {}, openKey: "", openRun: null };
   const PDFJS = "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/build/";
 
   // ------------------------------------------------------------------ files
@@ -230,7 +236,7 @@
 
   function startWorker() {
     if (ready) return ready;
-    worker = new Worker(new URL("teach-worker.js?v=0.6.54", SELF), { type: "module" });
+    worker = new Worker(new URL("teach-worker.js?v=0.6.66", SELF), { type: "module" });
     ready = new Promise((resolve, reject) => {
       const stages = {
         python: ["Preparing the check: loading Python for the browser (about 15 MB, only the first time)…", "Готовлю проверку: загружаю Python для браузера (около 15 МБ, только в первый раз)…"],
@@ -312,9 +318,9 @@
       const keys = done("works"), src = done("sources"), com = done("common");
       if (keys.length > 1 || (keys.length && src.length)) {
         status("Comparing the papers…", "Сравниваю работы…");
-        try { const r = (await ask({ type: "compare", keys, sources: src, common: com })).matches; state.matches = r.pairs; state.shares = r.shares; }
-        catch (e) { state.matches = []; state.shares = {}; }
-      } else { state.matches = []; state.shares = {}; }
+        try { const r = (await ask({ type: "compare", keys, sources: src, common: com })).matches; state.matches = r.pairs; state.shares = r.shares; state.files = r.files || []; }
+        catch (e) { state.matches = []; state.shares = {}; state.files = []; }
+      } else { state.matches = []; state.shares = {}; state.files = []; }
       sync(); render();
     }
     pumping = false;
@@ -493,7 +499,7 @@
       const st = w.ai_style || {};
       const sty = st.applies ? (st.share >= 0.15 ? `<a class="t-flag${st.share >= 0.5 ? "" : " soft"}" href="#t-${w.key}-est">${approx(st.share)}</a>` : `<span class="t-zero">${approx(st.share)}</span>`)
         : `<span class="t-zero">—</span><span class="t-sub">${st.reason === "language" ? L("Russian only", "только русский") : L("too short", "мало текста")}</span>`;
-      return `<tr><td class="t-work"><a href="#t-${w.key}" title="${esc(w.title)}">${esc(calm(w.title))}</a><span class="t-sub t-file">${esc(w.name)}</span>${w.lookalike && w.lookalike.notable ? `<a class="t-sub t-look" href="#t-${w.key}-look">${L("swapped letters", "подменённые буквы")}</a>` : ""}${w.misspell && w.misspell.notable ? `<a class="t-sub t-look" href="#t-${w.key}-spell">${L("words spelled two ways", "одно слово по-разному")}</a>` : ""}</td>`
+      return `<tr><td class="t-work"><a href="#t-${w.key}" title="${esc(w.title)}">${esc(calm(w.title))}</a><span class="t-sub t-file">${esc(w.name)}</span>${w.lookalike && w.lookalike.notable ? `<a class="t-sub t-look" href="#t-${w.key}-look">${L("swapped letters", "подменённые буквы")}</a>` : ""}${w.misspell && w.misspell.notable ? `<a class="t-sub t-look" href="#t-${w.key}-spell">${L("words spelled two ways", "одно слово по-разному")}</a>` : ""}${sameFile(w.name).length ? `<a class="t-sub t-look" href="#t-${w.key}-file">${L("one file with another work", "один файл с другой работой")}</a>` : ""}</td>`
         + `<td class="t-n" data-en="Words" data-ru="Слов"><div>${c.words.toLocaleString(lang() === "ru" ? "ru-RU" : "en-GB")}</div></td>`
         + `<td class="t-n" data-en="References" data-ru="Источники"><div>${refs}</div></td><td data-en="AI-use statement" data-ru="Заявление об ИИ"><div>${use}</div></td>`
         + `<td class="t-n" data-en="AI traces" data-ru="Следы ИИ"><div>${sg}</div></td><td class="t-n" data-en="AI-like style, estimate" data-ru="Похоже на ИИ, оценка"><div>${sty}</div></td><td class="t-n" data-en="Matches, estimate" data-ru="Совпадения, оценка"><div>${sim}</div></td><td class="t-n" data-en="Open sources, estimate" data-ru="Открытые источники, оценка"><div>${openCell(w)}</div></td></tr>`;
@@ -580,7 +586,35 @@
     }
     const where = s.kind === "doi_not_registered" || s.kind === "doi_other_work" ? L(`reference ${s.n}`, `источник ${s.n}`) : at(s);
     const bot = s.bot ? ` · <strong>${L(`${esc(s.bot)} marker`, `метка ${esc(s.bot)}`)}</strong>` : "";
-    return `<li><span class="t-where">${where}${bot}</span><blockquote>${esc(s.quote)}</blockquote>${extra}</li>`;
+    return `<li><span class="t-where">${where}${bot}</span>${s.quote ? `<blockquote>${esc(s.quote)}</blockquote>` : `<p class="t-note">${L("The text that came with it has been given another style or deleted.", "Тексту, который с ним пришёл, задали другой стиль, или его удалили.")}</p>`}${extra}</li>`;
+  }
+
+  const sameFile = (name) => state.files.filter((f) => f.a === name || f.b === name)
+    .map((f) => ({ other: f.a === name ? f.b : f.a, words: f.a === name ? f.a_words : f.b_words, sessions: f.sessions }));
+
+  // what the Word file itself keeps about its making: facts, with the innocent reasons beside them
+  function wordFile(w) {
+    const f = w.word_file, twins = sameFile(w.name);
+    if (!f) return "";
+    const day = (d) => new Date(d + "T00:00:00").toLocaleDateString(lang() === "ru" ? "ru-RU" : "en-GB");
+    const row = (en, ru, v) => (v == null || v === "" ? "" : `<tr><th scope="row">${L(en, ru)}</th><td>${v}</td></tr>`);
+    const big = f.largest_session;
+    const ses = big ? L(`${f.sessions}; the largest holds ${pct(big.share)} of the text (${big.words} words)`, `${f.sessions}; в самом большом — ${pct(big.share)} текста (${big.words} ${plural(big.words, "слово", "слова", "слов")})`)
+      : L("not recorded in this file", "в этом файле не записаны");
+    return `<h4 id="t-${w.key}-file">${L("How the file was made", "Как создавался файл")}</h4>`
+      + (twins.length ? `<ul class="t-signs">${twins.map((t) => `<li><p class="t-sign-h"><strong>${L("Grew out of the same file as", "Вырос из одного файла с работой")} ${esc(t.other)}</strong></p><p class="t-why">${L(`${t.words} words of the running text were entered in the same editing sessions (${t.sessions}). Word numbers sessions at random, so the numbers coincide only when a file is copied. Check whether the group was given a form with text: add it under “Text given to the whole group”.`, `${t.words} ${plural(t.words, "слово", "слова", "слов")} основного текста введены в одних и тех же сеансах правки (${t.sessions}). Word нумерует сеансы случайно, поэтому номера совпадают, только если файл скопировали. Проверьте, не выдавали ли группе бланк с текстом: его можно добавить как общий текст.`)}</p></li>`).join("")}</ul>` : "")
+      + `<table class="int t-parts t-made"><tbody>`
+      + row("Editing sessions", "Сеансов правки", ses)
+      + row("Open for editing", "Открыт для правки", f.minutes == null ? "" : f.minutes ? L(`${f.minutes} min`, `${f.minutes} мин`) : L("0 min: not counted or reset", "0 мин: не считалось или сброшено"))
+      + row("Saved", "Сохранялся", f.savings ? L(`${f.savings} ${f.savings === 1 ? "time" : "times"}`, `${f.savings} ${plural(f.savings, "раз", "раза", "раз")}`) : "")
+      + row("Created and last changed", "Создан и изменён", f.created && f.modified ? `${day(f.created)} — ${day(f.modified)}` : "")
+      + row("Author in the file", "Автор в файле", esc(f.author))
+      + row("Last saved by", "Последним сохранил", esc(f.last_saved_by))
+      + row("Program", "Программа", esc(f.application))
+      + row("Pasted from a web page", "Вставлено с веб-страницы", f.web_styles.length ? L(`${f.web_styles.reduce((a, s) => a + s.words, 0)} words. Gemini leaves this style, and so do some other sites.`, `${f.web_styles.reduce((a, s) => a + s.words, 0)} сл. Такой стиль оставляет Gemini, но и некоторые другие сайты.`) : "")
+      + `</tbody></table>`
+      + (f.fast ? `<p>${L(`${f.words} words in ${f.minutes} minutes is faster than anyone types: the text was pasted or brought from another file. Ask to see the drafts.`, `${f.words} ${plural(f.words, "слово", "слова", "слов")} за ${f.minutes} мин — быстрее, чем можно набрать: текст вставлен или перенесён из другого файла. Попросите показать черновики.`)}</p>` : "")
+      + `<p class="t-note">${L("These are records of the file, not a sign of guilt. One large session is common when a student puts finished chapters together; minutes are lost when a file is saved anew or sent through a messenger. Google Docs and LibreOffice keep no sessions.", "Это записи самого файла, а не признак вины. Один большой сеанс бывает, когда студент собирает готовые главы в один файл; минуты теряются, если файл сохранить заново или переслать через мессенджер. Google Документы и LibreOffice сеансов не хранят.")}</p>`;
   }
 
   // the style estimate chapter by chapter: where in the work the AI-like text is
@@ -652,6 +686,7 @@ ${w.ai_use.found ? `<p>${aiText}</p>` : `<p><span class="t-no">${L("Not found.",
 ${signs.length ? `<ul class="t-signs">${signGroups(signs)}</ul>` : `<p>${L("None found. That does not mean AI was not used: edited text leaves no traces.", "Не найдено. Это не значит, что ИИ не использовался: отредактированный текст следов не оставляет.")}</p>`}
 ${lookalike(w)}
 ${misspell(w)}
+${wordFile(w)}
 ${numNeed ? `<h4>${L("Numbers", "Числа")}</h4>${numNeed}` : ""}
 <h4 id="t-${w.key}-sim">${L("Matching passages", "Совпадающие фрагменты")}</h4>
 ${ms.length || minor.length ? ms.concat(minor).map((m, k) => (k === ms.length && minor.length ? `<p class="t-where">${L(`Stock phrases, under 1 % of the paper each (${minor.length}):`, `Устойчивые обороты, меньше 1 % работы в каждом случае (${minor.length}):`)}</p>` : "") + `<details class="t-pair${notable(m) ? "" : " minor"}" id="t-${w.key}-p${k}"><summary><span class="t-share">${pct(m.share)}</span> ${L("of this work matches", "этой работы совпадает с")} ${m.isSource ? L("comparison text", "текстом для сравнения") : ""} <strong>${esc(m.other)}</strong> <span class="t-where">${L(`${m.passages.length} ${m.passages.length === 1 ? "passage" : "passages"}`, `${m.passages.length} ${plural(m.passages.length, "фрагмент", "фрагмента", "фрагментов")}`)}</span></summary>`
@@ -689,8 +724,8 @@ ${openBlock(w)}
     const num = (x) => (x == null ? "" : ru ? String(x).replace(".", ",") : String(x));
     const share = (x) => (x == null ? "" : num(Math.round(x * 100)));
     const head = ru
-      ? ["Файл", "Название", "Слов", "Источников", "С DOI", "DOI совпали", "DOI расходятся", "Проверить вручную", "Заявление об ИИ", "Следов чат-бота и сомнительных ссылок", "Подменённые буквы", "Одно слово написано по-разному", "Похоже на ИИ по стилю, % (оценка)", "Совпадения с другими работами, % (оценка)", "Больше всего совпадений с", "Найдено в открытых источниках, % (оценка)", "Поиск в открытых источниках", "Проверено", "Программа"]
-      : ["File", "Title", "Words", "References", "With DOI", "DOI match", "DOI differ", "Check by hand", "AI-use statement", "Chatbot traces and doubtful references", "Swapped letters", "Words spelled two ways", "AI-like style, % (estimate)", "Matches with other works, % (estimate)", "Most matches with", "Found in open sources, % (estimate)", "Search in open sources", "Checked", "Tool"];
+      ? ["Файл", "Название", "Слов", "Источников", "С DOI", "DOI совпали", "DOI расходятся", "Проверить вручную", "Заявление об ИИ", "Следов чат-бота и сомнительных ссылок", "Подменённые буквы", "Одно слово написано по-разному", "Похоже на ИИ по стилю, % (оценка)", "Совпадения с другими работами, % (оценка)", "Больше всего совпадений с", "Найдено в открытых источниках, % (оценка)", "Поиск в открытых источниках", "Сеансов правки в файле", "Минут правки", "Один файл с", "Проверено", "Программа"]
+      : ["File", "Title", "Words", "References", "With DOI", "DOI match", "DOI differ", "Check by hand", "AI-use statement", "Chatbot traces and doubtful references", "Swapped letters", "Words spelled two ways", "AI-like style, % (estimate)", "Matches with other works, % (estimate)", "Most matches with", "Found in open sources, % (estimate)", "Search in open sources", "Editing sessions in the file", "Minutes of editing", "One file with", "Checked", "Tool"];
     const openCsv = (w) => {
       const r = state.open[w.key];
       if (!r) return ["", ru ? "не запускался" : "not run"];
@@ -705,7 +740,7 @@ ${openBlock(w)}
         w.lookalike && w.lookalike.notable ? (ru ? "да" : "yes") : (ru ? "нет" : "no"),
         w.misspell ? (w.misspell.notable ? w.misspell.count : (ru ? "нет" : "no")) : "",
         st.applies ? share(st.share) : (st.reason === "language" ? (ru ? "только для русского" : "Russian only") : (ru ? "мало текста" : "too short")),
-        top ? share(state.shares[w.name] || 0) : "0", top ? top.other : "", ...openCsv(w), state.checkedAt, $("t-version").textContent];
+        top ? share(state.shares[w.name] || 0) : "0", top ? top.other : "", ...openCsv(w), w.word_file && w.word_file.largest_session ? w.word_file.sessions : "", w.word_file ? w.word_file.minutes ?? "" : "", sameFile(w.name).map((t) => t.other).join(", "), state.checkedAt, $("t-version").textContent];
     });
     const cell = (v) => { const t = String(v ?? ""); return /[";\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
     return [head, ...rows].map((r) => r.map(cell).join(";")).join("\r\n");
@@ -720,7 +755,7 @@ ${openBlock(w)}
   }
 
   function download() {
-    const data = { tool: $("t-version").textContent, checked_at: new Date().toISOString(), works: state.results, matches: state.matches, match_shares: state.shares, open_sources: Object.fromEntries(state.results.filter((w) => state.open[w.key]).map((w) => [w.name, state.open[w.key]])), not_read: state.failed };
+    const data = { tool: $("t-version").textContent, checked_at: new Date().toISOString(), works: state.results, matches: state.matches, match_shares: state.shares, same_file: state.files, open_sources: Object.fromEntries(state.results.filter((w) => state.open[w.key]).map((w) => [w.name, state.open[w.key]])), not_read: state.failed };
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: "application/json" }));
     a.download = "jvar-teachers-" + new Date().toISOString().slice(0, 10) + ".json";
